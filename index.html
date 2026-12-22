@@ -880,8 +880,12 @@ function resetView(){
 /* ================= sequences ================= */
 function fly(card,from,to,ms,o={}){const f={card,from,to,p:0,face:o.face!==false,flipTo:o.flipTo};V.flyers.push(f);
   return tween(ms,p=>{f.p=ease(p)}).then(()=>{V.flyers.splice(V.flyers.indexOf(f),1)})}
+// Walking to a card and back has its own pace, quicker than the other animations: normal speed walks at 0.55, fast at 0.35.
+// Legs and footsteps follow the pace (P.wk). Walks given an explicit time (the flee hop) keep the general speed.
+const walkPace=()=>SP<1?.35:.55;
 async function walkTo(u,d,ms){const P=V.pl,u0=P.u,d0=P.d,dist=Math.hypot(u-u0,(d-d0)*1.8);if(dist<.01)return;P.pose='walk';let st=-1;
-  await tween(ms||Math.max(160,dist*620),p=>{P.u=lerp(u0,u,p);P.d=lerp(d0,d,p);const k=Math.floor(T/(150*SP));if(k!==st){st=k;if(!(V.wcard&&V.wcard.v===10))SFX.step()}});P.pose='idle'}
+  const wf=ms?0:walkPace();P.wk=wf;
+  await tween(ms||Math.max(160,dist*620)*wf/SP,p=>{P.u=lerp(u0,u,p);P.d=lerp(d0,d,p);const k=Math.floor(T/(wf?270*wf:150*SP));if(k!==st){st=k;if(!(V.wcard&&V.wcard.v===10))SFX.step()}});P.pose='idle';P.wk=0}
 async function dealOne(i,c){
   V.deckN--;SFX.deal();
   await fly(c,{...DECK,h:0},{u:LANE[i],d:SD,h:0},380,{face:false,flipTo:true});
@@ -1876,7 +1880,7 @@ function auraFront(t,vr,x,y,ox,oy,b,P){
 function drawPlayer(pp){
   const P=V.pl,dead=P.pose==='dead',flat=dead||P.pose==='down',kn=P.pose==='kneel',tier=P.form!=null?P.form:(V.wcard&&V.wcard.v>=7?V.wcard.v:0),vr=P.formPal!=null?P.formPal:(tier||(V.wcard&&(V.wcard.v===5||V.wcard.v===6)?V.wcard.v:0)),
     lev=tier===10&&!flat?(P.levK??1)*(7+Math.sin(T/420)*1.5):0,
-    f=Math.floor(T/(P.pose==='walk'&&!lev?110:300))%4,bp=dead?'dead':flat?'down':kn?'kneel':P.pose==='walk'&&!lev?'walk':'idle',
+    f=Math.floor(T/(P.pose==='walk'&&!lev?(P.wk?200*P.wk:110):300))%4,bp=dead?'dead':flat?'down':kn?'kneel':P.pose==='walk'&&!lev?'walk':'idle',
     b=(kn?5:0)+((P.pose==='idle'||lev)&&!P.anim&&!kn?f%2:0),img=hero(bp,bp==='idle'?b:bp==='kneel'?0:f,vr),x=pp.x,y=pp.y-P.h-lev;
   ARMC=vr===5?'#6a7080':vr===6?'#8a94a4':vr===7?'#1f7a55':vr===8?'#22408a':vr===9?'#8a1a14':vr===10?'#e8e4f0':'#2a6a9a';
   shadow(pp.x,pp.y,Math.max(4,10-(P.h+lev)/3));
