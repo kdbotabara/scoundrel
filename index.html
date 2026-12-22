@@ -407,10 +407,22 @@ const CLUBS=[
   P.line(2,24,0,27,'v');P.line(26,22,27,27,'v');P.line(8,6,5,2+f%2,'v');P.line(22,7,25,3-f%2,'v');
   [[7,18],[18,21],[13,12],[22,14]].forEach(([x,y],i)=>{P.ell(x,y,2.5,1.5+((f+i)%2)*.6,'x');P.set(x-1,y-1,'w');P.set(x+1,y-1,'w');P.set(x,y+1,'w')});
   [[10,8,2],[19,9,1.6],[5,22,1.5],[14,5,2],[23,19,2],[16,16,1.3],[9,14,1.3],[25,10,1.2]].forEach(([x,y,r],i)=>{P.ell(x,y,r,r,'E');P.ell(x,y,r*.6,r*.6,'e');P.set(x+(((f+i)%3)-1)*.6,y,'k')})}},
-{n:'Plague queen',w:28,h:32,hover:4,d(P,f){const w=[0,2,0,-2][f];P.poly([[11,11],[2,1+w],[0,8],[5,15]],'Q');P.poly([[17,11],[26,3-w],[27,10],[22,16]],'Q');P.line(11,11,2,1+w,'c');P.line(17,11,26,3-w,'c');
-  P.line(10,13,4,18,'c');P.line(4,18,3,23,'c');P.line(18,13,24,18,'c');P.line(24,18,25,22,'c');P.ell(14,22,8,8,'f');P.line(7,20,21,20,'c');P.line(8,25,20,25,'c');P.ell(17,27,1.5,1.5,'o');P.set(9,22,'o');P.set(19,17,'o');
-  P.ell(14,12,4,4,'c');P.ell(14,6,4,4,'c');P.ell(11.5,5,2,2.5,'e');P.ell(16.5,6,2,2.5,'v');P.line(12,9,11,11,'w');P.line(16,9,17,11,'w');P.line(11,2,9,0,'c');P.line(14,2,14,0,'c');P.line(17,2,20,1,'c');
-  [[2,27],[25,29],[26,24],[3,21],[22,31]].forEach(([x,y],i)=>P.set(x+((f+i)%2),y-((f+i)%3===0?1:0),'k'))}},
+{n:'Plague queen',w:28,h:32,hover:4,d(P,f){const u=f%2,w=[0,1,0,-1][f];
+  // a rotting shroud in place of wings, streaming away in rags
+  P.poly([[13,1],[18,2],[21,7],[24,13],[27,20+w],[24,21],[26,27-w],[22,25],[21,31],[18,27],[10,27],[7,31],[6,25],[1,28+w],[4,21],[0,19-w],[4,13],[7,7],[9,3]],'c');
+  P.poly([[4,14],[7,9],[8,20],[5,24],[6,19]],'Q');P.poly([[24,14],[21,9],[20,20],[23,23],[22,18]],'Q');for(const[x,y]of[[4,18],[23,24],[6,26]])P.set(x,y,null);
+  // the belly, packed with mouths
+  P.ell(14,22,6.5,6.5,'f');P.ell(10,24.5,3.6,3.6,'f');P.ell(18.5,23.5,3.6,4,'f');
+  P.poly([[9,21],[13,19.6],[18,20],[19,22],[15,24],[10,23.6]],'x');for(const[x,y]of[[10,21],[12,20],[14,20],[16,20],[18,21],[11,23],[13,23],[15,23],[17,22]])P.set(x,y,'w');
+  P.poly([[13,26],[17,25.4],[16,27.6],[14,27.6]],'x');P.set(14,26,'w');P.set(16,26,'w');P.ell(9.5,26,1.4,1.4,'o');P.ell(19.5,26,1.3,1.3,'o');P.set(9,26,'e');P.line(12,28,12,29+[0,1,2,1][f],'o');P.line(18,28,18,28+[1,2,1,0][f],'o');
+  // four thin arms
+  P.line(10,14,5,16,'Q');P.line(5,16,2,11+u,'Q');P.line(18,14,23,16,'Q');P.line(23,16,26,11+u,'Q');P.line(10,16,7,19,'Q');P.line(18,16,21,19,'Q');
+  for(const[x,y]of[[1,10],[3,10],[2,9],[25,10],[27,10],[26,9]])P.set(x,y+u,'w');P.set(8,20,'w');P.set(20,20,'w');
+  P.poly([[10,11],[18,11],[17,15],[16,17],[12,17],[11,15]],'Q');P.line(14,12,14,16,'c');P.line(12,14,13,14,'c');P.line(15,14,16,14,'c');
+  P.poly([[10.4,4],[17.6,4],[18.6,6.6],[17,9],[16,13],[12,13],[11,9],[9.6,6.6]],'E');
+  P.rect(11,6,3,3,'k');P.rect(15,6,2,2,'k');P.set(12,7,'e');P.set(12,6,'e');P.set(15,6,'v');P.set(14,9,'k');P.rect(12,10,4,2+u,'x');P.set(12,10,'w');P.set(14,10,'w');P.set(13,12+u,'o');P.set(13,13+u,'o');
+  for(const[a,b,c,d]of[[11,3,9,0],[14,2,14,0],[17,3,19,0]])P.line(a,b,c,d,'E');
+  [[2,31],[25,30],[26,4],[2,5],[22,1]].forEach(([x,y],i)=>P.set(x+((f+i)%2),y-((f+i)%3===0?1:0),'k'))}},
 {n:'Ravager',w:36,h:38,d(P,f){const s=f%2;P.poly([[10,27],[16.6,27],[15,31],[16,35],[11,35],[11.6,31]],'f');P.poly([[20.4,27],[27,27],[25,31],[26,35],[21,35],[21.6,31]],'f');P.rect(10,35,7,3,'c');P.rect(21,35,6,3,'c');P.ell(18,20,10,10,'f');
   P.poly([[22,10],[25,4],[24,11]],'c');P.poly([[24,14],[28,9],[26,15]],'c');
   P.line(9,15,3,20,'v');P.line(10,16,4,21,'v');P.line(3,20,1,28+s,'v');P.line(4,21,2,29+s,'v');P.line(1,28+s,4,33,'v');P.line(2,29+s,5,34,'v');
@@ -515,17 +527,17 @@ const HPAL={...BASE,H:R('#5a2412','#b4532a','#ee9050'),S:R('#a8604a','#e8a07a','
 const ARMS={idle:[[1,10,2,7,1],[13,10,2,7,1]],walk:[[1,10,2,7,1],[13,10,2,7,1]],raise:[[2,2,2,8,0],[12,2,2,8,0]],
   wind:[[1,10,2,7,1],[13,2,2,8,0]],swing:[[1,10,2,7,1],[13,8,2,2,2]],drink:[[1,10,2,7,1],[11,5,2,6,0]],hurt:[[0,9,3,2,3],[13,9,3,2,2]]};
 // the hero from behind, 8 frames: drawn without legs, the hem of the cape swings, then the legs go in underneath
-const IDLEB=[0,0,0,0,1,1,1,1],WALKB=[1,0,0,0,1,0,0,0],HEM={idle:[0,0,1,1,1,0,0,0],walk:[1,1,0,-1,-1,-1,0,1],sway:[-2,-1,0,1,2]},LIFT=[0,1,3,2,0,0,0,0];
+const IDLEB=[0,0,0,0,1,1,1,1],WALKB=[1,0,0,0,1,0,0,0],HEM={idle:[0,0,1,1,1,0,0,0],walk:[1,1,0,-1,-1,-1,0,1],sway:[-2,-1,0,1,2],fwalk:[1,1,0,-1,-1,-1,0,1]},LIFT=[0,1,3,2,0,0,0,0];
 function heroDraw(P,pose,f,vr=0){
   if(!HEM[pose])return heroDraw0(P,pose,f,vr);
-  const Q=new Px(P.w,P.h),b=pose==='idle'?IDLEB[f]:pose==='walk'?WALKB[f]:0,hem=HEM[pose][f];heroDraw0(Q,'cape',b,vr);
+  const Q=new Px(P.w,P.h),fr=pose==='fwalk',wk=pose==='walk'||fr,b=pose==='idle'?IDLEB[f]:wk?WALKB[f]:0,hem=HEM[pose][f];heroDraw0(Q,fr?'fcape':'cape',b,vr);
   for(let y=0;y<P.h;y++){const o=y>=19?hem:y>=15?Math.trunc(hem/2):0;for(let x=0;x<P.w;x++){const c=Q.get(x,y);if(c&&x+o>=0&&x+o<P.w){const i=y*P.w+x+o;P.m[i]=c;P.ids[i]=Q.ids[y*P.w+x]+3}}}
-  [[5,0],[9,4]].forEach(([x0,ph],n)=>{const up=pose==='walk'?LIFT[(f+ph)%8]:0;for(let y=17;y<24-up;y++)for(let x=x0;x<x0+3;x++){const i=y*P.w+x;if(!P.m[i]){P.m[i]=up&&y===23-up?'k':'B';P.ids[i]=n+1}}});
+  [[5,0],[9,4]].forEach(([x0,ph],n)=>{const up=wk?LIFT[(f+ph)%8]:0;for(let y=17;y<24-up;y++)for(let x=x0;x<x0+3;x++){const i=y*P.w+x;if(!P.m[i]){P.m[i]=(up||fr)&&y===23-up?'k':'B';P.ids[i]=n+1}}});
 }
 function heroDraw0(P,pose,f,vr=0){
   // facing us (while using a potion): face under the hair, collar, tunic and belt from the front. Same palette letters, so his forms recolour it.
-  if(pose==='front'||pose==='fclosed'){const b=f%2;
-    P.rect(5,19,3,5,'B');P.rect(9,19,3,5,'B');P.rect(4,23,4,1,'k');P.rect(9,23,4,1,'k');
+  if(pose==='front'||pose==='fclosed'||pose==='fcape'){const b=f%2;
+    if(pose!=='fcape'){P.rect(5,19,3,5,'B');P.rect(9,19,3,5,'B');P.rect(4,23,4,1,'k');P.rect(9,23,4,1,'k')}
     P.poly([[4.6,9+b],[11.4,9+b],[12.6,13+b],[12,17],[13.4,21.4],[2.6,21.4],[4,17],[3.4,13+b]],'C');for(let x=3;x<13;x+=3)P.set(x,21+((x+f)%2),'C');P.line(8,11+b,8,20,'C');
     P.rect(4,15,8,1,'B');P.rect(7,15,2,1,'g');P.rect(4,9+b,8,1,'m');P.rect(3,10+b,10,1,'m');P.rect(7,9+b,2,1,'S');
     P.ell(8,5+b,4,4.2,'H');for(const[x,y]of[[6,0],[9,0],[4,1],[11,1],[7,0]])P.set(x,y+b,'H');
@@ -598,11 +610,31 @@ const SUITBM={S:['...#...','..###..','.#####.','#######','#######','...#...','..
 const suitCol=s=>s==='D'||s==='H'?'#c8202c':'#1b1226';
 function bm(x,s,X,Y,sc,col){x.fillStyle=col;SUITBM[s].forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='#')x.fillRect(X+i*sc,Y+j*sc,sc,sc)}))}
 const CW=24,CH=34,TEX={};
-function cardTex(c){const k=c?c.id:'back';if(TEX[k])return TEX[k];const t=mk(CW,CH),x=t.getContext('2d');
-  if(!c){x.fillStyle='#c9a040';x.fillRect(0,0,CW,CH);x.fillStyle='#1d2a78';x.fillRect(1,1,CW-2,CH-2);x.fillStyle='#2e44a8';for(let j=3;j<CH-3;j+=4)for(let i=3+(j%8?2:0);i<CW-3;i+=4)x.fillRect(i,j,2,2);x.fillStyle='#c9a040';x.fillRect(3,3,CW-6,1);x.fillRect(3,CH-4,CW-6,1)}
-  else{x.fillStyle='#6a4a22';x.fillRect(0,0,CW,CH);x.fillStyle='#f2e4c2';x.fillRect(1,1,CW-2,CH-2);x.fillStyle='#d8c08c';x.fillRect(2,2,CW-4,1);x.fillRect(2,CH-3,CW-4,1);x.fillRect(2,2,1,CH-4);x.fillRect(CW-3,2,1,CH-4);
-    const tint={m:'#e8c8b8',w:'#c8d8e8',p:'#f0c8d0'}[kind(c)];x.fillStyle=tint;x.fillRect(4,8,CW-8,CH-16);bm(x,c.s,5,10,2,suitCol(c.s));bm(x,c.s,3,3,.6,suitCol(c.s))}
-  return TEX[k]=t}
+// two sizes of the same card: a small one for the room and a sharper one for the piles close to us
+const NEARW=36,NEARH=48,hsh=(x,y,k=0)=>{let n=Math.imul(x*374761393+y*668265263+k*2147483,1274126177);n^=n>>>13;return((Math.imul(n,1103515245)>>>8)&1023)/1023};
+const FACE={S:{f:['#1a1418','#4a3a40','#a88030'],w:['#5a1c1c','#84302a','#a84a34'],p:['#000000','#1c1218','#54404a']},C:{f:['#1c2018','#3c4a34','#7a9a4a'],w:['#33203c','#54345c','#6c4a70'],p:['#08100a','#16211a','#4c6a48']},
+  D:{f:['#26323e','#5c7082','#c8d8e4'],w:['#5c7890','#86a4ba','#acc6d6'],p:['#6c0a16','#c8202c','#ff7a72']},H:{f:['#5a2c12','#a06a20','#f0cc70'],w:['#a8606c','#d4949a','#ecbcb8'],p:['#6c0a16','#c8202c','#ff8a86']}};
+function pip(x,s,X,Y,sc,p){const on=(i,j)=>i>=0&&j>=0&&i<7&&j<7&&SUITBM[s][j][i]==='#',n=Math.round(7*sc);for(let b=0;b<n;b++)for(let a=0;a<n;a++){const i=Math.floor(a/sc),j=Math.floor(b/sc);if(!on(i,j))continue;
+  const at=(q,r)=>on(Math.floor((a+q)/sc),Math.floor((b+r)/sc));x.fillStyle=!at(-1,0)&&!at(0,-1)||(!at(0,-1)&&a<n/2)?p[2]:!at(1,0)||!at(0,1)?p[0]:p[1];x.fillRect(X+a,Y+b,1,1)}}
+function paint(c,W,H){const t=mk(W,H),x=t.getContext('2d'),dot=(X,Y,q)=>{x.fillStyle=q;x.fillRect(X,Y,1,1)},big=W>30,sd=c?c.v*7+c.s.charCodeAt(0):3;
+  if(!c){ // the back: gold edge, midnight lattice, an eye that never shuts
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){const e=Math.min(i,j,W-1-i,H-1-j),q=(i+j)%6,r=(i-j+600)%6;let k=e===0?'#5a3c10':e===1?(i+j<(W+H)/2?'#f0cc60':'#b08028'):e===2?'#0c1238':e===3?(hsh(i,j)>.5?'#8a6420':'#a87c2c'):q===0&&r===0?'#6a86e8':q===0||r===0?'#31479c':(i+j<(W+H)/2?'#1c2968':'#161f54');dot(i,j,k)}
+    const cx=(W-1)/2,cy=(H-1)/2,R0=big?8.5:5.6;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const d=Math.hypot(i-cx,j-cy);if(d<R0)dot(i,j,d>R0-1.2?(i+j<cx+cy?'#f4d470':'#a87424'):'#0e1440');const ex=(i-cx)/(R0-2),ey=(j-cy)/((R0-2)*.55);if(ex*ex+ey*ey<=1)dot(i,j,Math.hypot(i-cx,j-cy)<(big?1.6:1.1)?'#14081c':Math.hypot(i-cx,j-cy)<(big?3:2.1)?'#d02c34':'#ece0c4')}
+    return t}
+  const F=FACE[c.s],m=big?6:4,top=big?11:8;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const e=Math.min(i,j,W-1-i,H-1-j),n=hsh(i,j,sd),bl=hsh(i>>2,j>>2,sd+9);let k; // parchment: foxed, stained, darker toward the edge
+    if(e===0)k='#4a3018';else if(e===1)k=F.f[i+j<(W+H)*.45?2:i+j>(W+H)*.62?0:1];else k=bl>.86?'#d8c290':n>.9?'#dfcb9c':e===2?'#cdb27c':n<.08?'#fbf2d8':'#efe0ba';
+    if(i>=m&&i<W-m&&j>=top&&j<H-top){const E=Math.min(i-m,j-top,W-1-m-i,H-1-top-j);k=E===0?F.f[i-m+j-top<(W+H)/2-top?0:1]:F.w[(i+j<(W+H)*.42?2:i+j>(W+H)*.6?0:1)];if(E>0&&n>.88)k=F.w[1]}
+    dot(i,j,k)}
+  for(const[a,b]of[[0,0],[W-1,0],[0,H-1],[W-1,H-1]])x.clearRect(a,b,1,1); // clipped corners
+  for(const[a,b]of[[2,2],[W-3,2],[2,H-3],[W-3,H-3]])dot(a,b,F.f[2]);
+  if(c.s==='S'){for(const a of[m+1,W-m-2])for(const b of[top+1,H-top-2])dot(a,b,'#ff8a30')} // embers in the corners of the Legion's cards
+  if(c.s==='C')for(let q=0;q<3;q++){const a=m+2+Math.floor(hsh(q,sd,4)*(W-2*m-4)),l=2+Math.floor(hsh(q,sd,5)*4);for(let b=0;b<l;b++)dot(a,H-top-1+b,b===l-1?'#b8f050':'#6ab020')} // the Abyss leaks out of its frame
+  if(c.s==='D')for(const a of[m,W-m-1])for(const b of[top,H-top-1])dot(a,b,'#f4fcff');
+  const ps=big?3:2;pip(x,c.s,Math.floor((W-7*ps)/2)+(big?0:0),Math.floor((H-7*ps)/2),ps,F.p);pip(x,c.s,3,3,big?1:.72,F.p);pip(x,c.s,W-(big?10:8),H-(big?10:8),big?1:.72,F.p);return t}
+function cardTex(c){const k=c?c.id:'back';if(TEX[k])return TEX[k];const t=paint(c,CW,CH);t.near=paint(c,NEARW,NEARH);return TEX[k]=t}
+// the cut edges of a stack of cards
+const edgeTex=['#e8d6a8','#a88850'].map(q=>{const t=mk(1,1),x=t.getContext('2d');x.fillStyle=q;x.fillRect(0,0,1,1);return t});
 const shadowTex=(()=>{const t=mk(1,1),x=t.getContext('2d');x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,1,1);return t})();
 const glowTex=(()=>{const t=mk(1,1),x=t.getContext('2d');x.fillStyle='#ffe25a';x.fillRect(0,0,1,1);return t})();
 
@@ -626,16 +658,34 @@ const bg=(()=>{const c=mk(LW,LH),x=c.getContext('2d');
   // floor
   x.fillStyle='#16121f';x.fillRect(0,50,LW,LH-50);
   for(let y=52;y<LH;y+=Math.max(3,(y-40)/6)){x.fillStyle='#1d1828';x.fillRect(0,Math.round(y),LW,1)}
-  // table texture
-  const TW=200,TD=120,t=mk(TW,TD),tx=t.getContext('2d'),im=tx.createImageData(TW,TD);
-  for(let j=0;j<TD;j++)for(let i=0;i<TW;i++){let col;const rim=i<9||i>=TW-9||j<7||j>=TD-7;
-    if(rim){const gl=((j*3+(i<9||i>=TW-9?i*5:j*7)+((i*13)%7))%9);col=gl<2?'#4a2410':gl<6?'#6e3a1a':'#82481f';if(i===9||i===TW-10||j===7||j===TD-8)col='#2a120a';if(i===8||i===TW-9||j===6||j===TD-7)col='#a86a30'}
-    else{const n=((i*928371+j*1237)%97)/97;col=((i+j)%2&&n>.55)?'#4a1222':n>.92?'#661a30':'#5a1628';if((i===15||i===TW-16)&&j>12&&j<TD-13&&j%3)col='#a07a2a';if((j===13||j===TD-14)&&i>14&&i<TW-15&&i%3)col='#a07a2a'}
-    const o=(j*TW+i)*4,[r,gg,b]=rgb(col);im.data[o]=r;im.data[o+1]=gg;im.data[o+2]=b;im.data[o+3]=255}
-  tx.putImageData(im,0,0);
-  const far=Math.round(proj(0,1).y),near=Math.round(proj(0,0).y);
-  for(let y=far;y<near;y++){const s=(y+.5-HZ)/SPAN,d=(1/s-1)/DEP,row=Math.max(0,Math.min(TD-1,Math.floor((1-d)*TD))),x0=128-HALF*1.0*s,x1=128+HALF*s;x.drawImage(t,0,row,TW,1,Math.round(x0),y,Math.round(x1-x0),1)}
-  x.fillStyle='#3a1c0c';x.fillRect(0,near,LW,LH-near);x.fillStyle='#5a2e14';x.fillRect(0,near,LW,2);x.fillStyle='#24100a';x.fillRect(0,LH-2,LW,2);
+  // the table, painted straight onto the screen so every pixel stays one pixel
+  const far=Math.round(proj(0,1).y),near=Math.round(proj(0,0).y),mixc=(a,b,t)=>{const p=rgb(a),q=rgb(b);return`rgb(${p.map((v,i)=>Math.round(v+(q[i]-v)*t))})`};
+  const FELT=['#350a18','#430f20','#511427','#60192e','#702036'],WOOD=['#2a120a','#46210f','#5f3016','#7a4320','#98592c','#bd7a40'],GOLD=['#6a4818','#a87a2a','#e0b450'];
+  const line=(v,at,w)=>Math.abs(v-at)<w;
+  for(let y=far;y<near;y++){const s=(y+.5-HZ)/SPAN,d=(1/s-1)/DEP;
+    for(let X=0;X<LW;X++){const u=(X+.5-128)/(HALF*s);if(Math.abs(u)>1)continue;const pu=1/(HALF*s),pd=1/(SPAN*s*s*DEP),n=hsh(X,y,1),a=Math.abs(u);let k;
+      const ru=.915,r0=.055,r1=.945; // where the wooden rim meets the felt
+      if(a>ru||d<r0||d>r1){const side=a>ru&&(d>r0&&d<r1||a-ru>(d<r0?(r0-d):(d-r1))*1.5),along=side?d*150:u*150,across=side?(a-ru)/(1-ru):d<r0?(r0-d)/r0:(d-r1)/(1-r1);
+        const gr=Math.sin(along*.16+across*5+Math.sin(along*.05)*2.4)+hsh(Math.floor(along/7),Math.floor(across*5),2)*1.3-.6;let l=2.2+gr*.8;
+        if(across>.86)l=side?(u<0?5:1):d>.5?5:3.6;else if(across>.72)l=side&&u>0?1:3.6;else if(across<.12)l=.2;else if(across<.26)l=side?(u<0?1.4:3.8):d>.5?1:3.8; // a bevel on both edges
+        const jt=side?[.33,.66]:[-.5,0,.5];if(jt.some(q=>Math.abs((side?d:u)-q)<(side?pd:pu)*.6))l=0;k=WOOD[Math.max(0,Math.min(5,Math.round(l)))];
+      }else{ // felt: a pool of light, a woven nap, worn paths in front of the cards
+        let l=2.9-((u*u)*1.5+((d-.42)*2)**2*.55);l+=((X+y)&1?.34:-.34)*(n>.25?1:0)+(n>.95?.9:0)-(n<.04?.9:0);
+        const wear=Math.max(0,1-Math.abs(d-.42)/.05)*.35;l+=wear*(hsh(X>>1,y>>1,5)>.5?1:0);k=FELT[Math.max(0,Math.min(4,Math.round(l)))];
+        const sh=Math.min((ru-a)/pu,(d-r0)/pd,(r1-d)/pd);if((r1-d)/pd<2.2||(ru+u)/pu<2.2)k='#22060f'; // the rim throws a shadow
+        // gold thread: a double border with knots at the corners
+        const st=(X*3+y*5)%7,b1=(line(a,.855,pu*.6)&&d>.115&&d<.885)||((line(d,.115,pd*.55)||line(d,.885,pd*.55))&&a<.855),b2=(line(a,.825,pu*.5)&&d>.14&&d<.86)||((line(d,.14,pd*.5)||line(d,.86,pd*.5))&&a<.825);
+        if(b1)k=GOLD[st<2?0:st<5?1:2];else if(b2&&(X+y)%2)k=GOLD[0];
+        const ka=Math.abs(a-.84)/(pu*4),kd=Math.min(Math.abs(d-.1275)/(pd*3),Math.abs(d-.8725)/(pd*2.2));if(ka+kd<1)k=GOLD[ka+kd<.4?2:1];
+        // stitched places for the four cards of a room
+        for(const L of LANE){const du=Math.abs(u-L),dd=Math.abs(d-SD);if(((line(du,.137,pu*.55)&&dd<.118)||(line(dd,.118,pd*.5)&&du<.137))&&(X+y*2)%4)k=mixc(k.startsWith('#')?k:'#511427',GOLD[1],.55)}
+        // a faint emblem woven into the middle of the cloth
+        const ex=u/.36,ey=(d-.3)/.155,er=Math.hypot(ex,ey),an=Math.atan2(ey,ex);if(er<1.05&&k.startsWith('#')&&k!=='#22060f'){const star=Math.abs(((an/(Math.PI*2)*8+80)%1)-.5)*2;if(Math.abs(er-.98)<.05||Math.abs(er-.8)<.035||(er<.76&&er>.2&&er<.24+.5*star**2.2)||(er<.13))k=mixc(k,'#a0453c',.36)}
+      }
+      x.fillStyle=k;x.fillRect(X,y,1,1)}}
+  // the near edge: a carved board with iron studs
+  for(let y=near;y<LH;y++)for(let X=0;X<LW;X++){const q=y-near,gr=Math.sin(X*.09+Math.sin(X*.021)*3+q*.9)+hsh(X>>3,q>>1,7)*1.2-.6;let l=1.7+gr*.7;if(q===0)l=5;else if(q===1)l=4;else if(q===2)l=0;else if(y>LH-3)l=0;x.fillStyle=WOOD[Math.max(0,Math.min(5,Math.round(l)))];x.fillRect(X,y,1,1)}
+  if(LH-near>7)for(let X=16;X<LW;X+=32){const Y=near+Math.round((LH-near)/2);x.fillStyle='#1a1014';x.fillRect(X-1,Y-1,4,4);x.fillStyle='#6a6470';x.fillRect(X-1,Y-1,3,3);x.fillStyle='#b8b0bc';x.fillRect(X-1,Y-1,1,1)}
   // vignette
   const vg=x.createRadialGradient(128,120,60,128,120,190);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=vg;x.fillRect(0,0,LW,LH);
   return c})();
@@ -951,7 +1001,7 @@ const slotPos=i=>proj(LANE[i],SD);
 function resetView(){
   V.slots=G.room.map(c=>c?{card:c,st:'idle',t0:T-2000}:null);
   V.wcard=G.weapon;V.wstack=[...G.stack];V.deckN=G.deck.length;V.deckLift=0;V.underN=0;V.disc=G.disc||null;V.flyers=[];V.fx=[];V.nums=[];V.parts=[];
-  Object.assign(V.pl,{front:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.ov=null;V.banner=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
+  Object.assign(V.pl,{front:0,fw:0,turnT:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.ov=null;V.banner=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
   if(G.msg)say(G.msg);renderUI();
 }
 
@@ -964,9 +1014,11 @@ function fly(card,from,to,ms,o={}){const f={card,from,to,p:0,face:o.face!==false
 // Walking to a card and back has its own pace, quicker than the other animations: normal speed walks at 0.55, fast at 0.35.
 // Legs and footsteps follow the pace (P.wk). Walks given an explicit time (the flee hop) keep the general speed.
 const walkPace=()=>SP<1?.35:.55;
-async function walkTo(u,d,ms){const P=V.pl,u0=P.u,d0=P.d,dist=Math.hypot(u-u0,(d-d0)*1.8);if(dist<.01)return;P.pose='walk';P.w0=T;let st=-1;
+// he turns to face the way he is going: toward us on the way back (a flee is just a step back and forth), toward the table again once he is there
+function face(front){const P=V.pl;P.fw=1;if(!!P.front===!!front)return;P.front=front?1:0;P.turnT=T}
+async function walkTo(u,d,ms){const P=V.pl,u0=P.u,d0=P.d,dist=Math.hypot(u-u0,(d-d0)*1.8);if(dist<.01){face(0);return}const back=!ms&&d<d0-.02;face(back);P.pose='walk';P.w0=T;let st=-1;
   const wf=ms?0:walkPace();P.wk=wf;
-  await tween(ms||Math.max(160,dist*620)*wf/SP,p=>{const q=lerp(p,ease(p),.6);P.u=lerp(u0,u,q);P.d=lerp(d0,d,q);const k=Math.floor(T/(wf?270*wf:150*SP));if(k!==st){st=k;if(!(V.wcard&&V.wcard.v===10))SFX.step()}});P.pose='idle';P.wk=0}
+  await tween(ms||Math.max(160,dist*620)*wf/SP,p=>{const q=lerp(p,ease(p),.6);P.u=lerp(u0,u,q);P.d=lerp(d0,d,q);const k=Math.floor(T/(wf?270*wf:150*SP));if(k!==st){st=k;if(!(V.wcard&&V.wcard.v===10))SFX.step()}});P.pose='idle';P.wk=0;if(back&&!(G.over&&G.over.won))face(0)}
 async function dealOne(i,c){
   V.deckN--;SFX.deal();
   await fly(c,{...DECK,h:0},{u:LANE[i],d:SD,h:0},380,{face:false,flipTo:true});
@@ -1835,13 +1887,14 @@ async function fightSeq(i,c,useW,o){
 }
 async function equipSeq(i,c){
   const sl=V.slots[i],P=V.pl,pp=()=>proj(P.u,P.d);
+  await turnHero(1); // face us, to show off what he found
   P.pose='raise';SFX.jump();await tween(260,p=>P.h=Math.sin(Math.PI*p)*9);
   sl.st='gone';P.item=spr(c,0);P.itemCard=c;
   V.fx.push({type:'shine',x:pp().x,y:pp().y-34,t0:T,dur:1000*SP});emit(pp().x,pp().y-34,14,['#fff6a0','#ffffff'],{sx:16,sy:10,vy:.6,life:900,star:1});
   say(`Got ${the(c)}!`);if(EQX[c.v]){try{await EQX[c.v](P,pp,c)}catch(e){console.error(e)}}else{SFX.fanfare();await wait(950)}P.item=null;
   const old=[V.wcard,...V.wstack].filter(Boolean);
   if(old.length){const jobs=old.map((x,k)=>fly(x,{u:WEPP.u+.07*k,d:WEPP.d,h:0},{...DISC,h:0},360));V.wcard=null;V.wstack=[];await Promise.all(jobs);V.disc=old[old.length-1]}
-  await toPile(i,c,{...WEPP,h:0});V.wcard=c;P.pose='idle';if(c.v===5||c.v===6){const q=proj(P.u,P.d);P.flash=T;P.flashCol=c.v===5?'#ffd080':'#e8f4ff';emit(q.x,q.y-12,14,c.v===5?['#ffe080','#e8a030']:['#ffffff','#e8f4ff'],{sx:8,sy:12,vy:.6,up:.3,life:600,star:1});tone(c.v===5?660:1320,.25,{type:'triangle',vol:.04})}P.form=null;P.formPal=null;P.levK=P.wingK=P.haloK=1;
+  await toPile(i,c,{...WEPP,h:0});V.wcard=c;P.pose='idle';P.fw=1;if(c.v===5||c.v===6){const q=proj(P.u,P.d);P.flash=T;P.flashCol=c.v===5?'#ffd080':'#e8f4ff';emit(q.x,q.y-12,14,c.v===5?['#ffe080','#e8a030']:['#ffffff','#e8f4ff'],{sx:8,sy:12,vy:.6,up:.3,life:600,star:1});tone(c.v===5?660:1320,.25,{type:'triangle',vol:.04})}P.form=null;P.formPal=null;P.levK=P.wingK=P.haloK=1;
 }
 /* ================= health cards: idle, drinking, wasting =================
    2-6: common red potions. The bigger the heal, the longer the drink, the more sparkle and the richer the chime.
@@ -1950,13 +2003,13 @@ const WASTE={
 };
 
 // a little hop-turn: he spins around at the top of the hop
-async function turnHero(front){const P=V.pl;if(!!P.front===!!front)return;SFX.swish();await liftH(4,90,outQ);P.front=front?1:0;await liftH(0,110,inQ)}
+async function turnHero(front){const P=V.pl;P.fw=0;if(!!P.front===!!front)return;SFX.swish();await liftH(4,90,outQ);P.front=front?1:0;await liftH(0,110,inQ)}
 async function potionSeq(i,c,o){
   const sl=V.slots[i],P=V.pl,pp=proj(P.u,P.d),v=c.v;
   await turnHero(1); // face us, so we see him drink
   P.pose='raise';sl.st='gone';P.item=spr(c,0);P.itemCard=c;
   try{if(o.wasted)await(WASTE[v]||WASTE.common)(P,pp,c);else await(DRINK[v]||DRINK.common)(P,pp,c,o)}
-  finally{Object.assign(P,{pose:'idle',item:null,itemGray:0,hglow:null,prism:0,glow:0,h:0});V.gray=0;dimTo(0,200);letterTo(0,200);await turnHero(0)}
+  finally{Object.assign(P,{pose:'idle',item:null,itemGray:0,hglow:null,prism:0,glow:0,h:0});V.gray=0;dimTo(0,200);letterTo(0,200);P.fw=1}
   await toPile(i,c,{...DISC,h:0});V.disc=c;
 }
 async function play(i,useW){
@@ -2069,7 +2122,11 @@ async function newGame(){
 /* ================= drawing ================= */
 const TX=[];
 function txt(s,x,y,size,col,al='left',a=1){TX.push({s,x,y,size,col,al,a})}
-function drawCard(tex,u,d,lift=0,fw=1,hw=.12,hd=.1){
+function drawCard(tex,u,d,lift=0,fw=1,hw=.12,hd=.1){if(tex.near){ // every card has a thickness and a shadow
+    if(d<.36){const n=tex.near;if(lift<8)drawCard(shadowTex,u+.012,d-.006,Math.max(0,lift-1),fw);const r=drawCard1(n,u,d,lift,fw,hw,hd);return r}
+    if(lift<1)drawCard(shadowTex,u+.012,d-.006,0,fw)}
+  return drawCard1(tex,u,d,lift,fw,hw,hd)}
+function drawCard1(tex,u,d,lift,fw,hw,hd){
   const far=proj(u,d+hd),near=proj(u,d-hd),y0=Math.round(far.y),y1=Math.round(near.y);
   for(let y=y0;y<y1;y++){const s=(y+.5-HZ)/SPAN,dd=(1/s-1)/DEP,v=(d+hd-dd)/(2*hd),row=Math.min(tex.height-1,Math.max(0,Math.floor(v*tex.height)));
     const X0=Math.round(128+(u-hw*fw)*HALF*s),X1=Math.round(128+(u+hw*fw)*HALF*s);if(X1>X0)g.drawImage(tex,0,row,tex.width,1,X0,Math.round(y-lift),X1-X0,1)}
@@ -2152,7 +2209,7 @@ function draw(){
     for(let k=0;k<un;k++)drawCard(cardTex(null),DECK.u+(k%2?.004:-.004),DECK.d,k*.6,1); // the fled cards, already slid in under the deck
     for(const f of V.flyers)if(f.under)drawFlyer(f);
     if(V.deckPulse){const q=(T-V.deckPulse.t0)/(900*SP);if(q>=1)V.deckPulse=null;else{const p=proj(DECK.u,DECK.d),cs=V.deckPulse.cols;cs.forEach(c=>pglow(p.x,p.y-4,c,.55*Math.sin(Math.PI*q)/Math.sqrt(cs.length),26+q*10))}}
-    if(dn>0){const layers=Math.min(6,Math.ceil(dn/7)),lb=L+un*.6+(L>.5?Math.sin(T/110)*.8:0);for(let l=0;l<layers;l++)drawCard(cardTex(null),DECK.u,DECK.d,lb+l,1);
+    if(dn>0){const layers=Math.min(6,Math.ceil(dn/7)),lb=L+un*.6+(L>.5?Math.sin(T/110)*.8:0);drawCard(shadowTex,DECK.u+.02,DECK.d-.01,lb,1);for(let l=0;l<layers;l++)drawCard(edgeTex[l%2],DECK.u,DECK.d,lb+l,1);drawCard1(cardTex(null).near,DECK.u,DECK.d,lb+layers,1,.12,.1);
       const p=proj(DECK.u,DECK.d-.1);txt(String(dn+un),p.x,Math.round(p.y+2-lb),6,'#ffffff','center')}}
   if(V.disc)drawCard(cardTex(V.disc),DISC.u,DISC.d);
   // weapon area
@@ -2288,6 +2345,8 @@ function drawMon(sl,img,x,y){
 let ARMC='#2a6a9a';const SKIN='#e8a07a',OUTC='#140c1c';
 function pline(x0,y0,x1,y1,w,col){g.fillStyle=col;const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;g.fillRect(Math.round(x-w/2),Math.round(y-w/2),w,w)}}
 function arm(sx,sy,hx,hy,fist){pline(sx,sy,hx,hy,4,OUTC);pline(sx,sy,hx,hy,2,ARMC);const s=fist?3:2;g.fillStyle=OUTC;g.fillRect(Math.round(hx-s/2)-1,Math.round(hy-s/2)-1,s+2,s+2);g.fillStyle=SKIN;g.fillRect(Math.round(hx-s/2),Math.round(hy-s/2),s,s)}
+// seen from the front the weapon hand is on the other side; the great sword rests on his shoulder
+function frontRig(st,wc,s){if(!wc)return{rh:[1,17+s],lh:[15,17-s],a:0,none:1};const v=wc.v,big=v===4;return{rh:big?[2,13+s]:[16-st.rh[0],st.rh[1]+s],lh:[15,17-s],a:big?-.4:-st.a,two:big||v===10?0:st.two||0,sh:st.sh||0,none:0}}
 function defRig(P,f,b,wc){
   const st=wc?STANCE[wc.v]:{rh:[15,18],lh:[2,18],a:0,none:1};
   if(P.pose==='raise')return{rh:[14,1],lh:[2,1],a:0,none:1};
@@ -2296,6 +2355,7 @@ function defRig(P,f,b,wc){
   if(P.front&&P.pose==='kneel')return{rh:[14,21],lh:[2,21],a:0,none:1};
   if(P.pose==='kneel')return{...st,rh:[15,22],lh:[3,20],a:st.sh?st.a:2.0,two:0};
   if(P.pose==='hurt')return{...st,rh:[st.rh[0]+2,st.rh[1]-2],lh:[0,9],a:(st.a||0)+.5};
+  if(P.front&&P.fw)return frontRig(st,wc,P.pose==='walk'?[0,1,1,1,0,-1,-1,-1][f]:b);
   const s=P.pose==='walk'?[0,1,1,1,0,-1,-1,-1][f]:b,l=st.lh||[2,17];
   return{...st,rh:[st.rh[0],st.rh[1]+s],lh:[l[0],l[1]+(P.pose==='walk'?-s:s)]};
 }
@@ -2314,10 +2374,11 @@ function auraFront(t,vr,x,y,ox,oy,b,P){
     if(Math.random()<.05)emit(x+rnd(-5,5),y,2,['#ffffff','#9ad8ff'],{sx:4,sy:1,vx:1.4,vy:.8,life:200,star:1})}
   if(vr===9){flameWings(x,oy+9+b,P.pwing||.5,P.pwing?.9:.35);if(Math.random()<.5)emit(ox+rnd(3,13),oy+rnd(4,22),1,PFIRE,{sx:1,sy:1,vx:.2,vy:.7,up:.3,life:420});if(Math.random()<.2)emit(ox+rnd(5,11),oy+1,1,PFIRE,{sx:2,sy:1,vx:.1,vy:.5,up:.4,life:300});if(Math.random()<.012)pfeath(x,oy+8,1,{sx:14,sy:4,vx:.6,vy:.2,life:1400})}
   if(t===10){const wk=P.wingK??1,hk=P.haloK??1;
-    if(wk>0){const sc=1.15,sy=1-.1*(.5+.5*Math.sin(T/320)),ay=oy+11+b,W=26*sc*wk,H=26*sc*sy,ax=14*sc*sy;
+    if(wk>0&&(!P.front||P._wb)){const sc=1.15,sy=1-.1*(.5+.5*Math.sin(T/320)),ay=oy+11+b,W=26*sc*wk,H=26*sc*sy,ax=14*sc*sy;
       for(const[mode,al]of[['source-over',.38],['lighter',.3]]){g.globalCompositeOperation=mode;g.globalAlpha=al*Math.min(1,wk);
         g.drawImage(WINGS,ox+6-W*24/26,ay-ax,W,H);g.save();g.translate(ox+10,ay);g.scale(-1,1);g.drawImage(WINGS,-W*24/26,-ax,W,H);g.restore()}
       g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+    if(P._wb)return;
     if(hk>0){const hx=x,hy=oy-5+b;g.globalAlpha=hk;g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(hx,hy,1,hx,hy,9);gl.addColorStop(0,'rgba(255,240,160,.6)');gl.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gl;g.fillRect(hx-10,hy-10,20,20);g.globalCompositeOperation='source-over';
       for(let k=0;k<34;k++){const a=k/34*Math.PI*2,X=Math.round(hx+Math.cos(a)*7),Y=Math.round(hy+Math.sin(a)*2.2);g.fillStyle='#8a5a10';g.fillRect(X,Y+1,1,1);g.fillStyle=Math.sin(a)<0?'#ffd040':'#fff8d0';g.fillRect(X,Y,1,1)}g.globalAlpha=1}
     if(Math.random()<.08)emit(x+rnd(-14,14),y-rnd(10,30),1,['#fff3a0','#ffffff'],{sx:0,sy:0,vx:.2,vy:0,up:-.15,life:900,star:1})}}
@@ -2334,8 +2395,8 @@ function smear(P){const L=170,q=P.trail,col=P.trailCol||'#ffffff',dk=rgba(col,.5
 function drawPlayer(pp){
   const P=V.pl,dead=P.pose==='dead',flat=dead||P.pose==='down',kn=P.pose==='kneel',tier=P.form!=null?P.form:(V.wcard&&V.wcard.v>=7?V.wcard.v:0),vr=P.formPal!=null?P.formPal:(tier||(V.wcard&&(V.wcard.v===5||V.wcard.v===6)?V.wcard.v:0)),
     lev=tier===10&&!flat?(P.levK??1)*(7+Math.sin(T/420)*1.5):0,
-    wkg=P.pose==='walk'&&!lev,f=wkg?Math.floor((T-(P.w0||0))/(P.wk?105*P.wk:58))%8:Math.floor(T/240)%8,ac=!!P.anim&&!P.front&&!flat&&!kn,bp=dead?'dead':flat?'down':P.front?(kn?'fkneel':P.pose==='drink'||P.pose==='hurt'?'fclosed':'front'):kn?'kneel':P.pose==='walk'&&!lev?'walk':'idle',
-    br=(P.pose==='idle'||lev)&&!P.anim&&!kn,b=(kn?5:0)+(br?IDLEB[f]:wkg&&bp==='walk'?WALKB[f]:0),bd=ac?bodyLean(P):(P.ln=0,P.hx0=null,null),
+    wkg=P.pose==='walk'&&!lev,f=wkg?Math.floor((T-(P.w0||0))/(P.wk?105*P.wk:58))%8:Math.floor(T/240)%8,ac=!!P.anim&&!P.front&&!flat&&!kn,bp=dead?'dead':flat?'down':P.front?(wkg?'fwalk':kn?'fkneel':P.pose==='drink'||P.pose==='hurt'?'fclosed':'front'):kn?'kneel':P.pose==='walk'&&!lev?'walk':'idle',
+    br=(P.pose==='idle'||lev)&&!P.anim&&!kn,b=(kn?5:0)+(br?IDLEB[f]:wkg&&(bp==='walk'||bp==='fwalk')?WALKB[f]:0),bd=ac?bodyLean(P):(P.ln=0,P.hx0=null,null),
     img=ac?hero('sway',bd.hem+2,vr):hero(bp,bp==='idle'?(br?f:0):bp==='front'||bp==='fclosed'?b:bp==='kneel'||bp==='fkneel'?0:f,vr),x=pp.x,y=pp.y-P.h-lev;
   ARMC=vr===5?'#6a7080':vr===6?'#8a94a4':vr===7?'#1f7a55':vr===8?'#22408a':vr===9?'#8a1a14':vr===10?'#e8e4f0':'#2a6a9a';
   shadow(pp.x,pp.y,Math.max(4,10-(P.h+lev)/3));
@@ -2345,24 +2406,25 @@ function drawPlayer(pp){
   for(const q of P.ghosts){g.globalAlpha=.45*(1-(T-q.t)/220);g.drawImage(tint(img,'#fff3a0'),q.ox,q.oy)}g.globalAlpha=1;
   if(P.glow){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(x,y-14,1,x,y-14,26);gl.addColorStop(0,'rgba(255,240,160,.55)');gl.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gl;g.fillRect(x-28,y-42,56,56);g.globalCompositeOperation='source-over'}
   const flashing=P.flash&&T-P.flash<500&&(Math.floor((T-P.flash)/70)%2===0);
-  const bL=bd?bd.lean:0,bM=Math.trunc(bL/2),bC=bd?bd.crouch:0;
+  const tq=P.turnT?Math.min(1,(T-P.turnT)/110):1,bL=bd?bd.lean:0,bM=Math.trunc(bL/2),bC=bd?bd.crouch:0;
   // in a fight he bends at the waist: the legs stay planted while the chest and head follow the weapon
-  const body=()=>{const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img;if(!bL&&!bC)return g.drawImage(im,ox,oy);const w=im.width,h=im.height;
+  const body=()=>{const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img;if(tq<1){const w=Math.max(6,Math.round(im.width*(.45+.55*tq)/2)*2);return g.drawImage(im,Math.round(x-w/2),oy,w,im.height)}if(!bL&&!bC)return g.drawImage(im,ox,oy);const w=im.width,h=im.height;
     g.drawImage(im,0,18,w,h-18,ox,oy+18,w,h-18);g.drawImage(im,0,11,w,11,ox+bM,oy+11+bC,w,11);g.drawImage(im,0,0,w,11,ox+bL,oy+bC,w,11)};
   if(flat){body();P.tip=null;return}
-  const wc=!P.front&&!P.item&&P.pose!=='raise'&&P.pose!=='drink'?(P.rusty||!V.wcard?RUSTY:V.wcard):null;
+  const fwp=P.front&&P.fw,wc=(!P.front||fwp)&&!P.item&&P.pose!=='raise'&&P.pose!=='drink'?(P.rusty||!V.wcard?RUSTY:V.wcard):null;
   let Rg=P.anim||defRig(P,f,b,wc);if(P.osc&&P.anim){const t=T-P.osc.t;if(t<300)Rg={...Rg,a:Rg.a+P.osc.amp*Math.exp(-t/80)*Math.sin(t/26)}}
   let hx=ox+Rg.rh[0],hy=oy+Rg.rh[1];let lx=ox+(Rg.lh?Rg.lh[0]:2),ly=oy+(Rg.lh?Rg.lh[1]:17);
   P.tip=null;
   // seen from behind: a two-handed grip is in front of the hero, so the weapon and the reaching left arm sit behind his body
-  const behind=wc&&!Rg.none&&Rg.two;
+  const behind=wc&&!Rg.none&&(fwp?wc.v===4:Rg.two);
   if(wc&&!Rg.none){const a=Rg.a||0,[gx,gy]=GRIP[wc.v-2],dx=Math.sin(a),dy=-Math.cos(a);P.tip={x:hx+dx*gy,y:hy+dy*gy};if(Rg.two){lx=hx+dx*Rg.two;ly=hy+dy*Rg.two}}
-  const kat=wc&&wc.v===7&&!Rg.none,SA=1.3,spx=ox+5,spy=oy+16+b;
+  const kat=wc&&wc.v===7&&!Rg.none,SA=fwp?-1.3:1.3,spx=ox+(fwp?12:5),spy=oy+16+b;
   if(kat&&Rg.sh){hx=spx+Math.sin(SA)*6;hy=spy-Math.cos(SA)*6;lx=spx-Math.sin(SA);ly=spy+Math.cos(SA);P.tip={x:spx+Math.sin(SA)*9,y:spy-Math.cos(SA)*9}}
   const saya=()=>{if(!kat)return;g.save();g.translate(spx,spy);g.rotate(SA);g.drawImage(SAYA[Rg.sh?1:0],-3,-9);g.restore()};
   const weapon=()=>{if(!wc||Rg.none||Rg.sh)return;const W=spr(wc,Math.floor(T/170)%4),[gx,gy]=GRIP[wc.v-2];g.save();g.translate(Math.round(hx),Math.round(hy));g.rotate(Rg.a||0);g.drawImage(W,-gx,-gy);g.restore()};
   const fist0=!!(P.anim&&P.bare);
-  if(behind){weapon();arm(ox+4+bM,oy+11+b+bC,lx,ly,0);body();saya()}else{body();saya();weapon()}
+if(tier===10&&P.front&&!flat){P._wb=1;auraFront(10,0,x,y,ox,oy,b,P);P._wb=0}
+  if(behind){weapon();if(!fwp)arm(ox+4+bM,oy+11+b+bC,lx,ly,0);body();saya()}else{body();saya();weapon()}
   if(tier&&!flat)auraFront(tier,vr,x,y,ox,oy,b,P);
   if(P.hglow)pglow(x,y-14,P.hglow.col,P.hglow.a,P.hglow.r||26); // a potion's light around the hero
   if(P.prism){g.globalAlpha=.45;g.drawImage(tint(img,PRISM[Math.floor(T/120)%5]),ox,oy);g.globalAlpha=1}
@@ -2380,7 +2442,7 @@ function drawPlayer(pp){
     if(wc.v===6&&Math.random()<.03)emit(P.tip.x,P.tip.y,1,['#ffffff','#e8f4ff'],{sx:1,sy:2,vx:.1,vy:.1,life:350,star:1});
     if(wc.v===8&&Math.random()<.07)emit(ex,ey,2,['#ffffff','#c0e8ff','#4a9aff'],{sx:2,sy:2,vx:1.2,vy:.8,life:180,star:1})}
   if(P.glow&&P.tip){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(P.tip.x,P.tip.y,1,P.tip.x,P.tip.y,10);gl.addColorStop(0,'rgba(255,255,255,.9)');gl.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gl;g.fillRect(P.tip.x-10,P.tip.y-10,20,20);g.globalCompositeOperation='source-over'}
-  if(!behind)arm(ox+4+bM,oy+11+b+bC,lx,ly,fist0);arm(ox+13+bM,oy+11+b+bC,hx,hy,fist0);
+  if(tq<1);else if(fwp){arm(ox+13,oy+11+b,lx,ly,0);arm(ox+4,oy+11+b,hx,hy,0)}else{if(!behind)arm(ox+4+bM,oy+11+b+bC,lx,ly,fist0);arm(ox+13+bM,oy+11+b+bC,hx,hy,fist0)}
   if(P.item){const IT=P.itemCard&&kind(P.itemCard)==='p'?spr(P.itemCard,Math.floor(T/170)%4):P.item,ix=P.pose==='drink'?ox+10-Math.round(IT.width/2):Math.round(x-IT.width/2),iy=P.pose==='drink'?oy+2-Math.round(IT.height/2):oy-IT.height+1;
     if(P.front&&P.pose==='drink'){g.save();g.translate(ox+9,oy+8);g.rotate(-2.4);g.drawImage(IT,-Math.round(IT.width/2),-1);if(P.itemGray){g.globalAlpha=P.itemGray;g.drawImage(tint(IT,'#8a8a92'),-Math.round(IT.width/2),-1);g.globalAlpha=1}g.restore()}else
     g.drawImage(IT,ix,iy);if(P.itemGray){g.globalAlpha=P.itemGray;g.drawImage(tint(IT,'#8a8a92'),ix,iy);g.globalAlpha=1}}
