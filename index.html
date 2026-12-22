@@ -499,6 +499,25 @@ const HPAL={...BASE,H:R('#5a2412','#b4532a','#ee9050'),S:R('#a8604a','#e8a07a','
 const ARMS={idle:[[1,10,2,7,1],[13,10,2,7,1]],walk:[[1,10,2,7,1],[13,10,2,7,1]],raise:[[2,2,2,8,0],[12,2,2,8,0]],
   wind:[[1,10,2,7,1],[13,2,2,8,0]],swing:[[1,10,2,7,1],[13,8,2,2,2]],drink:[[1,10,2,7,1],[11,5,2,6,0]],hurt:[[0,9,3,2,3],[13,9,3,2,2]]};
 function heroDraw(P,pose,f,vr=0){
+  // facing us (while using a potion): face under the hair, collar, tunic and belt from the front. Same palette letters, so his forms recolour it.
+  if(pose==='front'||pose==='fclosed'){const b=f%2;
+    P.rect(5,19,3,5,'B');P.rect(9,19,3,5,'B');P.rect(4,23,4,1,'k');P.rect(9,23,4,1,'k');
+    P.poly([[4,9+b],[12,9+b],[13,21],[3,21]],'C');for(let x=3;x<13;x+=3)P.set(x,21+((x+f)%2),'C');P.line(8,11+b,8,20,'C');
+    P.rect(4,15,8,1,'B');P.rect(7,15,2,1,'g');P.rect(3,9+b,10,2,'m');P.rect(7,9+b,2,1,'S');
+    P.ell(8,5+b,4,4.2,'H');for(const[x,y]of[[6,0],[9,0],[4,1],[11,1],[7,0]])P.set(x,y+b,'H');
+    P.ell(8,6.2+b,3,2.9,'S');P.rect(5,3+b,6,1,'H');P.set(5,4+b,'H');P.set(10,4+b,'H');P.set(8,4+b,'H'); // fringe
+    if(pose==='fclosed'){P.line(6,6+b,7,6+b,'k');P.line(9,6+b,10,6+b,'k')}else{P.set(6,6+b,'k');P.set(10,6+b,'k')}
+    P.set(8,8+b,'t');
+    if(vr===5){P.rect(2,9+b,3,2,'m');P.rect(11,9+b,3,2,'m')}
+    if(vr===6){P.rect(2,9+b,3,3,'m');P.rect(11,9+b,3,3,'m');P.line(8,11+b,8,20,'m');for(let x=3;x<13;x++)P.set(x,21,'m')}
+    if(vr===7){P.line(4,3+b,12,3+b,'J');P.set(13,3+b,'Jw')}
+    if(vr===8){for(let y=11+b;y<21;y++)P.set(8+[0,1,0,-1][((y-b)>>1)%4],y,'Lz')}
+    if(vr===9){for(let x=3;x<13;x++)if((x+f)%2===0)P.set(x,20,'f')}
+    if(vr===10){P.line(4,10+b,3,20,'g');P.line(11,10+b,12,20,'g');for(let x=3;x<13;x+=2)P.set(x,21,'g')}
+    return}
+  if(pose==='fkneel'){const dy=5,Q={set:(x,y,c)=>P.set(x,y+dy,c),get:(x,y)=>P.get(x,y+dy),rect:(x,y,w,h,c)=>P.rect(x,y+dy,w,h,c),ell:(x,y,rx,ry,c)=>P.ell(x,y+dy,rx,ry,c),
+      line:(a,b,c2,d,c)=>P.line(a,b+dy,c2,d+dy,c),poly:(pts,c)=>P.poly(pts.map(([x,y])=>[x,y+dy]),c)};
+    heroDraw(Q,'fclosed',0,vr);P.rect(1,21,5,2,'B');P.rect(1,23,2,2,'B');P.rect(0,24,3,1,'k');P.rect(10,21,3,3,'B');P.rect(10,24,4,1,'k');return}
   if(pose==='kneel'){const dy=5,Q={set:(x,y,c)=>P.set(x,y+dy,c),get:(x,y)=>P.get(x,y+dy),rect:(x,y,w,h,c)=>P.rect(x,y+dy,w,h,c),ell:(x,y,rx,ry,c)=>P.ell(x,y+dy,rx,ry,c),
       line:(a,b,c2,d,c)=>P.line(a,b+dy,c2,d+dy,c),poly:(pts,c)=>P.poly(pts.map(([x,y])=>[x,y+dy]),c)};
     heroDraw(Q,'idle',0,vr);P.rect(1,21,5,2,'B');P.rect(1,23,2,2,'B');P.rect(0,24,3,1,'k');P.rect(10,21,3,3,'B');P.rect(10,24,4,1,'k');return}
@@ -906,7 +925,7 @@ const slotPos=i=>proj(LANE[i],SD);
 function resetView(){
   V.slots=G.room.map(c=>c?{card:c,st:'idle',t0:T-2000}:null);
   V.wcard=G.weapon;V.wstack=[...G.stack];V.deckN=G.deck.length;V.deckLift=0;V.underN=0;V.disc=G.disc||null;V.flyers=[];V.fx=[];V.nums=[];V.parts=[];
-  Object.assign(V.pl,{form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.ov=null;V.banner=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
+  Object.assign(V.pl,{front:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.ov=null;V.banner=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
   if(G.msg)say(G.msg);renderUI();
 }
 
@@ -1893,11 +1912,14 @@ const WASTE={
   await tween(900,p=>V.gray=.9*(1-p));V.gray=0;P.pose='idle';await wait(200)}
 };
 
+// a little hop-turn: he spins around at the top of the hop
+async function turnHero(front){const P=V.pl;if(!!P.front===!!front)return;SFX.swish();await liftH(4,90,outQ);P.front=front?1:0;await liftH(0,110,inQ)}
 async function potionSeq(i,c,o){
   const sl=V.slots[i],P=V.pl,pp=proj(P.u,P.d),v=c.v;
+  await turnHero(1); // face us, so we see him drink
   P.pose='raise';sl.st='gone';P.item=spr(c,0);P.itemCard=c;
   try{if(o.wasted)await(WASTE[v]||WASTE.common)(P,pp,c);else await(DRINK[v]||DRINK.common)(P,pp,c,o)}
-  finally{Object.assign(P,{pose:'idle',item:null,itemGray:0,hglow:null,prism:0,glow:0,h:0});V.gray=0;dimTo(0,200);letterTo(0,200)}
+  finally{Object.assign(P,{pose:'idle',item:null,itemGray:0,hglow:null,prism:0,glow:0,h:0});V.gray=0;dimTo(0,200);letterTo(0,200);await turnHero(0)}
   await toPile(i,c,{...DISC,h:0});V.disc=c;
 }
 async function play(i,useW){
@@ -2155,7 +2177,9 @@ function arm(sx,sy,hx,hy,fist){pline(sx,sy,hx,hy,4,OUTC);pline(sx,sy,hx,hy,2,ARM
 function defRig(P,f,b,wc){
   const st=wc?STANCE[wc.v]:{rh:[15,18],lh:[2,18],a:0,none:1};
   if(P.pose==='raise')return{rh:[14,1],lh:[2,1],a:0,none:1};
-  if(P.pose==='drink')return{rh:[10,5],lh:[2,18],a:0,none:1};
+  if(P.pose==='drink')return P.front?{rh:[13,5],lh:[2,18],a:0,none:1}:{rh:[10,5],lh:[2,18],a:0,none:1};
+  if(P.front&&P.pose==='hurt')return{rh:[17,6],lh:[-1,6],a:0,none:1};
+  if(P.front&&P.pose==='kneel')return{rh:[14,21],lh:[2,21],a:0,none:1};
   if(P.pose==='kneel')return{...st,rh:[15,22],lh:[3,20],a:st.sh?st.a:2.0,two:0};
   if(P.pose==='hurt')return{...st,rh:[st.rh[0]+2,st.rh[1]-2],lh:[0,9],a:(st.a||0)+.5};
   const s=P.pose==='walk'?[0,1,0,-1][f]:b,l=st.lh||[2,17];
@@ -2186,8 +2210,8 @@ function auraFront(t,vr,x,y,ox,oy,b,P){
 function drawPlayer(pp){
   const P=V.pl,dead=P.pose==='dead',flat=dead||P.pose==='down',kn=P.pose==='kneel',tier=P.form!=null?P.form:(V.wcard&&V.wcard.v>=7?V.wcard.v:0),vr=P.formPal!=null?P.formPal:(tier||(V.wcard&&(V.wcard.v===5||V.wcard.v===6)?V.wcard.v:0)),
     lev=tier===10&&!flat?(P.levK??1)*(7+Math.sin(T/420)*1.5):0,
-    f=Math.floor(T/(P.pose==='walk'&&!lev?(P.wk?200*P.wk:110):300))%4,bp=dead?'dead':flat?'down':kn?'kneel':P.pose==='walk'&&!lev?'walk':'idle',
-    b=(kn?5:0)+((P.pose==='idle'||lev)&&!P.anim&&!kn?f%2:0),img=hero(bp,bp==='idle'?b:bp==='kneel'?0:f,vr),x=pp.x,y=pp.y-P.h-lev;
+    f=Math.floor(T/(P.pose==='walk'&&!lev?(P.wk?200*P.wk:110):300))%4,bp=dead?'dead':flat?'down':P.front?(kn?'fkneel':P.pose==='drink'||P.pose==='hurt'?'fclosed':'front'):kn?'kneel':P.pose==='walk'&&!lev?'walk':'idle',
+    b=(kn?5:0)+((P.pose==='idle'||lev)&&!P.anim&&!kn?f%2:0),img=hero(bp,bp==='idle'||bp==='front'||bp==='fclosed'?b:bp==='kneel'||bp==='fkneel'?0:f,vr),x=pp.x,y=pp.y-P.h-lev;
   ARMC=vr===5?'#6a7080':vr===6?'#8a94a4':vr===7?'#1f7a55':vr===8?'#22408a':vr===9?'#8a1a14':vr===10?'#e8e4f0':'#2a6a9a';
   shadow(pp.x,pp.y,Math.max(4,10-(P.h+lev)/3));
   const ox=Math.round(x-img.width/2),oy=Math.round(y-img.height);
@@ -2198,7 +2222,7 @@ function drawPlayer(pp){
   const flashing=P.flash&&T-P.flash<500&&(Math.floor((T-P.flash)/70)%2===0);
   const body=()=>g.drawImage(flashing?tint(img,P.flashCol||'#ff5a5a'):img,ox,oy);
   if(flat){body();P.tip=null;return}
-  const wc=!P.item&&P.pose!=='raise'&&P.pose!=='drink'?(P.rusty||!V.wcard?RUSTY:V.wcard):null;
+  const wc=!P.front&&!P.item&&P.pose!=='raise'&&P.pose!=='drink'?(P.rusty||!V.wcard?RUSTY:V.wcard):null;
   const Rg=P.anim||defRig(P,f,b,wc);
   let hx=ox+Rg.rh[0],hy=oy+Rg.rh[1];let lx=ox+(Rg.lh?Rg.lh[0]:2),ly=oy+(Rg.lh?Rg.lh[1]:17);
   P.tip=null;
@@ -2230,6 +2254,7 @@ function drawPlayer(pp){
   if(P.glow&&P.tip){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(P.tip.x,P.tip.y,1,P.tip.x,P.tip.y,10);gl.addColorStop(0,'rgba(255,255,255,.9)');gl.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gl;g.fillRect(P.tip.x-10,P.tip.y-10,20,20);g.globalCompositeOperation='source-over'}
   if(!behind)arm(ox+4,oy+11+b,lx,ly,fist0);arm(ox+13,oy+11+b,hx,hy,fist0);
   if(P.item){const IT=P.itemCard&&kind(P.itemCard)==='p'?spr(P.itemCard,Math.floor(T/170)%4):P.item,ix=P.pose==='drink'?ox+10-Math.round(IT.width/2):Math.round(x-IT.width/2),iy=P.pose==='drink'?oy+2-Math.round(IT.height/2):oy-IT.height+1;
+    if(P.front&&P.pose==='drink'){g.save();g.translate(ox+9,oy+8);g.rotate(-2.4);g.drawImage(IT,-Math.round(IT.width/2),-1);if(P.itemGray){g.globalAlpha=P.itemGray;g.drawImage(tint(IT,'#8a8a92'),-Math.round(IT.width/2),-1);g.globalAlpha=1}g.restore()}else
     g.drawImage(IT,ix,iy);if(P.itemGray){g.globalAlpha=P.itemGray;g.drawImage(tint(IT,'#8a8a92'),ix,iy);g.globalAlpha=1}}
 }
 
