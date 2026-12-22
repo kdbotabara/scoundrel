@@ -875,13 +875,16 @@ const slotPos=i=>proj(LANE[i],SD);
 
 function resetView(){
   V.slots=G.room.map(c=>c?{card:c,st:'idle',t0:T-2000}:null);
-  V.wcard=G.weapon;V.wstack=[...G.stack];V.deckN=G.deck.length;V.disc=G.disc||null;V.flyers=[];V.fx=[];V.nums=[];V.parts=[];
+  V.wcard=G.weapon;V.wstack=[...G.stack];V.deckN=G.deck.length;V.deckLift=0;V.underN=0;V.disc=G.disc||null;V.flyers=[];V.fx=[];V.nums=[];V.parts=[];
   Object.assign(V.pl,{form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.ov=null;V.banner=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
   if(G.msg)say(G.msg);renderUI();
 }
 
 /* ================= sequences ================= */
-function fly(card,from,to,ms,o={}){const f={card,from,to,p:0,face:o.face!==false,flipTo:o.flipTo};V.flyers.push(f);
+function drawFlyer(f){const u=lerp(f.from.u,f.to.u,f.p),d=lerp(f.from.d,f.to.d,f.p),lift=Math.sin(Math.PI*f.p)*(f.arc??18)+(f.base||0)*f.p;
+  let face=f.face,fw=1;if(f.flipTo!==undefined){const q=Math.max(0,(f.p-.6)/.4);fw=Math.abs(Math.cos(Math.PI*q));face=q>.5?f.flipTo:f.face}
+  drawCard(shadowTex,u,d,0,fw);drawCard(cardTex(face?f.card:null),u,d,lift,Math.max(.08,fw))}
+function fly(card,from,to,ms,o={}){const f={card,from,to,p:0,face:o.face!==false,flipTo:o.flipTo,under:o.under,arc:o.arc,base:o.base};V.flyers.push(f);
   return tween(ms,p=>{f.p=ease(p)}).then(()=>{V.flyers.splice(V.flyers.indexOf(f),1)})}
 // Walking to a card and back has its own pace, quicker than the other animations: normal speed walks at 0.55, fast at 0.35.
 // Legs and footsteps follow the pace (P.wk). Walks given an explicit time (the flee hop) keep the general speed.
@@ -1781,7 +1784,11 @@ async function avoid(){
   SFX.poof();
   V.tcol=null;V.slots.forEach((s,i)=>{if(s){s.st='poof';s.t0=T;const p=slotPos(i);emit(p.x,p.y-10,14,['#8a8aa8','#5a5a78','#c0c0d8'],{sx:14,sy:14,vy:.5,life:800})}});
   await wait(420);
-  await Promise.all(old.map((c,i)=>wait(i*90).then(()=>{V.slots[i]=null;return fly(c,{u:LANE[i],d:SD,h:0},{...DECK,h:0},340,{face:true,flipTo:false})}).then(()=>{V.deckN++})));
+  // fled cards go to the BOTTOM of the deck: the deck lifts off the table, the cards slide in beneath it, and it drops back onto them
+  SFX.swish();tw(260,p=>V.deckLift=outB(p)*20);
+  await Promise.all(old.map((c,i)=>wait(120+i*110).then(()=>{V.slots[i]=null;return fly(c,{u:LANE[i],d:SD,h:0},{...DECK,h:0},380,{face:true,flipTo:false,under:1,arc:7})}).then(()=>{V.underN=(V.underN||0)+1;SFX.deal()})));
+  await wait(90);await tween(150,p=>V.deckLift=20*(1-inQ(p)));V.deckLift=0;V.deckN+=V.underN;V.underN=0;
+  SFX.thud&&SFX.thud(.8);shake(1,110);{const q=proj(DECK.u,DECK.d-.1);emit(q.x,q.y,10,['#8a6a5a','#b89a8a'],{sx:12,sy:2,vx:1,vy:.3,up:.3,life:420})}
   await hop;await walkTo(HOME.u,HOME.d,260);
   await dealNew();busy=false;save();renderUI();
 }
@@ -1876,7 +1883,12 @@ function draw(){
     g.fillStyle=TP[0];g.fillRect(tx-2,20-fl%2,5,5);g.fillStyle=TP[1];g.fillRect(tx-1,18+fl%2,3,5);g.fillStyle=TP[2];g.fillRect(tx,20,1,3+(fl===1));if(tm>1.1){g.fillStyle=TP[1];g.fillRect(tx-1,15+fl%2,3,3)}}}
   envUnder();
   // deck
-  const dn=V.deckN;if(dn>0){const layers=Math.min(6,Math.ceil(dn/7));for(let l=0;l<layers;l++)drawCard(cardTex(null),DECK.u,DECK.d,l,1);const p=proj(DECK.u,DECK.d-.1);txt(String(dn),p.x,p.y+2,6,'#ffffff','center')}
+  {const dn=V.deckN,L=V.deckLift||0,un=V.underN||0;
+    if(L>.5&&dn>0)drawCard(shadowTex,DECK.u,DECK.d,0,1+L/90);
+    for(let k=0;k<un;k++)drawCard(cardTex(null),DECK.u+(k%2?.004:-.004),DECK.d,k*.6,1); // the fled cards, already slid in under the deck
+    for(const f of V.flyers)if(f.under)drawFlyer(f);
+    if(dn>0){const layers=Math.min(6,Math.ceil(dn/7)),lb=L+un*.6+(L>.5?Math.sin(T/110)*.8:0);for(let l=0;l<layers;l++)drawCard(cardTex(null),DECK.u,DECK.d,lb+l,1);
+      const p=proj(DECK.u,DECK.d-.1);txt(String(dn+un),p.x,Math.round(p.y+2-lb),6,'#ffffff','center')}}
   if(V.disc)drawCard(cardTex(V.disc),DISC.u,DISC.d);
   // weapon area
   if(V.wcard){drawCard(cardTex(V.wcard),WEPP.u,WEPP.d);V.wstack.forEach((c,k)=>drawCard(cardTex(c),WEPP.u+.07*(k+1),WEPP.d,k+1));
@@ -1902,9 +1914,7 @@ function draw(){
   const pp=proj(V.pl.u,V.pl.d);items.push({y:pp.y+.1,f:()=>drawPlayer(pp)});
   items.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
   // flyers
-  for(const f of V.flyers){const u=lerp(f.from.u,f.to.u,f.p),d=lerp(f.from.d,f.to.d,f.p),lift=Math.sin(Math.PI*f.p)*18;
-    let face=f.face,fw=1;if(f.flipTo!==undefined){const q=Math.max(0,(f.p-.6)/.4);fw=Math.abs(Math.cos(Math.PI*q));face=q>.5?f.flipTo:f.face}
-    drawCard(shadowTex,u,d,0,fw);drawCard(cardTex(face?f.card:null),u,d,lift,Math.max(.08,fw))}
+  for(const f of V.flyers)if(!f.under)drawFlyer(f);
   envOver();
   // fx over
   V.fx=V.fx.filter(f=>T-f.t0<f.dur);
