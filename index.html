@@ -515,7 +515,8 @@ function hero(pose,f,vr=0){const key='hero:'+pose+f+':'+vr;let s=SC.get(key);if(
 const handImg=(()=>{const P=new Px(HAND.w,HAND.h);HAND.d(P);return bake(P,BASE)})();
 const TC=new WeakMap();
 function tint(img,col){let m=TC.get(img);if(!m){m={};TC.set(img,m)}if(!m[col]){const c=mk(img.width,img.height),x=c.getContext('2d');x.drawImage(img,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);m[col]=c}return m[col]}
-function dissolveFrames(img,C=[230,70,255],dir){const w=img.width,h=img.height,src=img.getContext('2d').getImageData(0,0,w,h),th=new Float32Array(w*h).map((_,i)=>Math.random()*.7+(dir==='bottom'?1-(i/w|0)/h:(i/w|0)/h)*.3),out=[];
+const PXC=new WeakMap(); // each sprite's pixels are read back once, not on every death
+function dissolveFrames(img,C=[230,70,255],dir){const w=img.width,h=img.height,src=PXC.get(img)||(PXC.set(img,img.getContext('2d').getImageData(0,0,w,h)),PXC.get(img)),th=new Float32Array(w*h).map((_,i)=>Math.random()*.7+(dir==='bottom'?1-(i/w|0)/h:(i/w|0)/h)*.3),out=[];
   for(let j=1;j<=6;j++){const c=mk(w,h),x=c.getContext('2d'),im=x.createImageData(w,h);for(let i=0;i<w*h;i++){if(th[i]>j/7){const o=i*4,t=j/6;im.data[o]=lerp(src.data[o],C[0],t);im.data[o+1]=lerp(src.data[o+1],C[1],t);im.data[o+2]=lerp(src.data[o+2],C[2],t);im.data[o+3]=src.data[o+3]}}x.putImageData(im,0,0);out.push(c)}return out}
 
 /* ================= card textures ================= */
@@ -839,7 +840,9 @@ function fill(){for(let i=0;i<4;i++)if(!G.room[i]&&G.deck.length)G.room[i]=G.dec
 const left=()=>G.room.filter(Boolean).length;
 const the=c=>/^The /.test(name(c))?name(c):'the '+name(c),The=c=>/^The /.test(name(c))?name(c):'The '+name(c);
 const lastKill=()=>G.stack[G.stack.length-1];
-const canUse=m=>{if(!G.weapon)return false;const k=lastKill();return!k||m.v<k.v||(G.eq&&m.v===k.v)};
+const canUse=(m,S=G)=>{if(!S.weapon)return false;const k=S.stack[S.stack.length-1];return!k||m.v<k.v||(S.eq&&m.v===k.v)};
+// card labels read this: the state from before the move, held while the hero walks to the card and handles it, so they don't change early
+const labS=()=>V.lab||G;
 const canAvoid=()=>!!G&&!busy&&!G.over&&G.taken===0&&!G.lastAvoided&&left()===4&&G.deck.length>0;
 function push(){hist.push(JSON.stringify(G));if(hist.length>60)hist.shift()}
 function save(){store.set('scoundrel.game',{G,hist:hist.slice(-20)})}
@@ -1759,10 +1762,11 @@ async function potionSeq(i,c,o){
 }
 async function play(i,useW){
   if(busy||G.over)return;const c=G.room[i];if(!c)return;
-  busy=true;close();V.sel=-1;renderUI();push();
-  const o=apply(i,useW);
+  busy=true;close();V.sel=-1;push();
+  V.lab={hp:G.hp,potionUsed:G.potionUsed,weapon:G.weapon,stack:[...G.stack],eq:G.eq};
+  const o=apply(i,useW);renderUI();
   await walkTo(LANE[i]*.9,STAND);
-  if(o.k==='m')await fightSeq(i,c,useW,o);else if(o.k==='w')await equipSeq(i,c);else await potionSeq(i,c,o);
+  try{if(o.k==='m')await fightSeq(i,c,useW,o);else if(o.k==='w')await equipSeq(i,c);else await potionSeq(i,c,o)}finally{V.lab=null;renderUI()}
   if(G.over&&!G.over.won){say(G.msg);busy=false;renderUI();setTimeout(showOver,700*SP);return}
   await walkTo(HOME.u,HOME.d);
   if(G.over){V.pl.pose='raise';SFX.win();const pp=proj(V.pl.u,V.pl.d);emit(pp.x,pp.y-20,30,['#ffe060','#ffffff','#8ad8ff'],{sx:30,sy:20,vy:1,life:1200,star:1});say(G.msg);busy=false;renderUI();setTimeout(showOver,900*SP);return}
@@ -1783,6 +1787,7 @@ async function avoid(){
 }
 function undo(){if(busy||!hist.length||modal||AUTO.on)return;SFX.undo();const au=G.autoUsed;G=JSON.parse(hist.pop());G.autoUsed=G.autoUsed||au;G.msg='Time rewinds...';save();resetView()}
 async function newGame(){
+  if(busy)return; // never start over while a move is still animating: the move would keep running against the new game
   busy=true;close();
   G={deck:newDeck(),room:[null,null,null,null],hp:20,weapon:null,stack:[],lastAvoided:false,potionUsed:false,taken:0,roomNo:0,last:null,disc:null,over:null,msg:'',tail:0,autoUsed:AUTO.on,eq:G?!!G.eq:!!store.get('scoundrel.eq')};
   hist=[];fill();G.msg='You descend into the dungeon...';save();
@@ -1804,8 +1809,8 @@ function win(x,y,w,h){const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop
 function wrap(s,n){const out=[];let l='';for(const w of s.split(' ')){if((l+' '+w).trim().length>n){out.push(l.trim());l=w}else l+=' '+w}if(l.trim())out.push(l.trim());return out.slice(0,2)}
 
 function figImg(sl){const c=sl.card,d=def(c),f=Math.floor(T/170+c.v)%4;return spr(c,f)}
-function effect(c){const k=kind(c);if(k==='w')return['EQUIP','#9ad8ff'];if(k==='p')return G.potionUsed?['WASTE','#b8b8d0']:['+'+(Math.min(20,G.hp+c.v)-G.hp),'#8aff9a'];
-  const d=canUse(c)?Math.max(0,c.v-G.weapon.v):c.v;return['-'+d,'#ff8a7a']}
+function effect(c){const S=labS(),k=kind(c);if(k==='w')return['EQUIP','#9ad8ff'];if(k==='p')return S.potionUsed?['WASTE','#b8b8d0']:['+'+(Math.min(20,S.hp+c.v)-S.hp),'#8aff9a'];
+  const d=canUse(c,S)?Math.max(0,c.v-S.weapon.v):c.v;return['-'+d,'#ff8a7a']}
 
 /* ================= boss domains =================
    While an Ace stays on the table its domain takes over the whole scene, and fades when it dies or the room is fled.
@@ -2085,10 +2090,10 @@ function renderUI(){
   const k=lastKill();$('wline').textContent=!G.weapon?'Rusty sword: blocks nothing, monsters hit for full value.':`${name(G.weapon)} (${G.weapon.v})`+(k?` · hits monsters ${G.eq?'up to':'below'} ${RANK(k.v)}`:' · fresh, hits anything');
   const rl=$('rlist');
   if(!G.room.some(Boolean))rl.innerHTML='<div class="empty">Empty</div>';
-  else rl.innerHTML=G.room.map((c,i)=>{if(!c)return'';const[e]=effect(c),cls=kind(c)==='m'?'m':kind(c)==='w'?'w':(G.potionUsed?'x':'p');
+  else rl.innerHTML=G.room.map((c,i)=>{if(!c)return'';const[e]=effect(c),cls=kind(c)==='m'?'m':kind(c)==='w'?'w':(labS().potionUsed?'x':'p');
     return`<button class="opt${i===V.sel?' sel':''}" data-i="${i}"${busy||G.over?' disabled':''}><span class="nm">${name(c)}</span><span class="rk">${RANK(c.v)}${({S:'♠',C:'♣',D:'♦',H:'♥'})[c.s]}\uFE0E</span><span class="ef ${cls}">${e==='EQUIP'?'Equip':e==='WASTE'?'Wasted':e}</span></button>`}).join('');
   const av=$('avoid');av.disabled=!canAvoid()||AUTO.on;$('auto').textContent='Auto mode: '+(AUTO.on?'On':'Off');$('auto').classList.toggle('sel',AUTO.on);av.textContent=G.lastAvoided&&G.taken===0&&!G.over?'Flee room (not twice)':'Flee room';
-  $('undo').disabled=busy||!hist.length||AUTO.on;$('new').disabled=busy&&!G.over;
+  $('undo').disabled=busy||!hist.length||AUTO.on;$('new').disabled=busy;
   $('sound').textContent='Effects: '+(muted?'Off':'On');$('music').textContent='Music: '+(MUS.on?'On':'Off');
   $('speed').textContent='Speed: '+(SP<1?'Fast':'Normal');$('eq').checked=!!G.eq;
 }
@@ -2115,7 +2120,7 @@ function showOver(){if(!G.over)return;const o=G.over;SFX.blip();
   <p>${o.record?'A new best score!':'Best: '+store.get('scoundrel.best')+'.'} ${o.won?'Your remaining HP is your score.':'Your HP minus every monster left in the dungeon.'}</p>
   <div class="list"><button class="opt" id="again">Play again</button>${o.won?'':'<button class="opt" id="back">Undo last move</button>'}</div>`,m=>{
     m.querySelector('#again').onclick=()=>{close();newGame()};m.querySelector('#back')?.addEventListener('click',()=>{close();undo()})})}
-function askNew(){if(busy&&!G.over)return;if(G.over||(!hist.length&&G.roomNo<=1))return newGame();
+function askNew(){if(busy)return;if(G.over||(!hist.length&&G.roomNo<=1))return newGame();
   open(`<h3>Start a new game?</h3><p>Your current run will be lost.</p><div class="list"><button class="opt" id="yes">New game</button><button class="opt" id="no">Keep playing</button></div>`,m=>{
     m.querySelector('#yes').onclick=()=>{close();newGame()};m.querySelector('#no').onclick=close})}
 
@@ -2183,7 +2188,7 @@ async function autoTick(){
   const i=G.room.findIndex(c=>c&&c.id===st.id);if(i<0||(st.u&&!canUse(G.room[i]))){AUTO.plan=null;return}
   AUTO.plan.shift();V.sel=i;renderUI();await wait(420);if(!AUTO.on||busy||G.over){V.sel=-1;renderUI();return}
   V.sel=-1;const r0=G.roomNo;await play(i,st.u);
-  AUTO.sig=AUTO.plan.length&&G.roomNo===r0&&!G.over?aiSig():'';if(!AUTO.sig)AUTO.plan=null;
+  AUTO.sig=AUTO.on&&AUTO.plan&&AUTO.plan.length&&G.roomNo===r0&&!G.over?aiSig():''; // auto may have been switched off mid-moveif(!AUTO.sig)AUTO.plan=null;
   AUTO.next=performance.now()+300*SP}
 setInterval(()=>{autoTick().catch(e=>{AUTO.thinking=0;AUTO.plan=null;console.error(e)})},100);
 function setAuto(on){AUTO.on=on;AUTO.plan=null;AUTO.sig='';if(on&&G&&!G.over)G.autoUsed=true;if(on)aiWorker();save();renderUI();say(on?'Auto mode on: the engine plays this run.':'Auto mode off: your move.');SFX.ok()}
