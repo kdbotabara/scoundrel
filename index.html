@@ -1443,6 +1443,15 @@ Object.assign(SFX,{
 });
 /* ground-level effects (drawn over the darkness, under the figures) */
 const GFX={
+  peyes(f,p){if(!f.E)f.E=Array.from({length:f.n},(_,i)=>({x:f.x+rnd(-f.r,f.r),y:f.y+rnd(-2,2),c:.35+.14*i+Math.random()*.08}));const P=pC(); // eyes left in a puddle, closing one by one
+    for(const e of f.E){const o=p>e.c?Math.max(0,1-(p-e.c)/.08):Math.min(1,p/.1);if(o<=0)continue;g.fillStyle='#e8e0c0';g.fillRect(Math.round(e.x-1),Math.round(e.y),3,Math.max(1,Math.round(2*o)));g.fillStyle='#16111a';g.fillRect(Math.round(e.x+Math.sign(P.x-e.x)*.6),Math.round(e.y),1,1)}},
+  geyes(f,p){const a=p<.7?1:(1-p)/.3;for(const dx of[-3,3]){pglow(f.x+dx,f.y,f.col,.6*a,6);g.globalAlpha=a;g.fillStyle='#fff0a0';g.fillRect(Math.round(f.x+dx-1),Math.round(f.y),2,1);g.globalAlpha=1}}, // burning eyes in the crack
+  lasteye(f,p){const o=p<.12?p/.12:p>.86?Math.max(0,(1-p)/.14):1,P=pC(),dx=Math.max(-2,Math.min(2,(P.x-f.x)/30)); // one eye in the wall stares at the hero, then shuts
+    pglow(f.x,f.y,ACID,.35*o,14);if(o<.05){g.fillStyle='#16111a';g.fillRect(Math.round(f.x-5),Math.round(f.y),11,1);return}
+    pellipse(f.x,f.y,6,2.6*o,'#16111a');pellipse(f.x,f.y,5,2*o,'#f0e8d0');pellipse(f.x+dx,f.y,1.8,1.8*Math.min(1,o*1.3),ACID);g.fillStyle='#000000';g.fillRect(Math.round(f.x+dx),Math.round(f.y-1),1,2)},
+  flies(f,p){for(let i=0;i<f.n;i++){const ph=i/f.n*Math.PI*2,a=ph+p*9+Math.sin(i)*.4; // a swarm leaves its queen, circles the hero once and streams away
+    let cx,cy,r;if(p<.3){const t=outQ(p/.3);cx=lerp(f.x0,f.hx,t);cy=lerp(f.y0,f.hy,t);r=6+16*t}else if(p<.7){cx=f.hx;cy=f.hy;r=22}else{const t=inQ((p-.7)/.3);cx=lerp(f.hx,f.ex,t);cy=lerp(f.hy,f.ey,t);r=22+20*t}
+    const x=Math.round(cx+Math.cos(a)*r+Math.sin(T/37+i*3)*2),y=Math.round(cy+Math.sin(a)*r*.45+Math.cos(T/41+i*2)*2);g.fillStyle='#16111a';g.fillRect(x,y,1,1);if((Math.floor(T/40)+i)%2){g.fillStyle='#c8d0a0';g.fillRect(x-1,y-1,1,1);g.fillRect(x+1,y-1,1,1)}}},
   stain(f,p){const a=(p<.08?p/.08:1-Math.max(0,(p-.5)/.5))*(f.a??.7);g.save();g.translate(f.x,f.y);g.scale(1,.35);g.fillStyle=rgba(f.col,a);g.beginPath();g.arc(0,0,f.r,0,7);g.fill();
     if(f.core){g.fillStyle=rgba(f.core,a*.8);g.beginPath();g.arc(0,0,f.r*.6,0,7);g.fill()}g.restore();
     if(f.ember&&p<.6&&Math.random()<.3)emit(f.x+rnd(-f.r,f.r),f.y+rnd(-2,2),1,['#ff6010','#ffb030'],{sx:1,sy:1,vx:.1,vy:.1,up:.15,life:500})},
@@ -1935,19 +1944,83 @@ async function play(i,useW){
   await dealNew();
   busy=false;save();renderUI();
 }
+/* ================= bosses leaving a fled room =================
+   J-A do not vanish in a puff when you flee: each leaves on its own terms, facing the hero, and leaves a sign it will be back.
+   Nothing here looks like defeat (no dissolve, no death sounds). Everything they leave behind is gone before the next room is dealt. */
+const ENVO={S:null,C:null}; // while an Ace leaves, its domain strength is driven from here instead of fading on its own
+const LEAVE={
+ S11:async(sl,M)=>{dimTo(.4,250);await wait(120); // FURY: eyes flare, red lightning, rises slowly on burning wings
+  sl.flash=T;SFX.roar(1.4);fx('ring',{x:M.x,y:M.top+6,r:8,col:'#ff3030',dur:350});await wait(260);
+  SFX.thunder();fx('bolt',{x:M.x,y:M.feet,col:'#ff4040',dur:400});sflash('#ff3030',.3,200);feathers(M.x,M.y,8,['#ff6020','#ffb030','#16111a']);
+  await tw(760,p=>{sl.oy=-130*p*p;if(Math.random()<.5)emit(M.x+rnd(-10,10),M.y+sl.oy,1,FIRE,{sx:4,sy:4,vx:.3,vy:.2,up:-.3,life:600})});
+  sl.hid=1;fx('stain',{x:M.x,y:M.feet,r:8,col:'#1a0c08',core:'#0a0404',a:.6,ember:1,dur:1300}); // burning feathers smoulder where it stood
+  wait(220).then(()=>{tone(1500,.55,{type:'sawtooth',to:700,vol:.016});noise(.5,{f:4000,q:3,vol:.03})});dimTo(0,300);await wait(200)}, // a distant screech
+ C11:async(sl,M)=>{dimTo(.4,250);SFX.whisper();fx('eyes',{n:8,col:ACID,dur:1300}); // GIBBERING MASS: every eye stares, it seeps into the floor, a few eyes linger
+  sl.jit=1;sl.flash=T;await wait(450);sl.jit=0;SFX.splat();
+  await tw(560,p=>{sl.sy=1-p*.95;sl.sx=1+p*.5});sl.hid=1;sl.sx=sl.sy=1;
+  fx('pool',{x:M.x,y:M.feet,r:16,col:PURP,dur:1300});fx('peyes',{x:M.x,y:M.feet,n:4,r:10,dur:1200});dimTo(0,300);await wait(450)},
+ S12:async(sl,M)=>{dimTo(.45,250); // ARCHDUCHESS: a contemptuous curtsy, her fire columns close over her, her sigil burns on
+  await tw(380,p=>{const s=Math.sin(Math.PI*p);sl.sy=1-.12*s;sl.oy=3*s});SFX.gong();
+  fx('sigil',{x:M.x,y:M.feet,r:20,col:GOLD,n:9,step:4,dur:1700});
+  for(const[dx,w,t]of[[24,8,0],[15,8,160],[6,10,320]]){wait(t).then(()=>{fx('cpillar',{x:M.x-dx,y:M.feet,col:HF,w,h:70,dur:900});fx('cpillar',{x:M.x+dx,y:M.feet,col:HF,w,h:70,dur:900});SFX.flame()})}
+  sl.rm='up';await tw(650,p=>{sl.rev=1-p});sl.hid=1;sl.rev=1;sl.rm=null;fx('cpillar',{x:M.x,y:M.feet,col:'#ffd070',w:18,h:80,dur:500});dimTo(0,300);await wait(350)},
+ C12:async(sl,M)=>{dimTo(.45,250);SFX.buzz(); // PLAGUE QUEEN: bursts into her swarm, which circles the hero once and streams away
+  await tw(300,p=>sl.oy=-6*p);SFX.buzz();sl.hid=1;sl.oy=0;const P=pC(),haze=tintScr('#2a4010',.22,300);
+  fx('flies',{x0:M.x,y0:M.y,hx:P.x,hy:P.y,ex:270,ey:20,n:46,dur:1500});const bz=tw(1300,()=>{if(Math.random()<.08)SFX.buzz()});
+  await wait(900);haze(500);await bz;dimTo(0,300);await wait(150)},
+ S13:async(sl,M)=>{dimTo(.55,300); // PIT LORD: a deep laugh, his sword splits the table, he steps down into the lava, his eyes burn in the crack
+  for(let k=0;k<3;k++){tone(88-k*6,.2,{type:'sawtooth',to:66,vol:.09,at:k*.24});noise(.18,{ft:'lowpass',f:400,vol:.12,at:k*.24})}
+  await tw(300,p=>{sl.oy=-4*Math.sin(Math.PI*p)});await wait(500);
+  SFX.cleave();SFX.boom();shake(4,320);fx('crack',{x:M.x,y:M.feet,col:HF,n:8,len:46,dur:2100});fx('pool',{x:M.x,y:M.feet,r:24,col:'#ff6010',dur:1900});
+  sl.rm='up';await tw(820,p=>{sl.rev=1-p;if(Math.random()<.6)emit(M.x+rnd(-14,14),M.feet,1,FIRE,{sx:2,sy:1,vx:.3,vy:.9,up:.4,life:600})});sl.hid=1;sl.rev=1;sl.rm=null;
+  fx('geyes',{x:M.x,y:M.feet-3,col:'#ffb030',dur:900});await wait(820);SFX.stomp();shake(3,260);dimTo(0,300);await wait(250)},
+ C13:async(sl,M)=>{dimTo(.55,300);const P=pC(); // RAVAGER: rears, lashes the table, drags itself into a rift, one tentacle taps the table twice
+  SFX.roar(.8);await tw(300,p=>{sl.oy=-8*p;sl.sy=1+.08*p});SFX.hiss();
+  for(let k=0;k<5;k++){const x0=M.x+rnd(-20,20);fx('whip',{x0,y0:M.feet,x1:lerp(x0,P.x,.5+Math.random()*.3),y1:lerp(M.feet,P.feet,.6),col:k%2?PURP:VIS,amp:4,w:2,dur:700})}shake(2,300);
+  await wait(400);fx('rift',{x:M.x,y:M.feet,w:30,h:7,col:ACID,dur:2200});V.glitch=.25;
+  sl.rm='up';sl.jit=1;await tw(700,p=>{sl.rev=1-p;sl.oy=-8*(1-p)});sl.hid=1;sl.rev=1;sl.rm=null;sl.jit=0;sl.oy=0;sl.sy=1;V.glitch=0;
+  for(let k=0;k<2;k++){fx('whip',{x0:M.x,y0:M.feet,x1:lerp(M.x,P.x,.35),y1:lerp(M.feet,P.feet,.35),col:VIS,amp:2,w:2,dur:380});await wait(200);SFX.thud(.5);await wait(220)}
+  SFX.splat();V.glitch=.4;await wait(90);V.glitch=0;dimTo(0,300);await wait(250)},
+ S14:async(sl,M)=>{ // THE INFERNAL SOVEREIGN: his domain flares, three falling gongs, he rises into a pillar of fire, the domain drains in his wake
+  letterTo(1,600);dimTo(.75,600);ENVO.S=ENVS.S;V.tcol='hell';const unT=tintScr('#700000',.34,600);SFX.rumble(2.5);
+  const surge=tw(2200,()=>{if(Math.random()<.9)emit(rnd(0,256),210,1,FIRE,{sx:0,sy:0,vx:.4,vy:1.2,up:.8,life:1800})}); // embers surge
+  fx('crack',{x:M.x,y:M.feet,col:'#ff4010',n:12,len:90,dur:3600});await wait(500);
+  for(let k=0;k<3;k++){SFX.gong();tone([98,73,55][k],1.4,{type:'sine',vol:.14});shake(3+k*1.5,520);sflash('#ff1000',.2+k*.08,420);await wait(620)} // each lower than the last
+  fx('sigil',{x:128,y:132,r:118,col:'#ff3010',n:9,step:4,spin:3,dur:2600});
+  SFX.flame();SFX.thunder();fx('cpillar',{x:M.x,y:M.feet,col:'#ff3010',w:44,h:210,dur:1900});sflash('#ff4010',.45,300);
+  await tw(300,p=>sl.sil=p);await tw(1000,p=>{sl.oy=-120*p*p;sl.sx=1-.35*p});sl.hid=1;sl.sil=0;sl.oy=0;sl.sx=1;
+  banner('THE SOVEREIGN BIDES HIS TIME','The Burning Law is patient.','#ff6a20',2800,8);
+  for(let k=0;k<4;k++)tone(66-k*2,.22,{type:'sawtooth',to:50,vol:.07,at:.8+k*.3}); // a low laugh in the dark
+  await surge;await tw(1500,p=>ENVO.S=(1-p)*(1-p));ENVO.S=null;await wait(500);
+  letterTo(0,700);dimTo(0,700);unT(700);await wait(500);V.tcol=null},
+ C14:async(sl,M)=>{ // THE UNMAKING: every eye turns to the hero, it sinks into its rift, the rift implodes to black, the last eye stares before it shuts
+  SFX.glitch();V.glitch=.7;await wait(150);V.glitch=0;letterTo(1,600);dimTo(.75,600);ENVO.C=ENVS.C;V.tcol='void';const unT=tintScr('#2a0a3a',.34,600);
+  SFX.rumble(3);SFX.whisper();fx('eyes',{n:26,col:ACID,dur:3600});await wait(600);SFX.heart();await wait(520);SFX.heart();await wait(320);
+  SFX.hiss();for(let k=0;k<7;k++){const x0=M.x+rnd(-60,60);fx('whip',{x0,y0:M.feet+rnd(-3,3),x1:x0+rnd(-24,24),y1:M.feet-rnd(26,60),col:k%2?PURP:VIS,amp:4,w:2,dur:1300})}
+  fx('rift',{x:M.x,y:M.feet,w:72,h:10,col:ACID,dur:2000});
+  sl.rm='up';sl.jit=1.5;sl.gl=.4;await tw(1200,p=>{sl.rev=1-p;V.glitch=Math.random()<.3?.2+.4*p:0;if(Math.random()<.3)shake(2+p*3,120)});sl.hid=1;sl.rev=1;sl.rm=null;sl.jit=0;sl.gl=0;V.glitch=0;
+  SFX.implode();fx('hole',{x:M.x,y:M.feet-6,r:26,col:PURP,dur:520});await wait(480);sflash('#000000',1,320);await wait(300); // collapses to a point, then a beat of black
+  banner('THE UNMAKING WAITS','The Abyss remembers you.',ACID,2800,8);
+  const P=pC();fx('lasteye',{x:Math.max(30,Math.min(226,P.x+rnd(-40,40))),y:rnd(32,48),dur:2600});
+  await tw(1800,p=>ENVO.C=(1-p)*(1-p));ENVO.C=null;await wait(500);
+  letterTo(0,700);dimTo(0,700);unT(700);await wait(500);V.tcol=null}
+};
 async function avoid(){
   if(!canAvoid()||modal)return;busy=true;V.sel=-1;renderUI();push();
   const old=[...G.room];G.deck.push(...G.room);G.tail=(G.tail||0)+4;G.room=[null,null,null,null];G.roomNo--;fill();G.lastAvoided=true;G.msg='You slip past the room.';save();
   say(G.msg);SFX.flee();
   const hop=walkTo(HOME.u,.0,260);
   SFX.poof();
-  V.tcol=null;V.slots.forEach((s,i)=>{if(s){s.st='poof';s.t0=T;const p=slotPos(i);emit(p.x,p.y-10,14,['#8a8aa8','#5a5a78','#c0c0d8'],{sx:14,sy:14,vy:.5,life:800})}});
+  V.tcol=null;const bossI=old.map((c,i)=>i).filter(i=>old[i]&&kind(old[i])==='m'&&old[i].v>=11&&V.slots[i]&&LEAVE[old[i].s+old[i].v]).sort((a,b)=>old[a].v-old[b].v||(old[a].s==='S'?-1:1));
+  V.slots.forEach((s,i)=>{if(s&&!bossI.includes(i)){s.st='poof';s.t0=T;const p=slotPos(i);emit(p.x,p.y-10,14,['#8a8aa8','#5a5a78','#c0c0d8'],{sx:14,sy:14,vy:.5,life:800})}});
   await wait(420);
+  for(const i of bossI){const sl=V.slots[i],c=old[i];try{await LEAVE[c.s+c.v](sl,mPos(i,c),i)}catch(e){console.error(e)}finally{sl.hid=1;sl.st='gone'}}
+  ENVO.S=ENVO.C=null;
   // fled cards go to the BOTTOM of the deck: the deck lifts off the table, the cards slide in beneath it, and it drops back onto them
   SFX.swish();tw(260,p=>V.deckLift=outB(p)*20);
   await Promise.all(old.map((c,i)=>wait(120+i*110).then(()=>{V.slots[i]=null;return fly(c,{u:LANE[i],d:SD,h:0},{...DECK,h:0},380,{face:true,flipTo:false,under:1,arc:7})}).then(()=>{V.underN=(V.underN||0)+1;SFX.deal()})));
   await wait(90);await tween(150,p=>V.deckLift=20*(1-inQ(p)));V.deckLift=0;V.deckN+=V.underN;V.underN=0;
-  SFX.thud&&SFX.thud(.8);shake(1,110);{const q=proj(DECK.u,DECK.d-.1);emit(q.x,q.y,10,['#8a6a5a','#b89a8a'],{sx:12,sy:2,vx:1,vy:.3,up:.3,life:420})}
+  SFX.thud&&SFX.thud(.8);shake(1,110);if(bossI.length){V.deckPulse={cols:bossI.map(i=>old[i].s==='S'?'#ff3a20':'#a0ff40'),t0:T};tone(55,1.1,{type:'sine',vol:.14});tone(58,1.1,{type:'sine',vol:.06})}{const q=proj(DECK.u,DECK.d-.1);emit(q.x,q.y,10,['#8a6a5a','#b89a8a'],{sx:12,sy:2,vx:1,vy:.3,up:.3,life:420})}
   await hop;await walkTo(HOME.u,HOME.d,260);
   await dealNew();busy=false;save();renderUI();
 }
@@ -1993,7 +2066,7 @@ const ENVG=(()=>{let sd=11;const R=()=>(sd=sd*16807%2147483647)/2147483647;
   return{fis,blobs,veins,eyes}})();
 const inTable=(u,d)=>Math.abs(u)<.93&&d>.05&&d<.95;
 function envStep(){const tg={S:0,C:0};for(const sl of V.slots||[])if(sl&&sl.card&&sl.card.v===14&&kind(sl.card)==='m'&&!sl.hid&&!['die','gone','poof'].includes(sl.st))tg[sl.card.s]=1;
-  const dt=Math.max(0,Math.min(100,T-(ENVS.t||T)));ENVS.t=T;for(const k of['S','C']){const d=tg[k]-ENVS[k];ENVS[k]+=Math.sign(d)*Math.min(Math.abs(d),dt/(tg[k]?1600:1200))}}
+  const dt=Math.max(0,Math.min(100,T-(ENVS.t||T)));ENVS.t=T;for(const k of['S','C']){if(ENVO[k]!=null){ENVS[k]=ENVO[k];continue}const d=tg[k]-ENVS[k];ENVS[k]+=Math.sign(d)*Math.min(Math.abs(d),dt/(tg[k]?1600:1200))}}
 const envTorch=tx=>{const S=ENVS.S>.5,C=ENVS.C>.5;return S&&C?(tx<128?'hell':'void'):S?'hell':C?'void':'n'};
 function hpx(x,y,w,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,1)}
 function pellipse(x,y,rx,ry,col){g.fillStyle=col;const R=Math.max(1,Math.round(ry));for(let j=-R;j<=R;j++){const hw=Math.round(rx*Math.sqrt(Math.max(0,1-(j/ry)**2)));if(hw>0)g.fillRect(Math.round(x-hw),Math.round(y+j),hw*2,1)}}
@@ -2046,6 +2119,7 @@ function draw(){
     if(L>.5&&dn>0)drawCard(shadowTex,DECK.u,DECK.d,0,1+L/90);
     for(let k=0;k<un;k++)drawCard(cardTex(null),DECK.u+(k%2?.004:-.004),DECK.d,k*.6,1); // the fled cards, already slid in under the deck
     for(const f of V.flyers)if(f.under)drawFlyer(f);
+    if(V.deckPulse){const q=(T-V.deckPulse.t0)/(900*SP);if(q>=1)V.deckPulse=null;else{const p=proj(DECK.u,DECK.d),cs=V.deckPulse.cols;cs.forEach(c=>pglow(p.x,p.y-4,c,.55*Math.sin(Math.PI*q)/Math.sqrt(cs.length),26+q*10))}}
     if(dn>0){const layers=Math.min(6,Math.ceil(dn/7)),lb=L+un*.6+(L>.5?Math.sin(T/110)*.8:0);for(let l=0;l<layers;l++)drawCard(cardTex(null),DECK.u,DECK.d,lb+l,1);
       const p=proj(DECK.u,DECK.d-.1);txt(String(dn+un),p.x,Math.round(p.y+2-lb),6,'#ffffff','center')}}
   if(V.disc)drawCard(cardTex(V.disc),DISC.u,DISC.d);
