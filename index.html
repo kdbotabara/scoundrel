@@ -514,7 +514,15 @@ const POT=[
 const HPAL={...BASE,H:R('#5a2412','#b4532a','#ee9050'),S:R('#a8604a','#e8a07a','#ffd0b0'),T:R('#163e5a','#2a6a9a','#5aa8d8'),C:R('#5a0e1c','#b02a38','#e8585c'),B:R('#2a1a12','#5a3a22','#8a5a34')};
 const ARMS={idle:[[1,10,2,7,1],[13,10,2,7,1]],walk:[[1,10,2,7,1],[13,10,2,7,1]],raise:[[2,2,2,8,0],[12,2,2,8,0]],
   wind:[[1,10,2,7,1],[13,2,2,8,0]],swing:[[1,10,2,7,1],[13,8,2,2,2]],drink:[[1,10,2,7,1],[11,5,2,6,0]],hurt:[[0,9,3,2,3],[13,9,3,2,2]]};
+// the hero from behind, 8 frames: drawn without legs, the hem of the cape swings, then the legs go in underneath
+const IDLEB=[0,0,0,0,1,1,1,1],WALKB=[1,0,0,0,1,0,0,0],HEM={idle:[0,0,1,1,1,0,0,0],walk:[1,1,0,-1,-1,-1,0,1],sway:[-2,-1,0,1,2]},LIFT=[0,1,3,2,0,0,0,0];
 function heroDraw(P,pose,f,vr=0){
+  if(!HEM[pose])return heroDraw0(P,pose,f,vr);
+  const Q=new Px(P.w,P.h),b=pose==='idle'?IDLEB[f]:pose==='walk'?WALKB[f]:0,hem=HEM[pose][f];heroDraw0(Q,'cape',b,vr);
+  for(let y=0;y<P.h;y++){const o=y>=19?hem:y>=15?Math.trunc(hem/2):0;for(let x=0;x<P.w;x++){const c=Q.get(x,y);if(c&&x+o>=0&&x+o<P.w){const i=y*P.w+x+o;P.m[i]=c;P.ids[i]=Q.ids[y*P.w+x]+3}}}
+  [[5,0],[9,4]].forEach(([x0,ph],n)=>{const up=pose==='walk'?LIFT[(f+ph)%8]:0;for(let y=17;y<24-up;y++)for(let x=x0;x<x0+3;x++){const i=y*P.w+x;if(!P.m[i]){P.m[i]=up&&y===23-up?'k':'B';P.ids[i]=n+1}}});
+}
+function heroDraw0(P,pose,f,vr=0){
   // facing us (while using a potion): face under the hair, collar, tunic and belt from the front. Same palette letters, so his forms recolour it.
   if(pose==='front'||pose==='fclosed'){const b=f%2;
     P.rect(5,19,3,5,'B');P.rect(9,19,3,5,'B');P.rect(4,23,4,1,'k');P.rect(9,23,4,1,'k');
@@ -533,15 +541,15 @@ function heroDraw(P,pose,f,vr=0){
     return}
   if(pose==='fkneel'){const dy=5,Q={set:(x,y,c)=>P.set(x,y+dy,c),get:(x,y)=>P.get(x,y+dy),rect:(x,y,w,h,c)=>P.rect(x,y+dy,w,h,c),ell:(x,y,rx,ry,c)=>P.ell(x,y+dy,rx,ry,c),
       line:(a,b,c2,d,c)=>P.line(a,b+dy,c2,d+dy,c),poly:(pts,c)=>P.poly(pts.map(([x,y])=>[x,y+dy]),c)};
-    heroDraw(Q,'fclosed',0,vr);P.rect(1,21,5,2,'B');P.rect(1,23,2,2,'B');P.rect(0,24,3,1,'k');P.rect(10,21,3,3,'B');P.rect(10,24,4,1,'k');return}
+    heroDraw0(Q,'fclosed',0,vr);P.rect(1,21,5,2,'B');P.rect(1,23,2,2,'B');P.rect(0,24,3,1,'k');P.rect(10,21,3,3,'B');P.rect(10,24,4,1,'k');return}
   if(pose==='kneel'){const dy=5,Q={set:(x,y,c)=>P.set(x,y+dy,c),get:(x,y)=>P.get(x,y+dy),rect:(x,y,w,h,c)=>P.rect(x,y+dy,w,h,c),ell:(x,y,rx,ry,c)=>P.ell(x,y+dy,rx,ry,c),
       line:(a,b,c2,d,c)=>P.line(a,b+dy,c2,d+dy,c),poly:(pts,c)=>P.poly(pts.map(([x,y])=>[x,y+dy]),c)};
-    heroDraw(Q,'idle',0,vr);P.rect(1,21,5,2,'B');P.rect(1,23,2,2,'B');P.rect(0,24,3,1,'k');P.rect(10,21,3,3,'B');P.rect(10,24,4,1,'k');return}
+    heroDraw0(Q,'idle',0,vr);P.rect(1,21,5,2,'B');P.rect(1,23,2,2,'B');P.rect(0,24,3,1,'k');P.rect(10,21,3,3,'B');P.rect(10,24,4,1,'k');return}
   if(pose==='down'){P.rect(0,2,3,2,'B');P.rect(0,6,3,2,'B');P.rect(3,2,4,2,'B');P.rect(3,6,4,2,'B');P.rect(7,2,9,6,'C');P.rect(9,2,1,6,'m');P.rect(14,2,2,6,'m');
     P.rect(13,0,2,2,'T');P.set(15,0,'S');P.rect(13,8,2,2,'T');P.set(15,9,'S');P.rect(16,4,1,2,'S');P.ell(20.5,5,3.6,3.6,'H');P.ell(21,5,2.3,2.5,'S');P.set(21,4,'k');P.set(21,6,'k');return}
   if(pose==='dead'){P.rect(4,3,13,5,'C');P.rect(16,3,3,5,'T');P.ell(20.5,5,3.5,3.5,'H');P.rect(0,4,4,3,'B');return}
-  const b=pose==='idle'?f%2:0,wl=pose==='walk'?[0,1,0,-1][f]:0,A=ARMS[pose==='win'?'raise':pose]||ARMS.idle;
-  P.rect(5,19+Math.max(0,wl),3,5-Math.max(0,wl),'B');P.rect(9,19+Math.max(0,-wl),3,5-Math.max(0,-wl),'B');
+  const b=pose==='idle'?f%2:pose==='cape'?f:0,wl=0,A=ARMS[pose==='win'?'raise':pose]||ARMS.idle;
+  if(pose!=='cape'){P.rect(5,19,3,5,'B');P.rect(9,19,3,5,'B')}
   P.poly([[4.6,9+b],[11.4,9+b],[12.6,13+b],[12,17],[13.4,21.4],[2.6,21.4],[4,17],[3.4,13+b]],'C');for(let x=3;x<13;x+=3)P.set(x,21+((x+f)%2),'C');
   P.rect(4,9+b,8,1,'m');P.rect(3,10+b,10,1,'m');P.rect(7,8+b,2,1,'S');P.ell(8,5+b,4,4.2,'H');
   for(const[x,y]of[[6,0],[9,0],[4,1],[11,1],[7,0]])P.set(x,y+b,'H');P.set(3,5+b,'S');P.set(12,5+b,'S');
@@ -926,7 +934,9 @@ function apply(i,useW){
 }
 
 /* ================= view state ================= */
-let T=performance.now();
+let T=performance.now(),LASTF=T,LAG=0,STOP=0,stopT=0;
+// a landed blow freezes the scene for a few frames; quick flurries only freeze on some of their hits
+function hitStop(ms){if(T-stopT<220)return;stopT=T;STOP=ms*Math.min(1,SP)}
 const V={slots:[null,null,null,null],pl:{u:0,d:.1,h:0,pose:'idle',flash:0,item:null,ang:0,anim:null,ghosts:[],trail:[]},dim:0,shake:null,sflash:null,wcard:null,wstack:[],deckN:0,disc:null,
   flyers:[],parts:[],nums:[],fx:[],msg:null,hp:20,sel:-1,tm:1,glitch:0,letter:0,ov:null,banner:null,tcol:null};
 const tweens=[];
@@ -954,9 +964,9 @@ function fly(card,from,to,ms,o={}){const f={card,from,to,p:0,face:o.face!==false
 // Walking to a card and back has its own pace, quicker than the other animations: normal speed walks at 0.55, fast at 0.35.
 // Legs and footsteps follow the pace (P.wk). Walks given an explicit time (the flee hop) keep the general speed.
 const walkPace=()=>SP<1?.35:.55;
-async function walkTo(u,d,ms){const P=V.pl,u0=P.u,d0=P.d,dist=Math.hypot(u-u0,(d-d0)*1.8);if(dist<.01)return;P.pose='walk';let st=-1;
+async function walkTo(u,d,ms){const P=V.pl,u0=P.u,d0=P.d,dist=Math.hypot(u-u0,(d-d0)*1.8);if(dist<.01)return;P.pose='walk';P.w0=T;let st=-1;
   const wf=ms?0:walkPace();P.wk=wf;
-  await tween(ms||Math.max(160,dist*620)*wf/SP,p=>{P.u=lerp(u0,u,p);P.d=lerp(d0,d,p);const k=Math.floor(T/(wf?270*wf:150*SP));if(k!==st){st=k;if(!(V.wcard&&V.wcard.v===10))SFX.step()}});P.pose='idle';P.wk=0}
+  await tween(ms||Math.max(160,dist*620)*wf/SP,p=>{const q=lerp(p,ease(p),.6);P.u=lerp(u0,u,q);P.d=lerp(d0,d,q);const k=Math.floor(T/(wf?270*wf:150*SP));if(k!==st){st=k;if(!(V.wcard&&V.wcard.v===10))SFX.step()}});P.pose='idle';P.wk=0}
 async function dealOne(i,c){
   V.deckN--;SFX.deal();
   await fly(c,{...DECK,h:0},{u:LANE[i],d:SD,h:0},380,{face:false,flipTo:true});
@@ -987,14 +997,14 @@ const STANCE={1:{rh:[16,15],lh:[2,17],a:.6},2:{rh:[15,13],lh:[2,12],a:.55},3:{rh
 const GUARD={rh:[14,8],lh:[3,8],a:0,none:1};
 const outQ=p=>1-(1-p)**3,lin=p=>p,par=(...a)=>Promise.all(a);
 const RG=o=>({rh:[...o.rh],lh:o.lh?[...o.lh]:[2,17],a:o.a||0,two:o.two||0,none:o.none||0,sh:o.sh||0});
-function rig(to,ms,e=ease){const A=V.pl.anim,fr=RG(A);if(to.two!==undefined)A.two=to.two;if(to.sh!==undefined)A.sh=to.sh;
-  return tween(ms,p=>{const q=e(p);if(to.rh){A.rh[0]=lerp(fr.rh[0],to.rh[0],q);A.rh[1]=lerp(fr.rh[1],to.rh[1],q)}if(to.lh){A.lh[0]=lerp(fr.lh[0],to.lh[0],q);A.lh[1]=lerp(fr.lh[1],to.lh[1],q)}if(to.a!==undefined)A.a=lerp(fr.a,to.a,q)})}
+function rig(to,ms,e=ease){const P=V.pl,A=P.anim,fr=RG(A),sw=e===lin&&to.a!==undefined&&Math.abs(to.a-fr.a)>1;P.osc=null;if(sw)e=p=>p**1.6;if(to.two!==undefined)A.two=to.two;if(to.sh!==undefined)A.sh=to.sh;
+  return tween(ms,p=>{const q=e(p);if(to.rh){A.rh[0]=lerp(fr.rh[0],to.rh[0],q);A.rh[1]=lerp(fr.rh[1],to.rh[1],q)}if(to.lh){A.lh[0]=lerp(fr.lh[0],to.lh[0],q);A.lh[1]=lerp(fr.lh[1],to.lh[1],q)}if(to.a!==undefined)A.a=lerp(fr.a,to.a,q);if(sw&&p>=1)P.osc={t:T,amp:Math.max(-.34,Math.min(.34,(to.a-fr.a)*.11))}})}
 const moveD=(d,ms,e=ease)=>{const P=V.pl,d0=P.d;return tween(ms,p=>P.d=lerp(d0,d,e(p)))};
 const liftH=(h,ms,e=ease)=>{const P=V.pl,h0=P.h;return tween(ms,p=>P.h=lerp(h0,h,e(p)))};
 const fx=(type,o={})=>V.fx.push({type,t0:T,...o,dur:(o.dur||300)*SP});
-const shake=(mag,ms)=>{V.shake={t0:T,dur:ms*SP,mag}};
-const sflash=(col,a,ms)=>{V.sflash={t0:T,dur:ms*SP,col,a}};
-function hitMon(sl,k=1){sl.flash=T;sl.shake=T;sl.kb=T;sl.kbm=2+k*2}
+const shake=(mag,ms)=>{V.shake={t0:LASTF,dur:ms*SP,mag}};
+const sflash=(col,a,ms)=>{V.sflash={t0:LASTF,dur:ms*SP,col,a}};
+function hitMon(sl,k=1){sl.flash=T;sl.shake=T;sl.kb=T;sl.kbm=2+k*2;hitStop(25+k*28)}
 function trail(on,col){V.pl.trailOn=on;if(col)V.pl.trailCol=col}
 const FIRE=['#ff3010','#ff6a20','#ffb030','#fff0a0'],PFIRE=['#ff8a20','#ffc040','#fff3c0','#ffffff'];
 // purifying phoenix fire: drifting golden feathers, and corruption burned off as smoke that turns to light
@@ -1334,7 +1344,9 @@ const clr=sl=>{for(const k of ANIMK)delete sl[k]};
 const resetPose=sl=>{for(const k of['ox','oy','sx','sy','rot','ta','sil','gl','jit','split','dy'])delete sl[k]};
 const toward=(M,f)=>{const P=pC();return{dx:(P.x-M.x)*f,dy:(P.feet-M.feet)*f}};
 async function lunge(sl,M,f,out,hold,back,onHit,arc=0){const{dx,dy}=toward(M,f);
-  await tw(out,p=>{sl.ox=dx*p;sl.oy=dy*p-Math.sin(Math.PI*p)*arc},inQ);onHit&&onHit();await wait(hold);await tw(back,p=>{sl.ox=dx*(1-p);sl.oy=dy*(1-p)},ease);sl.ox=sl.oy=0}
+  await tw(110,p=>{sl.ox=-dx*.05*p;sl.oy=-3*p;sl.sy=1-.1*p;sl.sx=1+.07*p},outQ); // coils back
+  await tw(out,p=>{sl.ox=dx*lerp(-.05,1,p);sl.oy=lerp(-3,dy,p)-Math.sin(Math.PI*p)*arc;const q=Math.sin(Math.PI*p)*.12;sl.sy=1+q;sl.sx=1-q*.7},inQ);onHit&&onHit();
+  await tw(hold,p=>{const q=(1-p)*.13;sl.sy=1-q;sl.sx=1+q});sl.sx=sl.sy=1;await tw(back,p=>{sl.ox=dx*(1-p);sl.oy=dy*(1-p)},ease);sl.ox=sl.oy=0}
 const shoot=(x0,y0,x1,y1,ms,o={})=>{fx('proj',{x0,y0,x1,y1,...o,dur:ms});return wait(ms)};
 const squash=(sl,amt,ms)=>tw(ms,p=>{const s=Math.sin(Math.PI*p)*amt;sl.sy=1-s;sl.sx=1+s}).then(()=>{sl.sx=sl.sy=1});
 const embers=(x,y,n,c=FIRE)=>emit(x,y,n,c,{sx:16,sy:16,vx:1.2,vy:1.4,up:.4,life:900});
@@ -1349,7 +1361,7 @@ const letterTo=(v,ms)=>{const d0=V.letter||0;return tw(ms,p=>V.letter=lerp(d0,v,
 function tintScr(col,a,ms){const o={col,a:0};V.ov=o;tw(ms,p=>o.a=a*p);return ms2=>tw(ms2,p=>o.a=a*(1-p)).then(()=>{if(V.ov===o)V.ov=null})}
 function hitP(o,type='claw',col='#ff4a4a'){if(o.hitDone)return;o.hitDone=1;const P=V.pl,pp=proj(P.u,P.d);
   if(!(o.dmg>0)){o.react=blockReact(o);return}
-  const hp0=V.hp;SFX.monHit();SFX.hurt();
+  const hp0=V.hp;hitStop(45+Math.min(50,o.dmg*5));SFX.monHit();SFX.hurt();
   if(type)fx(type,{x:pp.x,y:pp.y-14,col,dur:380});P.pose='hurt';P.flash=T;P.flashCol='#ff5a5a';num(String(o.dmg),pp.x,pp.y-28,'#ffffff');setHP(V.hp-o.dmg);
   o.react=hurtReact(o.dmg,!!(G.over&&!G.over.won),o.boss?o.dmg/Math.max(1,hp0):null)}
 // a blow the weapon fully absorbs: sparks fly between the hero and the monster
@@ -2217,13 +2229,13 @@ function draw(){
     g.globalAlpha=a*.78;g.fillStyle='#000000';g.fillRect(0,y-6,LW,hh);g.globalAlpha=a;g.fillStyle=b.col;g.fillRect(128-wv/2,y-6,wv,1);g.fillRect(128-wv/2,y-7+hh,wv,1);g.globalAlpha=1;
     txt(b.t,128,y,b.size||8,b.col,'center',a);if(b.sub)txt(b.sub,128,y+12,5,'#e8e0d0','center',a)}}
   // upscale
-  let shx=0,shy=0;if(V.shake&&T-V.shake.t0<V.shake.dur){const m=V.shake.mag*(1-(T-V.shake.t0)/V.shake.dur);shx=Math.round((Math.random()*2-1)*m);shy=Math.round((Math.random()*2-1)*m)}
+  let shx=0,shy=0;if(V.shake&&LASTF-V.shake.t0<V.shake.dur){const m=V.shake.mag*(1-(LASTF-V.shake.t0)/V.shake.dur);shx=Math.round((Math.random()*2-1)*m);shy=Math.round((Math.random()*2-1)*m)}
   ctx.imageSmoothingEnabled=false;if(shx||shy){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height)}if(V.glitch>0){const gl=V.glitch;ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
     for(let y=0;y<LH;y+=4){const o=Math.random()<gl*.5?Math.round((Math.random()*2-1)*gl*10):0;ctx.drawImage(scr,0,y,LW,4,(shx+o)*K,(shy+y)*K,LW*K,4*K)}
     ctx.globalCompositeOperation='lighter';ctx.globalAlpha=gl*.3;ctx.drawImage(scr,(shx+2)*K,shy*K,cv.width,cv.height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   else ctx.drawImage(scr,shx*K,shy*K,cv.width,cv.height);
   if(V.gray>0){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=Math.min(1,V.gray);ctx.fillStyle='#808080';ctx.fillRect(0,0,cv.width,cv.height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
-  if(V.sflash&&T-V.sflash.t0<V.sflash.dur){ctx.globalAlpha=V.sflash.a*(1-(T-V.sflash.t0)/V.sflash.dur);ctx.fillStyle=V.sflash.col;ctx.fillRect(0,0,cv.width,cv.height);ctx.globalAlpha=1}
+  if(V.sflash&&LASTF-V.sflash.t0<V.sflash.dur){ctx.globalAlpha=V.sflash.a*(1-(LASTF-V.sflash.t0)/V.sflash.dur);ctx.fillStyle=V.sflash.col;ctx.fillRect(0,0,cv.width,cv.height);ctx.globalAlpha=1}
   // text overlay
   ctx.textBaseline='top';
   for(const t of TX){ctx.globalAlpha=t.a;ctx.font=`${t.size*K}px "Press Start 2P",monospace`;ctx.textAlign=t.al;ctx.fillStyle='#05061a';ctx.fillText(t.s,(t.x+.6)*K,(t.y+.6)*K);ctx.fillStyle=t.col;ctx.fillText(t.s,t.x*K,t.y*K)}
@@ -2235,7 +2247,7 @@ function draw(){
 function bmSmall(s,X,Y){const col=s==='D'||s==='H'?'#ff6a6a':'#e8e8ff';g.fillStyle=col;SUITBM[s].forEach((r,j)=>{if(j%1===0)[...r].forEach((ch,i)=>{if(ch==='#'&&i%1===0)g.fillRect(X+Math.floor(i*5/7),Y+Math.floor(j*5/7),1,1)})})}
 function drawFig(sl,i){
   const c=sl.card,d=def(c),p=slotPos(i),img=figImg(sl),hov=(d.hover||0)+(d.hover?Math.sin(T/250+i)*2:0);
-  let x=p.x+(sl.shake&&T-sl.shake<250?Math.sin((T-sl.shake)/18)*2:0),y=p.y+(sl.dy||0)-hov-(sl.kb&&T-sl.kb<220?(1-(T-sl.kb)/220)*sl.kbm:0);
+  let x=p.x+(sl.shake&&T-sl.shake<280?Math.sin((T-sl.shake)/18)*2.6*(1-(T-sl.shake)/280):0),y=p.y+(sl.dy||0)-hov-(sl.kb&&T-sl.kb<260?(1-(T-sl.kb)/260)**2*sl.kbm*1.3:0);
   if(sl.st!=='poof'&&!sl.hid)shadow(p.x+(sl.ox||0),p.y+Math.max(0,sl.oy||0),img.width*.55*(sl.sx??1)*(sl.a??1));
   if(d.aura&&sl.st==='idle'){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(x,y-img.height/2,1,x,y-img.height/2,img.height*.8);gl.addColorStop(0,d.aura+'88');gl.addColorStop(1,d.aura+'00');g.fillStyle=gl;g.fillRect(x-30,y-img.height-20,60,img.height+30);g.globalCompositeOperation='source-over';
     if(Math.random()<.06)emit(x,y-img.height/2,1,[d.aura,'#ffffff'],{sx:img.width,sy:img.height,vy:.3,life:600,star:1})}
@@ -2250,17 +2262,25 @@ function drawFig(sl,i){
   sprite(sl.flash&&T-sl.flash<140?tint(img,'#ffffff'):img,x,y);
   if(kind(c)==='p'&&sl.st==='idle')potMotes(c.v,x,y,img,1);
 }
+// idle life, feet always planted: the Legion breathes, slow and drilled; the Abyss writhes from the ground up
+function breathe(c,im,w,h,X){
+  if(c.s==='S'){const q=Math.sin(T/520+c.v*1.3),up=h>30?(q>.45?2:q>-.35?1:0):q>0?1:0,c1=Math.round(h*.66),c2=Math.round(h*.4);
+    g.drawImage(im,0,c1,w,h-c1,X,c1-h,w,h-c1);const u1=Math.min(1,up);g.drawImage(im,0,c2,w,c1-c2+u1,X,c2-u1-h,w,c1-c2+u1);g.drawImage(im,0,0,w,c2+up-u1,X,-up-h,w,c2+up-u1);return}
+  const amp=h>30?2.1:1.4,off=y=>Math.round(Math.sin(T/330+c.v+y*.17)*amp*(1-y/h));let y0=0,o=off(0);
+  for(let y=1;y<=h;y++){const n=y<h?off(y):99;if(n!==o){g.drawImage(im,0,y0,w,y-y0,X+o,y0-h,w,y-y0);y0=y;o=n}}}
 function drawMon(sl,img,x,y){
   if(sl.hid)return;let src=img;if(sl.dis&&sl.dq!=null){if(sl.dq>=6)return;src=sl.dis[Math.max(0,Math.floor(sl.dq))]}
-  const w=img.width,h=img.height,sx=sl.sx??1,sy=sl.sy??1,a=sl.a??1;if(a<=0)return;
+  const kq=sl.kb?T-sl.kb:999,sq=kq<340?Math.min(.2,.06+sl.kbm*.018)*Math.exp(-kq/110)*Math.cos(kq/48):0; // a blow flattens it, then it springs back
+  const w=img.width,h=img.height,sx=(sl.sx??1)*(1+sq),sy=(sl.sy??1)*(1-sq),a=sl.a??1;if(a<=0)return;
   const r=sl.rev??1;let s0=0,sh=h;if(r<1){sh=Math.max(0,Math.round(h*r));if(!sh)return;if(sl.rm==='build')s0=h-sh}
   const top=sl.rm==='down'&&r<1?-h*sy:-sh*sy,hw=Math.floor(w/2);
   g.save();g.translate(Math.round(x),Math.round(y));if(sl.rot)g.rotate(sl.rot);g.globalAlpha=a;
   const blit=(im,dx)=>{if(sl.split){g.drawImage(im,0,s0,hw,sh,-w*sx/2-sl.split+dx,top,hw*sx,sh*sy);g.drawImage(im,hw,s0,w-hw,sh,-w*sx/2+hw*sx+sl.split+dx,top,(w-hw)*sx,sh*sy)}
     else if(sl.gl>0){for(let b=0;b<sh;b+=2){const bh=Math.min(2,sh-b),o=Math.random()<sl.gl?Math.round((Math.random()*2-1)*sl.gl*6):0;g.drawImage(im,0,s0+b,w,bh,-w*sx/2+dx+o,top+b*sy,w*sx,bh*sy)}}
+    else if(kind(sl.card)==='m'&&sx===1&&sy===1&&r>=1&&!sl.dis)breathe(sl.card,im,w,h,Math.round(-w/2+dx));
     else g.drawImage(im,0,s0,w,sh,-w*sx/2+dx,top,w*sx,sh*sy)};
   if(sl.gl>0){g.globalAlpha=a*.5;blit(tint(src,'#ff2050'),-2);blit(tint(src,'#20ffe0'),2);g.globalAlpha=a}
-  blit(sl.flash&&T-sl.flash<140?tint(src,'#ffffff'):src,0);
+  const fq=sl.flash?T-sl.flash:999;blit(fq<50?tint(src,'#ffffff'):src,0);if(fq>=50&&fq<150){g.globalAlpha=a*.5*(1-(fq-50)/100);blit(tint(src,'#ffffff'),0);g.globalAlpha=a} // a white blink, then it fades
   if(sl.ta>0){g.globalAlpha=a*Math.min(1,sl.ta);blit(tint(src,sl.tc||'#ffffff'),0)}
   if(sl.sil>0){g.globalAlpha=a*Math.min(1,sl.sil);blit(tint(src,'#000000'),0)}
   g.restore();
@@ -2276,7 +2296,7 @@ function defRig(P,f,b,wc){
   if(P.front&&P.pose==='kneel')return{rh:[14,21],lh:[2,21],a:0,none:1};
   if(P.pose==='kneel')return{...st,rh:[15,22],lh:[3,20],a:st.sh?st.a:2.0,two:0};
   if(P.pose==='hurt')return{...st,rh:[st.rh[0]+2,st.rh[1]-2],lh:[0,9],a:(st.a||0)+.5};
-  const s=P.pose==='walk'?[0,1,0,-1][f]:b,l=st.lh||[2,17];
+  const s=P.pose==='walk'?[0,1,1,1,0,-1,-1,-1][f]:b,l=st.lh||[2,17];
   return{...st,rh:[st.rh[0],st.rh[1]+s],lh:[l[0],l[1]+(P.pose==='walk'?-s:s)]};
 }
 function auraBack(t,vr,pp,x,y,P){g.globalCompositeOperation='lighter';
@@ -2301,11 +2321,22 @@ function auraFront(t,vr,x,y,ox,oy,b,P){
     if(hk>0){const hx=x,hy=oy-5+b;g.globalAlpha=hk;g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(hx,hy,1,hx,hy,9);gl.addColorStop(0,'rgba(255,240,160,.6)');gl.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gl;g.fillRect(hx-10,hy-10,20,20);g.globalCompositeOperation='source-over';
       for(let k=0;k<34;k++){const a=k/34*Math.PI*2,X=Math.round(hx+Math.cos(a)*7),Y=Math.round(hy+Math.sin(a)*2.2);g.fillStyle='#8a5a10';g.fillRect(X,Y+1,1,1);g.fillStyle=Math.sin(a)<0?'#ffd040':'#fff8d0';g.fillRect(X,Y,1,1)}g.globalAlpha=1}
     if(Math.random()<.08)emit(x+rnd(-14,14),y-rnd(10,30),1,['#fff3a0','#ffffff'],{sx:0,sy:0,vx:.2,vy:0,up:-.15,life:900,star:1})}}
+// how far the body follows the weapon hand, how the cape streams behind it, and the knees giving on a landing
+function bodyLean(P){const A=P.anim,dt=Math.min(50,T-(P.lnT||T)),k=1-Math.exp(-dt/45),tx=Math.max(-2.4,Math.min(2.4,(A.rh[0]-10)/3));P.lnT=T;
+  if(P.hx0==null)P.hx0=A.rh[0];P.ln=(P.ln||0)+(tx-(P.ln||0))*k;const v=dt>0?(A.rh[0]-P.hx0)/dt*28:0;P.hx0=A.rh[0];P.hv=(P.hv||0)+(Math.max(-2.4,Math.min(2.4,-v))-(P.hv||0))*(1-Math.exp(-dt/70));
+  if(P.h>3)P.air=1;else if(P.air&&P.h<.6){P.air=0;P.land=T}const l=P.land?T-P.land:999;
+  return{lean:Math.round(P.ln),hem:Math.max(-2,Math.min(2,Math.round(P.hv))),crouch:l<130?2:l<230?1:0}}
+// a swing leaves a crescent: white along the edge of the blade, breaking up into loose pixels as it fades
+function smear(P){const L=170,q=P.trail,col=P.trailCol||'#ffffff',dk=rgba(col,.55);
+  for(let k=1;k<q.length;k++){const a=q[k-1],c=q[k],age=(T-c.t)/L;if(age>=1||Math.abs(c.a-a.a)>2.4)continue;const n=Math.max(1,Math.ceil(1.5*Math.max(Math.hypot(c.x-a.x,c.y-a.y),Math.abs(c.a-a.a)*c.r))),wd=Math.max(1,Math.min(9,c.r*.36)*(1-age));
+    for(let i=0;i<n;i++){const t=i/n,X=lerp(a.x,c.x,t),Y=lerp(a.y,c.y,t),A=lerp(a.a,c.a,t),r=lerp(a.r,c.r,t),s=Math.sin(A),o=-Math.cos(A);
+      for(let e=0;e<wd;e++){const x=Math.round(X+s*(r-e)),y=Math.round(Y+o*(r-e));if((age>.45||e>wd*.65)&&(x+y)&1)continue;g.fillStyle=e<1&&age<.5?'#ffffff':e<wd*.55?col:dk;g.fillRect(x,y,1,1)}}}}
 function drawPlayer(pp){
   const P=V.pl,dead=P.pose==='dead',flat=dead||P.pose==='down',kn=P.pose==='kneel',tier=P.form!=null?P.form:(V.wcard&&V.wcard.v>=7?V.wcard.v:0),vr=P.formPal!=null?P.formPal:(tier||(V.wcard&&(V.wcard.v===5||V.wcard.v===6)?V.wcard.v:0)),
     lev=tier===10&&!flat?(P.levK??1)*(7+Math.sin(T/420)*1.5):0,
-    f=Math.floor(T/(P.pose==='walk'&&!lev?(P.wk?200*P.wk:110):300))%4,bp=dead?'dead':flat?'down':P.front?(kn?'fkneel':P.pose==='drink'||P.pose==='hurt'?'fclosed':'front'):kn?'kneel':P.pose==='walk'&&!lev?'walk':'idle',
-    b=(kn?5:0)+((P.pose==='idle'||lev)&&!P.anim&&!kn?f%2:0),img=hero(bp,bp==='idle'||bp==='front'||bp==='fclosed'?b:bp==='kneel'||bp==='fkneel'?0:f,vr),x=pp.x,y=pp.y-P.h-lev;
+    wkg=P.pose==='walk'&&!lev,f=wkg?Math.floor((T-(P.w0||0))/(P.wk?105*P.wk:58))%8:Math.floor(T/240)%8,ac=!!P.anim&&!P.front&&!flat&&!kn,bp=dead?'dead':flat?'down':P.front?(kn?'fkneel':P.pose==='drink'||P.pose==='hurt'?'fclosed':'front'):kn?'kneel':P.pose==='walk'&&!lev?'walk':'idle',
+    br=(P.pose==='idle'||lev)&&!P.anim&&!kn,b=(kn?5:0)+(br?IDLEB[f]:wkg&&bp==='walk'?WALKB[f]:0),bd=ac?bodyLean(P):(P.ln=0,P.hx0=null,null),
+    img=ac?hero('sway',bd.hem+2,vr):hero(bp,bp==='idle'?(br?f:0):bp==='front'||bp==='fclosed'?b:bp==='kneel'||bp==='fkneel'?0:f,vr),x=pp.x,y=pp.y-P.h-lev;
   ARMC=vr===5?'#6a7080':vr===6?'#8a94a4':vr===7?'#1f7a55':vr===8?'#22408a':vr===9?'#8a1a14':vr===10?'#e8e4f0':'#2a6a9a';
   shadow(pp.x,pp.y,Math.max(4,10-(P.h+lev)/3));
   const ox=Math.round(x-img.width/2),oy=Math.round(y-img.height);
@@ -2314,10 +2345,13 @@ function drawPlayer(pp){
   for(const q of P.ghosts){g.globalAlpha=.45*(1-(T-q.t)/220);g.drawImage(tint(img,'#fff3a0'),q.ox,q.oy)}g.globalAlpha=1;
   if(P.glow){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(x,y-14,1,x,y-14,26);gl.addColorStop(0,'rgba(255,240,160,.55)');gl.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gl;g.fillRect(x-28,y-42,56,56);g.globalCompositeOperation='source-over'}
   const flashing=P.flash&&T-P.flash<500&&(Math.floor((T-P.flash)/70)%2===0);
-  const body=()=>g.drawImage(flashing?tint(img,P.flashCol||'#ff5a5a'):img,ox,oy);
+  const bL=bd?bd.lean:0,bM=Math.trunc(bL/2),bC=bd?bd.crouch:0;
+  // in a fight he bends at the waist: the legs stay planted while the chest and head follow the weapon
+  const body=()=>{const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img;if(!bL&&!bC)return g.drawImage(im,ox,oy);const w=im.width,h=im.height;
+    g.drawImage(im,0,18,w,h-18,ox,oy+18,w,h-18);g.drawImage(im,0,11,w,11,ox+bM,oy+11+bC,w,11);g.drawImage(im,0,0,w,11,ox+bL,oy+bC,w,11)};
   if(flat){body();P.tip=null;return}
   const wc=!P.front&&!P.item&&P.pose!=='raise'&&P.pose!=='drink'?(P.rusty||!V.wcard?RUSTY:V.wcard):null;
-  const Rg=P.anim||defRig(P,f,b,wc);
+  let Rg=P.anim||defRig(P,f,b,wc);if(P.osc&&P.anim){const t=T-P.osc.t;if(t<300)Rg={...Rg,a:Rg.a+P.osc.amp*Math.exp(-t/80)*Math.sin(t/26)}}
   let hx=ox+Rg.rh[0],hy=oy+Rg.rh[1];let lx=ox+(Rg.lh?Rg.lh[0]:2),ly=oy+(Rg.lh?Rg.lh[1]:17);
   P.tip=null;
   // seen from behind: a two-handed grip is in front of the hero, so the weapon and the reaching left arm sit behind his body
@@ -2328,7 +2362,7 @@ function drawPlayer(pp){
   const saya=()=>{if(!kat)return;g.save();g.translate(spx,spy);g.rotate(SA);g.drawImage(SAYA[Rg.sh?1:0],-3,-9);g.restore()};
   const weapon=()=>{if(!wc||Rg.none||Rg.sh)return;const W=spr(wc,Math.floor(T/170)%4),[gx,gy]=GRIP[wc.v-2];g.save();g.translate(Math.round(hx),Math.round(hy));g.rotate(Rg.a||0);g.drawImage(W,-gx,-gy);g.restore()};
   const fist0=!!(P.anim&&P.bare);
-  if(behind){weapon();arm(ox+4,oy+11+b,lx,ly,0);body();saya()}else{body();saya();weapon()}
+  if(behind){weapon();arm(ox+4+bM,oy+11+b+bC,lx,ly,0);body();saya()}else{body();saya();weapon()}
   if(tier&&!flat)auraFront(tier,vr,x,y,ox,oy,b,P);
   if(P.hglow)pglow(x,y-14,P.hglow.col,P.hglow.a,P.hglow.r||26); // a potion's light around the hero
   if(P.prism){g.globalAlpha=.45;g.drawImage(tint(img,PRISM[Math.floor(T/120)%5]),ox,oy);g.globalAlpha=1}
@@ -2336,8 +2370,8 @@ function drawPlayer(pp){
   if(P.gbl>0&&P.tip){const a=Rg.a||0,dx=Math.sin(a),dy=-Math.cos(a),L=100*P.gbl,x0=P.tip.x-dx*4,y0=P.tip.y-dy*4,x1=x0+dx*L,y1=y0+dy*L;
     g.globalCompositeOperation='lighter';g.globalAlpha=.3;pline(x0,y0,x1,y1,13,'#ffd040');g.globalAlpha=.55;pline(x0,y0,x1,y1,7,'#fff3a0');g.globalAlpha=.9;pline(x0,y0,x1-dx*4,y1-dy*4,3,'#ffffff');
     g.globalAlpha=1;g.globalCompositeOperation='source-over';if(Math.random()<.9){const t=Math.random();emit(lerp(x0,x1,t),lerp(y0,y1,t),1,['#fff3a0','#ffffff','#ffd040'],{sx:6,sy:6,vx:.5,vy:.5,life:350,star:1})}}
-  if(P.trailOn&&P.tip)P.trail.push({x:P.tip.x,y:P.tip.y,t:T});P.trail=P.trail.filter(q=>T-q.t<170);
-  for(let k=1;k<P.trail.length;k++){const a=P.trail[k-1],c=P.trail[k];g.globalAlpha=Math.max(0,1-(T-c.t)/170);pline(a.x,a.y,c.x,c.y,3,P.trailCol||'#ffffff');pline(a.x,a.y,c.x,c.y,1,'#ffffff')}g.globalAlpha=1;
+  if(P.trailOn&&P.tip&&wc)P.trail.push({x:hx,y:hy,a:Rg.a||0,r:GRIP[wc.v-2][1],t:T});P.trail=P.trail.filter(q=>T-q.t<170);
+  smear(P);g.globalAlpha=1;
   if(P.fire&&P.tip)emit(P.tip.x,P.tip.y,2,PFIRE,{sx:4,sy:4,vy:.7,life:380});
   if(P.spark&&P.tip&&Math.random()<.6)emit(P.tip.x,P.tip.y,1,['#ffffff','#c0e8ff','#4a9aff'],{sx:5,sy:5,vx:1.6,vy:1,life:220,star:1});
   if(wc&&!Rg.none&&P.tip&&!P.anim){const q=Math.random(),ex=lerp(hx,P.tip.x,.3+q*.7),ey=lerp(hy,P.tip.y,.3+q*.7);
@@ -2346,14 +2380,14 @@ function drawPlayer(pp){
     if(wc.v===6&&Math.random()<.03)emit(P.tip.x,P.tip.y,1,['#ffffff','#e8f4ff'],{sx:1,sy:2,vx:.1,vy:.1,life:350,star:1});
     if(wc.v===8&&Math.random()<.07)emit(ex,ey,2,['#ffffff','#c0e8ff','#4a9aff'],{sx:2,sy:2,vx:1.2,vy:.8,life:180,star:1})}
   if(P.glow&&P.tip){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(P.tip.x,P.tip.y,1,P.tip.x,P.tip.y,10);gl.addColorStop(0,'rgba(255,255,255,.9)');gl.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gl;g.fillRect(P.tip.x-10,P.tip.y-10,20,20);g.globalCompositeOperation='source-over'}
-  if(!behind)arm(ox+4,oy+11+b,lx,ly,fist0);arm(ox+13,oy+11+b,hx,hy,fist0);
+  if(!behind)arm(ox+4+bM,oy+11+b+bC,lx,ly,fist0);arm(ox+13+bM,oy+11+b+bC,hx,hy,fist0);
   if(P.item){const IT=P.itemCard&&kind(P.itemCard)==='p'?spr(P.itemCard,Math.floor(T/170)%4):P.item,ix=P.pose==='drink'?ox+10-Math.round(IT.width/2):Math.round(x-IT.width/2),iy=P.pose==='drink'?oy+2-Math.round(IT.height/2):oy-IT.height+1;
     if(P.front&&P.pose==='drink'){g.save();g.translate(ox+9,oy+8);g.rotate(-2.4);g.drawImage(IT,-Math.round(IT.width/2),-1);if(P.itemGray){g.globalAlpha=P.itemGray;g.drawImage(tint(IT,'#8a8a92'),-Math.round(IT.width/2),-1);g.globalAlpha=1}g.restore()}else
     g.drawImage(IT,ix,iy);if(P.itemGray){g.globalAlpha=P.itemGray;g.drawImage(tint(IT,'#8a8a92'),ix,iy);g.globalAlpha=1}}
 }
 
 /* ================= loop ================= */
-function frame(now){T=now;requestAnimationFrame(frame);
+function frame(now){if(STOP>0){const h=Math.min(STOP,Math.max(0,now-LASTF));STOP-=h;LAG+=h}LASTF=now;T=now-LAG;requestAnimationFrame(frame);
   try{for(let k=tweens.length-1;k>=0;k--){const t=tweens[k],p=Math.min(1,(T-t.t0)/t.dur);try{t.fn(p)}catch(e){console.error(e)}if(p>=1){tweens.splice(k,1);t.res()}}
     if(G){musUpdate();draw()}}catch(e){console.error(e)}}
 
