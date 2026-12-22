@@ -91,7 +91,7 @@ kbd{font:inherit;background:#0a1040;border:1px solid #8a94d8;border-radius:3px;p
 <section class="how"><div class="win">
   <h2>How to play</h2>
   <p><b>Rooms.</b> Each room deals 4 cards. Face 3 of them one at a time; the last stays for the next room. You can avoid a room, sending its 4 cards to the bottom of the dungeon, but never two rooms in a row.</p>
-  <p><b>Monsters</b> hit for their value. Spades are the Infernal Legion, lawful devils of iron and hellfire; clubs are the Abyss, chaotic demons of warped flesh. Values: 2–10, J 11, Q 12, K 13, A 14. With a weapon you take only the difference, and afterwards it works only on monsters weaker than its last kill.</p>
+  <p><b>Monsters</b> hit for their value. Spades are the Infernal Legion, lawful devils of iron and hellfire; clubs are the Abyss, chaotic demons of warped flesh. Values: 2–10, J 11, Q 12, K 13, A 14. While an Ace stays on the table its domain takes over the room: the Infernal Sovereign burns its law into the table in fire and ash, and The Unmaking lets the Abyss rot in from the edges while eyes watch from the dark. With a weapon you take only the difference, and afterwards it works only on monsters weaker than its last kill.</p>
   <p><b>Weapons</b> (diamonds) replace the one you hold. Without one you fight with a rusty sword, which blocks nothing. <b>Healing</b> (hearts) restores up to 20 HP, but only one works per room.</p>
   <p><b>Score.</b> Clear the dungeon and your HP is your score, plus a final healing item's value if you end at 20. Die and it is your HP minus every monster left.</p>
   <p><b>Auto mode</b> lets the engine play while you watch. It sees only what you would: the room, your HP and weapon, and a perfect memory of every card already played or sent to the bottom. It plans each room by playing thousands of possible futures. A run that auto mode touches isn't scored.</p>
@@ -1448,7 +1448,7 @@ S14:{ // INFERNAL SOVEREIGN (ace)
     SFX.cleave();await tw(380,p=>sl.sx=.55+.45*p,outB);feathers(M.x,M.y,10,['#16111a','#ff3010']);
     SFX.roar(.55);sflash('#ffffff',.75,380);await tw(420,p=>sl.sil=1-p);
     banner('THE INFERNAL SOVEREIGN','Lord of the Burning Law','#ff6a20',2800,8);shake(4,1000);await wait(1800);
-    letterTo(0,700);dimTo(0,800);unTint(800);await wait(400)},
+    letterTo(0,700);dimTo(0,800);unTint(800);await wait(400);V.tcol=null},
   async atk(sl,M,o){const P=pC();SFX.roar(.6);dimTo(.6,300);const unTint=tintScr('#7a0000',.25,300);await tw(320,p=>sl.oy=-7*p);sflash('#ff2000',.4,300);SFX.thunder();
     fx('sigil',{x:P.x,y:P.feet,r:28,col:'#ff3010',n:7,step:3,spin:2,dur:1900});
     for(let k=0;k<6;k++){const tx=P.x+rnd(-24,24),ty=P.feet+rnd(-4,4);shoot(tx+34,-10,tx,ty,330,{col:HF,col2:'#fff0a0',sz:4,fire:1}).then(()=>{SFX.boom();fx('burst',{x:tx,y:ty-4,col:HF,dur:350});fx('fire',{x:tx,y:ty,dur:500});shake(3,200);if(k===2)hitP(o,null)});await wait(130)}
@@ -1538,7 +1538,7 @@ C14:{ // THE UNMAKING (ace)
     sl.hid=0;sl.rm='up';sl.rev=0;sl.gl=.4;sl.jit=1.5;await tw(1300,p=>{sl.rev=p;if(Math.random()<.5)gore(M.x+rnd(-20,20),M.feet-2,1)});sl.jit=0;sl.gl=0;
     for(let k=0;k<3;k++){SFX.roar([.9,.6,1.3][k]);shake(3+k*2,450);sflash([VIS,ACID,'#ffffff'][k],.35,260);fx('ring',{x:M.x+(k-1)*16,y:M.top+10,r:30+k*12,col:ACID,fy:.8,dur:520});sl.jit=2;await wait(340)}
     sl.jit=0;V.glitch=.6;await wait(110);V.glitch=0;
-    banner('THE UNMAKING','The Abyss Given Shape',ACID,2800,8);await wait(1800);letterTo(0,700);dimTo(0,800);unTint(800);await wait(400)},
+    banner('THE UNMAKING','The Abyss Given Shape',ACID,2800,8);await wait(1800);letterTo(0,700);dimTo(0,800);unTint(800);await wait(400);V.tcol=null},
   async atk(sl,M,o){const P=pC();dimTo(.55,300);
     SFX.hiss();await lunge(sl,M,.35,130,40,170,()=>{SFX.bite();fx('bite',{x:P.x-4,y:P.y,col:'#ff8aa8',big:1,dur:420});shake(3,200);hitP(o,null)});
     SFX.roar(.6);SFX.implode();V.glitch=.35;fx('beamL',{x0:M.x,y0:M.top+9,x1:P.x,y1:P.y,col:PURP,w:13,core:'#2a0a3a',dur:720});sflash('#2a0a3a',.5,420);shake(5,600);await wait(480);V.glitch=0;
@@ -1713,14 +1713,69 @@ function figImg(sl){const c=sl.card,d=def(c),f=Math.floor(T/170+c.v)%4;return sp
 function effect(c){const k=kind(c);if(k==='w')return['EQUIP','#9ad8ff'];if(k==='p')return G.potionUsed?['WASTE','#b8b8d0']:['+'+(Math.min(20,G.hp+c.v)-G.hp),'#8aff9a'];
   const d=canUse(c)?Math.max(0,c.v-G.weapon.v):c.v;return['-'+d,'#ff8a7a']}
 
+/* ================= boss domains =================
+   While an Ace stays on the table its domain takes over the whole scene, and fades when it dies or the room is fled.
+   Infernal Sovereign (S14), the Burning Law: a sigil burned into the table, lava fissures in perfect symmetry, heat
+   shimmer, embers and ash, blood-red torches. The Unmaking (C14), the Abyss seeps in: void rot creeping in from the
+   rim with veins that pulse to a heartbeat, a purple dark at the edges full of watching eyes, rising motes, glitch
+   tears, green torches. Both can be present at once; then the left torch burns red and the right one green. */
+const ENVS={S:0,C:0,t:0};
+const ENVG=(()=>{let sd=11;const R=()=>(sd=sd*16807%2147483647)/2147483647;
+  const fis=[];for(const a of[0,.42,-.42,Math.PI,Math.PI-.42,Math.PI+.42]){const pts=[];for(let r=.55;r<1.6;r+=.06+R()*.04)pts.push([r,a+(R()-.5)*.07]);fis.push(pts)}
+  const blobs=[];for(let k=0;k<32;k++){const sd4=k%4;let u,d;if(sd4===0){u=-.95+R()*.12;d=.05+R()*.9}else if(sd4===1){u=.95-R()*.12;d=.05+R()*.9}else if(sd4===2){u=R()*1.8-.9;d=.04+R()*.07}else{u=R()*1.8-.9;d=.96-R()*.07}blobs.push({u,d,r:.04+R()*.07,ph:R()*6.3})}
+  const veins=[];for(let k=0;k<14;k++){const b=blobs[(k*5)%32];let u=b.u,d=b.d,a=Math.atan2(.5-d,-u)+(R()-.5)*.8;const pts=[[u,d]];for(let j=0;j<9;j++){a+=(R()-.5)*1.1;u+=Math.cos(a)*.055;d+=Math.sin(a)*.065;pts.push([u,d])}veins.push(pts)}
+  const eyes=[];for(const [x0,x1,y0,y1,n] of[[34,110,8,44,4],[146,222,8,44,4],[3,15,60,112,2],[241,253,60,112,2]])for(let k=0;k<n;k++)eyes.push({x:Math.round(x0+(x1-x0)*(k+R()*.6)/n),y:Math.round(y0+R()*(y1-y0)),ph:R()*20,per:3+R()*5});
+  return{fis,blobs,veins,eyes}})();
+const inTable=(u,d)=>Math.abs(u)<.93&&d>.05&&d<.95;
+function envStep(){const tg={S:0,C:0};for(const sl of V.slots||[])if(sl&&sl.card&&sl.card.v===14&&kind(sl.card)==='m'&&!sl.hid&&!['die','gone','poof'].includes(sl.st))tg[sl.card.s]=1;
+  const dt=Math.max(0,Math.min(100,T-(ENVS.t||T)));ENVS.t=T;for(const k of['S','C']){const d=tg[k]-ENVS[k];ENVS[k]+=Math.sign(d)*Math.min(Math.abs(d),dt/(tg[k]?1600:1200))}}
+const envTorch=tx=>{const S=ENVS.S>.5,C=ENVS.C>.5;return S&&C?(tx<128?'hell':'void'):S?'hell':C?'void':'n'};
+function hpx(x,y,w,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,1)}
+function pellipse(x,y,rx,ry,col){g.fillStyle=col;const R=Math.max(1,Math.round(ry));for(let j=-R;j<=R;j++){const hw=Math.round(rx*Math.sqrt(Math.max(0,1-(j/ry)**2)));if(hw>0)g.fillRect(Math.round(x-hw),Math.round(y+j),hw*2,1)}}
+// drawn over the wall and table, under the cards
+function envUnder(){const S=ENVS.S,C=ENVS.C;if(S<.01&&C<.01)return;
+  if(S>.01){// heat haze on the back wall
+    for(let y=0;y<54;y+=2){const dx=Math.round(Math.sin(T/240+y*.5)*1.3*S);if(dx)g.drawImage(g.canvas,0,y,LW,2,dx,y,LW,2)}
+    g.globalCompositeOperation='lighter';const wg=g.createLinearGradient(0,56,0,6);wg.addColorStop(0,`rgba(255,60,10,${.22*S})`);wg.addColorStop(1,'rgba(255,60,10,0)');g.fillStyle=wg;g.fillRect(0,6,LW,50);
+    const pulse=.7+.3*Math.sin(T/650),cu=(r,a)=>proj(r*Math.cos(a),.5+r*.83*Math.sin(a));
+    g.globalAlpha=S*.55*pulse;for(const r of[.55,.47]){const n=Math.round(r*420);for(let k=0;k<n;k++){const p=cu(r,k/n*Math.PI*2);hpx(p.x,p.y,1,k%9?'#ff3010':'#ffb070')}}
+    const rot=T/9000,P7=[];for(let k=0;k<7;k++)P7.push(cu(.47,rot+k/7*Math.PI*2-Math.PI/2));g.globalAlpha=S*.4*pulse;for(let k=0;k<7;k++){const a=P7[k],b=P7[(k+3)%7];pline(a.x,a.y,b.x,b.y,1,'#ff4a18')}
+    g.globalAlpha=S*.6*pulse;for(let k=0;k<14;k++){const p=cu(.51,-rot*2+k/14*Math.PI*2),gl=k%3;g.fillStyle='#ffb070';g.fillRect(Math.round(p.x)-1,Math.round(p.y),gl?3:1,1);if(gl!==1)g.fillRect(Math.round(p.x),Math.round(p.y)-1,1,gl?1:3)}
+    ENVG.fis.forEach((pts,f)=>{for(let j=1;j<pts.length;j++){const [r0,a0]=pts[j-1],[r1,a1]=pts[j],u0=r0*Math.cos(a0),d0=.5+r0*.83*Math.sin(a0),u1=r1*Math.cos(a1),d1=.5+r1*.83*Math.sin(a1);if(!inTable(u1,d1))break;
+      const glow=Math.max(0,Math.sin(T/380-j*.7+f)),a=proj(u0,d0),b=proj(u1,d1);g.globalCompositeOperation='source-over';g.globalAlpha=S*.7;pline(a.x,a.y+1,b.x,b.y+1,2,'#1a0604');g.globalCompositeOperation='lighter';g.globalAlpha=S*(.45+.55*glow);pline(a.x,a.y,b.x,b.y,1,glow>.7?'#ffd070':'#ff5010')}});
+    g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+  if(C>.01){// rot creeping in from the rim, veins beating
+    for(const b of ENVG.blobs){const p=proj(b.u,b.d),r=b.r*(1+.15*Math.sin(T/900+b.ph))*C,rx=r*HALF*p.s,ry=rx*.42;
+      g.globalAlpha=.4*C;pellipse(p.x,p.y,rx*1.25,ry*1.25,PURP);g.globalAlpha=.75*C;pellipse(p.x,p.y,rx,ry,'#08020e')}
+    const t=T%1500,beat=Math.max(Math.exp(-t/140),Math.exp(-Math.abs(t-260)/110));g.globalCompositeOperation='lighter';
+    for(const pts of ENVG.veins){const n=Math.max(1,Math.round(pts.length*Math.min(1,C*1.4)));for(let j=1;j<n;j++){const [u0,d0]=pts[j-1],[u1,d1]=pts[j];if(!inTable(u1,d1))break;const a=proj(u0,d0),b=proj(u1,d1);g.globalAlpha=C*(.18+.5*beat)*(1-j/pts.length*.6);pline(a.x,a.y,b.x,b.y,1,ACID)}}
+    g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+}
+// drawn over everything on the table, under the effects of attacks and the interface
+function envOver(){const S=ENVS.S,C=ENVS.C;if(S<.01&&C<.01)return;
+  if(S>.01){g.fillStyle=`rgba(70,8,0,${.12*S})`;g.fillRect(0,0,LW,LH);g.globalCompositeOperation='lighter';const hg=g.createLinearGradient(0,LH,0,LH-80);hg.addColorStop(0,`rgba(255,50,10,${.26*S})`);hg.addColorStop(1,'rgba(255,50,10,0)');g.fillStyle=hg;g.fillRect(0,LH-80,LW,80);g.globalCompositeOperation='source-over';
+    if(Math.random()<.4*S)emit(rnd(0,LW),LH+2,1,FIRE,{sx:0,sy:0,vx:.5,vy:.7,up:.55,life:2600});
+    if(Math.random()<.14*S)emit(rnd(0,LW),-2,1,['#8a8090','#5a5060','#ff6a20'],{sx:0,sy:0,vx:.4,vy:0,up:-.3,life:3400,gr:.003})}
+  if(C>.01){const vg=g.createRadialGradient(128,118,64,128,118,178);vg.addColorStop(0,'rgba(26,4,40,0)');vg.addColorStop(1,`rgba(26,4,40,${.62*C})`);g.fillStyle=vg;g.fillRect(0,0,LW,LH);
+    const hx=proj(V.pl.u,V.pl.d).x;
+    for(const e of ENVG.eyes){const per=e.per,t=(T/1000+e.ph)%per,open=per*.55;if(t>open)continue;let o=Math.min(1,Math.min(t,open-t)/.3);if(Math.abs(t-open*.5)<.07)o=.2;o*=C;if(o<.05)continue;
+      const lk=Math.sign(hx-e.x);for(const ex of[e.x-3,e.x+3]){g.globalCompositeOperation='lighter';g.globalAlpha=.3*o;g.fillStyle=ACID;g.fillRect(ex-2,e.y-1,5,3);g.globalCompositeOperation='source-over';
+        g.globalAlpha=Math.min(1,o*1.3);g.fillStyle=ACID;g.fillRect(ex-1,e.y,3,1);if(o>.5){g.fillRect(ex-1,e.y-1,3,1);g.fillStyle='#1a0610';g.fillRect(ex+lk,e.y-1,1,2)}}}
+    g.globalAlpha=1;
+    if(Math.random()<.28*C)emit(rnd(0,LW),LH+2,1,[PURP,ACID,'#3a1450'],{sx:0,sy:0,vx:.5,vy:.35,up:.35,life:3600});
+    const w=T%4300,k=Math.floor(T/4300);if(C>.6&&w<90){const y=10+(k*73)%170,h=3+(k*7)%6,dx=(k%2?3:-3);g.drawImage(g.canvas,0,y,LW,h,dx,y,LW,h);g.globalAlpha=.5;hpx(0,y,LW,ACID);g.globalAlpha=1}}
+}
+
 function draw(){
   TX.length=0;g.imageSmoothingEnabled=false;g.drawImage(bg,0,0);
   // torches
-  {const tm=V.tm??1,TP={n:['#ff5a1a','#ffb02a','#fff2a0','255,150,60'],hell:['#c01010','#ff3010','#ffb070','255,40,20'],void:['#30a040','#a8ff40','#f0ffc0','140,255,80']}[V.tcol||'n'];
-  for(const tx of[22,234]){const fl=Math.floor(T/90+tx)%3;g.fillStyle='#4a3020';g.fillRect(tx-1,26,3,9);g.fillStyle='#8a6a40';g.fillRect(tx-2,25,5,2);if(tm<.04)continue;
+  envStep();
+  {const tm=V.tm??1,TPS={n:['#ff5a1a','#ffb02a','#fff2a0','255,150,60'],hell:['#c01010','#ff3010','#ffb070','255,40,20'],void:['#30a040','#a8ff40','#f0ffc0','140,255,80']};
+  for(const tx of[22,234]){const TP=TPS[V.tcol||envTorch(tx)],fl=Math.floor(T/90+tx)%3;g.fillStyle='#4a3020';g.fillRect(tx-1,26,3,9);g.fillStyle='#8a6a40';g.fillRect(tx-2,25,5,2);if(tm<.04)continue;
     g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(tx,22,1,tx,22,(22+fl)*Math.max(.3,Math.min(1.4,tm)));gl.addColorStop(0,`rgba(${TP[3]},${.35*Math.min(1.6,tm)})`);gl.addColorStop(1,`rgba(${TP[3]},0)`);g.fillStyle=gl;g.fillRect(tx-34,0,68,60);g.globalCompositeOperation='source-over';
     if(tm<.5){g.fillStyle=TP[0];g.fillRect(tx-1,23,3,2);continue}
     g.fillStyle=TP[0];g.fillRect(tx-2,20-fl%2,5,5);g.fillStyle=TP[1];g.fillRect(tx-1,18+fl%2,3,5);g.fillStyle=TP[2];g.fillRect(tx,20,1,3+(fl===1));if(tm>1.1){g.fillStyle=TP[1];g.fillRect(tx-1,15+fl%2,3,3)}}}
+  envUnder();
   // deck
   const dn=V.deckN;if(dn>0){const layers=Math.min(6,Math.ceil(dn/7));for(let l=0;l<layers;l++)drawCard(cardTex(null),DECK.u,DECK.d,l,1);const p=proj(DECK.u,DECK.d-.1);txt(String(dn),p.x,p.y+2,6,'#ffffff','center')}
   if(V.disc)drawCard(cardTex(V.disc),DISC.u,DISC.d);
@@ -1751,6 +1806,7 @@ function draw(){
   for(const f of V.flyers){const u=lerp(f.from.u,f.to.u,f.p),d=lerp(f.from.d,f.to.d,f.p),lift=Math.sin(Math.PI*f.p)*18;
     let face=f.face,fw=1;if(f.flipTo!==undefined){const q=Math.max(0,(f.p-.6)/.4);fw=Math.abs(Math.cos(Math.PI*q));face=q>.5?f.flipTo:f.face}
     drawCard(shadowTex,u,d,0,fw);drawCard(cardTex(face?f.card:null),u,d,lift,Math.max(.08,fw))}
+  envOver();
   // fx over
   V.fx=V.fx.filter(f=>T-f.t0<f.dur);
   for(const f of V.fx){const p=(T-f.t0)/f.dur;
