@@ -365,26 +365,26 @@ const SPADES=[
   ch(5,9,14,17);ch(14,9,5,17);ch(5,18,14,18);P.rect(9,12,2,2,'g');
   ch(3,17,1,22+s);P.set(1,24+s,'m');P.set(2,25,'m');P.set(3,24,'m');P.set(3,23,'q');ch(16,17,18,22-s);P.set(18,23-s,'m');P.set(18,24-s,'m');P.set(17,25-s,'m');P.set(16,24-s,'m');P.set(16,23-s,'q')}},
 {n:'Inquisitor',w:20,h:27,d(P,f){P.poly([[6,7],[14,7],[14.4,14],[17.4,26.5],[2.6,26.5],[5.6,14]],'c');P.poly([[4.6,8],[6.4,9],[6,17],[3,17],[2.6,12.6]],'c');P.poly([[6,3],[4,-1],[7,2]],'H');P.ell(10,5,5,5,'c');P.poly([[8,1],[10,-2],[12,1]],'c');P.ell(10,6,2.5,3,'k');P.set(9,6,'e');mir(P);
-  P.line(3,26,16,26,'g');P.poly([[8,12],[12,12],[10,16]],'g');P.set(10,13,'F');P.line(16,17,18,5,'i');P.rect(17,2,3,3,'F');if(f%2)P.set(18,1,'F');P.set(16,17,'s');P.set(15,17,'s')}},
+  P.line(3,26,16,26,'g');P.poly([[8,12],[12,12],[10,16]],'g');P.set(10,13,'F');P.line(16,17,18,5,'i');P.rect(17,2,3,3,'F');if(f%2)P.set(18,1,'F');P.set(16,17,'s');P.set(15,17,'s');P.poly([[8.4,16],[11.6,16],[12,25.6],[8,25.6]],'R');P.line(8,17,8,25,'g');P.line(11,17,11,25,'g');P.set(9,20,'F');P.set(10,20,'F');P.set(9,19,'g');P.set(10,21,'g');P.set(9,8,'w');P.set(10,8,'w');P.poly([[4,9.4],[1,5],[6,7.6]],'i');P.rect(3,19,3,4,'h');P.set(4,20,'g');P.set(4,21,'g');P.line(2,16,3,18,'m');for(let x=3;x<17;x++)if((x*5+f*3)%7<2)P.set(x,26,'F');P.set(5,24,null);P.set(14,25,null);}},
 {n:'Hellknight',w:22,h:28,d(P,f){P.poly([[5,8],[16,8],[19,27],[2,27]],'R');P.poly([[6.6,19],[10.6,19],[9.6,23],[10,28],[6,28],[7.4,24]],'i');P.poly([[6,9],[16,9],[16,13],[14.4,16.6],[15.4,20],[6.6,20],[7.6,16.6],[6,13]],'i');P.line(7,11,10,15,'g');P.line(7,12,10,16,'g');P.set(10,13,'F');P.ell(6,9,3,2.5,'i');P.poly([[4,8],[3,5],[6,7]],'i');
   P.poly([[3,11],[6,11],[6.4,14],[5,18],[3,18],[2.4,14]],'i');P.poly([[8.4,1],[13.6,1],[15,3],[15,6.4],[12.6,9],[9.4,9],[7,6.4],[7,3]],'i');P.line(8,5,10,5,'e');P.poly([[7,3],[4,-1],[8,1]],'H');mir(P);
-  const s=f%2;P.line(19,27,19,0,'h');P.poly([[19,3+s],[21,4+s],[21,10+s],[19,9+s]],'m');P.set(18,2,'m');P.set(19,15,'i');P.set(18,15,'i')}},
+  const s=f%2;P.line(19,27,19,0,'h');P.poly([[19,3+s],[21,4+s],[21,10+s],[19,9+s]],'m');P.set(18,2,'m');P.set(19,15,'i');P.set(18,15,'i');P.rect(4,8,3,3,'w');P.set(4,9,'k');P.set(6,9,'k');P.set(5,11,'w');for(const[x,y]of[[9,14],[8,15],[13,12],[12,16],[13,17]])P.set(x,y,(x+f)%3?'F':'e');P.line(7,19,14,19,'g');P.rect(10,18,2,2,'g');P.set(8,23,'H');P.set(13,23,'H');P.poly([[9.6,1],[10.4,-2],[11,-2],[12.4,1]],'F');P.set(10+f%2,0,'e');for(const x of[9,11,12])P.set(x,6,'k');for(const[x,y]of[[3,26],[6,26],[15,26],[18,25],[2,25]])P.set(x,y,null);P.set(20,5,'w');P.set(20,8,'r');}},
 {n:'Iron warden',w:26,h:30,d(P,f){P.poly([[7,23],[12.4,23],[10.6,26],[11.4,30],[6,30],[7.6,26]],'i');P.rect(6,28,6,2,'i');P.ell(13,16,9,9,'i');P.line(5,11,13,11,'g');P.line(5,21,13,21,'g');P.rect(9,14,8,6,'F');for(const x of[10,12])P.line(x,14,x,19,'k');
   P.ell(3,14,3,4,'i');P.poly([[1,17],[5,17],[4.4,20],[5,23],[1,23],[1.6,20]],'i');P.ell(3,24,2.5,2,'i');P.poly([[11.4,2],[14.6,2],[16.4,4],[16.4,7],[15,9],[11,9],[9.6,7],[9.6,4]],'i');P.set(11,5,'e');P.poly([[10,4],[6,0],[11,3]],'H');P.poly([[4,9],[3,5],[7,8]],'g');mir(P);
-  if(f%2){P.set(11,16,'w');P.set(14,18,'w')}P.line(23,25,23,8,'h');P.ell(23,7,2.5,2.5,'i');P.set(23,3,'m');P.set(20,7,'m');P.set(25,7,'m')}},
+  if(f%2){P.set(11,16,'w');P.set(14,18,'w')}P.line(23,25,23,8,'h');P.ell(23,7,2.5,2.5,'i');P.set(23,3,'m');P.set(20,7,'m');P.set(25,7,'m');for(const[x,y]of[[6,13],[19,13],[7,19],[18,19],[10,12],[15,12],[5,16],[20,16]])P.set(x,y,'m');P.line(9,13,16,13,'m');P.line(9,20,16,20,'m');P.set(11,21,'F');P.set(11,22,'F');P.set(14,21,'F');P.set(14,22+f%2,'F');P.poly([[17,9],[17.4,2],[20,2],[20.4,9]],'i');P.line(17,3,19,3,'m');P.set(18,1,(f%2)?'F':'M');P.set(19,0,'M');P.line(8,24,8,27,'H');P.line(17,24,17,27,'H');P.line(12,8,13,8,'F');P.set(2,13,'m');P.set(2,16,'m');}},
 {n:'Fury',w:26,h:30,hover:5,d(P,f){const w=[0,2,4,2][f];P.poly([[10,10],[0,2+w],[1,10+w],[3,16],[6,20]],'i');P.line(10,10,0,2+w,'H');for(let i=1;i<4;i++)P.set(i*2,12+i*2+(w>>1),null);
   P.poly([[9,18],[13,18],[13,24],[8,24]],'i');P.rect(10,24,2,6,'s');P.rect(10,9,3,10,'s');P.rect(10,11,3,4,'i');P.line(10,11,8,18,'s');
   P.poly([[10,3],[13,1],[13,4],[9,12]],'k');P.ell(13,6,3,3.5,'s');P.set(11,6,'e');P.poly([[11,3],[9,-1],[12,2]],'H');mir(P);
-  P.line(15,11,17,18,null);P.line(16,18,17,17,null);P.line(15,11,19,9,'s');P.line(18,11,21,8,'g');P.line(20,9,25,0,'m');P.line(21,10,25,3,'F');P.set(12,8,'k');P.set(13,8,'k')}},
+  P.line(15,11,17,18,null);P.line(16,18,17,17,null);P.line(15,11,19,9,'s');P.line(18,11,21,8,'g');P.line(20,9,25,0,'m');P.line(21,10,25,3,'F');P.set(12,8,'k');P.set(13,8,'k');for(const[x,y]of[[1,9],[3,14],[6,19],[24,9],[22,14],[19,19]])P.set(x,y,(x+f)%2?'F':'f');P.line(10,14,15,14,'g');P.line(11,17,14,17,'g');P.set(12,12,'g');P.set(13,12,'g');P.set(12,15,'r');P.line(9,2,8,0,'F');P.line(16,2,17,0,'F');P.set(12,0,'F');P.set(13,1,'F');P.line(9,23,16,23,'g');for(const x of[9,11,14,16])P.set(x,29,'w');P.set(9,26,'i');P.set(16,26,'i');P.set(12,8,'w');P.set(13,8,'k');}},
 {n:'Archduchess',w:26,h:33,d(P,f){P.poly([[10,12],[16,12],[17,17],[19.4,25],[23.4,32.5],[2.6,32.5],[6.6,25],[9,17]],'c');P.line(3,32,23,32,'g');P.line(10,14,9,20,'g');P.line(9,20,5,31,'g');P.poly([[9,9.6],[17,9.6],[15.4,16],[10.6,16]],'R');P.poly([[8,3],[10,10],[6,10]],'R');P.line(10,12,6,18,'s');
   P.ell(13,6,3,3.5,'s');P.set(11,6,'e');P.line(11,3,8,0,'H');P.line(10,4,8,1,'H');P.rect(11,1,4,2,'g');P.set(11,0,'g');P.set(12,1,'r');mir(P);
-  P.set(12,8,'k');P.set(13,8,'k');const s=f%2;P.line(19,30,20,7,'g');P.ell(20,5,2,2,'F');if(s){P.set(20,2,'F');P.set(20,5,'w')}P.set(19,18,'s');P.set(20,18,'s')}},
+  P.set(12,8,'k');P.set(13,8,'k');const s=f%2;P.line(19,30,20,7,'g');P.ell(20,5,2,2,'F');if(s){P.set(20,2,'F');P.set(20,5,'w')}P.set(19,18,'s');P.set(20,18,'s');P.poly([[11.6,17],[14.4,17],[16.6,31],[9.4,31]],'R');for(const[x,y]of[[12,20],[13,23],[12,26],[13,29]])P.set(x,y,'g');for(let x=4;x<23;x+=2)P.set(x,31,'g');P.set(11,10,'g');P.set(12,11,'g');P.set(13,11,'g');P.set(14,10,'g');P.set(12,12,'r');P.set(13,12,'r');P.rect(6,18,3,4,'w');P.set(6,19,'M');P.set(7,20,'M');P.set(8,21,'r');P.line(7,4,8,9,'g');P.line(18,4,17,9,'g');P.set(5,28,'F');P.set(20,27+f%2,'F');P.set(10,0,'g');P.set(15,0,'g');}},
 {n:'Pit lord',w:36,h:38,d(P,f){const w=[0,2,4,2][f];wing(P,12,12,[[0,1+w],[0,12+w],[3,20+w/2],[9,24]],'i','H');
   P.poly([[10.4,27],[17.4,27],[15.6,31],[16,36],[11.4,36],[11.6,32]],'s');P.poly([[11.4,35],[15.6,35],[16.4,38],[9.6,38]],'k');P.ell(18,19,8,10,'s');P.poly([[10.4,12],[18,12],[18,22],[14,22],[11.6,18]],'i');P.line(12,17,17,17,'g');P.poly([[12,24],[18,24],[18,27],[11,27]],'i');P.rect(16,24,2,3,'g');
   P.ell(10,13,4,3.5,'i');P.poly([[8,11],[6,6],[10,10]],'g');P.poly([[6.4,14],[10,14],[10.6,18],[9,21],[9.6,24],[6,24],[6.6,21],[5,18]],'s');P.ell(8,25,2.5,2,'s');
   P.poly([[15,4],[21,4],[22.4,6],[22.4,9],[20.4,12.6],[15.6,12.6],[13.6,9],[13.6,6]],'s');P.poly([[15,6],[9,0],[10,4],[14,9]],'H');P.set(16,7,'e');mir(P);
   P.line(16,11,19,11,'k');P.set(16,12,'w');P.set(19,12,'w');const s=f%2;P.line(8,26,4,30+s,'F');P.line(4,30+s,1,36,'F');P.line(1,36,6,37,'F');
-  P.line(27,24,32,4,'m');P.line(28,24,33,4,'m');P.line(29,24,34,5,'F');P.line(25,22,30,26,'g')}},
+  P.line(27,24,32,4,'m');P.line(28,24,33,4,'m');P.line(29,24,34,5,'F');P.line(25,22,30,26,'g');for(const[x,y]of[[15,20],[16,21],[16,22],[20,19],[21,20],[19,22],[13,17],[23,18]])P.set(x,y,(x+f)%3?'F':'e');P.rect(16,24,4,3,'w');P.set(16,25,'k');P.set(18,25,'k');P.set(17,27,'w');P.line(12,25,15,26,'m');P.line(20,26,23,25,'m');P.set(11,2,'g');P.set(24,2,'g');P.set(12,3,'g');P.set(23,3,'g');P.line(13,29,13,33,'c');P.line(22,29,22,33,'c');P.set(18,5,'c');P.set(17,9,'c');P.set(18,9,'c');for(const x of[10,12,14,21,23,25])P.set(x,37,'w');P.poly([[7,13],[4,8],[9,12]],'H');P.poly([[28,13],[31,8],[26,12]],'H');}},
 {n:'Infernal sovereign',w:46,h:42,d(P,f){const w=[0,2,4,2][f],fl=f%2;P.ell(23,10,10,9,'F');P.ell(23,10,8,7,null);
   wing(P,16,14,[[1,1+w],[0,13+w],[2,22+w/2],[8,29],[15,31]],'i','H');
   P.poly([[16,14],[30,14],[31.4,28],[35,41],[11,41],[14.6,28]],'R');P.poly([[16.6,30],[23,30],[23,41],[16,41],[17.6,35]],'i');P.rect(16,39,6,3,'i');
@@ -392,7 +392,7 @@ const SPADES=[
   P.ell(15,15,4.5,3.5,'i');P.poly([[13,13],[10,7],[16,12]],'g');P.poly([[12,17],[16,17],[16.4,22],[15,27],[12.4,27],[11,21]],'i');P.line(13,26,21,28,'i');P.line(13,27,21,29,'i');
   P.ell(23,9,4.5,5,'s');P.set(21,9,'e');P.poly([[20,6],[13,0],[12,3],[19,9]],'H');P.rect(19,3,4,2,'g');P.set(19,1,'g');P.set(19,2,'g');P.set(21,0,'g');P.set(21,1,'g');P.set(22,4,'r');
   P.rect(22,30,1,12,'m');P.rect(22,26,1,3,'h');P.rect(18,29,5,1,'g');P.set(22,25,'g');mir(P);
-  P.line(22,12,23,12,'k');if(fl){P.set(14,6,'w');P.set(32,13,'w');P.set(23,1,'w')}else{P.set(31,5,'w');P.set(15,14,'F')}}}
+  P.line(22,12,23,12,'k');if(fl){P.set(14,6,'w');P.set(32,13,'w');P.set(23,1,'w')}else{P.set(31,5,'w');P.set(15,14,'F')};for(const[x,y]of[[13,33],[12,36],[13,39],[32,33],[33,36],[32,39]])P.set(x,y,(y+f)%2?'F':'g');P.line(11,40,34,40,'g');P.line(18,17,20,21,'g');P.line(27,17,25,21,'g');P.set(19,25,'g');P.set(26,25,'g');P.line(18,28,27,28,'g');P.set(22,20,'e');P.set(23,20,'e');P.set(16,3,'g');P.set(29,3,'g');P.set(17,4,'g');P.set(28,4,'g');P.poly([[13,14],[9,10],[15,13]],'H');P.poly([[32,14],[36,10],[30,13]],'H');for(let y=32;y<41;y+=2)P.set(23,y+f%2,'F');P.set(21,13,'w');P.set(24,13,'w');P.line(5,9,8,13,'i');P.line(40,9,37,13,'i');}}
 ];
 const CLUBS=[
 {n:'Gibbering eye',w:15,h:13,d(P,f){const l=f%2;P.line(4,8,1,12-l,'v');P.line(6,9,5,12,'f');P.line(9,9,11,12-l,'v');P.line(11,8,14,11+l,'f');P.line(3,6,0,8+l,'f');P.set(1,12-l,'w');P.set(5,12,'w');P.set(14,11+l,'w');
@@ -425,18 +425,18 @@ const CLUBS=[
 {n:'Flesh brute',w:24,h:26,d(P,f){const s=f%2;P.poly([[7.4,19],[12.6,19],[11.4,23],[12.6,26],[7.4,26],[8,23]],'f');P.poly([[14.6,20],[18.6,20],[17.4,23],[18.6,26],[14.4,26],[15,23]],'f');P.ell(13,14,7,7,'f');P.ell(19,9,2,2,'v');P.ell(8,9,1.5,1.5,'v');P.poly([[10,7],[9,3],[12,7]],'c');
   P.ell(4,12,4,4,'f');P.ell(3,19+s,4,5,'f');P.line(0,23+s,0,25,'w');P.line(3,24+s,3,25,'w');P.line(6,23+s,7,25,'w');P.line(19,11,22,15-s,'f');P.line(22,15-s,23,13-s,'w');
   P.ell(13,16,3.5,2.5,'x');P.set(11,14,'w');P.set(13,14,'w');P.set(15,14,'w');P.set(12,18,'w');P.set(14,18,'w');
-  P.ell(15,6,3.5,3,'f');P.set(14,5,'e');P.set(17,6,'e');P.set(16,4,'e');P.line(14,8,16,8,'x')}},
+  P.ell(15,6,3.5,3,'f');P.set(14,5,'e');P.set(17,6,'e');P.set(16,4,'e');P.line(14,8,16,8,'x');P.line(8,11,8,17,'v');for(const y of[12,14,16]){P.set(7,y,'k');P.set(9,y,'k')}P.poly([[13,7],[13,3],[15,7]],'E');P.set(2,11,'e');P.set(5,10,'e');P.set(4,14,'v');P.set(17,13,'o');P.set(18,16,'o');P.set(11,20,'o');P.set(11,21+f%2,'o');P.set(15,20,'o');P.line(16,17,17,19,'v');P.set(10,16,'w');P.set(16,16,'w');P.line(2,17,5,18,'v');P.line(9,24,11,25,'w');P.set(16,25,'w');P.set(18,25,'w');P.set(14,9,'w');P.set(16,9,'w');}},
 {n:'Grasping horror',w:24,h:26,d(P,f){const w=[0,1,0,-1][f];const T=(a,b,c,d,e,g)=>{P.line(a,b,c,d,'v');P.line(a+1,b,c+1,d,'v');P.line(c,d,e,g,'v')};
   T(7,14,2,10+w,1,4);T(17,14,21,9-w,21,3);T(8,19,3,21,0,25);T(16,19,21,21,23,25);T(11,8,9,4+w,11,0);
   P.poly([[5,20],[19,20],[21,25],[3,25]],'f');P.ell(12,15,7,7,'f');P.ell(12,13,3.5,3,'E');P.ell(12,13,1.8,1.8,'e');P.rect(12,12,1,3,'k');
-  P.line(9,18,15,18,'x');P.line(10,19,14,19,'x');P.set(10,18,'w');P.set(12,18,'w');P.set(14,18,'w');P.set(7,12,'e');P.set(17,16,'e');P.set(16,10,'e')}},
+  P.line(9,18,15,18,'x');P.line(10,19,14,19,'x');P.set(10,18,'w');P.set(12,18,'w');P.set(14,18,'w');P.set(7,12,'e');P.set(17,16,'e');P.set(16,10,'e');for(const[x,y]of[[2,8],[4,12],[20,7],[19,12],[2,21],[5,20],[22,21],[18,20],[10,5]])P.set(x,y,'E');P.set(9,12,'v');P.set(15,14,'v');P.set(10,15,'v');P.line(7,16,8,18,'v');P.line(17,12,18,14,'v');P.set(11,20,'w');P.set(13,20,'w');P.set(9,20,'o');P.set(9,21+f%2,'o');P.set(15,20,'o');P.poly([[7,9],[5,5],[9,8]],'c');P.poly([[16,8],[19,4],[18,10]],'c');for(const x of[4,8,16,20])P.set(x,24,'c');P.set(6,22,'e');P.set(18,23,'e');P.set(12,11,'w');}},
 {n:'Blade fiend',w:26,h:29,d(P,f){const s=f%2;P.ell(13,25,10,3.5,'c');P.ell(13,21,6,3,'c');for(let x=5;x<22;x+=3)P.set(x,25,'k');P.poly([[9,8],[17,8],[16,19],[10,19]],'f');
   [[9,9,3,4-s],[17,9,23,3+s],[9,12,2,12+s],[17,12,24,11-s],[10,15,4,19],[16,15,22,19+s]].forEach(([x,y,X,Y])=>{P.line(x,y,X,Y,'f');const d=X<13?-1:1;P.line(X,Y,X+d*2,Y-4,'m');P.set(X+d,Y-3,'m');P.set(X+d*2,Y-2,'m')});
-  P.ell(13,5,3,3.5,'f');P.poly([[11,3],[8,-1],[12,2]],'c');P.poly([[15,3],[18,1],[19,4],[15,4]],'c');P.set(12,5,'e');P.set(14,4,'e');P.set(14,6,'e');P.line(12,7,14,8,'x')}},
+  P.ell(13,5,3,3.5,'f');P.poly([[11,3],[8,-1],[12,2]],'c');P.poly([[15,3],[18,1],[19,4],[15,4]],'c');P.set(12,5,'e');P.set(14,4,'e');P.set(14,6,'e');P.line(12,7,14,8,'x');for(const y of[10,12,14]){P.line(11,y,12,y,'E');P.line(14,y,15,y,'E')}P.line(13,9,13,17,'x');P.set(1,3,'r');P.set(25,5,'r');P.set(0,16,'r');P.set(24,17,'r');P.set(4,16,'r');P.poly([[10,8],[7,4],[12,8]],'c');P.poly([[16,8],[20,6],[17,10]],'c');for(let x=4;x<23;x+=3){P.set(x,24,'E');P.set(x+1,27,'c')}P.set(8,22,'e');P.set(17,21,'e');P.set(12,8,'w');P.set(14,9,'w');P.set(12,18,'v');P.set(15,17,'v');}},
 {n:'Gibbering mass',w:28,h:28,d(P,f){P.ell(14,19,13,8.5,'f');P.ell(10,11,7,6,'f');P.ell(19,12,6,6,'f');P.ell(14,6,4,4,'v');
   P.line(2,24,0,27,'v');P.line(26,22,27,27,'v');P.line(8,6,5,2+f%2,'v');P.line(22,7,25,3-f%2,'v');
   [[7,18],[18,21],[13,12],[22,14]].forEach(([x,y],i)=>{P.ell(x,y,2.5,1.5+((f+i)%2)*.6,'x');P.set(x-1,y-1,'w');P.set(x+1,y-1,'w');P.set(x,y+1,'w')});
-  [[10,8,2],[19,9,1.6],[5,22,1.5],[14,5,2],[23,19,2],[16,16,1.3],[9,14,1.3],[25,10,1.2]].forEach(([x,y,r],i)=>{P.ell(x,y,r,r,'E');P.ell(x,y,r*.6,r*.6,'e');P.set(x+(((f+i)%3)-1)*.6,y,'k')})}},
+  [[10,8,2],[19,9,1.6],[5,22,1.5],[14,5,2],[23,19,2],[16,16,1.3],[9,14,1.3],[25,10,1.2]].forEach(([x,y,r],i)=>{P.ell(x,y,r,r,'E');P.ell(x,y,r*.6,r*.6,'e');P.set(x+(((f+i)%3)-1)*.6,y,'k')});for(const[a,b,c,d]of[[3,20,1,16],[26,17,27,13],[12,2,11,-1]]){P.line(a,b,c,d,'f');P.set(c-1,d,'w');P.set(c+1,d,'w')}for(const[x,y]of[[8,20],[17,23],[14,14],[22,16]]){P.set(x,y,'v');P.set(x,y+1+f%2,'v')}for(const[x,y]of[[6,18],[8,18],[17,21],[19,21],[12,12],[14,12],[21,14],[23,14]])P.set(x,y,'w');for(const[x,y]of[[11,24],[20,25],[4,23]]){P.set(x,y,'o');P.set(x,y+1+f%2,'o')}P.line(10,16,12,17,'v');P.line(19,17,21,18,'v');P.set(9,7,'w');P.set(20,8,'w');}},
 {n:'Plague queen',w:28,h:32,hover:4,d(P,f){const u=f%2,w=[0,1,0,-1][f];
   // a rotting shroud in place of wings, streaming away in rags
   P.poly([[13,1],[18,2],[21,7],[24,13],[27,20+w],[24,21],[26,27-w],[22,25],[21,31],[18,27],[10,27],[7,31],[6,25],[1,28+w],[4,21],[0,19-w],[4,13],[7,7],[9,3]],'c');
@@ -459,7 +459,7 @@ const CLUBS=[
   P.ell(28,14,5,5,'f');P.ell(31,22,4.5,6,'f');P.poly([[28,27],[27,34],[30,28]],'w');P.poly([[31,28],[32,35],[34,28]],'w');P.poly([[34,26],[35,32],[35,25]],'w');
   P.ell(18,22,5,4,'x');for(let x=14;x<23;x+=2){P.set(x,19,'w');P.set(x+1,25,'w')}P.ell(24,18,2,2,'o');P.ell(11,25,1.5,1.5,'o');P.ell(26,25,1.2,1.2,'v');
   P.ell(15,8,5.5,5,'f');P.poly([[11,10],[19.4,10],[18.4,13],[12.4,13]],'f');P.set(13,7,'e');P.set(16,6,'e');P.set(18,9,'e');P.set(12,10,'e');P.line(12,12,18,12,'x');P.set(13,13,'w');P.set(17,13,'w');
-  P.poly([[11,5],[4,0],[6,5],[12,8]],'c');P.poly([[19,5],[22,2],[21,6]],'c')}},
+  P.poly([[11,5],[4,0],[6,5],[12,8]],'c');P.poly([[19,5],[22,2],[21,6]],'c');for(const[x,y]of[[12,17],[23,14],[11,21],[25,21],[20,28],[15,28]]){P.set(x,y,'v');P.set(x+1,y+1,'v')}P.poly([[26,9],[28,3],[30,10]],'E');P.poly([[30,11],[34,7],[33,13]],'E');for(let x=14;x<23;x+=2){P.set(x,20,'w');P.set(x+1,24,'w')}P.set(16,27,'o');P.set(16,28+s,'o');P.set(20,26,'o');P.set(20,27+s,'o');P.line(16,23,20,23,'v');P.set(14,14,'w');P.set(15,13,'w');P.set(16,14,'w');P.set(28,14,'e');P.set(30,16,'e');P.set(29,13,'w');P.set(5,2,'E');P.set(6,3,'E');P.set(22,3,'E');P.line(30,20,32,24,'v');for(const[x,y]of[[2,24],[3,31],[5,18]])P.set(x,y,'E');for(const x of[10,13,16,21,24,26])P.set(x,37,'w');}},
 {n:'The Unmaking',w:46,h:42,d(P,f){const s=f%2,w=[0,1,0,-1][f];const neck=(a,b,c,d,r)=>{for(let i=0;i<=8;i++)P.ell(a+(c-a)*i/8,b+(d-b)*i/8,r,r,'f')};
   P.poly([[30,22],[44,6+w*2],[42,14],[45,18],[36,24]],'c');P.set(43,13,null);P.set(44,17,null);
   [[37,34,3],[40,31,2.5],[42,28,2],[43,25,1.5]].forEach(([x,y,r])=>P.ell(x,y,r,r,'f'));P.poly([[43,24],[45,19],[44,25]],'c');
@@ -468,7 +468,7 @@ const CLUBS=[
   neck(16,26,8,13+s,2.5);neck(23,25,23,9,3);neck(30,26,36,15-s,2.5);
   P.ell(7,12+s,4,3.5,'f');P.rect(1,12+s,4,3,'f');P.set(6,10+s,'e');P.set(8,11+s,'e');P.set(9,9+s,'e');P.line(1,14+s,5,14+s,'x');P.set(2,15+s,'w');P.set(4,15+s,'w');
   P.ell(23,7,5,5.5,'c');P.ell(23,9,2.5,3.5,'x');P.set(21,7,'w');P.set(25,7,'w');P.set(21,11,'w');P.set(25,11,'w');P.set(20,4,'e');P.set(26,4,'e');P.poly([[19,3],[15,-1],[20,1]],'c');P.poly([[27,2],[30,0],[28,4]],'c');
-  P.ell(37,14-s,4,4,'E');P.ell(37,14-s,2,2,'e');P.rect(37,13-s,1,3,'k');P.line(34,11-s,32,8,'v');P.line(39,10-s,41,7,'v');P.line(40,12-s,43,11,'v')}}
+  P.ell(37,14-s,4,4,'E');P.ell(37,14-s,2,2,'e');P.rect(37,13-s,1,3,'k');P.line(34,11-s,32,8,'v');P.line(39,10-s,41,7,'v');P.line(40,12-s,43,11,'v');for(const[x,y]of[[13,21],[10,17],[33,21],[35,18],[21,15],[25,13]]){P.set(x,y,'c');P.set(x,y-1,'E')}for(let x=18;x<29;x+=2){P.set(x,31,'w');P.set(x+1,35,'w')}P.line(18,33,28,33,'x');P.line(19,34,27,34,'x');P.set(2,16+s,'o');P.set(2,17+s,'o');P.set(23,13,'o');P.set(23,14+s,'o');for(const[x,y]of[[12,27],[14,31],[32,28],[34,32],[37,33],[40,30]])P.set(x,y,'v');for(const[x,y]of[[19,28],[27,27],[31,34]]){P.set(x,y,'e');P.set(x,y+1,'k')}P.set(22,3,'E');P.set(24,3,'E');}}
 ];
 const WEP=[
 {n:'Short sword',w:9,h:19,d(P){P.rect(3,1,3,11,'m');P.set(4,0,'m');P.line(4,2,4,10,'M');P.rect(0,12,9,2,'g');P.rect(3,14,3,4,'h');P.set(4,18,'g')}},
@@ -592,9 +592,11 @@ function heroDraw0(P,pose,f,vr=0){
   if(pose==='dead'){P.rect(4,3,13,5,'C');P.rect(16,3,3,5,'T');P.ell(20.5,5,3.5,3.5,'H');P.rect(0,4,4,3,'B');return}
   const b=pose==='idle'?f%2:pose==='cape'?f:0,wl=0,A=ARMS[pose==='win'?'raise':pose]||ARMS.idle;
   if(pose!=='cape'){P.rect(5,19,3,5,'B');P.rect(9,19,3,5,'B')}
-  P.poly([[4.6,9+b],[11.4,9+b],[12.6,13+b],[12,17],[13.4,21.4],[2.6,21.4],[4,17],[3.4,13+b]],'C');for(let x=3;x<13;x+=3)P.set(x,21+((x+f)%2),'C');
-  P.rect(4,9+b,8,1,'m');P.rect(3,10+b,10,1,'m');P.rect(7,8+b,2,1,'S');P.ell(8,5+b,4,4.2,'H');
-  for(const[x,y]of[[6,0],[9,0],[4,1],[11,1],[7,0]])P.set(x,y+b,'H');P.set(3,5+b,'S');P.set(12,5+b,'S');
+  P.ell(3.4,12+b,1.9,2.3,'T');P.ell(12.6,12+b,1.9,2.3,'T');P.rect(4,17,8,3,'T');P.rect(4,18,8,1,'B'); // sleeves and tunic show either side of the cape
+  P.poly([[4.4,10+b],[8,10+b],[7.4,16],[6.4,21.6],[2.6,20.4],[3.8,15]],'C');P.poly([[8,10+b],[11.6,10+b],[12.2,15],[13.4,20.4],[9.6,21.6],[8.6,16]],'C');P.poly([[6.6,10+b],[9.4,10+b],[9.8,17],[10.4,22.4],[8,21.4],[5.6,22.4],[6.2,17]],'C');
+  P.rect(4,9+b,8,1,'m');P.rect(3,10+b,3,1,'m');P.rect(10,10+b,3,1,'m');P.rect(6,10+b,4,1,'m');P.rect(7,8+b,2,1,'S');P.ell(8,5+b,4,4.1,'H');
+  for(const[x,y]of[[6,0],[9,0],[4,1],[11,1],[7,0],[3,3],[12,4]])P.set(x,y+b,'H');P.set(3,5+b,'S');P.set(12,5+b,'S');P.set(3,6+b,'S');P.set(12,6+b,'S');
+  P.rect(7,8+b,2,1,'g');P.poly([[6.8,9+b],[9.2,9+b],[9,12+b],[8,14+b],[7,12+b]],'H'); // hair tied back
   if(vr===5){P.rect(2,9+b,3,2,'m');P.rect(11,9+b,3,2,'m');P.line(4,15+b,11,15+b,'B');P.set(7,15+b,'Am');P.set(8,15+b,'Am');for(let x=3;x<13;x+=2)P.set(x,20,'m')}
   if(vr===6){P.rect(2,9+b,3,3,'m');P.rect(11,9+b,3,3,'m');P.set(2,8+b,'m');P.set(13,8+b,'m');P.line(8,11+b,8,20,'m');P.line(4,15+b,11,15+b,'m');for(let x=3;x<13;x++)P.set(x,21,'m')}
   if(vr===7){P.rect(4,8+b,8,2,'J');P.set(6,9+b,'Jw');P.line(4,3+b,12,3+b,'J');const w=f%2;P.set(13,2+b+w,'J');P.set(14,3+b-w,'Jw');P.set(13,4+b,'J');
@@ -605,10 +607,10 @@ function heroDraw0(P,pose,f,vr=0){
 }
 const HVAR={5:{C:R('#3a2214','#6a4024','#9a6a3a'),m:R('#4a5058','#9aa4b0','#d8e0e8'),T:R('#3a3e48','#6a7080','#a0a8b8'),Am:'#e8a030'},
   6:{C:R('#141a30','#28345a','#46588a'),m:R('#6a7484','#c8d0dc','#ffffff'),T:R('#3a4250','#8a94a4','#c8d0dc'),B:R('#2a2e3a','#4a5060','#7a8294')},
-  7:{C:R('#0c3a2a','#1f7a55','#48c090'),m:R('#8a9a94','#d8e8e0','#ffffff'),H:R('#0c1618','#1e3438','#3e6068'),J:R('#1a6a4a','#3ac890','#b0ffe0'),Jw:'#e8fff4'},
-  8:{C:R('#0e1a3e','#22408a','#4a7ad0'),m:R('#3a4a6a','#8aa8d8','#e0f0ff'),H:R('#34467a','#7aa0e0','#d0e8ff'),Lz:'#9ad8ff'},
-  9:{C:R('#3a0808','#8a1a14','#d0402a'),m:R('#6a2a10','#c8702a','#ffc070'),H:R('#a84a10','#ffa030','#fff0a0'),F:'#fff3c0',f:R('#b84a10','#ff9a30','#ffe080')},
-  10:{C:R('#a8a0b8','#f0eef8','#ffffff'),m:R('#8a5a10','#d9a020','#ffe680'),H:R('#b08020','#f0c040','#fff0a0'),g:R('#8a5a10','#d9a020','#ffe680')}};
+  7:{T:R('#0e4a36','#2a9a6e','#68dcae'),C:R('#0c3a2a','#1f7a55','#48c090'),m:R('#8a9a94','#d8e8e0','#ffffff'),H:R('#0c1618','#1e3438','#3e6068'),J:R('#1a6a4a','#3ac890','#b0ffe0'),Jw:'#e8fff4'},
+  8:{T:R('#1a2a5a','#3a5aa8','#80a8e8'),C:R('#0e1a3e','#22408a','#4a7ad0'),m:R('#3a4a6a','#8aa8d8','#e0f0ff'),H:R('#34467a','#7aa0e0','#d0e8ff'),Lz:'#9ad8ff'},
+  9:{T:R('#5a2008','#c05a1a','#ffb050'),C:R('#3a0808','#8a1a14','#d0402a'),m:R('#6a2a10','#c8702a','#ffc070'),H:R('#a84a10','#ffa030','#fff0a0'),F:'#fff3c0',f:R('#b84a10','#ff9a30','#ffe080')},
+  10:{T:R('#b8b0c8','#e8e4f0','#ffffff'),C:R('#a8a0b8','#f0eef8','#ffffff'),m:R('#8a5a10','#d9a020','#ffe680'),H:R('#b08020','#f0c040','#fff0a0'),g:R('#8a5a10','#d9a020','#ffe680')}};
 const WINGS=(()=>{const P=new Px(24,24);
   P.poly([[23,13],[21,6],[16,2],[9,0],[3,0],[0,2],[3,4],[1,7],[5,8],[3,11],[7,12],[6,15],[10,15],[10,18],[14,17],[15,21],[18,18],[23,17]],'W');
   P.poly([[23,13],[21,6],[16,2],[9,1],[5,3],[11,6],[17,9]],'Wl');for(const[x,y]of[[4,4],[5,9],[8,13],[12,16],[16,19]])P.line(20,14,x,y,'Wd');
@@ -1094,13 +1096,16 @@ async function toPile(i,c,dest,face=true){const sl=V.slots[i];V.slots[i]=null;SF
 /* ---------- attack choreography ---------- */
 const GRIP=[[5,16.5],[5.5,23.5],[7.5,31.5],[8,22],[5.5,35],[6.5,27],[9.5,26],[7.5,33],[9,25]];
 GRIP[-1]=[4,15];
-const STANCE={1:{rh:[16,15],lh:[2,17],a:.6},2:{rh:[15,13],lh:[2,12],a:.55},3:{rh:[15,14],a:.3,two:4},4:{rh:[13,11],a:-.6,two:5},5:{rh:[16,15],lh:[2,15],a:.2},
-  6:{rh:[14,15],a:.25,two:7},7:{rh:[11,14],lh:[4,17],a:1.15,sh:1},8:{rh:[13,16],a:.55,two:7},9:{rh:[14,16],a:.35,two:8},10:{rh:[9,4],a:0,two:3}};
+const STANCE={1:{rh:[16,12],lh:[1,14],a:.42},2:{rh:[16,11],lh:[0,11],a:.3},3:{rh:[14,12],a:.34,two:-3},4:{rh:[14,12],a:.5,two:-4},5:{rh:[16,13],lh:[1,13],a:.22},
+  6:{rh:[15,13],a:.16,two:-6},7:{rh:[11,14],lh:[4,17],a:1.15,sh:1},8:{rh:[14,13],a:.42,two:-6},9:{rh:[15,13],a:.28,two:-7},10:{rh:[9,4],a:0,two:3}};
 const GUARD={rh:[14,8],lh:[3,8],a:0,none:1};
 const outQ=p=>1-(1-p)**3,lin=p=>p,par=(...a)=>Promise.all(a);
-const RG=o=>({rh:[...o.rh],lh:o.lh?[...o.lh]:[2,17],a:o.a||0,two:o.two||0,none:o.none||0,sh:o.sh||0});
-function rig(to,ms,e=ease){const P=V.pl,A=P.anim,fr=RG(A),sw=e===lin&&to.a!==undefined&&Math.abs(to.a-fr.a)>1;P.osc=null;if(sw)e=p=>p**1.6;if(to.two!==undefined)A.two=to.two;if(to.sh!==undefined)A.sh=to.sh;
-  return tween(ms,p=>{const q=e(p);if(to.rh){A.rh[0]=lerp(fr.rh[0],to.rh[0],q);A.rh[1]=lerp(fr.rh[1],to.rh[1],q)}if(to.lh){A.lh[0]=lerp(fr.lh[0],to.lh[0],q);A.lh[1]=lerp(fr.lh[1],to.lh[1],q)}if(to.a!==undefined)A.a=lerp(fr.a,to.a,q);if(sw&&p>=1)P.osc={t:T,amp:Math.max(-.34,Math.min(.34,(to.a-fr.a)*.11))}})}
+// He stands with his back to us and fights what is ahead of him, so a swing has to pass through the space in front of him.
+// Poses are written as free angles; past level the blade is seen foreshortened and never swings round to point at us.
+const aim=(R,P)=>{if(R.raw||P.front)return R;const a=R.a||0,m=Math.abs(a),y=R.rh[1],q={...R,rh:[R.rh[0],y>12?12+(y-12)*.35:y]};if(m>1.25)q.a=Math.sign(a)*(1.25+(Math.min(m,3.7)-1.25)*.17);return q};
+const RG=o=>({k:o.k??1,top:o.top||0,raw:o.raw||0,rh:[...o.rh],lh:o.lh?[...o.lh]:[2,17],a:o.a||0,two:o.two||0,none:o.none||0,sh:o.sh||0});
+function rig(to,ms,e=ease){const P=V.pl,A=P.anim,fr=RG(A),sw=e===lin&&to.a!==undefined&&Math.abs(to.a-fr.a)>1;P.osc=null;if(A.raw){A.raw=0;A.a=fr.a=Math.atan2(Math.sin(A.a),Math.cos(A.a))}if(sw)e=p=>p**1.6;if(to.two!==undefined)A.two=to.two;if(to.sh!==undefined)A.sh=to.sh;if(to.top!==undefined)A.top=to.top;const k1=to.k??1;
+  return tween(ms,p=>{const q=e(p);if(to.rh){A.rh[0]=lerp(fr.rh[0],to.rh[0],q);A.rh[1]=lerp(fr.rh[1],to.rh[1],q)}if(to.lh){A.lh[0]=lerp(fr.lh[0],to.lh[0],q);A.lh[1]=lerp(fr.lh[1],to.lh[1],q)}if(to.a!==undefined)A.a=lerp(fr.a,to.a,q);A.k=lerp(fr.k,k1,q);if(sw&&p>=1)P.osc={t:T,amp:Math.max(-.34,Math.min(.34,(to.a-fr.a)*.11))}})}
 const moveD=(d,ms,e=ease)=>{const P=V.pl,d0=P.d;return tween(ms,p=>P.d=lerp(d0,d,e(p)))};
 const liftH=(h,ms,e=ease)=>{const P=V.pl,h0=P.h;return tween(ms,p=>P.h=lerp(h0,h,e(p)))};
 const fx=(type,o={})=>V.fx.push({type,t0:T,...o,dur:(o.dur||300)*SP});
@@ -1143,8 +1148,8 @@ const ATK={
   await rig({rh:[14,16],a:2.6},170);
   trail(1,'#dfe8f0');await par(rig({rh:[13,2],a:-.4},110,lin),moveD(STAND+.07,110));
   SFX.slash();fx('arc',{x:M.x,y:M.y,r:16,a0:1.9,a1:-1.4,col2:'#cfe6ff',th:2,dur:320});hitMon(sl,1);
-  await rig({rh:[11,-1],a:-.2},120);
-  await par(rig({rh:[13,15],a:2.9},100,lin),moveD(STAND+.08,100));trail(0);
+  await rig({rh:[14,-1],a:.95,k:.82},120);
+  await par(rig({rh:[10,9],a:-.24,k:.66},100,lin),moveD(STAND+.08,100));trail(0);
   SFX.cleave();fx('arc',{x:M.x,y:M.y,r:16,a0:-1.7,a1:1.5,col2:'#cfe6ff',th:3,dur:340});fx('burst',{x:M.x,y:M.y,dur:300,col:'#cfe6ff'});hitMon(sl,1.4);shake(2,180);
   await wait(200);await par(rig(STANCE[3],220),moveD(STAND,220))},
  4:async(sl,M,P)=>{ // great sword: off the shoulder into one huge sweeping cleave that drags into the floor
@@ -1160,8 +1165,8 @@ const ATK={
  5:async(sl,M,P)=>{ // runed war axe: the runes flare, a leaping cleave leaves a lingering arc of rune-light
   P.anim=RG(STANCE[5]);
   tone(440,.35,{type:'triangle',to:660,vol:.04});
-  await par(rig({rh:[16,0],a:-1.2},230),liftH(5,230),tween(230,p=>{const t=P.tip;if(t&&Math.random()<.6)emit(t.x+rnd(-4,4),t.y+rnd(-3,3),1,['#ffe080','#e8a030'],{sx:0,sy:0,vx:.3,vy:.3,up:.2,life:350,star:1})}));
-  trail(1,'#e8a030');await par(rig({rh:[8,15],a:2.6},110,lin),moveD(STAND+.08,110),liftH(0,110));trail(0);
+  await par(rig({rh:[16,0],a:.9,k:.85},230),liftH(5,230),tween(230,p=>{const t=P.tip;if(t&&Math.random()<.6)emit(t.x+rnd(-4,4),t.y+rnd(-3,3),1,['#ffe080','#e8a030'],{sx:0,sy:0,vx:.3,vy:.3,up:.2,life:350,star:1})}));
+  trail(1,'#e8a030');await par(rig({rh:[9,9],a:-.3,k:.68},110,lin),moveD(STAND+.08,110),liftH(0,110));trail(0);
   SFX.chop();SFX.cleave();fx('arc',{x:M.x,y:M.y,r:16,a0:-2.2,a1:.9,col2:'#e8a030',th:3,dur:420});fx('arc',{x:M.x,y:M.y,r:18,a0:-2.2,a1:.9,col2:'#ffe080',th:1,dur:950});
   fx('ring',{x:M.x,y:M.y,r:12,col:'#e8a030',dur:420});emit(M.x,M.y,16,['#ffe080','#e8a030','#fff0b0'],{sx:8,sy:8,vx:2,vy:1.5,life:550,star:1});hitMon(sl,1.8);shake(2,200);
   await wait(260);await par(rig(STANCE[5],220),moveD(STAND,220))},
@@ -1178,15 +1183,15 @@ const ATK={
   P.rusty=1;P.anim=RG(STANCE[1]);say('Everything into one last swing!');
   letterTo(1,300);dimTo(.5,300);const unT=tintScr('#3a1800',.2,300);SFX.heart();
   // brace: feet planted, the old blade raised overhead in both hands, rust flaking off it
-  await par(rig({rh:[11,-3],lh:[8,1],a:-.25,two:3},320),moveD(STAND-.02,320),tween(320,()=>{const t=P.tip;if(t&&Math.random()<.5)emit(t.x+rnd(-2,2),t.y+rnd(0,8),1,['#8a4a24','#c07a40','#5a3a2a'],{sx:2,sy:2,vx:.4,vy:0,up:-.3,life:600,gr:.03})}));
+  await par(rig({rh:[12,-2],a:.1,two:-3},320),moveD(STAND-.02,320),tween(320,()=>{const t=P.tip;if(t&&Math.random()<.5)emit(t.x+rnd(-2,2),t.y+rnd(0,8),1,['#8a4a24','#c07a40','#5a3a2a'],{sx:2,sy:2,vx:.4,vy:0,up:-.3,life:600,gr:.03})}));
   // gather: a rising battle cry, a glint climbs to the tip, sparks swirl, the ground trembles
   tone(170,.45,{type:'sawtooth',to:520,vol:.07});tone(340,.45,{type:'square',to:1040,vol:.025});shake(1.5,420);
   {const q=proj(P.u,P.d);emit(q.x,q.y,10,['#8a6a5a','#b89a8a'],{sx:12,sy:2,vx:1.2,vy:.4,up:.4,life:500})}
   await tween(400,p=>{const t=P.tip;if(!t)return;if(Math.random()<.6){const q=proj(P.u,P.d),a=rnd(0,Math.PI*2);emit(q.x+Math.cos(a)*12,q.y-12+Math.sin(a)*8,1,['#ffb060','#ffe0a0','#ff7a18'],{sx:0,sy:0,vx:.4,vy:.6,up:.5,life:450,star:1})}
     if(p>.7&&!P._gl){P._gl=1;fx('ring',{x:t.x,y:t.y,r:5,col:'#ffe0a0',dur:260});emit(t.x,t.y,5,['#ffffff','#ffe0a0'],{sx:2,sy:2,vx:.8,vy:.8,life:300,star:1});tone(2200,.15,{type:'sine',vol:.035})}});P._gl=0;
   // leap and dive into a full-body two-handed chop
-  SFX.jump();await par(liftH(18,200,outQ),moveD(STAND+.06,200),rig({rh:[10,-4],lh:[7,0],a:-.6,two:3},200));
-  trail(1,'#ffb060');await par(liftH(0,140,inQ),rig({rh:[13,16],lh:[10,13],a:2.9,two:3},140,lin),moveD(STAND+.1,140));trail(0);
+  SFX.jump();await par(liftH(18,200,outQ),moveD(STAND+.06,200),rig({rh:[14,-2],a:.9,k:.85,two:-3},200));
+  trail(1,'#ffb060');await par(liftH(0,140,inQ),rig({rh:[10,9],a:-.2,k:.64,two:-3},140,lin),moveD(STAND+.1,140));trail(0);
   SFX.cleave();SFX.chop();SFX.boom&&SFX.boom();tone(70,.7,{type:'sine',to:30,vol:.3});
   fx('arc',{x:M.x,y:M.y,r:22,a0:-1.7,a1:1.5,col2:'#ffb060',th:4,dur:420});fx('burst',{x:M.x,y:M.y,col:'#ffd0a0',dur:450});
   fx('ring',{x:M.x,y:M.feet,r:46,col:'#ffb060',dur:560});fx('ring',{x:M.x,y:M.feet,r:26,col:'#ffffff',dur:420});fx('crack',{x:M.x,y:M.feet,col:'#c07a40',n:8,len:50,dur:1600});
@@ -1217,11 +1222,11 @@ const ATK={
   await rig({rh:[14,16],a:2.6},190);
   trail(1,'#dfe8f0');await par(rig({rh:[13,2],a:-.4},130,lin),moveD(STAND+.07,130),liftH(16,190,outQ));SFX.jump();SFX.slash();
   fx('arc',{x:M.x,y:M.y,r:18,a0:1.9,a1:-1.4,col2:'#cfe6ff',th:2,dur:340});hitMon(sl,1);trail(0);
-  await rig({rh:[11,-1],a:-.2},140);
+  await rig({rh:[14,-1],a:.95,k:.82},140);
   {const t=P.tip||{x:M.x,y:M.y-30};fx('arc',{x:t.x,y:t.y+8,r:12,a0:-2.6,a1:-.4,fy:.9,col2:'#e8f0ff',th:2,dur:900});fx('ring',{x:t.x,y:t.y,r:5,col:'#ffffff',dur:260});
     emit(t.x,t.y,6,['#ffffff','#e8f0ff'],{sx:3,sy:3,vx:.8,vy:.6,life:400,star:1})}tone(1760,.5,{type:'sine',vol:.03});tone(2637,.5,{type:'sine',vol:.02});
   await wait(220);trail(1,'#ffffff');
-  await par(liftH(0,150,inQ),rig({rh:[13,15],a:2.9},150,lin),moveD(STAND+.09,150));trail(0);
+  await par(liftH(0,150,inQ),rig({rh:[10,9],a:-.24,k:.66},150,lin),moveD(STAND+.09,150));trail(0);
   SFX.cleave();SFX.chop();tone(80,.35,{type:'sine',to:40,vol:.2});fx('arc',{x:M.x,y:M.y,r:20,a0:-1.7,a1:1.5,col2:'#e8f0ff',th:3,dur:420});
   fx('burst',{x:M.x,y:M.y,col:'#e8f0ff',dur:420});fx('ring',{x:M.x,y:M.feet,r:34,col:'#cfe6ff',dur:520});sflash('#e8f0ff',.35,220);shake(3.5,300);hitMon(sl,2.6);
   emit(M.x,M.y,20,['#ffffff','#e8f0ff','#9ac8ff'],{sx:10,sy:12,vx:2.2,vy:1.8,life:600,star:1});
@@ -1229,12 +1234,12 @@ const ATK={
  b4:async(sl,M,P)=>{ // great sword vs. bosses: CYCLONE CLEAVE. A full spinning windup, a huge sweeping cleave that rolls over the shoulder into a floor-cracking slam
   P.anim=RG(STANCE[4]);say('Cyclone Cleave!');dimTo(.4,250);
   await rig({rh:[12,8],a:-1.2},220);SFX.step();trail(1,'#b0b8c4');SFX.swish&&SFX.swish();
-  await par(tween(460,p=>{P.anim.a=-1.2-ease(p)*Math.PI*2;const t=P.tip;if(t&&Math.random()<.5)emit(t.x,t.y,1,['#ffffff','#d0d8e0'],{sx:2,sy:2,vx:.8,vy:.6,life:260,star:1})}),moveD(STAND+.05,460));
-  P.anim.a=-1.2;await rig({rh:[3,10],a:-1.9},120);
+  await par(tween(460,p=>{P.anim.raw=1;P.anim.a=-1.2-ease(p)*Math.PI*2;const t=P.tip;if(t&&Math.random()<.5)emit(t.x,t.y,1,['#ffffff','#d0d8e0'],{sx:2,sy:2,vx:.8,vy:.6,life:260,star:1})}),moveD(STAND+.05,460));
+  P.anim.raw=0;P.anim.a=-1.2;await rig({rh:[3,10],a:-1.9},120);
   await par(rig({rh:[17,12],a:1.9},150,lin),moveD(STAND+.09,150));
   SFX.cleave();SFX.chop();fx('arc',{x:M.x,y:M.y+2,r:26,a0:Math.PI+.2,a1:-.2,fy:.45,col2:'#d0d8e0',th:4,dur:420});fx('burst',{x:M.x,y:M.y,dur:300,col:'#d0d8e0'});hitMon(sl,1.4);shake(2.5,200);
-  await par(rig({rh:[8,-3],a:-.6},210,outQ),liftH(6,210,outQ));
-  await par(rig({rh:[13,16],a:2.8},140,lin),liftH(0,140,inQ));trail(0);
+  await par(rig({rh:[14,-2],a:.95,k:.85},210,outQ),liftH(6,210,outQ));
+  await par(rig({rh:[10,9],a:-.2,k:.62},140,lin),liftH(0,140,inQ));trail(0);
   SFX.chop();SFX.bonk();tone(60,.6,{type:'sine',to:28,vol:.3});noise(.4,{f:500,to:120,q:.7,vol:.18});
   fx('crack',{x:M.x,y:M.feet,col:'#b0b8c4',n:10,len:70,dur:2000});fx('ring',{x:M.x,y:M.feet,r:40,col:'#d0d8e0',dur:520});fx('burst',{x:M.x,y:M.y,col:'#ffffff',dur:360});
   sflash('#ffffff',.3,200);shake(5,420);hitMon(sl,2.8);
@@ -1243,12 +1248,12 @@ const ATK={
  b5:async(sl,M,P)=>{ // runed war axe vs. bosses: RUNE BREAKER. Three rune-sigils ignite around the boss, a high leaping cleave, then every rune fires into the wound
   P.anim=RG(STANCE[5]);say('Rune Breaker!');dimTo(.42,250);
   const RS=[[M.x-22,M.y+6],[M.x+22,M.y+6],[M.x,M.y-24]];
-  await rig({rh:[16,0],a:-1.2},200);
+  await rig({rh:[16,0],a:.9,k:.85},200);
   for(let k=0;k<3;k++){const[x,y]=RS[k];fx('sigil',{x,y,r:9,col:'#e8a030',n:5,step:2,spin:1.4,dur:1900-k*250});fx('ring',{x,y,r:9,col:'#ffe080',dur:300});
     tone([440,554,659][k],.3,{type:'triangle',vol:.045});emit(x,y,6,['#ffe080','#e8a030'],{sx:6,sy:6,vx:.8,vy:.8,life:400,star:1});
     {const t=P.tip;if(t)emit(t.x,t.y,4,['#ffe080','#e8a030'],{sx:3,sy:3,vx:.5,vy:.5,life:350,star:1})}await wait(200)}
-  SFX.jump();await par(liftH(14,230,outQ),rig({rh:[14,-2],a:-1.3},230),moveD(STAND+.04,230));
-  trail(1,'#e8a030');await par(rig({rh:[8,15],a:2.6},120,lin),moveD(STAND+.08,120),liftH(0,120,inQ));trail(0);
+  SFX.jump();await par(liftH(14,230,outQ),rig({rh:[15,-3],a:1.05,k:.85},230),moveD(STAND+.04,230));
+  trail(1,'#e8a030');await par(rig({rh:[9,9],a:-.3,k:.68},120,lin),moveD(STAND+.08,120),liftH(0,120,inQ));trail(0);
   SFX.chop();SFX.cleave();fx('arc',{x:M.x,y:M.y,r:18,a0:-2.2,a1:.9,col2:'#e8a030',th:3,dur:450});fx('arc',{x:M.x,y:M.y,r:20,a0:-2.2,a1:.9,col2:'#ffe080',th:1,dur:1300});
   hitMon(sl,1.4);shake(2.5,220);emit(M.x,M.y,12,['#ffe080','#e8a030'],{sx:8,sy:8,vx:2,vy:1.5,life:500,star:1});
   await wait(200);
@@ -1316,8 +1321,8 @@ const ATK={
   await rig({rh:[10,-2],a:-.15},260);dimTo(.42,220);await wait(80);
   {const t=P.tip||{x:128,y:130};SFX.thunder();fx('bolt',{x:t.x,y:t.y,col:'#6ab8ff',dur:420});sflash('#9ad0ff',.4,200);shake(2,220);P.spark=1;emit(t.x,t.y,18,STORM,{sx:7,sy:5,vx:2,vy:1.4,life:450,star:1})}
   await wait(300);
-  SFX.jump();await par(liftH(18,240,outQ),moveD(STAND+.07,240),rig({rh:[9,-4],a:-.5},240));
-  trail(1,'#6ab8ff');await par(liftH(0,110,inQ),rig({rh:[12,15],a:2.9},110,lin),moveD(STAND+.09,110));trail(0);
+  SFX.jump();await par(liftH(18,240,outQ),moveD(STAND+.07,240),rig({rh:[14,-3],a:.85,k:.85},240));
+  trail(1,'#6ab8ff');await par(liftH(0,110,inQ),rig({rh:[9,8],a:-.18,k:.62},110,lin),moveD(STAND+.09,110));trail(0);
   SFX.thunder();SFX.boom();tone(70,.5,{type:'sine',to:35,vol:.25});
   fx('bolt',{x:M.x,y:M.feet,col:'#c0e8ff',dur:520});fx('bolt',{x:M.x+rnd(-8,8),y:M.feet,col:'#6ab8ff',dur:420});
   fx('ring',{x:M.x,y:M.feet,r:44,col:'#9ad0ff',dur:600});fx('ring',{x:M.x,y:M.feet,r:24,col:'#ffffff',dur:420});fx('crack',{x:M.x,y:M.feet,col:'#6ab8ff',n:8,len:46,dur:1400});
@@ -1328,7 +1333,7 @@ const ATK={
  s9:async(sl,M,P)=>{ // phoenix glaive: Phoenix Rising. Overhead twirl into a fire wheel, sweeping cut, rising cut that looses a phoenix which dives back down
   P.anim=RG(STANCE[9]);P.fire=1;say('Phoenix Rising!');SFX.ignite();dimTo(.42,250);
   await rig({rh:[12,3],lh:[3,12],two:0,a:0},150);trail(1,'#ffc040');SFX.swish();
-  await tw(480,p=>{P.anim.a=p*Math.PI*4;P.pwing=.5+p*.6;const t=P.tip;if(t)emit(t.x,t.y,2,PFIRE,{sx:2,sy:2,vy:.4,life:420})});
+  await tw(480,p=>{P.anim.raw=1;P.anim.a=p*Math.PI*4;P.pwing=.5+p*.6;const t=P.tip;if(t)emit(t.x,t.y,2,PFIRE,{sx:2,sy:2,vy:.4,life:420})});
   {const pp=proj(P.u,P.d);fx('pool',{x:pp.x,y:pp.y,r:22,col:'#ffb030',dur:1300});fx('ring',{x:pp.x,y:pp.y,r:20,col:'#fff3c0',dur:450})}
   await par(moveD(STAND+.08,160),rig({rh:[3,13],a:-1.75,two:8},160));
   SFX.slash();SFX.flame();await rig({rh:[17,12],a:1.85},110,lin);
@@ -1354,12 +1359,12 @@ const ATK={
     SFX.thunder();sflash('#9ad0ff',.25+k*.05,140);shake(2+k*.5,180);P.spark=1;emit(t.x,t.y,10,STORM,{sx:6,sy:6,vx:2.2,vy:1.8,life:400,star:1});await wait(170)}
   fx('crack',{x:M.x,y:M.feet,col:'#6ab8ff',n:10,len:70,dur:3000});
   trail(1,'#9ad0ff');SFX.swish&&SFX.swish();
-  await tween(700,p=>{P.anim.a=-.15+ease(p)*Math.PI*4;const t=P.tip;if(t&&Math.random()<.7)emit(t.x,t.y,2,STORM,{sx:2,sy:2,vx:1.4,vy:1,life:300,star:1});if(Math.random()<.15)SFX.zap()});
-  P.anim.a=-.15;trail(0);
-  SFX.jump();P.ghost=1;await par(liftH(42,300,outQ),moveD(STAND+.06,300),rig({rh:[9,-4],a:-.5},300));
+  await tween(700,p=>{P.anim.raw=1;P.anim.a=-.15+ease(p)*Math.PI*4;const t=P.tip;if(t&&Math.random()<.7)emit(t.x,t.y,2,STORM,{sx:2,sy:2,vx:1.4,vy:1,life:300,star:1});if(Math.random()<.15)SFX.zap()});
+  P.anim.raw=0;P.anim.a=-.15;trail(0);
+  SFX.jump();P.ghost=1;await par(liftH(42,300,outQ),moveD(STAND+.06,300),rig({rh:[14,-3],a:.85,k:.85},300));
   {const t=P.tip||{x:128,y:90};SFX.charge();for(let k=0;k<3;k++)fx('bolt',{x:t.x+rnd(-3,3),y:t.y,col:'#ffffff',dur:420});sflash('#ffffff',.45,160);shake(3,250)}
   await wait(240);trail(1,'#ffffff');
-  await par(liftH(0,140,inQ),rig({rh:[12,15],a:2.9},140,lin),moveD(STAND+.09,140));trail(0);
+  await par(liftH(0,140,inQ),rig({rh:[9,8],a:-.18,k:.62},140,lin),moveD(STAND+.09,140));trail(0);
   SFX.thunder();SFX.boom();SFX.thunder();tone(55,.9,{type:'sine',to:28,vol:.3});unT(400);
   for(let k=0;k<7;k++)fx('bolt',{x:M.x+rnd(-18,18),y:M.feet-rnd(0,4),col:['#ffffff','#c0e8ff','#6ab8ff'][k%3],dur:750});
   fx('beam',{x:M.x,y:M.feet,dur:600});fx('ring',{x:M.x,y:M.feet,r:120,col:'#ffffff',dur:900});fx('ring',{x:M.x,y:M.feet,r:80,col:'#9ad0ff',dur:750});fx('ring',{x:M.x,y:M.feet,r:44,col:'#6ab8ff',dur:600});
@@ -1376,14 +1381,14 @@ const ATK={
   await tw(650,p=>{P.pwing=.5+p*1.1;if(Math.random()<.5)pfeath(pp.x,pp.y-14,1,{sx:30,sy:20,life:1200});const t=P.tip;if(t)emit(t.x,t.y,2,PFIRE,{sx:4,sy:4,vy:.8,life:400})},outQ);
   SFX.flame();SFX.phx();fx('cpillar',{x:pp.x,y:pp.y,col:'#ffc040',w:22,h:140,dur:900});sflash('#ffd070',.3,200);
   await par(liftH(40,520,outQ),moveD(STAND+.04,520),rig({rh:[12,3],lh:[3,12],two:0,a:0},300));
-  trail(1,'#ffc040');SFX.swish();const sp=tw(760,p=>P.anim.a=p*Math.PI*6);const ox=[-14,14,-7,7];
+  trail(1,'#ffc040');SFX.swish();const sp=tw(760,p=>(P.anim.raw=1,P.anim.a=p*Math.PI*6));const ox=[-14,14,-7,7];
   for(let k=0;k<4;k++){const t=P.tip||{x:128,y:100};SFX.flame();if(k%2)SFX.phx();fx('phoenix',{x0:t.x,y0:t.y,x1:M.x+ox[k],y1:M.y-2+k*2,arc:26,s:.8,dur:420});await wait(180)}
   await sp;trail(0);
   for(let k=0;k<4;k++){SFX.boom();fx('burst',{x:M.x+ox[k],y:M.y,col:'#ffc040',dur:380});hitMon(sl,1.1);shake(2.5,180);purify(M.x+ox[k],M.y,8);await wait(100)}
   SFX.charge();await par(rig({rh:[13,1],a:-.15,two:8},220),liftH(54,280,outQ),tw(280,p=>P.pwing=1.6+p*.6));
   sflash('#fff3c0',.4,200);SFX.phx();await wait(160);
   P.ghost=1;trail(1,'#ffd050');{const q=proj(P.u,P.d);fx('phoenix',{x0:q.x,y0:q.y-P.h-14,x1:M.x,y1:M.y,arc:0,s:2.2,dur:220})}
-  await par(rig({rh:[14,16],a:2.9},200,lin),liftH(0,200,inQ),moveD(STAND+.09,200));trail(0);
+  await par(rig({rh:[10,9],a:-.2,k:.62},200,lin),liftH(0,200,inQ),moveD(STAND+.09,200));trail(0);
   SFX.slash();SFX.boom();SFX.flame();SFX.holy();unT(500);
   fx('cpillar',{x:M.x,y:M.feet,col:'#ffc040',w:58,h:230,dur:1300});fx('cpillar',{x:M.x,y:M.feet,col:'#ffffff',w:22,h:230,dur:1000});
   fx('crack',{x:M.x,y:M.feet,col:'#ffd050',n:10,len:80,dur:2600});
@@ -1449,6 +1454,13 @@ async function lunge(sl,M,f,out,hold,back,onHit,arc=0){const{dx,dy}=toward(M,f);
   await tw(110,p=>{sl.ox=-dx*.05*p;sl.oy=-3*p;sl.sy=1-.1*p;sl.sx=1+.07*p},outQ); // coils back
   await tw(out,p=>{sl.ox=dx*lerp(-.05,1,p);sl.oy=lerp(-3,dy,p)-Math.sin(Math.PI*p)*arc;const q=Math.sin(Math.PI*p)*.12;sl.sy=1+q;sl.sx=1-q*.7},inQ);onHit&&onHit();
   await tw(hold,p=>{const q=(1-p)*.13;sl.sy=1-q;sl.sx=1+q});sl.sx=sl.sy=1;await tw(back,p=>{sl.ox=dx*(1-p);sl.oy=dy*(1-p)},ease);sl.ox=sl.oy=0}
+// a blow with weight behind it: sinks back, holds a beat, comes in leaning, lands, then hops home and settles
+async function heave(sl,M,o,onHit){const{dx,dy}=toward(M,o.f||.7),L=o.lean||0,q=o.sq||.16;
+  await tw(o.w||190,p=>{sl.ox=-dx*.08*p;sl.oy=-(o.up||0)*p-dy*.06*p;sl.sy=1-q*p;sl.sx=1+q*.7*p;sl.rot=-L*p},outQ);await wait(o.beat||70);puffs(M.x,M.feet,o.dust??2);
+  await tw(o.out||120,p=>{sl.ox=dx*lerp(-.08,1,p);sl.oy=lerp(-(o.up||0)-dy*.06,dy,p)-Math.sin(Math.PI*p)*(o.arc||0);sl.sy=1-q+(q+.12)*p;sl.sx=1+q*.7-(q*.7+.09)*p;sl.rot=lerp(-L,L*.9,p)},inQ);
+  onHit&&onHit();puffs(M.x+dx,M.feet+dy,o.land??3);
+  await tw(o.hold||130,p=>{const k=(1-p)*(q+.04);sl.sy=1-k;sl.sx=1+k*.8;sl.rot=L*.9*(1-p*.4);sl.ox=dx*(1+.06*(1-p))},outQ);
+  await tw(o.back||230,p=>{sl.ox=dx*(1-p);sl.oy=dy*(1-p)-Math.sin(Math.PI*p)*(o.hop??5);sl.rot=L*.54*(1-p)},ease);sl.ox=sl.oy=sl.rot=0;puffs(M.x,M.feet,1);await squash(sl,q*.55,110)}
 const shoot=(x0,y0,x1,y1,ms,o={})=>{fx('proj',{x0,y0,x1,y1,...o,dur:ms});return wait(ms)};
 const squash=(sl,amt,ms)=>tw(ms,p=>{const s=Math.sin(Math.PI*p)*amt;sl.sy=1-s;sl.sx=1+s}).then(()=>{sl.sx=sl.sy=1});
 // the figure itself breaks into blocks of its own pixels, which bounce on the table and lie there a moment
@@ -1522,7 +1534,7 @@ const PARRY={
     await wait(260);P.spark=0;await rig(STANCE[8],200)},
   9:async({P,pp,bx,by})=>{ // phoenix glaive: the flame wings flare, the glaive spins a wheel of fire and the blow burns away
     P.fire=1;await par(rig({rh:[12,3],lh:[3,12],two:0,a:0},90),tw(120,p=>P.pwing=.5+p*1.2));
-    SFX.flame();SFX.ignite();trail(1,'#ffc040');const sp=tw(280,p=>P.anim.a=p*Math.PI*2);
+    SFX.flame();SFX.ignite();trail(1,'#ffc040');const sp=tw(280,p=>(P.anim.raw=1,P.anim.a=p*Math.PI*2));
     fx('dome',{x:pp.x,y:pp.y,r:20,col:'#ffc040',dur:650});fx('pool',{x:pp.x,y:pp.y,r:22,col:'#ffb030',dur:700});
     fx('arc',{x:bx,y:by+4,r:16,a0:-2.8,a1:-.3,fy:.5,col2:'#ffc040',th:3,dur:300});
     purify(bx,by,14);pfeath(pp.x,pp.y-14,10,{sx:30,sy:16,vx:2,vy:1});sflash('#ffd070',.18,140);shake(1.5,150);
@@ -1687,28 +1699,33 @@ const MX={
 S2:{ // Imp: pops out of a puff of brimstone / hops in and pokes / spins away in smoke
   async sum(sl,M){SFX.squeak();smoke(M.x,M.feet-4,12);fx('impact',{x:M.x,y:M.feet-6,col:HF});sl.hid=0; // shot out of the puff, one somersault, a bouncing landing
     await tw(300,p=>{sl.sx=sl.sy=.35+.65*Math.min(1,p*1.6);sl.oy=-Math.sin(Math.PI*p)*20;sl.rot=-6.28*p});sl.rot=0;puffs(M.x,M.feet,3);SFX.step();await squash(sl,.24,90);await tw(130,p=>sl.oy=-5*Math.sin(Math.PI*p));await squash(sl,.1,80)},
-  async atk(sl,M,o){for(let k=0;k<2;k++){SFX.squeak();await tw(140,p=>sl.oy=-Math.sin(Math.PI*p)*6)}await lunge(sl,M,.6,140,60,200,()=>{SFX.stab();hitP(o,'stab')},8)},
+  async atk(sl,M,o){for(let k=0;k<2;k++){SFX.squeak();await tw(120,p=>{sl.oy=-Math.sin(Math.PI*p)*6;sl.rot=(k?-.14:.14)*Math.sin(Math.PI*p)});await squash(sl,.14,50)} // jigs, then throws itself fork first
+    sl.rot=0;await heave(sl,M,{f:.7,w:130,beat:60,out:130,arc:9,lean:.22,hop:8,back:210},()=>{SFX.stab();hitP(o,'stab')})},
   async die(sl,M){SFX.squeak();await tw(230,p=>{sl.rot=p*7;sl.oy=-Math.sin(Math.PI*p*.9)*20;sl.ox=6*p});SFX.punch();puffs(M.x+6,M.feet,4);sl.rot=1.5;sl.oy=0;await tw(130,p=>{sl.oy=-5*Math.sin(Math.PI*p);sl.ox=6+4*p});await wait(130); // knocked head over heels, lands flat, gone in smoke
     SFX.poof();sl.hid=1;smoke(M.x+10,M.feet-4,14);embers(M.x+10,M.feet-4,5);await wait(200)}},
 S3:{ // Hellhound: claws up out of burning ground / crouch and pounce / collapses and burns to ash
   async sum(sl,M){fx('pool',{x:M.x,y:M.feet,r:16,col:HF,dur:1000});SFX.ignite();sl.hid=0;sl.rm='up';sl.rev=0; // head and paws, a pull, then it springs clear of the fire
     await tw(180,p=>sl.rev=.5*p,outQ);emit(M.x,M.feet,8,FIRE,{sx:18,sy:2,vy:1.4,life:500});await wait(90);await tw(80,p=>sl.rev=.5-.1*p);sl.rev=1;SFX.roar(2);emit(M.x,M.feet,10,FIRE,{sx:18,sy:2,vy:1.8,vx:1.2,life:500});
     await tw(240,p=>{sl.oy=-13*Math.sin(Math.PI*p);sl.rot=-.22*Math.cos(Math.PI*p);sl.sx=1+.12*Math.sin(Math.PI*p)});sl.rot=0;puffs(M.x,M.feet,4);SFX.stomp();await squash(sl,.22,110);await squash(sl,.07,100)},
-  async atk(sl,M,o){await tw(170,p=>{sl.sy=1-.2*p;sl.sx=1+.15*p});sl.sx=sl.sy=1;SFX.roar(2.2);await lunge(sl,M,.85,220,80,260,()=>{SFX.bite();hitP(o,'bite',HF)},14)},
+  async atk(sl,M,o){SFX.roar(2.2);await tw(150,p=>{sl.rot=.06*Math.sin(p*18);sl.sy=1-.06*p});emit(M.x,M.feet-8,5,FIRE,{sx:12,sy:4,vy:1,life:400}); // hackles up, one long leap
+    await heave(sl,M,{f:.86,w:190,beat:90,out:200,arc:17,lean:.2,sq:.22,hop:9,hold:110,back:260,land:4},()=>{SFX.bite();SFX.ignite();hitP(o,'bite',HF);shake(1.6,130)})},
   async die(sl,M,c){SFX.squeak();await tw(170,p=>{sl.oy=-7*Math.sin(Math.PI*p);sl.rot=-1.5*p;sl.ox=-3*p},outQ);SFX.punch();puffs(M.x-6,M.feet,4);await tw(170,p=>{sl.ox=-3-5*p;if(Math.random()<.6)emit(M.x-2,M.feet,1,FIRE,{sx:6,sy:1,vy:.5,life:300})},outQ); // thrown on its side, skids, then its own mane takes it
     SFX.ignite();await tw(200,p=>{sl.ta=.7*p;sl.tc='#1a0a08'});embers(M.x-6,M.feet-5,14);await dsv(sl,c,380,[255,120,30],'bottom')}},
 S4:{ // Tormentor: steps out of shadow / whip crack / falls back, keys scatter
   async sum(sl,M){SFX.ignite();for(let k=0;k<4;k++){emit(M.x-7,M.feet-17,3,FIRE,{sx:3,sy:2,vy:.8,life:380});await wait(55)} // only the hot iron at first, then the man holding it
     sl.hid=0;sl.sil=1;sl.a=0;for(let k=0;k<2;k++){await tw(190,p=>{sl.a=Math.min(1,.5*(k+p));sl.oy=-10+5*(k+p)-2*Math.sin(Math.PI*p);sl.ox=(k?-1:1)*2*Math.sin(Math.PI*p);sl.sil=1-.35*(k+p)});SFX.step();SFX.chains();puffs(M.x,M.feet-5+5*k,2)}
     sl.ox=sl.oy=0;await tw(140,p=>sl.sil=.3*(1-p));await squash(sl,.08,120)},
-  async atk(sl,M,o){const P=pC();await tw(160,p=>sl.ox=-3*p);SFX.whip();fx('whip',{x0:M.x+6,y0:M.y,x1:P.x,y1:P.y,col:'#7a4a26',amp:6,w:1,dur:420});await wait(150);hitP(o,'rake');await tw(200,p=>sl.ox=-3*(1-p))},
+  async atk(sl,M,o){const P=pC();SFX.chains();await tw(230,p=>{sl.ox=-5*p;sl.rot=-.17*p;sl.sy=1-.07*p},outQ);await wait(90);SFX.whip(); // the whole arm goes back, and the lash follows the body round
+    fx('whip',{x0:M.x+6,y0:M.y,x1:P.x,y1:P.y,col:'#7a4a26',amp:8,w:2,dur:400});await tw(110,p=>{sl.ox=-5+10*p;sl.rot=-.17+.31*p;sl.sy=.93+.07*p;sl.oy=2*p},inQ);puffs(M.x+4,M.feet,2);hitP(o,'rake');emit(P.x,P.y,5,['#ffffff',HF],{sx:4,sy:4,vx:1.6,vy:1,life:260,star:1});shake(1.4,120);
+    await wait(110);await tw(240,p=>{sl.ox=5*(1-p);sl.oy=2*(1-p);sl.rot=.14*(1-p)});sl.ox=sl.oy=sl.rot=0;await squash(sl,.06,100)},
   async die(sl,M,c){SFX.die();await tw(130,p=>{sl.sy=1-.24*p;sl.sx=1+.1*p},inQ);SFX.stomp();puffs(M.x,M.feet,4);await wait(130);await tw(210,p=>{sl.rot=-1.5*p;sl.sy=.76+.24*p;sl.sx=1.1-.1*p},inQ);SFX.stomp();SFX.chains();puffs(M.x-8,M.feet,5); // knees, then face down; the keys and the iron go rolling
     emit(M.x-6,M.feet-5,7,[GOLD,'#d9a020','#ff7a18'],{sx:6,sy:2,vx:2,vy:1.5,up:.4,gr:.1,life:800});settle(M);await wait(120);embers(M.x-10,M.feet-3,6);await dsv(sl,c,400,[255,120,30])}},
 S5:{ // Legionnaire: marches down in lockstep with a shield clang / spear thrust / topples, shield rings
   async sum(sl,M){sl.hid=0;sl.a=0; // three heavy steps out of the dark, then the shield comes down
     for(let k=0;k<3;k++){const y0=-24+k*8,y1=y0+8,d=k%2?1:-1;await tw(190,p=>{sl.a=Math.min(1,(k+p)/1.6);sl.sil=.7*(1-(k+p)/3);sl.oy=y0+(y1-y0)*p-Math.sin(Math.PI*p)*3;sl.rot=d*.07*Math.sin(Math.PI*p)});SFX.stomp();puffs(M.x+d*4,M.feet+y1,3);shake(.8,90);await wait(60)}
     sl.a=1;sl.sil=0;sl.rot=0;await tw(170,p=>sl.oy=-7*p,outQ);await tw(90,p=>sl.oy=-7*(1-p),inQ);SFX.clang();SFX.stomp();puffs(M.x,M.feet,9);fx('ring',{x:M.x,y:M.feet,r:20,col:'#c0b090',dur:380});emit(M.x-7,M.feet-7,8,['#fff2a0','#ffb02a','#ffffff'],{sx:3,sy:5,vx:2,vy:1.4,up:.2,life:320});shake(2,180);await squash(sl,.18,130);await squash(sl,.07,150)},
-  async atk(sl,M,o){await tw(160,p=>sl.oy=-4*p);await lunge(sl,M,.75,110,90,240,()=>{SFX.stab();hitP(o,'thrust','#e8f0f8')})},
+  async atk(sl,M,o){SFX.step();await tw(110,p=>sl.oy=-2*Math.sin(Math.PI*p));SFX.clang();await tw(110,p=>{sl.sy=1-.06*p}); // shield up, step, thrust: drilled into it
+    await heave(sl,M,{f:.72,w:170,beat:100,out:85,lean:.1,sq:.1,hop:2,hold:170,back:260},()=>{SFX.stab();SFX.clang();hitP(o,'thrust','#e8f0f8');shake(1.4,120)})},
   async die(sl,M,c){SFX.clang();await tw(110,p=>{sl.ox=-3*p;sl.rot=-.16*p},outQ);await wait(60);await tw(170,p=>{sl.sy=1-.2*p;sl.sx=1+.06*p;sl.oy=0;sl.rot=-.16*(1-p)});SFX.stomp();puffs(M.x,M.feet,4);await wait(200); // driven to its knees, holds, then goes over
     await tw(300,p=>{sl.rot=1.5*p;sl.sy=.8+.2*p;sl.sx=1},inQ);SFX.stomp();SFX.clang();puffs(M.x+9,M.feet,9);shake(1.6,150);await tw(110,p=>sl.rot=1.5-.2*Math.sin(Math.PI*p));puffs(M.x+12,M.feet,3);await wait(170);
     embers(M.x+10,M.feet-4,8);await dsv(sl,c,480,[255,110,40])}},
@@ -1716,15 +1733,19 @@ S6:{ // Contract devil: written into being by a golden seal / hurls burning clau
   async sum(sl,M){fx('sigil',{x:M.x,y:M.feet,r:16,col:GOLD,n:4,step:1,dur:1300});arp([392,466,587,784],.1,{type:'triangle',vol:.05});sl.hid=0;sl.rm='down';sl.rev=0; // written into being one line at a time, then stamped
     for(let k=0;k<7;k++){const y=M.top+M.h*(k+1)/7;for(let q=0;q<3;q++){emit(M.x-7+q*7,y,2,[GOLD,'#ffffff'],{sx:4,sy:1,vy:.3,life:380,star:1});await wait(22)}sl.rev=(k+1)/7}
     sl.rev=1;sl.ta=.8;sl.tc=GOLD;await wait(60);SFX.stomp();fx('ring',{x:M.x,y:M.feet,r:22,col:GOLD,dur:380});shake(1,110);tw(260,p=>sl.ta=.8*(1-p));await squash(sl,.2,130);await squash(sl,.06,110);sl.ta=0},
-  async atk(sl,M,o){const P=pC();arp([587,466,392],.07,{type:'triangle',vol:.05});const j=[0,1,2].map(k=>wait(k*90).then(()=>shoot(M.x+7,M.y-3,P.x+rnd(-5,5),P.y+rnd(-4,4),300,{col:GOLD,col2:'#ffffff',sz:2,arc:14})));
-    await j[0];SFX.ignite();fx('sigil',{x:P.x,y:P.feet,r:12,col:GOLD,n:4,step:1,dur:600});hitP(o,'burst',GOLD);await Promise.all(j)},
+  async atk(sl,M,o){const P=pC();SFX.choir();await tw(210,p=>{sl.oy=-5*p;sl.rot=-.1*p},outQ);for(let k=0;k<5;k++)emit(M.x-6+k*3,M.y-4,1,[GOLD,'#ffffff'],{sx:2,sy:2,vy:.3,life:300,star:1}); // the clauses lift off the page, then he stamps them home
+    arp([587,466,392],.07,{type:'triangle',vol:.05});const j=[0,1,2].map(k=>wait(k*90).then(()=>shoot(M.x+7,M.y-6,P.x+(k-1)*5,P.y-2+k*2,280,{col:GOLD,col2:'#ffffff',sz:2,arc:16-k*4})));await Promise.all(j);
+    await tw(80,p=>{sl.oy=-5+6*p;sl.rot=-.1+.2*p},inQ);SFX.stomp();SFX.ignite();fx('sigil',{x:P.x,y:P.feet,r:14,col:'#ff4020',n:4,step:1,dur:560});hitP(o,'burst',GOLD);shake(1.6,130);await squash(sl,.12,130);await tw(180,p=>{sl.oy=1-p;sl.rot=.1*(1-p)});sl.oy=sl.rot=0},
   async die(sl,M,c){fx('sigil',{x:M.x,y:M.feet,r:15,col:'#ff4020',n:4,step:1,dur:1100});arp([392,330,262],.1,{type:'sawtooth',vol:.04});sl.jit=1.2;await tw(260,p=>{sl.ta=.5*p;sl.tc='#ff4020'});sl.jit=0;SFX.ignite();feathers(M.x+5,M.y,9,['#ecdab4','#cdb184','#ffffff']); // the terms come due: the seal turns red and he burns like paper, curling
     await par(dsv(sl,c,640,[255,200,60],'bottom'),tw(640,p=>{sl.ta=.5+.3*p;sl.tc='#2a1008';sl.sx=1-.18*p;sl.rot=.12*Math.sin(p*9)*p;if(Math.random()<.6)emit(M.x,M.feet-M.h*p,2,FIRE,{sx:M.h*.5,sy:2,vy:1.2,life:600})}))}},
 S7:{ // Chain devil: lowered on chains / chains lash out / chains shatter
   async sum(sl,M){SFX.chains();const ch=(d,y)=>{for(const s of[-5,5])fx('chainL',{x0:M.x+s,y0:0,x1:M.x+s,y1:M.y+y,dur:d})};ch(1000,-6);sl.hid=0;let y=-62; // let down in jerks, swinging, then dropped the last stretch
     for(const n of[-38,-15]){const a=y;await tw(200,p=>{sl.oy=a+(n-a)*p;sl.rot=.1*Math.sin(p*5)},outQ);SFX.chains();y=n;const d=n<-20?1:-1;await tw(150,p=>{sl.oy=n-2*Math.sin(Math.PI*p);sl.rot=.12*d*Math.sin(Math.PI*p);sl.ox=2*d*Math.sin(Math.PI*p)})}
     sl.rot=sl.ox=0;SFX.shatter();await tw(110,p=>sl.oy=-15*(1-p),inQ);SFX.stomp();SFX.clang();metal(M.x,M.feet-4,8);settle(M);puffs(M.x,M.feet,8);shake(2,170);await squash(sl,.2,130);await squash(sl,.07,130)},
-  async atk(sl,M,o){const P=pC();SFX.chains();fx('chainL',{x0:M.x-7,y0:M.y+3,x1:P.x-2,y1:P.y,dur:520});fx('chainL',{x0:M.x+7,y0:M.y+3,x1:P.x+2,y1:P.y,dur:520});await wait(170);SFX.whip();hitP(o,'impact','#e8f0f8');await tw(200,p=>sl.oy=-3*Math.sin(Math.PI*p))},
+  async atk(sl,M,o){const P=pC();SFX.chains();await tw(200,p=>{sl.oy=-4*p;sl.sx=1+.12*p;sl.rot=-.08*p},outQ);SFX.whip();for(const s of[-1,1])fx('chainL',{x0:M.x+s*9,y0:M.y+2,x1:P.x+s*3,y1:P.y+s,dur:640});
+    await tw(110,p=>{sl.oy=-4+6*p;sl.sx=1.12-.18*p;sl.rot=-.08+.16*p},inQ);SFX.clang();await wait(80);const d0=V.pl.d; // the hooks bite, then it hauls him in
+    SFX.chains();await tw(130,p=>{sl.ox=(M.x-P.x)*.05*p;sl.oy=2-7*p;sl.rot=.08-.2*p;V.pl.d=d0+.045*p},inQ);hitP(o,'impact','#e8f0f8');metal(P.x,P.y,7);shake(1.8,150);
+    await wait(130);await tw(230,p=>{sl.ox=(M.x-P.x)*.05*(1-p);sl.oy=-5*(1-p);sl.rot=-.12*(1-p);sl.sx=.94+.06*p});sl.ox=sl.oy=sl.rot=0;sl.sx=1;SFX.stomp();puffs(M.x,M.feet,2);await squash(sl,.08,110)},
   async die(sl,M,c){SFX.chains();for(const[x,y]of[[-34,-26],[34,-26],[-38,4],[38,4]])fx('chainL',{x0:M.x+x,y0:M.y+y,x1:M.x+(x<0?-4:4),y1:M.y+(y<0?-5:4),dur:620}); // its own chains pull tight from four sides until it comes apart
     for(let k=0;k<2;k++){await tw(140,p=>{sl.sx=1+(.1+.09*k)*p;sl.sy=1+.05*p;sl.jit=.6+k});SFX.chains();await wait(70)}
     sl.jit=0;sl.ta=.9;sl.tc='#ffffff';await wait(40);sl.hid=1;SFX.shatter();SFX.clang();hitStop(50);wreck(sl,c,M,4,1.1);metal(M.x,M.y,24);settle(M);shake(2,170);await wait(700)}},
@@ -1732,7 +1753,9 @@ S8:{ // Inquisitor: a silhouette inside a hellfire column / fire bolt from the b
   async sum(sl,M){SFX.ignite();for(let k=0;k<10;k++){const a=k*.63,r=22-k;V.parts.push({x:M.x+Math.cos(a)*r,y:M.feet+Math.sin(a)*r*.35,vx:-Math.cos(a)*.7,vy:-Math.sin(a)*.25-.12,nod:1,life:0,max:480,col:FIRE[k%FIRE.length]})}await wait(300);fx('cpillar',{x:M.x,y:M.feet,col:HF,w:18,h:90,dur:1100});SFX.flame();shake(1.4,220); // sparks are drawn in, the column goes up, and a shape stands in it
     sl.hid=0;sl.sil=1;sl.a=0;sl.rot=0;await tw(330,p=>{sl.a=p;sl.sy=1.18-.1*p;sl.sx=.9+.05*p;sl.oy=-5*p});await wait(260);
     await tw(200,p=>{sl.sil=1-p;sl.oy=-5*(1-p);sl.sy=1.08-.08*p;sl.sx=.95+.05*p},inQ);fx('ring',{x:M.x,y:M.feet,r:26,col:HF,dur:360});embers(M.x,M.feet-4,12);puffs(M.x,M.feet,6);SFX.stomp();await squash(sl,.12,150)},
-  async atk(sl,M,o){const P=pC();await tw(200,p=>sl.oy=-3*p);SFX.fireball();await shoot(M.x+8,M.top+3,P.x,P.y,300,{col:HF,col2:'#ffe070',sz:3,arc:10,fire:1});fx('fire',{x:P.x,y:P.feet,dur:500});hitP(o,'burst',HF);await tw(150,p=>sl.oy=-3*(1-p))},
+  async atk(sl,M,o){const P=pC();SFX.charge();await tw(260,p=>{sl.oy=-5*p;sl.rot=-.12*p;if(Math.random()<.6)emit(M.x+8,M.top+2,1,FIRE,{sx:9,sy:9,vy:.5,life:260})},outQ);await wait(70); // draws the torch back until it roars, then casts it down
+    await tw(85,p=>{sl.oy=-5+7*p;sl.rot=-.12+.26*p},inQ);SFX.fireball();const f=shoot(M.x+8,M.top+5,P.x,P.y,240,{col:HF,col2:'#ffe070',sz:4,arc:12,fire:1});await squash(sl,.1,110);await f;SFX.boom();fx('cpillar',{x:P.x,y:P.feet,col:HF,w:12,h:46,dur:420});fx('fire',{x:P.x,y:P.feet,dur:520});hitP(o,'burst',HF);shake(2,170);
+    await wait(150);await tw(200,p=>{sl.oy=2*(1-p);sl.rot=.14*(1-p)});sl.oy=sl.rot=0},
   async die(sl,M,c){SFX.die();await tw(130,p=>sl.ox=-3*p,outQ);emit(M.x+8,M.top+4,10,FIRE,{sx:3,sy:3,vx:1,vy:1,life:400});tone(500,.4,{type:'sine',to:90,vol:.06});await tw(180,p=>sl.sil=.35*p); // the brand goes out first; then the robe folds, a step at a time, with nobody in it
     let a=1;for(const n of[.72,.42,.16]){const f=a;await tw(120,p=>{sl.sy=f+(n-f)*p;sl.sx=1+(1-sl.sy)*.35},inQ);puffs(M.x,M.feet,3);SFX.step();a=n;await wait(n>.4?80:20)}
     smoke(M.x,M.feet-3,16);embers(M.x,M.feet-4,14);SFX.poof();await tw(260,p=>{sl.a=1-p;sl.ta=p;sl.tc=HF});sl.hid=1;await wait(120)}},
@@ -1740,7 +1763,8 @@ S9:{ // Hellknight: rises through a burning seal / halberd cleave / armour split
   async sum(sl,M){fx('sigil',{x:M.x,y:M.feet,r:20,col:HF,dur:1900});SFX.rumble(.8);shake(.7,600);await wait(260);sl.rm='up';sl.rev=0;sl.hid=0;sl.sil=.55; // comes up on one knee, rises to full height, plants the halberd
     await tw(520,p=>{sl.rev=p;sl.sy=.8;sl.sx=1.06;if(Math.random()<.4)puffs(M.x,M.feet,1)},outQ);sl.rev=1;await wait(170);SFX.chains();await tw(260,p=>{sl.sy=.8+.24*p;sl.sx=1.06-.08*p;sl.sil=.55*(1-p)},ease);await tw(80,p=>{sl.sy=1.04-.04*p;sl.sx=.98+.02*p;sl.oy=-4*Math.sin(Math.PI*p)});
     SFX.clang();SFX.stomp();fx('ring',{x:M.x+7,y:M.feet,r:26,col:HF,dur:400});fx('crack',{x:M.x+7,y:M.feet,col:HF,n:5,len:16,dur:900});emit(M.x+8,M.feet-2,9,['#fff2a0','#ffb02a','#ffffff'],{sx:3,sy:2,vx:2,vy:1.4,life:340});puffs(M.x,M.feet,8);shake(2.4,190);await squash(sl,.1,160)},
-  async atk(sl,M,o){const P=pC();await tw(220,p=>sl.rot=-.25*p);await lunge(sl,M,.7,140,100,260,()=>{sl.rot=.15;SFX.cleave();fx('arc',{x:P.x,y:P.y,r:16,a0:-2.4,a1:.6,col2:HF,th:3,dur:350});shake(2.5,250);hitP(o,'impact',HF)});sl.rot=0},
+  async atk(sl,M,o){const P=pC();SFX.stomp();puffs(M.x,M.feet,2);await tw(130,p=>sl.oy=-3*Math.sin(Math.PI*p)); // one heavy step, axe right over, all of him behind it
+    await heave(sl,M,{f:.72,w:260,up:5,beat:120,out:105,lean:.3,sq:.13,hold:210,back:290,land:6,hop:4},()=>{SFX.cleave();SFX.stomp();fx('arc',{x:P.x,y:P.y,r:18,a0:-2.6,a1:.7,col2:HF,th:4,dur:360});emit(P.x,P.feet,8,FIRE,{sx:14,sy:2,vx:1.6,vy:1,life:400});hitP(o,'impact',HF);shake(3,260)})},
   async die(sl,M,c){SFX.clang();await tw(140,p=>{sl.sy=1-.2*p;sl.sx=1+.05*p},inQ);SFX.stomp();puffs(M.x,M.feet,6);await wait(170);tone(160,.7,{type:'sawtooth',to:900,vol:.05}); // down on one knee; tries to stand; the fire inside gets out
     await tw(200,p=>sl.sy=.8+.12*p,outQ);await tw(100,p=>sl.sy=.92-.12*p,inQ);await tw(330,p=>{sl.ta=(Math.floor(p*8)%2)?.25+.6*p:.1;sl.tc=p>.7?'#ffe070':HF;sl.jit=1.4*p;if(Math.random()<.5)emit(M.x+rnd(-7,7),M.y+rnd(-8,8),2,FIRE,{sx:2,sy:2,vx:1.4,vy:1.4,life:300})});
     sl.jit=0;sl.ta=1;sl.tc='#ffffff';await wait(50);sl.hid=1;SFX.boom();SFX.shatter();hitStop(65);wreck(sl,c,M,4,1.2);metal(M.x,M.y,20);settle(M);embers(M.x,M.y,20);fx('burst',{x:M.x,y:M.y,col:HF,dur:360});fx('ring',{x:M.x,y:M.feet,r:28,col:HF,dur:400});shake(3,260);await wait(850)}},
@@ -1749,7 +1773,9 @@ S10:{ // Iron warden: drops from the ceiling and cracks the table / furnace blas
     await tw(260,p=>{sl.oy=-120*(1-p);sl.sy=1.1;sl.sx=.95},inQ);sl.sy=sl.sx=1;SFX.stomp();SFX.boom();hitStop(50);shake(4.5,360);fx('ring',{x:M.x,y:M.feet,r:34,col:'#c0b090',dur:480});fx('crack',{x:M.x,y:M.feet,col:HF,n:7,len:26,dur:1500});puffs(M.x,M.feet,16);await squash(sl,.24,140);
     await tw(150,p=>sl.oy=-5*Math.sin(Math.PI*p));SFX.stomp();shake(1.6,120);puffs(M.x,M.feet,5);await squash(sl,.09,130);SFX.flame();for(const d of[-1,1])for(let k=0;k<7;k++)V.parts.push({x:M.x+d*10,y:M.y-4+rnd(-1,1),vx:d*rnd(.5,1.5),vy:-rnd(.1,.5),nod:0,life:0,max:rnd(350,650),col:['#ffffff','#b0a4a8','#8a8090'][k%3]}); // steam from both vents
     await tw(260,p=>{sl.ta=.45*Math.sin(Math.PI*p);sl.tc=HF});sl.ta=0},
-  async atk(sl,M,o){const P=pC();SFX.charge();await tw(400,p=>{sl.ta=p*.6;sl.tc=HF;sl.jit=p*.6});sl.jit=0;SFX.flame();fx('beamL',{x0:M.x,y0:M.y+2,x1:P.x,y1:P.y,col:HF,w:7,fire:1,dur:480});await wait(120);hitP(o,'burst',HF);await wait(300);sl.ta=0},
+  async atk(sl,M,o){const P=pC();SFX.charge();SFX.rumble(.4);await tw(430,p=>{sl.ta=p*.55;sl.tc=HF;sl.jit=p*.8;sl.sy=1+.06*p;sl.sx=1+.08*p;if(Math.random()<.5)emit(M.x+rnd(-12,12),M.y+rnd(-8,8),1,FIRE,{sx:1,sy:1,vy:.7,life:300})});sl.jit=0;await tw(90,p=>{sl.oy=-3*p;sl.sy=1.06-.1*p}); // the furnace is stoked until the plates rattle, then the door drops
+    SFX.flame();SFX.boom();fx('beamL',{x0:M.x,y0:M.y+2,x1:P.x,y1:P.y,col:HF,w:9,fire:1,dur:560});tw(70,p=>{sl.oy=-3-3*p;sl.sy=.96-.08*p},outQ);await wait(90);hitP(o,'burst',HF);fx('fire',{x:P.x,y:P.feet,dur:600});shake(3,380);
+    await tw(330,p=>{sl.ta=.55*(1-p*.6);sl.oy=-6+rnd(-.6,.6)});SFX.stomp();smoke(M.x,M.top+6,8);await tw(180,p=>{sl.oy=-6*(1-p);sl.sy=.88+.12*p;sl.sx=1.08-.08*p;sl.ta=.22*(1-p)},inQ);sl.ta=sl.oy=0;puffs(M.x,M.feet,4);await squash(sl,.09,130)},
   async die(sl,M,c){SFX.charge();await tw(620,p=>{const q=Math.floor(p*p*9)%2;sl.ta=q?.25+.55*p:.1*p;sl.tc=p>.7?'#ffe070':HF;sl.jit=p*1.6;sl.sx=1+.1*p;if(Math.random()<.35*p)emit(M.x+rnd(-8,8),M.y+rnd(-8,6),2,FIRE,{sx:2,sy:2,vx:1.8,vy:1.6,life:320})}); // rivets go first, then the whole furnace
     sl.jit=0;sl.ta=1;sl.tc='#ffffff';await tw(110,p=>{sl.sx=1.1-.25*p;sl.sy=1-.1*p});sl.hid=1;SFX.boom();SFX.shatter();hitStop(80);wreck(sl,c,M,5,1.35);embers(M.x,M.y,26);emit(M.x,M.y,16,['#a3b2c2','#e8f0f8','#d9a020'],{sx:12,sy:14,vx:3.6,vy:2.6,up:.6,life:950,gr:.1});for(const q of V.parts)if(!q.im&&q.gr&&!q.fl)q.fl=M.feet+rnd(-3,5);
     fx('burst',{x:M.x,y:M.y,col:HF,dur:380});fx('ring',{x:M.x,y:M.feet,r:34,col:HF,dur:420});fx('fire',{x:M.x,y:M.feet,dur:900});puffs(M.x,M.feet,14);shake(4.5,360);sflash('#ff8030',.4,200);await wait(260);SFX.clang();await wait(750)}},
@@ -1759,8 +1785,10 @@ S11:{ // Fury (boss): red lightning, then descends on burning wings / dives from
     SFX.boom();SFX.stomp();hitStop(50);shake(4,320);fx('ring',{x:M.x,y:M.feet,r:36,col:'#ff4040',dur:420});fx('pool',{x:M.x,y:M.feet,r:20,col:'#ff4040',dur:1300});puffs(M.x,M.feet,12);sl.sx=.62;sl.sy=.72;await tw(300,p=>sl.ta=1-p*.6); // folded in her own wings, smoking
     await wait(170);SFX.gust();await tw(190,p=>{sl.sy=.72+.36*p;sl.sx=.62+.52*p;sl.ta=.4*(1-p);sl.oy=-5*p},outQ);feathers(M.x,M.y,20,['#363040','#16111a','#ff7a18']);SFX.screech();fx('ring',{x:M.x,y:M.y,r:44,col:'#ff6060',fy:.7,dur:480});await tw(220,p=>{sl.sy=1.08-.08*p;sl.sx=1.14-.14*p;sl.oy=-5*(1-p)});sl.sx=sl.sy=1;sl.oy=sl.ta=0;
     banner('FURY','Herald of the Legion','#ff6060',1500,8);await wait(550);dimTo(0,400)},
-  async atk(sl,M,o){const P=pC();SFX.screech();await tw(260,p=>sl.oy=-60*p,inQ);const{dx,dy}=toward(M,.9);await tw(200,p=>{sl.ox=dx*p;sl.oy=-60+(dy+60)*p},inQ);
-    SFX.cleave();fx('arc',{x:P.x,y:P.y,r:18,a0:-2.8,a1:.4,col2:HF,th:3,dur:380});fx('ring',{x:P.x,y:P.feet,r:22,col:HF,dur:400});sflash('#ff3030',.35,200);shake(3,250);hitP(o,'rake',HF);await wait(140);await tw(320,p=>{sl.ox=dx*(1-p);sl.oy=dy*(1-p)});sl.ox=sl.oy=0},
+  async atk(sl,M,o){const P=pC(),{dx,dy}=toward(M,.9);SFX.screech();await tw(120,p=>{sl.sy=1-.2*p;sl.sx=1+.14*p},outQ);puffs(M.x,M.feet,4);await tw(230,p=>{sl.oy=-62*p;sl.sy=1.14-.14*p;sl.sx=.88+.12*p},outQ);await wait(110); // beats up out of sight, hangs, then falls on him blade first
+    await tw(170,p=>{sl.ox=dx*p;sl.oy=-62+(dy+62)*p;sl.sy=1+.18*p;sl.sx=1-.12*p;sl.rot=.22*p;if(Math.random()<.7)emit(M.x+sl.ox,M.y+sl.oy,1,FIRE,{sx:8,sy:4,vy:.2,life:300})},inQ);
+    SFX.cleave();SFX.boom();fx('arc',{x:P.x,y:P.y,r:19,a0:-2.8,a1:.5,col2:HF,th:4,dur:380});fx('ring',{x:P.x,y:P.feet,r:24,col:HF,dur:400});sflash('#ff3030',.3,170);shake(3,260);hitP(o,'rake',HF);puffs(P.x,P.feet,5);
+    await tw(150,p=>{sl.sy=.84+.16*p;sl.sx=1.12-.12*p;sl.rot=.22-.1*p},outQ);await tw(330,p=>{sl.ox=dx*(1-p);sl.oy=dy*(1-p)-13*Math.sin(Math.PI*p);sl.rot=.12*(1-p)});sl.ox=sl.oy=sl.rot=0;puffs(M.x,M.feet,2);await squash(sl,.1,110)},
   async die(sl,M,c){await fell(sl,M);dimTo(.4,250);SFX.screech();for(const h of[-16,-34]){const a=sl.oy||0;SFX.gust();await tw(210,p=>{sl.oy=a+(h-a)*p;sl.sx=1+.16*Math.sin(Math.PI*p);sl.rot=(h<-20?-.16:.16)*p},outQ);feathers(M.x,M.y+h,7,['#363040','#ff7a18'])} // beats for the ceiling, and the sky she came from answers
     sl.jit=1;await wait(110);sl.jit=0;SFX.thunder();fx('bolt',{x:M.x,y:M.y-34,col:'#ff4040',dur:360});sflash('#ff3030',.4,200);shake(3,200);sl.ta=1;sl.tc='#ffffff';await wait(70);sl.tc=HF;
     await tw(330,p=>{sl.oy=-34*(1-p*p);sl.rot=-.16+5.2*p;sl.ta=.8;for(let k=0;k<2;k++)V.parts.push({x:M.x+rnd(-7,7),y:M.y+sl.oy+rnd(-7,7),vx:rnd(-.3,.3),vy:-.4,life:0,max:rnd(260,520),col:FIRE[k]})});
@@ -1771,8 +1799,9 @@ S12:{ // Archduchess (boss): rises in state between twin fire columns / three sc
     sl.hid=0;sl.rm='up';sl.rev=0;sl.ta=.85;sl.tc=GOLD;SFX.choir();await tw(850,p=>{sl.rev=p;sl.oy=-7*p;if(Math.random()<.5)emit(M.x,M.feet-M.h*p-7*p,1,[GOLD,'#ffffff'],{sx:20,sy:2,vy:.6,life:700,star:1})},ease);sl.rev=1;
     await tw(260,p=>sl.ta=.85*(1-p));await wait(120);await tw(130,p=>sl.oy=-7*(1-p),inQ);sl.oy=0;SFX.gong();SFX.clang();fx('ring',{x:M.x,y:M.feet,r:52,col:GOLD,dur:520});fx('ring',{x:M.x,y:M.feet,r:30,col:'#ffffff',dur:380});sflash(GOLD,.35,250);shake(2.4,200);emit(M.x+7,M.feet-2,12,[GOLD,'#ffffff'],{sx:3,sy:2,vx:2,vy:1.4,life:420,star:1});await squash(sl,.07,180); // one tap of the sceptre
     banner('ARCHDUCHESS','Keeper of Contracts',GOLD,1500,8);await wait(550);dimTo(0,400)},
-  async atk(sl,M,o){const P=pC();SFX.choir();fx('sigil',{x:P.x,y:P.feet,r:16,col:GOLD,dur:1200});await tw(200,p=>sl.oy=-3*p);
-    for(let k=0;k<3;k++){SFX.fireball();shoot(M.x+7,M.top+5,P.x+(k-1)*5,P.y,380,{col:HF,col2:'#ffe070',sz:3,arc:24-k*10,fire:1}).then(()=>{SFX.boom();fx('burst',{x:P.x+(k-1)*5,y:P.y,col:HF,dur:300});shake(2,150);hitP(o,null)});await wait(150)}await wait(420);sl.oy=0},
+  async atk(sl,M,o){const P=pC();SFX.choir();await tw(280,p=>{sl.oy=-7*p;sl.rot=-.05*p;if(Math.random()<.5)emit(M.x+7,M.top+4,1,[GOLD,HF],{sx:10,sy:10,vy:.3,life:300,star:1})},outQ);fx('sigil',{x:P.x,y:P.feet,r:18,col:GOLD,dur:1500});await wait(110); // she passes sentence: rises, marks the floor, and every gesture brings one down
+    for(let k=0;k<3;k++){const s=k%2?1:-1;SFX.fireball();shoot(M.x+7,M.top-2,P.x+(k-1)*6,P.y,330,{col:HF,col2:'#ffe070',sz:3+k*.5,arc:26-k*8,fire:1}).then(()=>{SFX.boom();fx('burst',{x:P.x+(k-1)*6,y:P.y,col:HF,dur:300});fx('fire',{x:P.x+(k-1)*6,y:P.feet,dur:400});shake(2+k*.5,150);hitP(o,null)});await tw(80,p=>{sl.rot=s*.13*p;sl.oy=-7+3*p},inQ);await tw(100,p=>{sl.rot=s*.13*(1-p);sl.oy=-4-3*p},outQ)}
+    await wait(270);fx('cpillar',{x:P.x,y:P.feet,col:GOLD,w:14,h:70,dur:420});SFX.flame();shake(2.4,200);await wait(150);await tw(260,p=>sl.oy=-7*(1-p));sl.oy=sl.rot=0;await squash(sl,.06,120)},
   async die(sl,M,c){await fell(sl,M);dimTo(.4,250);sl.tc='#d9a020'; // her own gold calls in the debt: it climbs, it sets, it holds, it breaks
     for(let k=1;k<=4;k++){SFX.clang();await tw(110,p=>{sl.ta=.18*(k-1+p);sl.jit=.8*(1-p)});emit(M.x+rnd(-8,8),M.feet-M.h*k/4.4,5,[GOLD,'#ffffff'],{sx:9,sy:2,vy:.4,life:420,star:1});await wait(80)}
     sl.jit=0;await wait(330);emit(M.x,M.top+1,1,[GOLD],{sx:1,sy:1,vx:1.6,vy:1,up:.9,gr:.09,life:1500,star:1});emit(M.x,M.top+2,5,[GOLD,'#ffe680'],{sx:4,sy:1,vx:1.2,vy:1,up:.7,gr:.1,life:1300});settle(M);SFX.clang();await wait(320);SFX.clang();
@@ -1785,8 +1814,9 @@ S13:{ // Pit lord (boss): the table cracks and he climbs out of the lava / fire 
     await tw(330,p=>{sl.rev=.46*p;lava()},outQ);SFX.roar(.95);sl.jit=1;await wait(280);sl.jit=0;await tw(140,p=>sl.rev=.46-.06*p);SFX.rumble(.8);await tw(480,p=>{sl.rev=.4+.6*p;sl.rot=.05*Math.sin(p*9);lava()},ease);sl.rev=1;sl.rot=0;
     await tw(130,p=>{sl.sx=1-.18*p;sl.sy=1-.08*p});SFX.gust();SFX.roar(.7);await tw(150,p=>{sl.sx=.82+.32*p;sl.sy=.92+.12*p},outQ);fx('cpillar',{x:M.x,y:M.feet,col:HF,w:36,h:140,dur:850});fx('ring',{x:M.x,y:M.feet,r:58,col:HF,dur:560});sflash('#ff3010',.5,320);shake(6,520);embers(M.x,M.y,26);puffs(M.x,M.feet,16);await tw(200,p=>{sl.sx=1.14-.14*p;sl.sy=1.04-.04*p});
     banner('PIT LORD','General of the Burning Host',HF,1600,8);await wait(600);dimTo(0,500)},
-  async atk(sl,M,o){const P=pC();SFX.whip();fx('whip',{x0:M.x-10,y0:M.y+6,x1:P.x,y1:P.y,col:HF,amp:8,w:2,dur:520});await wait(210);hitP(o,'burst',HF);fx('fire',{x:P.x,y:P.feet,dur:500});await wait(150);SFX.roar(.9);
-    await lunge(sl,M,.55,180,120,300,()=>{SFX.boom();fx('arc',{x:P.x,y:P.y,r:22,a0:-2.6,a1:.8,col2:HF,th:4,dur:420});fx('ring',{x:P.x,y:P.feet,r:34,col:HF,dur:500});shake(5,400);sflash('#ff4020',.4,200)})},
+  async atk(sl,M,o){const P=pC();await tw(210,p=>{sl.rot=.12*p;sl.ox=4*p;sl.sy=1-.06*p},outQ);SFX.whip();fx('whip',{x0:M.x-10,y0:M.y+6,x1:P.x,y1:P.y,col:HF,amp:9,w:2,dur:520});await tw(130,p=>{sl.rot=.12-.22*p;sl.ox=4-8*p},inQ); // tail first, to open him up
+    hitP(o,'burst',HF);fx('fire',{x:P.x,y:P.feet,dur:500});shake(2,150);await wait(120);SFX.roar(.9);await tw(150,p=>{sl.rot=-.1*(1-p);sl.ox=-4*(1-p);sl.sy=.94+.12*p},outQ);SFX.stomp();puffs(M.x,M.feet,6);shake(2,120); // plants a foot; then the sword, from right overhead
+    await heave(sl,M,{f:.56,w:290,up:9,beat:140,out:120,lean:.26,sq:.13,hold:230,back:330,land:9,hop:6},()=>{SFX.cleave();SFX.boom();fx('arc',{x:P.x,y:P.y,r:25,a0:-2.7,a1:.9,col2:HF,th:5,dur:430});fx('ring',{x:P.x,y:P.feet,r:38,col:HF,dur:500});emit(P.x,P.feet,14,FIRE,{sx:24,sy:3,vx:2.2,vy:1.6,life:600});shake(5,420);sflash('#ff4020',.4,200);hitStop(70)});SFX.stomp()},
   async die(sl,M,c){await fell(sl,M);dimTo(.5,300);SFX.roar(.7);await tw(160,p=>{sl.sy=1-.16*p;sl.sx=1+.05*p},inQ);SFX.stomp();shake(3,200);puffs(M.x,M.feet,10);await wait(200); // a knee; he forces himself up, burning brighter than ever; then the fire goes out
     SFX.charge();fx('rays',{x:M.x,y:M.y,col:'#ffb070',dur:900});await tw(520,p=>{sl.sy=.84+.2*p;sl.sx=1.05;sl.ta=.7*p;sl.tc=p>.6?'#ffe070':HF;sl.jit=1.6*p;if(Math.random()<.8)embers(M.x+rnd(-12,12),M.y,2)});SFX.roar(.55);shake(4,260);await wait(150);
     sl.jit=0;SFX.poof();tone(300,.9,{type:'sine',to:50,vol:.1});sl.sy=1;sl.sx=1;await tw(480,p=>{sl.ta=.7+.16*p;sl.tc=p<.33?'#a03010':p<.66?'#5a3430':'#565060'});smoke(M.x,M.top+8,16);dimTo(.3,300);await wait(420); // cooled where he stands
@@ -1802,12 +1832,12 @@ S14:{ // INFERNAL SOVEREIGN (ace)
     SFX.gust();await tw(200,p=>sl.sx=.5+.22*p,outQ);await wait(150);SFX.cleave();await tw(210,p=>sl.sx=.72+.4*p,outQ);feathers(M.x,M.y,22,['#16111a','#363040','#ff3010']);await tw(170,p=>sl.sx=1.12-.12*p);sl.sx=1; // the wings open in two strokes, then he lets the light touch him
     SFX.roar(.55);sflash('#ffffff',.75,380);fx('rays',{x:M.x,y:M.y,col:'#ffb070',dur:1200});embers(M.x,M.y,34);await tw(420,p=>sl.sil=.78*(1-p));
     banner('THE INFERNAL SOVEREIGN','Lord of the Burning Law','#ff6a20',2800,8);shake(4,1000);await wait(1800);letterTo(0,700);dimTo(0,800);unTint(800);await wait(400);V.tcol=null;V.tm=1},
-  async atk(sl,M,o){const P=pC();SFX.roar(.6);dimTo(.6,300);const unTint=tintScr('#7a0000',.25,300);await tw(320,p=>sl.oy=-7*p);sflash('#ff2000',.4,300);SFX.thunder();
-    fx('sigil',{x:P.x,y:P.feet,r:28,col:'#ff3010',n:7,step:3,spin:2,dur:1900});
-    for(let k=0;k<6;k++){const tx=P.x+rnd(-24,24),ty=P.feet+rnd(-4,4);shoot(tx+34,-10,tx,ty,330,{col:HF,col2:'#fff0a0',sz:4,fire:1}).then(()=>{SFX.boom();fx('burst',{x:tx,y:ty-4,col:HF,dur:350});fx('fire',{x:tx,y:ty,dur:500});shake(3,200);if(k===2)hitP(o,null)});await wait(130)}
-    await wait(380);
-    await lunge(sl,M,.4,160,140,320,()=>{SFX.cleave();SFX.boom();fx('beamL',{x0:M.x,y0:M.y,x1:P.x,y1:P.y,col:'#ff3010',w:12,fire:1,dur:520});fx('ring',{x:P.x,y:P.feet,r:54,col:'#ff6020',dur:620});fx('burst',{x:P.x,y:P.y,col:'#ff3010',dur:450});sflash('#ffffff',.6,300);shake(7,600);hitP(o,'burst','#ff3010')});
-    dimTo(0,400);unTint(400)},
+  async atk(sl,M,o){const P=pC();SFX.roar(.6);dimTo(.6,300);const unTint=tintScr('#7a0000',.25,300);await tw(200,p=>{sl.sy=1-.1*p;sl.sx=1+.08*p},outQ);puffs(M.x,M.feet,9);await tw(300,p=>{sl.oy=-13*p;sl.sy=.9+.14*p;sl.sx=1.08-.06*p},outQ);sflash('#ff2000',.4,300);SFX.thunder(); // gathers, rises off the floor, and the sky answers
+    fx('sigil',{x:P.x,y:P.feet,r:28,col:'#ff3010',n:7,step:3,spin:2,dur:2300});await wait(120);
+    for(let k=0;k<6;k++){const tx=P.x+[-22,18,0,-12,24,8][k]+rnd(-3,3),ty=P.feet+rnd(-4,4);shoot(tx+34,-10,tx,ty,330,{col:HF,col2:'#fff0a0',sz:4,fire:1}).then(()=>{SFX.boom();fx('burst',{x:tx,y:ty-4,col:HF,dur:350});fx('fire',{x:tx,y:ty,dur:500});puffs(tx,ty,3);shake(3,200);if(k===2)hitP(o,null)});await tw(125,p=>{sl.oy=-13+2.5*Math.sin(Math.PI*p);sl.rot=(k%2?.03:-.03)*Math.sin(Math.PI*p)})}
+    await wait(330);sl.rot=0;SFX.charge();await tw(230,p=>{sl.oy=-13-6*p;sl.sy=1.04+.05*p;sl.ta=.5*p;sl.tc='#ff5020'},outQ);await wait(130);const{dx,dy}=toward(M,.42);
+    await tw(120,p=>{sl.ox=dx*p;sl.oy=lerp(-19,dy,p);sl.ta=.5*(1-p)},inQ);sl.ta=0;SFX.cleave();SFX.boom();fx('beamL',{x0:M.x+dx,y0:M.y+dy,x1:P.x,y1:P.y,col:'#ff3010',w:12,fire:1,dur:520});fx('ring',{x:P.x,y:P.feet,r:54,col:'#ff6020',dur:620});fx('burst',{x:P.x,y:P.y,col:'#ff3010',dur:450});sflash('#ffffff',.55,300);shake(7,600);hitP(o,'burst','#ff3010');hitStop(80);puffs(M.x+dx,M.feet+dy,12);embers(P.x,P.y,16);
+    await tw(260,p=>{const k=.18*(1-p);sl.sy=1-k;sl.sx=1+k},outQ);dimTo(0,500);unTint(500);await tw(380,p=>{sl.ox=dx*(1-p);sl.oy=dy*(1-p)-8*Math.sin(Math.PI*p)});sl.ox=sl.oy=0;SFX.stomp();puffs(M.x,M.feet,5);await squash(sl,.07,150)},
   async die(sl,M,c){await fell(sl,M);letterTo(1,300);dimTo(.75,300);SFX.roar(.5);fx('sigil',{x:M.x,y:M.feet,r:46,col:'#ff3010',n:7,step:3,spin:1,dur:1500});await tw(560,p=>{sl.jit=p*1.6;sl.ta=(Math.floor(p*10)%2)*.55;sl.tc='#ffffff'});sl.jit=sl.ta=0; // his law fails him first: the seal under his feet breaks
     SFX.shatter();SFX.gong();fx('crack',{x:M.x,y:M.feet,col:'#ffb070',n:12,len:80,dur:4200});shake(4,300);sflash('#ff4010',.3,220);await tw(170,p=>{sl.sy=1-.17*p;sl.sx=1+.04*p},inQ);SFX.stomp();puffs(M.x,M.feet,14);await wait(260);
     emit(M.x,M.top+2,9,[GOLD,'#ffe680','#d9a020'],{sx:6,sy:1,vx:1.6,vy:1.2,up:1,life:2200,gr:.09,star:1});settle(M);for(const d of[300,170,100]){await wait(d);SFX.clang()} // the crown goes; you can hear it land
@@ -1822,48 +1852,56 @@ S14:{ // INFERNAL SOVEREIGN (ace)
 C2:{ // Gibbering eye: an eye opens on the card / skitters and leaps / pops
   async sum(sl,M){sl.hid=0;sl.sy=.06;SFX.pop();await wait(100);for(const[a,b,t]of[[.06,.5,90],[.5,.08,70],[.08,1.18,150],[1.18,1,90]]){await tw(t,p=>{sl.sy=a+(b-a)*p;sl.sx=1+(1-sl.sy)*.12});if(b<.1)await wait(70)}SFX.squeak(); // blinks once, opens wide, looks both ways
     for(const d of[-3,3]){await tw(70,p=>sl.ox=d*Math.sin(Math.PI*p));SFX.step()}sl.ox=0},
-  async atk(sl,M,o){for(let k=0;k<3;k++){sl.ox=rnd(-4,4);SFX.step();await wait(90)}sl.ox=0;await lunge(sl,M,.8,180,60,220,()=>{SFX.bite();hitP(o,'bite',ACID)},10)},
+  async atk(sl,M,o){let a=0;for(const b of[-5,4,-2]){const f=a;SFX.step();await tw(55,p=>{sl.ox=f+(b-f)*p;sl.rot=(b-f)*.025*Math.sin(Math.PI*p)});a=b;await wait(45)}sl.ox=0; // skitters, freezes, springs
+    await wait(60);await heave(sl,M,{f:.82,w:120,beat:60,out:150,arc:13,lean:.26,sq:.24,hop:10,back:220},()=>{SFX.bite();hitP(o,'bite',ACID);emit(M.x,M.feet,0,[ACID])})},
   async die(sl,M,c){let a=1;for(const n of[1.22,1.5]){const f=a;await tw(90,p=>sl.sx=sl.sy=f+(n-f)*p,outQ);await tw(60,p=>sl.sx=sl.sy=n-.08*p);a=n-.08;SFX.heart()}SFX.splat();sl.hid=1;wreck(sl,c,M,3,.8);gore(M.x,M.y,14);settle(M);await wait(430)}},
 C3:{ // Maw slime: oozes up out of a puddle / spits an acid glob / melts flat
   async sum(sl,M){fx('pool',{x:M.x,y:M.feet,r:13,col:ACID,dur:1200});sl.hid=0;sl.rm='build';sl.rev=0; // bubbles up in gulps, overshoots, wobbles flat
     for(const[a,b]of[[0,.3],[.2,.62],[.5,1]]){SFX.splat();emit(M.x+rnd(-5,5),M.feet-2,4,[ACID,'#6ab020'],{sx:8,sy:2,vx:.8,vy:1.4,gr:.08,life:450});await tw(110,p=>{sl.rev=a+(b-a)*p;sl.sx=1.14-.14*p},outQ);if(b<1)await tw(60,p=>sl.rev=b-.11*p)}
     sl.rev=1;settle(M);for(const k of[.22,-.12,.05])await tw(80,p=>{const s=k*Math.sin(Math.PI*p);sl.sy=1+s;sl.sx=1-s*.8})},
-  async atk(sl,M,o){const P=pC();await squash(sl,.22,180);SFX.splat();await shoot(M.x,M.y,P.x,P.y,320,{col:ACID,col2:'#e0ff90',sz:3,arc:22});emit(P.x,P.y,10,[ACID,'#e0ff90'],{sx:6,sy:6,vx:1.4,vy:1,gr:.08,life:500});hitP(o,'burst',ACID)},
+  async atk(sl,M,o){const P=pC();SFX.buzz();for(const k of[.1,.2]){await tw(100,p=>{sl.sy=1+k*p;sl.sx=1+k*.7*p},outQ);await tw(55,p=>{sl.sy=1+k-k*.35*p})}await tw(110,p=>{sl.sy=1.13-.4*p;sl.sx=1.14+.18*p},inQ); // swells twice, collapses, and out it comes
+    SFX.splat();const f=shoot(M.x,M.y,P.x,P.y,300,{col:ACID,col2:'#e0ff90',sz:4,arc:24});for(let k=0;k<2;k++)wait(70+k*60).then(()=>shoot(M.x,M.y,P.x+(k?6:-6),P.y+3,260,{col:ACID,col2:'#e0ff90',sz:2,arc:16}));await tw(190,p=>{sl.sy=.73+.27*p+.12*Math.sin(p*10)*(1-p);sl.sx=1.32-.32*p});sl.sx=sl.sy=1;await f;
+    SFX.splat();emit(P.x,P.y,16,[ACID,'#e0ff90'],{sx:8,sy:8,vx:1.9,vy:1.4,gr:.09,life:600});settle({x:P.x,feet:P.feet});fx('pool',{x:P.x,y:P.feet,r:11,col:ACID,dur:700});hitP(o,'burst',ACID);shake(1.4,120);await wait(120);await squash(sl,.09,130)},
   async die(sl,M){SFX.splat();await tw(100,p=>{sl.sy=1+.16*p;sl.sx=1-.1*p});await tw(330,p=>{sl.sy=1.16-1.04*p;sl.sx=.9+.85*p},inQ);fx('pool',{x:M.x,y:M.feet,r:16,col:ACID,dur:900}); // slumps into a puddle, and what it had eaten rolls out
     emit(M.x,M.feet-5,9,['#ffffff','#e8e0b8','#a89a70'],{sx:8,sy:2,vx:2,vy:1.6,up:.7,gr:.11,life:850});emit(M.x,M.feet-3,9,[ACID,'#6ab020'],{sx:12,sy:2,vx:1.6,vy:1,gr:.08,life:500});settle(M);await tw(260,p=>sl.a=1-p);sl.hid=1;await wait(160)}},
 C4:{ // Spawnling: an egg sac bursts / tantrum and headbutt / spins and pops
   async sum(sl,M){fx('pool',{x:M.x,y:M.feet,r:10,col:VIS,dur:1000});sl.hid=0;sl.ta=.95;sl.tc=VIS; // a sac swells, twice, something inside kicks, and it tears
     for(const s of[.4,.62]){SFX.heart();await tw(110,p=>{sl.sx=s*(.8+.35*p);sl.sy=s*(.8+.1*p)},outQ);await tw(70,p=>{sl.sx=s*(1.15-.1*p);sl.sy=s*.9})}
     sl.jit=1.2;await wait(90);sl.jit=0;sl.ta=0;SFX.splat();SFX.squeak();gore(M.x,M.feet-7,16);settle(M);await tw(190,p=>{sl.sx=.65+.35*p;sl.sy=.55+.45*p;sl.oy=-6*Math.sin(Math.PI*Math.min(1,p))},outB);sl.sx=sl.sy=1;sl.oy=0;await squash(sl,.12,90)},
-  async atk(sl,M,o){sl.jit=1.6;SFX.squeak();await wait(260);sl.jit=0;await lunge(sl,M,.75,200,60,240,()=>{SFX.punch();hitP(o,'impact','#ff8aa8')},4)},
+  async atk(sl,M,o){SFX.squeak();await tw(280,p=>{sl.jit=1.8*p;sl.sx=1+.1*Math.sin(p*20);sl.sy=1-.1*Math.sin(p*20)});sl.jit=0; // cannot agree with itself, then all goes one way at once
+    await heave(sl,M,{f:.76,w:110,beat:40,out:170,arc:6,lean:-.24,sq:.24,hold:150,back:270,hop:6},()=>{SFX.punch();SFX.splat();hitP(o,'impact','#ff8aa8');gore(pC().x,pC().y,5);shake(1.6,130)})},
   async die(sl,M,c){SFX.squeak();await tw(330,p=>{sl.ox=4*Math.sin(p*12)*(1-p*.4);sl.oy=-Math.abs(Math.sin(p*12))*2;sl.rot=.25*Math.sin(p*12)});await tw(130,p=>sl.rot=1.5*p,inQ);SFX.punch();puffs(M.x+5,M.feet,3);await wait(150);SFX.splat();sl.hid=1;const N={...M,x:M.x+6};gore(N.x,M.feet-4,16);wreck(sl,c,{...N,feet:M.feet-1},3,.7);settle(M);await wait(420)}},
 C5:{ // Ripper: claws tear the air open and it crawls through / triple frenzy / twitches and splits in two
   async sum(sl,M){SFX.slash();fx('rake',{x:M.x,y:M.y,col:'#ff8aa8',n:3,big:1,dur:420});await wait(150);fx('rift',{x:M.x,y:M.feet,w:14,col:PURP,dur:1700});await wait(230);
     sl.hid=0;sl.rm='up';sl.rev=0;SFX.hiss();await tw(170,p=>sl.rev=.34*p,outQ);sl.jit=.8;await wait(190);sl.jit=0; // a head, looking round, then two hard heaves
     for(const[a,b]of[[.34,.66],[.62,1]]){SFX.step();await tw(190,p=>{sl.rev=a+(b-a)*p;sl.rot=.12*Math.sin(Math.PI*p)*(a>.5?-1:1)},outQ);gore(M.x,M.feet-1,4);await wait(90);if(b<1)await tw(80,p=>sl.rev=b-.04*p)}
     sl.rot=0;sl.rev=1;await tw(130,p=>{sl.sy=1-.24*p;sl.sx=1+.16*p});SFX.hiss();await tw(120,p=>{sl.sy=.76+.38*p;sl.sx=1.16-.24*p;sl.oy=-4*Math.sin(Math.PI*p)},outQ);puffs(M.x,M.feet,5);await tw(140,p=>{sl.sy=1.14-.14*p;sl.sx=.92+.08*p})},
-  async atk(sl,M,o){const P=pC(),{dx,dy}=toward(M,.7);await tw(150,p=>{sl.ox=dx*p;sl.oy=dy*p},inQ);
-    for(let k=0;k<3;k++){SFX.slash();fx('rake',{x:P.x+rnd(-4,4),y:P.y+rnd(-4,4),col:k%2?'#ffffff':'#ff8aa8',n:3,dur:260});sl.ox=dx+rnd(-3,3);if(!k)hitP(o,null);await wait(110)}
-    await tw(250,p=>{sl.ox=dx*(1-p);sl.oy=dy*(1-p)});sl.ox=sl.oy=0},
+  async atk(sl,M,o){const P=pC(),{dx,dy}=toward(M,.7);SFX.screech();await tw(170,p=>{sl.sy=1-.2*p;sl.sx=1+.13*p;sl.ox=-dx*.1*p},outQ);await wait(70);puffs(M.x,M.feet,3);await tw(120,p=>{sl.ox=dx*lerp(-.1,1,p);sl.oy=dy*p;sl.sy=.8+.32*p;sl.sx=1.13-.22*p},inQ);
+    for(let k=0;k<4;k++){const s=k%2?1:-1;SFX.slash();fx('rake',{x:P.x+s*3,y:P.y+rnd(-4,4),col:k%2?'#ffffff':'#ff8aa8',n:3,dur:240});if(!k)hitP(o,null);shake(1.2,70);await tw(75,p=>{const q=Math.sin(Math.PI*p);sl.ox=dx+s*5*q;sl.rot=s*.2*q;sl.oy=dy-2*q})} // left, right, left, right, never square on
+    sl.rot=0;await tw(90,p=>{sl.sy=1.12-.24*p;sl.sx=.91+.2*p});await tw(230,p=>{sl.ox=dx*(1-p);sl.oy=dy*(1-p)-9*Math.sin(Math.PI*p);sl.sy=.88+.12*p;sl.sx=1.11-.11*p});sl.ox=sl.oy=0;sl.sx=sl.sy=1;puffs(M.x,M.feet,2);await squash(sl,.12,100)},
   async die(sl,M,c){SFX.slash();sl.jit=2;await wait(130);sl.jit=0;await wait(170);emit(M.x,M.y,6,['#c83a62','#ff8aa8'],{sx:1,sy:16,vx:1.6,vy:.5,life:300}); // stands there a moment before it notices
     SFX.splat();await tw(240,p=>{sl.split=1+7*p*p;sl.oy=2*p;sl.sy=1-.12*p});gore(M.x-5,M.y,9);gore(M.x+5,M.y,9);settle(M);await tw(130,p=>{sl.split=8+2*p;sl.sy=.88-.4*p;sl.oy=0},inQ);puffs(M.x,M.feet,4);SFX.stomp();sl.hid=1;wreck(sl,c,{...M,feet:M.feet},4,.75);await wait(520)}},
 C6:{ // Eye swarm: eyes fly in from everywhere and clump together / eye beams / scatters in every direction
   async sum(sl,M){fx('swarm',{x1:M.x,y1:M.y,n:14,eye:1,spread:1,dur:700});SFX.whisper();await wait(600);sl.hid=0; // they fly in, clot, spring apart, and all blink together
     await tw(130,p=>sl.sx=sl.sy=.3+.9*p,outQ);await tw(90,p=>sl.sx=sl.sy=1.2-.32*p);await tw(100,p=>sl.sx=sl.sy=.88+.12*p);SFX.squeak();await wait(90);for(const[a,b]of[[1,.12],[.12,1]])await tw(70,p=>sl.sy=a+(b-a)*p);sl.sy=1},
-  async atk(sl,M,o){const P=pC();for(let k=0;k<3;k++){SFX.zap();fx('beamL',{x0:M.x+rnd(-7,7),y0:M.y+rnd(-5,5),x1:P.x+rnd(-3,3),y1:P.y+rnd(-3,3),col:ACID,w:2,dur:340});if(k===1)hitP(o,'burst',ACID);await wait(110)}await wait(220)},
+  async atk(sl,M,o){const P=pC();SFX.charge();await tw(250,p=>{sl.sx=1-.18*p;sl.sy=1-.12*p;sl.ta=.35*p;sl.tc=ACID;sl.oy=-3*p},inQ);await wait(80);sl.ta=0; // every eye narrows, then opens
+    for(let k=0;k<4;k++){const s=[-7,6,-2,8][k],y=[-4,3,5,-3][k];SFX.zap();fx('beamL',{x0:M.x+s,y0:M.y+y,x1:P.x+rnd(-3,3),y1:P.y+rnd(-3,3),col:ACID,w:k===3?4:2,dur:300});if(k===1)hitP(o,'burst',ACID);await tw(80,p=>{sl.sx=sl.sy=1.12-.12*p;sl.ox=-s*.5*(1-p);sl.oy=-3-3*(1-p)},outQ)}
+    shake(1.6,130);emit(P.x,P.y,7,[ACID,'#ffffff'],{sx:6,sy:6,vx:1.4,vy:1,life:300,star:1});await wait(110);await tw(230,p=>{sl.oy=-3*(1-p);sl.sy=1-.1*Math.sin(Math.PI*p)});sl.ox=sl.oy=0;sl.sx=sl.sy=1},
   async die(sl,M,c){SFX.squeak();sl.jit=1.6;await wait(180);sl.jit=0;await tw(90,p=>sl.sx=sl.sy=1-.25*p);SFX.splat();sl.hid=1;const N={...M,y:M.y};wreck(sl,c,{...M},5,1.1);emit(M.x,M.y,10,['#c83a62','#ff8aa8','#6ab020'],{sx:8,sy:8,vx:2,vy:1.4,gr:.08,life:600});settle(M);for(let k=0;k<3;k++){await wait(110);SFX.pop()}fx('swarm',{x0:M.x,y0:M.y,n:5,eye:1,out:1,dur:600});await wait(330)}},
 C7:{ // Vulture fiend: swoops down from the dark / screech then dive-peck / feathers burst, it drops
   async sum(sl,M){SFX.screech();sl.hid=0;const d=M.x<128?1:-1;sl.sil=.6; // one pass overhead, a banked turn, then straight down
     await tw(360,p=>{sl.ox=d*(-70+110*p);sl.oy=-46-10*Math.sin(Math.PI*p);sl.rot=d*.3;sl.sx=.8;sl.sy=.8+.12*Math.sin(p*20);sl.sil=.6*(1-p)});feathers(M.x+d*20,M.top-24,4,['#283832','#0e1614','#4c6858']);
     await tw(270,p=>{sl.ox=d*40*(1-p);sl.oy=-46*(1-p*p);sl.rot=-d*.45*(1-p);sl.sx=sl.sy=.8+.2*p});sl.rot=sl.ox=sl.oy=0;SFX.stomp();puffs(M.x,M.feet,7);feathers(M.x,M.y,7,['#283832','#0e1614','#4c6858']);await squash(sl,.22,120);await tw(130,p=>{sl.sx=1+.14*Math.sin(Math.PI*p);sl.sy=1+.06*Math.sin(Math.PI*p)})},
-  async atk(sl,M,o){SFX.screech();fx('ring',{x:M.x-3,y:M.top+3,r:16,col:'#ff8aa8',fy:.8,dur:400});fx('ring',{x:M.x-3,y:M.top+3,r:28,col:'#ff8aa8',fy:.8,dur:520});await wait(260);await lunge(sl,M,.8,170,60,260,()=>{SFX.stab();hitP(o,'stab')},16)},
+  async atk(sl,M,o){await tw(150,p=>{sl.sy=1-.12*p;sl.sx=1+.08*p},outQ);SFX.screech();for(let k=0;k<3;k++)fx('ring',{x:M.x-3,y:M.top+3,r:14+k*11,col:'#ff8aa8',fy:.8,dur:380+k*90});shake(1.4,260);await tw(240,p=>{sl.sy=.88+.26*Math.min(1,p*3);sl.sx=1.08-.14*Math.min(1,p*3);sl.jit=1.1*(1-p)});sl.jit=0; // the scream comes out of all of it
+    await heave(sl,M,{f:.8,w:150,beat:60,out:170,arc:18,lean:.2,sq:.2,hop:8,hold:120,back:260,land:4},()=>{SFX.stab();hitP(o,'stab');shake(1.6,130)})},
   async die(sl,M,c){SFX.screech();feathers(M.x,M.y,12,['#283832','#0e1614','#4c6858']);await tw(260,p=>{sl.oy=-20*p;sl.rot=.25*Math.sin(p*18);sl.sy=1+.12*Math.sin(p*22)},outQ);await tw(230,p=>{sl.oy=-20*(1-p*p);sl.rot=1.6*p;sl.ox=4*p}); // tries to get away upward; does not
     SFX.stomp();puffs(M.x+8,M.feet,7);feathers(M.x+6,M.feet-6,14,['#283832','#0e1614','#4c6858']);shake(1.3,120);sl.oy=0;await tw(110,p=>sl.rot=1.6-.18*Math.sin(Math.PI*p));await wait(130);await dsv(sl,c,400,[116,44,114])}},
 C8:{ // Flesh brute: a pile of flesh heaves itself up / belly-maw chomp / bloats and bursts
   async sum(sl,M){fx('pool',{x:M.x,y:M.feet,r:18,col:VIS,dur:1500});sl.hid=0;sl.rm='build';sl.rev=0; // three heaves out of the meat, a shake, and a stamp
     for(const[a,b]of[[0,.36],[.28,.7],[.6,1]]){SFX.heart();gore(M.x+rnd(-6,6),M.feet-5,5);await tw(170,p=>{sl.rev=a+(b-a)*p;sl.sx=1.2-.2*p},outQ);if(b<1){await tw(90,p=>{sl.rev=b-.09*p;sl.sx=1+.06*p})}}
     sl.rev=1;settle(M);sl.jit=1.4;await wait(150);sl.jit=0;SFX.roar(1.2);await tw(140,p=>{sl.oy=-5*p;sl.sy=1+.07*p},outQ);await tw(80,p=>{sl.oy=-5*(1-p);sl.sy=1.07-.07*p},inQ);SFX.stomp();puffs(M.x,M.feet,11);fx('ring',{x:M.x,y:M.feet,r:24,col:'#ff8aa8',dur:360});shake(2.4,190);await squash(sl,.17,150);await squash(sl,.06,130)},
-  async atk(sl,M,o){const P=pC();SFX.roar(1.3);await squash(sl,.12,200);await lunge(sl,M,.65,200,120,280,()=>{SFX.bite();SFX.punch();fx('bite',{x:P.x,y:P.y,col:'#ff8aa8',big:1,dur:460});shake(2.5,250);hitP(o,null)})},
+  async atk(sl,M,o){SFX.roar(1.3);await tw(130,p=>{sl.oy=-4*Math.sin(Math.PI*p);sl.rot=-.08*p});SFX.stomp();puffs(M.x,M.feet,4);shake(1.4,110); // drags the big arm round behind it, then all that meat arrives
+    await heave(sl,M,{f:.68,w:290,beat:120,out:130,lean:.34,sq:.18,hold:200,back:310,land:8,hop:4},()=>{const P=pC();SFX.punch();SFX.boom();SFX.bite();fx('bite',{x:P.x,y:P.y,col:'#ff8aa8',big:1,dur:420});fx('ring',{x:P.x,y:P.feet,r:20,col:'#ff8aa8',dur:340});gore(P.x,P.y,6);hitP(o,null);shake(3.4,300)})},
   async die(sl,M,c){let sx=1,sy=1;for(let k=0;k<3;k++){SFX.heart();const X=1+.13*(k+1),Y=1+.08*(k+1);await tw(120,p=>{sl.sx=sx+(X+.1-sx)*p;sl.sy=sy+(Y+.05-sy)*p;sl.ta=.45*p;sl.tc='#ff8aa8'},outQ);gore(M.x+rnd(-7,7),M.y+rnd(-6,6),4);await tw(130,p=>{sl.sx=X+.1*(1-p);sl.sy=Y+.05*(1-p);sl.ta=.45*(1-p)});sx=X;sy=Y;await wait(90-k*35)}
     sl.jit=2;await tw(180,p=>{sl.sx=sx-.22*p;sl.sy=sy-.12*p;sl.ta=.8*p;sl.tc='#ffffff'});sl.hid=1;SFX.splat();SFX.boom();hitStop(60);wreck(sl,c,M,4,1.15);emit(M.x,M.y,30,['#c83a62','#742c72','#6ab020','#ff8aa8'],{sx:14,sy:14,vx:4,vy:2.6,up:.6,life:1000,gr:.1});for(const q of V.parts)if(!q.im&&q.gr&&!q.fl)q.fl=M.feet+rnd(-3,5);
     fx('burst',{x:M.x,y:M.y,col:VIS,dur:320});fx('pool',{x:M.x,y:M.feet,r:19,col:VIS,dur:1300});shake(3,260);await wait(1000)}},
@@ -1871,7 +1909,9 @@ C9:{ // Grasping horror: tentacles rise from a rift, then the body / three tenta
   async sum(sl,M){fx('rift',{x:M.x,y:M.feet,w:20,col:PURP,dur:2100});SFX.hiss();for(const k of[-2,2,-1,1,0]){SFX.whip();fx('whip',{x0:M.x+k*5,y0:M.feet,x1:M.x+k*12,y1:M.feet-6-(2-Math.abs(k))*11,col:VIS,amp:3,w:2,dur:900});puffs(M.x+k*11,M.feet,1);await wait(65)} // arms first, feeling for an edge; then they pull
     await wait(120);sl.hid=0;sl.rm='up';sl.rev=0;for(const[a,b]of[[0,.45],[.38,1]]){SFX.rumble(.4);await tw(230,p=>{sl.rev=a+(b-a)*p;sl.sx=.9+.1*p;sl.rot=(b<1?.08:-.08)*Math.sin(Math.PI*p)},outQ);shake(1,100);if(b<1){await tw(110,p=>sl.rev=b-.07*p);await wait(60)}}
     sl.rev=1;sl.rot=0;gore(M.x,M.feet-3,8);settle(M);await tw(130,p=>{sl.sx=1+.15*Math.sin(Math.PI*p);sl.sy=1-.1*Math.sin(Math.PI*p)});SFX.roar(1.5);await squash(sl,.07,150)},
-  async atk(sl,M,o){const P=pC();for(let k=0;k<3;k++){SFX.whip();fx('whip',{x0:M.x+(k-1)*8,y0:M.feet-6,x1:P.x+rnd(-4,4),y1:P.y+rnd(-4,4),col:VIS,amp:6,w:2,dur:430});if(k===1)hitP(o,'impact','#ff8aa8');await wait(130)}await wait(260)},
+  async atk(sl,M,o){const P=pC();SFX.hiss();await tw(240,p=>{sl.sy=1+.12*p;sl.sx=1-.08*p;sl.rot=.05*Math.sin(p*12)},outQ);await wait(60); // rears up; the arms come one after another and the last one drags
+    for(let k=0;k<3;k++){const s=[-1,1,0][k];SFX.whip();fx('whip',{x0:M.x+s*9,y0:M.y,x1:P.x+s*4,y1:P.y+s*2,col:VIS,amp:7,w:k===2?3:2,dur:k===2?620:400});await tw(100,p=>{sl.rot=-s*.13*Math.sin(Math.PI*p);sl.oy=2.5*Math.sin(Math.PI*p)});if(k===1)hitP(o,'impact','#ff8aa8');shake(1+k*.4,90);await wait(30)}
+    const d0=V.pl.d;SFX.bite();await tw(150,p=>{V.pl.d=d0+.04*p;sl.sy=1.12-.24*p;sl.sx=.92+.2*p},inQ);gore(P.x,P.y,5);shake(2,150);await wait(110);await tw(210,p=>{sl.sy=.88+.12*p;sl.sx=1.12-.12*p});sl.rot=sl.oy=0;sl.sx=sl.sy=1},
   async die(sl,M){fx('rift',{x:M.x,y:M.feet,w:22,col:PURP,dur:1900});SFX.hiss();for(const k of[-1,1,0])fx('whip',{x0:M.x+k*14,y0:M.feet,x1:M.x+k*5,y1:M.y-3,col:PURP,amp:4,w:2,dur:1000}); // something under the table wants it back, and it fights
     sl.jit=1.2;sl.rm='up';sl.rev=1;await wait(150);let a=1;for(const[n,b]of[[.6,.74],[.3,.46]]){const f=a;SFX.whip();await tw(170,p=>sl.rev=f+(n-f)*p,inQ);puffs(M.x,M.feet,3);shake(1,90);await tw(170,p=>{sl.rev=n+(b-n)*p;sl.rot=.12*Math.sin(p*9)},outQ);a=b}
     await wait(90);sl.rot=0;await tw(130,p=>sl.rev=a*(1-p),inQ);sl.jit=0;sl.hid=1;SFX.boom();gore(M.x,M.feet-3,14);settle(M);fx('ring',{x:M.x,y:M.feet,r:20,col:PURP,dur:320});shake(1.8,150);await wait(380)}},
@@ -1879,9 +1919,10 @@ C10:{ // Blade fiend: glitches into existence / whirlwind of six blades / blades
   async sum(sl,M){for(let k=0;k<6;k++){SFX.slash();const a=k*1.05;fx('arc',{x:M.x,y:M.y,r:9+k*1.5,a0:a,a1:a+1.5,col2:'#e8f0f8',th:2,dur:240});await wait(62)} // the cuts come first, the thing that made them after
     SFX.glitch();sl.hid=0;sl.gl=1;await tw(330,p=>{sl.gl=1-p;sl.a=Math.random()<.3*(1-p)?0:1;sl.ox=Math.random()<.25*(1-p)?rnd(-9,9):0;sl.oy=-7});sl.a=1;sl.ox=0;sl.gl=0;await tw(90,p=>sl.oy=-7*(1-p),inQ);SFX.clang();SFX.stomp();puffs(M.x,M.feet,7);
     emit(M.x-9,M.y,5,['#ffffff','#e8f0f8'],{sx:2,sy:10,vx:1,vy:.6,life:260,star:1});emit(M.x+9,M.y,5,['#ffffff','#e8f0f8'],{sx:2,sy:10,vx:1,vy:.6,life:260,star:1});shake(1.8,150);await squash(sl,.18,130);await tw(140,p=>sl.sx=1+.12*Math.sin(Math.PI*p))},
-  async atk(sl,M,o){const P=pC(),{dx,dy}=toward(M,.7);SFX.cleave();await tw(420,p=>{sl.ox=dx*p;sl.oy=dy*p;sl.sx=Math.max(.06,Math.abs(Math.cos(p*Math.PI*6)))});
-    for(let k=0;k<4;k++){fx('arc',{x:P.x,y:P.y,r:12+k*3,a0:k*1.6,a1:k*1.6+3,col2:'#a3b2c2',th:2,dur:300});SFX.slash();if(!k)hitP(o,null);sl.sx=Math.max(.06,Math.abs(Math.cos(k*1.3)));await wait(80)}
-    sl.sx=1;await tw(260,p=>{sl.ox=dx*(1-p);sl.oy=dy*(1-p)});sl.ox=sl.oy=0},
+  async atk(sl,M,o){const P=pC(),{dx,dy}=toward(M,.7);SFX.clang();await tw(190,p=>{sl.sx=1+.2*p;sl.sy=1-.1*p;sl.oy=-3*p},outQ);await wait(90);SFX.cleave(); // arms wide, a held breath, then a spinning wheel of knives
+    await tw(400,p=>{sl.ox=dx*p;sl.oy=-3*(1-p)+dy*p-5*Math.sin(Math.PI*p);sl.sx=Math.max(.1,Math.abs(Math.cos(p*p*Math.PI*6)));if(Math.random()<.4)emit(M.x+sl.ox,M.feet+sl.oy,1,['#ffffff','#e8f0f8'],{sx:14,sy:3,vx:1,vy:.5,life:220,star:1})},inQ);
+    for(let k=0;k<5;k++){fx('arc',{x:P.x,y:P.y,r:11+k*3,a0:k*1.6,a1:k*1.6+3,col2:k%2?'#e8f0f8':'#a3b2c2',th:2,dur:280});SFX.slash();if(!k)hitP(o,null);shake(1.3,70);await tw(65,p=>sl.sx=Math.max(.1,Math.abs(Math.cos((k+p)*Math.PI))))}
+    sl.sx=1;metal(P.x,P.y,6);await squash(sl,.18,120);await tw(280,p=>{sl.ox=dx*(1-p);sl.oy=dy*(1-p)-9*Math.sin(Math.PI*p);sl.rot=-.12*Math.sin(Math.PI*p)});sl.ox=sl.oy=sl.rot=0;SFX.clang();puffs(M.x,M.feet,3);await squash(sl,.12,110)},
   async die(sl,M,c){SFX.clang();for(let k=0;k<3;k++){metal(M.x+(k%2?8:-8),M.y-4+k*3,7);settle(M);SFX.clang();await tw(110,p=>{sl.rot=(k%2?-1:1)*.13*Math.sin(Math.PI*p);sl.oy=-1.5*Math.sin(Math.PI*p)});await wait(55)} // the blades drop off one by one, ringing; what is left falls to pieces
     sl.gl=.6;SFX.glitch();await tw(150,p=>sl.sy=1-.12*p);sl.gl=0;sl.hid=1;SFX.chains();SFX.shatter();hitStop(55);wreck(sl,c,M,4,1);gore(M.x,M.y,12);metal(M.x,M.y,12);settle(M);shake(2,170);await wait(800)}},
 C11:{ // Gibbering mass (boss): eyes open in the walls, reality warps, it bubbles up / every mouth screams bile / eyes pop one by one and it slumps into goo
@@ -1889,8 +1930,9 @@ C11:{ // Gibbering mass (boss): eyes open in the walls, reality warps, it bubble
     join(sl,c,M,4,820,58);for(let k=0;k<4;k++){await wait(195);SFX.splat();gore(M.x+rnd(-6,6),M.feet-5,3)}await wait(50);sl.hid=0;settle(M);for(const k of[.2,-.14,.08])await tw(100,p=>{const s=k*Math.sin(Math.PI*p);sl.sy=1+s;sl.sx=1-s});sl.sx=sl.sy=1;
     sl.jit=1.6;for(let k=0;k<3;k++){SFX.roar([1.7,1.2,1.4][k]);if(k)SFX.screech();fx('ring',{x:M.x+(k-1)*7,y:M.y-4+k*3,r:22+k*9,col:ACID,fy:.7,dur:420});await wait(120)}sl.jit=0;sflash(ACID,.3,250);shake(2.5,240);
     banner('GIBBERING MASS','It speaks in every voice',ACID,1500,8);await wait(550);dimTo(0,400)},
-  async atk(sl,M,o){const P=pC();SFX.screech();SFX.whisper();for(let k=0;k<3;k++)fx('ring',{x:M.x,y:M.y,r:20+k*12,col:ACID,fy:.7,dur:500+k*100});tw(500,p=>V.glitch=.25*(1-p));await squash(sl,.1,250);
-    SFX.splat();SFX.flame();fx('beamL',{x0:M.x,y0:M.y+3,x1:P.x,y1:P.y,col:ACID,w:5,goo:1,dur:520});await wait(100);hitP(o,'burst',ACID);gore(P.x,P.y,10);await wait(420)},
+  async atk(sl,M,o){const P=pC();SFX.whisper();for(let k=0;k<3;k++){await tw(105,p=>{const q=Math.sin(Math.PI*p);sl.sx=1+(.06+.04*k)*q;sl.sy=1-(.04+.02*k)*q;sl.rot=(k%2?.05:-.05)*q});fx('ring',{x:M.x,y:M.y,r:20+k*12,col:ACID,fy:.7,dur:420})}SFX.screech();tw(520,p=>V.glitch=.25*(1-p)); // the mouths find the same word; it swells with it, and lets go
+    await tw(170,p=>{sl.sy=1+.16*p;sl.sx=1+.1*p;sl.jit=1.4*p},outQ);await wait(60);sl.jit=0;SFX.splat();SFX.flame();fx('beamL',{x0:M.x,y0:M.y+3,x1:P.x,y1:P.y,col:ACID,w:7,goo:1,dur:540});tw(110,p=>{sl.sy=1.16-.36*p;sl.sx=1.1+.14*p},outQ);await wait(100);hitP(o,'burst',ACID);gore(P.x,P.y,12);settle({x:P.x,feet:P.feet});fx('pool',{x:P.x,y:P.feet,r:14,col:ACID,dur:800});shake(2.6,320);
+    await wait(280);await tw(260,p=>{sl.sy=.8+.2*p+.08*Math.sin(p*11)*(1-p);sl.sx=1.24-.24*p});sl.sx=sl.sy=1;V.glitch=0},
   async die(sl,M,c){await fell(sl,M);dimTo(.35,250);SFX.whisper();let h=1;for(let k=0;k<7;k++){SFX.pop();gore(M.x+rnd(-10,10),M.y+rnd(-9,8),5);emit(M.x+rnd(-9,9),M.y+rnd(-8,6),2,['#ffffff','#e8e0b8',ACID],{sx:2,sy:2,vx:2,vy:1.6,up:.5,gr:.1,life:900});settle(M);const a=h;h-=.055;sl.ta=.45;sl.tc=ACID;await tw(60,p=>{sl.sy=a+.07*Math.sin(Math.PI*p);sl.sx=1+(1-a)*.4});sl.ta=0;await tw(40,p=>sl.sy=a+(h-a)*p);await wait(130-k*17)} // one eye after another, quicker and quicker, and it sags each time
     sl.jit=1.5;SFX.roar(1.6);SFX.screech();await tw(260,p=>{sl.sy=h+(1.12-h)*p;sl.sx=1.15-.22*p});sl.jit=0;await tw(110,p=>{sl.sy=1.12-.5*p;sl.sx=.93+.4*p},inQ);sl.hid=1;SFX.splat();SFX.boom();hitStop(50);wreck(sl,c,M,4,1.1);gore(M.x,M.y,34);settle(M);fx('pool',{x:M.x,y:M.feet,r:24,col:ACID,dur:1500});shake(3,240);await wait(500);SFX.pop();await wait(550);dimTo(0,400)}},
 C12:{ // Plague queen (boss): a swarm of flies gathers into her / sends the swarm, then stings / wings tear, she bursts into fleeing flies
@@ -1898,7 +1940,9 @@ C12:{ // Plague queen (boss): a swarm of flies gathers into her / sends the swar
     sl.hid=0;sl.sil=1;sl.a=0;await tw(560,p=>{sl.a=.85*p;sl.oy=-14;sl.ox=1.6*Math.sin(p*9);sl.sx=.8});sl.a=1;SFX.gong();await tw(420,p=>{sl.oy=-14*(1-p);sl.ox=1.6*Math.sin(9+p*6)*(1-p);if(Math.random()<.4)emit(M.x+rnd(-9,9),M.feet-6+sl.oy,1,['#7aa070','#6ab020'],{sx:2,sy:1,vx:.2,vy:0,up:0,gr:.06,life:600})});settle(M);
     await tw(170,p=>{sl.sx=.8-.1*p;sl.sy=1+.05*p});SFX.screech();await tw(170,p=>{sl.sx=.7+.42*p;sl.sy=1.05-.05*p;sl.sil=1-p},outQ);fx('swarm',{x0:M.x,y0:M.y,n:34,out:1,dur:900});fx('ring',{x:M.x,y:M.y,r:46,col:'#c0f050',fy:.7,dur:520});fx('pool',{x:M.x,y:M.feet,r:20,col:'#6ab020',dur:1300});sflash('#c0f050',.25,220);shake(2.4,220);await tw(180,p=>sl.sx=1.12-.12*p);sl.sx=1; // the shroud is thrown wide
     banner('PLAGUE QUEEN','Mother of the Swarm','#c0f050',1500,8);await wait(550);dimTo(0,500);unTint(500)},
-  async atk(sl,M,o){const P=pC();SFX.buzz();fx('swarm',{x0:M.x,y0:M.y,x1:P.x,y1:P.y,n:45,dur:720});await wait(420);hitP(o,'rake','#c0f050');SFX.buzz();await lunge(sl,M,.5,150,60,250,()=>{SFX.stab();fx('stab',{x:P.x,y:P.y,dur:300})},6)},
+  async atk(sl,M,o){const P=pC();SFX.buzz();await tw(260,p=>{sl.oy=-8*p;sl.sx=1+.12*p;sl.rot=-.06*p},outQ);await wait(70);fx('swarm',{x0:M.x,y0:M.y-6,x1:P.x,y1:P.y,n:55,dur:800});tw(140,p=>{sl.sx=1.12-.2*p;sl.sy=1+.1*p;sl.rot=-.06+.12*p},inQ); // breathes in, breathes out flies, and comes in behind them
+    await wait(430);hitP(o,'rake','#c0f050');emit(P.x,P.y,9,['#c0f050','#6ab020'],{sx:8,sy:8,vx:1.2,vy:.9,life:500});shake(1.6,140);SFX.buzz();await tw(140,p=>{sl.sx=.92+.08*p;sl.sy=1.1-.1*p;sl.oy=-8*(1-p);sl.rot=.06*(1-p)});
+    await heave(sl,M,{f:.52,w:190,up:9,beat:80,out:130,arc:8,lean:.2,sq:.12,hold:170,back:320,hop:9,dust:0,land:4},()=>{SFX.stab();SFX.bite();fx('stab',{x:P.x-4,y:P.y,dur:300});fx('stab',{x:P.x+4,y:P.y-3,dur:300});gore(P.x,P.y,7);shake(2.8,240)})},
   async die(sl,M,c){await fell(sl,M);dimTo(.4,250);for(let k=0;k<3;k++){SFX.heart();SFX.buzz();await tw(120,p=>{sl.sx=1+(.07+.05*k)*Math.sin(Math.PI*p);sl.sy=1-.06*Math.sin(Math.PI*p);sl.rot=(k%2?.08:-.08)*Math.sin(Math.PI*p)});emit(M.x,M.top+8,7,['#1a1408','#3a3010','#6ab020'],{sx:4,sy:2,vx:1.8,vy:1.2,up:.4,life:500});await wait(80)} // coughing up what lived in her
     SFX.screech();sl.jit=1.2;await tw(330,p=>{sl.sy=1+.09*p;sl.sx=1-.1*p;sl.oy=-5*p});sl.jit=0;SFX.splat();sl.hid=1;hitStop(50);wreck(sl,c,M,4,.8);gore(M.x,M.y,16);settle(M);fx('swarm',{x0:M.x,y0:M.y,n:75,out:1,dur:1150});SFX.buzz();fx('burst',{x:M.x,y:M.y,col:'#c0f050',dur:320});shake(2.6,220);await wait(560); // the swarm gets out; without her it does not get far
     for(let k=0;k<46;k++)V.parts.push({x:M.x+rnd(-52,52),y:rnd(20,52),vx:rnd(-.2,.2),vy:rnd(0,.5),gr:rnd(.03,.07),fl:M.feet+rnd(-14,26),life:0,max:rnd(1100,1700),col:k%3?'#1a140c':'#8a9a40'});for(let k=0;k<4;k++){await wait(150);SFX.step()}await wait(420);dimTo(0,400)}},
@@ -1909,8 +1953,9 @@ C13:{ // Ravager (boss): the ground splits and it thrashes its way out / tentacl
     SFX.stomp();SFX.boom();hitStop(60);shake(6,420);fx('ring',{x:M.x,y:M.feet,r:54,col:ACID,dur:520});puffs(M.x,M.feet,18);await squash(sl,.2,170);
     for(const d of[-6,6]){SFX.bite();await tw(130,p=>{sl.ox=d*Math.sin(Math.PI*p);sl.rot=d*.018*Math.sin(Math.PI*p)})}sl.ox=sl.rot=0;await tw(130,p=>{sl.sy=1-.1*p});V.glitch=.22;SFX.roar(.72);await tw(130,p=>{sl.sy=.9+.18*p;sl.sx=1+.07*p},outQ);sflash(ACID,.4,300);fx('ring',{x:M.x,y:M.top+8,r:60,col:ACID,fy:.7,dur:560});shake(5,420);sl.jit=1.4;await wait(230);sl.jit=0;V.glitch=0;await tw(140,p=>{sl.sy=1.08-.08*p;sl.sx=1.07-.07*p}); // snaps left, snaps right, howls
     banner('RAVAGER','Hunger without End',ACID,1600,8);await wait(600);dimTo(0,500)},
-  async atk(sl,M,o){const P=pC();SFX.whip();fx('whip',{x0:M.x-14,y0:M.y+4,x1:P.x,y1:P.y,col:VIS,amp:5,w:2,dur:720});await wait(220);const d0=V.pl.d;await tw(200,p=>V.pl.d=d0+.05*p);hitP(o,'impact','#ff8aa8');SFX.roar(.8);
-    await lunge(sl,M,.45,160,120,280,()=>{SFX.boom();fx('rake',{x:P.x,y:P.y,col:'#ffffff',n:4,big:1,dur:420});shake(5,400);sflash(ACID,.3,200)})},
+  async atk(sl,M,o){const P=pC(),d0=V.pl.d;SFX.roar(.8);await tw(210,p=>{sl.rot=.12*p;sl.sy=1-.07*p},outQ);SFX.whip();fx('whip',{x0:M.x-14,y0:M.y+4,x1:P.x,y1:P.y,col:VIS,amp:6,w:3,dur:760});await tw(120,p=>sl.rot=.12-.2*p,inQ);await wait(70); // lassoes him, drags him onto the claw, and brings the claw down
+    SFX.stomp();puffs(M.x,M.feet,4);await tw(200,p=>{V.pl.d=d0+.06*p;sl.rot=-.08+.18*p;sl.oy=-3*p},inQ);hitP(o,'impact','#ff8aa8');shake(2.4,170);await wait(90);await tw(130,p=>{sl.rot=.1*(1-p);sl.oy=-3*(1-p);sl.sy=.93+.07*p});
+    await heave(sl,M,{f:.48,w:310,up:8,beat:150,out:115,lean:-.28,sq:.15,hold:240,back:340,land:10,hop:5},()=>{SFX.boom();SFX.cleave();fx('rake',{x:P.x,y:P.y,col:'#ffffff',n:4,big:1,dur:440});fx('ring',{x:P.x,y:P.feet,r:36,col:ACID,dur:480});gore(P.x,P.y,14);shake(5.5,430);sflash(ACID,.3,200);hitStop(70)});SFX.stomp()},
   async die(sl,M,c){await fell(sl,M);dimTo(.45,250);for(const[d,t]of[[-11,190],[13,170],[-8,140],[6,110]]){SFX.roar(1.1);SFX.slash();await tw(t,p=>{sl.ox=d*Math.sin(Math.PI*p);sl.rot=d*.022*Math.sin(Math.PI*p);sl.sy=1-.08*Math.sin(Math.PI*p)});fx('rake',{x:M.x+d*.5,y:M.y,col:'#ff8aa8',n:3,big:1,dur:240});gore(M.x+d,M.y,7);settle(M);shake(2,110)} // still hungry; nothing in reach but itself
     sl.ox=sl.rot=0;fx('rays',{x:M.x,y:M.y,col:ACID,dur:1000});SFX.charge();sl.tc=ACID;await tw(420,p=>{sl.ta=.75*p;sl.jit=2.4*p;sl.split=3*p});await wait(60);await tw(150,p=>{sl.split=3-3*p});sl.jit=0;await wait(110);
     sl.hid=1;SFX.boom();SFX.splat();hitStop(90);wreck(sl,c,M,5,1.7);emit(M.x,M.y,56,['#c83a62','#742c72','#6ab020','#ff8aa8',ACID],{sx:22,sy:26,vx:4.6,vy:3,up:.7,gr:.1,life:1400});settle(M);fx('burst',{x:M.x,y:M.y,col:ACID,dur:450});fx('ring',{x:M.x,y:M.feet,r:60,col:ACID,dur:620});fx('pool',{x:M.x,y:M.feet,r:26,col:ACID,dur:1500});shake(6,500);sflash(ACID,.5,300);for(let k=0;k<3;k++){await wait(190);SFX.splat()}await wait(620);dimTo(0,400)}},
@@ -1923,11 +1968,13 @@ C14:{ // THE UNMAKING (ace)
     V.glitch=0;sl.hid=0;SFX.boom();hitStop(80);sflash('#ffffff',.5,240);shake(6,420);puffs(M.x,M.feet,18);fx('ring',{x:M.x,y:M.feet,r:70,col:ACID,dur:640});for(const k of[.16,-.1])await tw(130,p=>{const s=k*Math.sin(Math.PI*p);sl.sy=1+s;sl.sx=1-s});sl.sx=sl.sy=1;await wait(200);
     for(let k=0;k<3;k++){SFX.roar([.9,.6,1.3][k]);shake(3+k*2,400);sflash([VIS,ACID,'#ffffff'][k],.35,260);fx('ring',{x:M.x+(k-1)*16,y:M.top+10,r:30+k*12,col:ACID,fy:.8,dur:520});await tw(300,p=>{sl.jit=2*(1-p);sl.rot=(k-1)*.05*Math.sin(Math.PI*p);sl.sy=1+.05*Math.sin(Math.PI*p)})}
     sl.jit=sl.rot=0;sl.sy=1;V.glitch=.6;await wait(110);V.glitch=0;banner('THE UNMAKING','The Abyss Given Shape',ACID,2800,8);await wait(1800);letterTo(0,700);dimTo(0,800);unTint(800);await wait(400);V.tcol=null;V.tm=1},
-  async atk(sl,M,o){const P=pC();dimTo(.55,300);
-    SFX.hiss();await lunge(sl,M,.35,130,40,170,()=>{SFX.bite();fx('bite',{x:P.x-4,y:P.y,col:'#ff8aa8',big:1,dur:420});shake(3,200);hitP(o,null)});
-    SFX.roar(.6);SFX.implode();V.glitch=.35;fx('beamL',{x0:M.x,y0:M.top+9,x1:P.x,y1:P.y,col:PURP,w:13,core:'#2a0a3a',dur:720});sflash('#2a0a3a',.5,420);shake(5,600);await wait(480);V.glitch=0;
-    SFX.charge();fx('burst',{x:M.x+14,y:M.top+15,col:ACID,dur:300});await wait(260);SFX.zap();SFX.boom();fx('beamL',{x0:M.x+14,y0:M.top+15,x1:P.x,y1:P.y,col:ACID,w:5,dur:520});
-    fx('ring',{x:P.x,y:P.feet,r:42,col:ACID,dur:620});sflash(ACID,.45,260);shake(6,500);gore(P.x,P.y,12);await wait(420);dimTo(0,400)},
+  async atk(sl,M,o){const P=pC();dimTo(.55,300);SFX.hiss(); // left head bites, middle head unsays him, right head looks: the body swings behind each in turn
+    await tw(190,p=>{sl.rot=.09*p;sl.ox=5*p;sl.sy=1-.06*p},outQ);await wait(70);const{dx,dy}=toward(M,.35);await tw(110,p=>{sl.ox=lerp(5,dx-4,p);sl.oy=dy*p;sl.rot=.09-.2*p;sl.sy=.94+.1*p},inQ);SFX.bite();fx('bite',{x:P.x-4,y:P.y,col:'#ff8aa8',big:1,dur:420});gore(P.x,P.y,7);puffs(M.x+dx,M.feet+dy,6);shake(3.2,220);hitP(o,null);
+    await tw(120,p=>{sl.rot=-.11+.03*p});await tw(240,p=>{sl.ox=(dx-4)*(1-p);sl.oy=dy*(1-p)-4*Math.sin(Math.PI*p);sl.rot=-.08*(1-p);sl.sy=1.04-.04*p});sl.ox=sl.oy=sl.rot=0;SFX.stomp();
+    SFX.implode();V.parts.push(...Array.from({length:14},(_,k)=>{const a=k*.45,r=26;return{x:M.x+Math.cos(a)*r,y:M.top+9+Math.sin(a)*r*.7,vx:-Math.cos(a)*1.1,vy:-Math.sin(a)*.77,nod:1,life:0,max:360,col:k%2?PURP:'#c83a62'}}));await tw(330,p=>{sl.sy=1+.09*p;sl.sx=1-.05*p;sl.jit=1.2*p;V.glitch=.2*p});sl.jit=0;
+    SFX.roar(.6);V.glitch=.35;fx('beamL',{x0:M.x,y0:M.top+9,x1:P.x,y1:P.y,col:PURP,w:13,core:'#2a0a3a',dur:720});sflash('#2a0a3a',.5,420);shake(5,600);await tw(110,p=>{sl.sy=1.09-.19*p;sl.sx=.95+.12*p;sl.oy=-3*p},outQ);await wait(370);V.glitch=0;await tw(140,p=>{sl.sy=.9+.1*p;sl.sx=1.07-.07*p;sl.oy=-3*(1-p)});
+    SFX.charge();fx('burst',{x:M.x+14,y:M.top+15,col:ACID,dur:300});await tw(250,p=>{sl.rot=-.08*p;sl.ox=-4*p},outQ);SFX.zap();SFX.boom();fx('beamL',{x0:M.x+14,y0:M.top+15,x1:P.x,y1:P.y,col:ACID,w:6,dur:520});await tw(70,p=>{sl.rot=-.08+.15*p;sl.ox=-4+7*p},inQ);
+    fx('ring',{x:P.x,y:P.feet,r:42,col:ACID,dur:620});sflash(ACID,.45,260);shake(6,500);gore(P.x,P.y,14);settle({x:P.x,feet:P.feet});await wait(260);dimTo(0,400);await tw(260,p=>{sl.rot=.07*(1-p);sl.ox=3*(1-p)});sl.ox=sl.rot=0;await squash(sl,.05,140)},
   async die(sl,M,c){await fell(sl,M);letterTo(1,300);dimTo(.72,300);const H=[[M.x-16,M.top+13],[M.x+13,M.top+15],[M.x,M.top+8]]; // the heads go one at a time, the middle one last
     for(let k=0;k<3;k++){SFX.screech();await tw(150,p=>{sl.rot=[-.07,.07,0][k]*p;sl.sy=1+(k===2?.07*p:0)});SFX.splat();gore(H[k][0],H[k][1],18);emit(H[k][0],H[k][1],8,['#ffffff',ACID,'#742c72'],{sx:6,sy:6,vx:2.6,vy:2,up:.6,gr:.1,life:1200});settle(M);fx('burst',{x:H[k][0],y:H[k][1],col:ACID,dur:320});shake(2+k,240);V.glitch=.2+k*.12;await tw(130,p=>{sl.rot=[-.07,.07,0][k]*(1-p);sl.sy=1-.05*(k+1)*p});V.glitch=0;await wait(210)}
     for(let k=0;k<2;k++){SFX.heart();await tw(170,p=>{sl.sx=1+(.1+.1*k)*Math.sin(Math.PI*p);sl.ta=.5*Math.sin(Math.PI*p);sl.tc=ACID});await wait(190-k*70)}
@@ -2502,7 +2549,8 @@ function drawMon(sl,img,x,y){
 }
 let ARMC='#2a6a9a';const SKIN='#e8a07a',OUTC='#140c1c';
 function pline(x0,y0,x1,y1,w,col){g.fillStyle=col;const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;g.fillRect(Math.round(x-w/2),Math.round(y-w/2),w,w)}}
-function arm(sx,sy,hx,hy,fist){pline(sx,sy,hx,hy,4,OUTC);pline(sx,sy,hx,hy,2,ARMC);const s=fist?3:2;g.fillStyle=OUTC;g.fillRect(Math.round(hx-s/2)-1,Math.round(hy-s/2)-1,s+2,s+2);g.fillStyle=SKIN;g.fillRect(Math.round(hx-s/2),Math.round(hy-s/2),s,s)}
+function arm(sx,sy,hx,hy,fist,sd){const d=Math.hypot(hx-sx,hy-sy),L=6.2;let ex=(sx+hx)/2,ey=(sy+hy)/2;if(sd&&d<L*2){const b=Math.sqrt(L*L-d*d/4)*.62;ex+=sd*b*.95;ey+=b*.4} // the elbow points out and down
+  for(const[w,c]of[[4,OUTC],[2,ARMC]]){pline(sx,sy,ex,ey,w,c);pline(ex,ey,hx,hy,w,c)}const s=fist?3:2;g.fillStyle=OUTC;g.fillRect(Math.round(hx-s/2)-1,Math.round(hy-s/2)-1,s+2,s+2);g.fillStyle=SKIN;g.fillRect(Math.round(hx-s/2),Math.round(hy-s/2),s,s)}
 // seen from the front the weapon hand is on the other side; the great sword rests on his shoulder
 function frontRig(st,wc,s){if(!wc)return{rh:[1,17+s],lh:[15,17-s],a:0,none:1};const v=wc.v,big=v===4;return{rh:big?[2,13+s]:[16-st.rh[0],st.rh[1]+s],lh:[15,17-s],a:big?-.4:-st.a,two:big||v===10?0:st.two||0,sh:st.sh||0,none:0}}
 function defRig(P,f,b,wc){
@@ -2571,18 +2619,20 @@ function drawPlayer(pp){
   if(flat){body();P.tip=null;return}
   const fwp=P.front&&P.fw,wc=(!P.front||fwp)&&!P.item&&P.pose!=='raise'&&P.pose!=='drink'?(P.rusty||!V.wcard?RUSTY:V.wcard):null;
   let Rg=P.anim||defRig(P,f,b,wc);if(P.osc&&P.anim){const t=T-P.osc.t;if(t<300)Rg={...Rg,a:Rg.a+P.osc.amp*Math.exp(-t/80)*Math.sin(t/26)}}
+  Rg=aim(Rg,P);const rk=Rg.k??1;
   let hx=ox+Rg.rh[0],hy=oy+Rg.rh[1];let lx=ox+(Rg.lh?Rg.lh[0]:2),ly=oy+(Rg.lh?Rg.lh[1]:17);
   P.tip=null;
   // seen from behind: a two-handed grip is in front of the hero, so the weapon and the reaching left arm sit behind his body
-  const behind=wc&&!Rg.none&&(fwp?wc.v===4:Rg.two);
-  if(wc&&!Rg.none){const a=Rg.a||0,[gx,gy]=GRIP[wc.v-2],dx=Math.sin(a),dy=-Math.cos(a);P.tip={x:hx+dx*gy,y:hy+dy*gy};if(Rg.two){lx=hx+dx*Rg.two;ly=hy+dy*Rg.two}}
+  const fwd=!P.front&&!Rg.top,behind=wc&&!Rg.none&&(fwp?wc.v===4:fwd);
+  if(wc&&!Rg.none){const a=Rg.a||0,[gx,gy]=GRIP[wc.v-2],dx=Math.sin(a),dy=-Math.cos(a);P.tip={x:hx+dx*gy*rk,y:hy+dy*gy*rk};if(Rg.two){lx=hx+dx*Rg.two;ly=hy+dy*Rg.two}}
   const kat=wc&&wc.v===7&&!Rg.none,SA=fwp?-1.3:1.3,spx=ox+(fwp?12:5),spy=oy+16+b;
   if(kat&&Rg.sh){hx=spx+Math.sin(SA)*6;hy=spy-Math.cos(SA)*6;lx=spx-Math.sin(SA);ly=spy+Math.cos(SA);P.tip={x:spx+Math.sin(SA)*9,y:spy-Math.cos(SA)*9}}
   const saya=()=>{if(!kat)return;g.save();g.translate(spx,spy);g.rotate(SA);g.drawImage(SAYA[Rg.sh?1:0],-3,-9);g.restore()};
-  const weapon=()=>{if(!wc||Rg.none||Rg.sh)return;const W=spr(wc,Math.floor(T/170)%4),[gx,gy]=GRIP[wc.v-2];g.save();g.translate(Math.round(hx),Math.round(hy));g.rotate(Rg.a||0);g.drawImage(W,-gx,-gy);g.restore()};
+  const weapon=()=>{if(!wc||Rg.none||Rg.sh)return;const W=spr(wc,Math.floor(T/170)%4),[gx,gy]=GRIP[wc.v-2];g.save();g.translate(Math.round(hx),Math.round(hy));g.rotate(Rg.a||0);if(rk!==1)g.scale(1,rk);g.drawImage(W,-gx,-gy);g.restore()};
+  const arms=()=>{if(tq<1)return;arm(ox+2+bM,oy+11+b+bC,lx,ly,fist0,-1);arm(ox+14+bM,oy+11+b+bC,hx,hy,fist0,1)};
   const fist0=!!(P.anim&&P.bare);
 if(tier===10&&P.front&&!flat){P._wb=1;auraFront(10,0,x,y,ox,oy,b,P);P._wb=0}
-  if(behind){weapon();if(!fwp)arm(ox+4+bM,oy+11+b+bC,lx,ly,0);body();saya()}else{body();saya();weapon()}
+  if(fwd){weapon();arms();body();saya()}else if(behind){weapon();body();saya()}else{body();saya();weapon()}
   if(tier&&!flat)auraFront(tier,vr,x,y,ox,oy,b,P);
   if(P.hglow)pglow(x,y-14,P.hglow.col,P.hglow.a,P.hglow.r||26); // a potion's light around the hero
   if(P.prism){g.globalAlpha=.45;g.drawImage(tint(img,PRISM[Math.floor(T/120)%5]),ox,oy);g.globalAlpha=1}
@@ -2590,7 +2640,7 @@ if(tier===10&&P.front&&!flat){P._wb=1;auraFront(10,0,x,y,ox,oy,b,P);P._wb=0}
   if(P.gbl>0&&P.tip){const a=Rg.a||0,dx=Math.sin(a),dy=-Math.cos(a),L=100*P.gbl,x0=P.tip.x-dx*4,y0=P.tip.y-dy*4,x1=x0+dx*L,y1=y0+dy*L;
     g.globalCompositeOperation='lighter';g.globalAlpha=.3;pline(x0,y0,x1,y1,13,'#ffd040');g.globalAlpha=.55;pline(x0,y0,x1,y1,7,'#fff3a0');g.globalAlpha=.9;pline(x0,y0,x1-dx*4,y1-dy*4,3,'#ffffff');
     g.globalAlpha=1;g.globalCompositeOperation='source-over';if(Math.random()<.9){const t=Math.random();emit(lerp(x0,x1,t),lerp(y0,y1,t),1,['#fff3a0','#ffffff','#ffd040'],{sx:6,sy:6,vx:.5,vy:.5,life:350,star:1})}}
-  if(P.trailOn&&P.tip&&wc)P.trail.push({x:hx,y:hy,a:Rg.a||0,r:GRIP[wc.v-2][1],t:T});P.trail=P.trail.filter(q=>T-q.t<170);
+  if(P.trailOn&&P.tip&&wc)P.trail.push({x:hx,y:hy,a:Rg.a||0,r:GRIP[wc.v-2][1]*rk,t:T});P.trail=P.trail.filter(q=>T-q.t<170);
   smear(P);g.globalAlpha=1;
   if(P.fire&&P.tip)emit(P.tip.x,P.tip.y,2,PFIRE,{sx:4,sy:4,vy:.7,life:380});
   if(P.spark&&P.tip&&Math.random()<.6)emit(P.tip.x,P.tip.y,1,['#ffffff','#c0e8ff','#4a9aff'],{sx:5,sy:5,vx:1.6,vy:1,life:220,star:1});
@@ -2600,7 +2650,7 @@ if(tier===10&&P.front&&!flat){P._wb=1;auraFront(10,0,x,y,ox,oy,b,P);P._wb=0}
     if(wc.v===6&&Math.random()<.03)emit(P.tip.x,P.tip.y,1,['#ffffff','#e8f4ff'],{sx:1,sy:2,vx:.1,vy:.1,life:350,star:1});
     if(wc.v===8&&Math.random()<.07)emit(ex,ey,2,['#ffffff','#c0e8ff','#4a9aff'],{sx:2,sy:2,vx:1.2,vy:.8,life:180,star:1})}
   if(P.glow&&P.tip){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(P.tip.x,P.tip.y,1,P.tip.x,P.tip.y,10);gl.addColorStop(0,'rgba(255,255,255,.9)');gl.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gl;g.fillRect(P.tip.x-10,P.tip.y-10,20,20);g.globalCompositeOperation='source-over'}
-  if(tq<1);else if(fwp){arm(ox+13,oy+11+b,lx,ly,0);arm(ox+4,oy+11+b,hx,hy,0)}else{if(!behind)arm(ox+4+bM,oy+11+b+bC,lx,ly,fist0);arm(ox+13+bM,oy+11+b+bC,hx,hy,fist0)}
+  if(tq<1);else if(fwp){arm(ox+13,oy+11+b,lx,ly,0);arm(ox+4,oy+11+b,hx,hy,0)}else if(!fwd)arms();
   if(P.item){const IT=P.itemCard&&kind(P.itemCard)==='p'?spr(P.itemCard,Math.floor(T/170)%4):P.item,ix=P.pose==='drink'?ox+10-Math.round(IT.width/2):Math.round(x-IT.width/2),iy=P.pose==='drink'?oy+2-Math.round(IT.height/2):oy-IT.height+1;
     if(P.front&&P.pose==='drink'){g.save();g.translate(ox+9,oy+8);g.rotate(-2.4);g.drawImage(IT,-Math.round(IT.width/2),-1);if(P.itemGray){g.globalAlpha=P.itemGray;g.drawImage(tint(IT,'#8a8a92'),-Math.round(IT.width/2),-1);g.globalAlpha=1}g.restore()}else
     g.drawImage(IT,ix,iy);if(P.itemGray){g.globalAlpha=P.itemGray;g.drawImage(tint(IT,'#8a8a92'),ix,iy);g.globalAlpha=1}}
