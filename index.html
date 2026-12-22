@@ -1949,38 +1949,38 @@ async function play(i,useW){
    Nothing here looks like defeat (no dissolve, no death sounds). Everything they leave behind is gone before the next room is dealt. */
 const ENVO={S:null,C:null}; // while an Ace leaves, its domain strength is driven from here instead of fading on its own
 const LEAVE={
- S11:async(sl,M)=>{dimTo(.4,250);await wait(120); // FURY: eyes flare, red lightning, rises slowly on burning wings
+ S11:async(sl,M,o={})=>{(o.g?()=>{}:dimTo)(.4,250);await wait(120); // FURY: eyes flare, red lightning, rises slowly on burning wings
   sl.flash=T;SFX.roar(1.4);fx('ring',{x:M.x,y:M.top+6,r:8,col:'#ff3030',dur:350});await wait(260);
   SFX.thunder();fx('bolt',{x:M.x,y:M.feet,col:'#ff4040',dur:400});sflash('#ff3030',.3,200);feathers(M.x,M.y,8,['#ff6020','#ffb030','#16111a']);
   await tw(760,p=>{sl.oy=-130*p*p;if(Math.random()<.5)emit(M.x+rnd(-10,10),M.y+sl.oy,1,FIRE,{sx:4,sy:4,vx:.3,vy:.2,up:-.3,life:600})});
   sl.hid=1;fx('stain',{x:M.x,y:M.feet,r:8,col:'#1a0c08',core:'#0a0404',a:.6,ember:1,dur:1300}); // burning feathers smoulder where it stood
-  wait(220).then(()=>{tone(1500,.55,{type:'sawtooth',to:700,vol:.016});noise(.5,{f:4000,q:3,vol:.03})});dimTo(0,300);await wait(200)}, // a distant screech
- C11:async(sl,M)=>{dimTo(.4,250);SFX.whisper();fx('eyes',{n:8,col:ACID,dur:1300}); // GIBBERING MASS: every eye stares, it seeps into the floor, a few eyes linger
+  wait(220).then(()=>{tone(1500,.55,{type:'sawtooth',to:700,vol:.016});noise(.5,{f:4000,q:3,vol:.03})});(o.g?()=>{}:dimTo)(0,300);await wait(200)}, // a distant screech
+ C11:async(sl,M,o={})=>{(o.g?()=>{}:dimTo)(.4,250);SFX.whisper();fx('eyes',{n:8,col:ACID,dur:1300}); // GIBBERING MASS: every eye stares, it seeps into the floor, a few eyes linger
   sl.jit=1;sl.flash=T;await wait(450);sl.jit=0;SFX.splat();
   await tw(560,p=>{sl.sy=1-p*.95;sl.sx=1+p*.5});sl.hid=1;sl.sx=sl.sy=1;
-  fx('pool',{x:M.x,y:M.feet,r:16,col:PURP,dur:1300});fx('peyes',{x:M.x,y:M.feet,n:4,r:10,dur:1200});dimTo(0,300);await wait(450)},
- S12:async(sl,M)=>{dimTo(.45,250); // ARCHDUCHESS: a contemptuous curtsy, her fire columns close over her, her sigil burns on
+  fx('pool',{x:M.x,y:M.feet,r:16,col:PURP,dur:1300});fx('peyes',{x:M.x,y:M.feet,n:4,r:10,dur:1200});(o.g?()=>{}:dimTo)(0,300);await wait(450)},
+ S12:async(sl,M,o={})=>{(o.g?()=>{}:dimTo)(.45,250); // ARCHDUCHESS: a contemptuous curtsy, her fire columns close over her, her sigil burns on
   await tw(380,p=>{const s=Math.sin(Math.PI*p);sl.sy=1-.12*s;sl.oy=3*s});SFX.gong();
   fx('sigil',{x:M.x,y:M.feet,r:20,col:GOLD,n:9,step:4,dur:1700});
   for(const[dx,w,t]of[[24,8,0],[15,8,160],[6,10,320]]){wait(t).then(()=>{fx('cpillar',{x:M.x-dx,y:M.feet,col:HF,w,h:70,dur:900});fx('cpillar',{x:M.x+dx,y:M.feet,col:HF,w,h:70,dur:900});SFX.flame()})}
-  sl.rm='up';await tw(650,p=>{sl.rev=1-p});sl.hid=1;sl.rev=1;sl.rm=null;fx('cpillar',{x:M.x,y:M.feet,col:'#ffd070',w:18,h:80,dur:500});dimTo(0,300);await wait(350)},
- C12:async(sl,M)=>{dimTo(.45,250);SFX.buzz(); // PLAGUE QUEEN: bursts into her swarm, which circles the hero once and streams away
+  sl.rm='up';await tw(650,p=>{sl.rev=1-p});sl.hid=1;sl.rev=1;sl.rm=null;fx('cpillar',{x:M.x,y:M.feet,col:'#ffd070',w:18,h:80,dur:500});(o.g?()=>{}:dimTo)(0,300);await wait(350)},
+ C12:async(sl,M,o={})=>{(o.g?()=>{}:dimTo)(.45,250);SFX.buzz(); // PLAGUE QUEEN: bursts into her swarm, which circles the hero once and streams away
   await tw(300,p=>sl.oy=-6*p);SFX.buzz();sl.hid=1;sl.oy=0;const P=pC(),haze=tintScr('#2a4010',.22,300);
   fx('flies',{x0:M.x,y0:M.y,hx:P.x,hy:P.y,ex:270,ey:20,n:46,dur:1500});const bz=tw(1300,()=>{if(Math.random()<.08)SFX.buzz()});
-  await wait(900);haze(500);await bz;dimTo(0,300);await wait(150)},
- S13:async(sl,M)=>{dimTo(.55,300); // PIT LORD: a deep laugh, his sword splits the table, he steps down into the lava, his eyes burn in the crack
+  await wait(900);haze(500);await bz;(o.g?()=>{}:dimTo)(0,300);await wait(150)},
+ S13:async(sl,M,o={})=>{(o.g?()=>{}:dimTo)(.55,300); // PIT LORD: a deep laugh, his sword splits the table, he steps down into the lava, his eyes burn in the crack
   for(let k=0;k<3;k++){tone(88-k*6,.2,{type:'sawtooth',to:66,vol:.09,at:k*.24});noise(.18,{ft:'lowpass',f:400,vol:.12,at:k*.24})}
   await tw(300,p=>{sl.oy=-4*Math.sin(Math.PI*p)});await wait(500);
   SFX.cleave();SFX.boom();shake(4,320);fx('crack',{x:M.x,y:M.feet,col:HF,n:8,len:46,dur:2100});fx('pool',{x:M.x,y:M.feet,r:24,col:'#ff6010',dur:1900});
   sl.rm='up';await tw(820,p=>{sl.rev=1-p;if(Math.random()<.6)emit(M.x+rnd(-14,14),M.feet,1,FIRE,{sx:2,sy:1,vx:.3,vy:.9,up:.4,life:600})});sl.hid=1;sl.rev=1;sl.rm=null;
-  fx('geyes',{x:M.x,y:M.feet-3,col:'#ffb030',dur:900});await wait(820);SFX.stomp();shake(3,260);dimTo(0,300);await wait(250)},
- C13:async(sl,M)=>{dimTo(.55,300);const P=pC(); // RAVAGER: rears, lashes the table, drags itself into a rift, one tentacle taps the table twice
+  fx('geyes',{x:M.x,y:M.feet-3,col:'#ffb030',dur:900});await wait(820);SFX.stomp();shake(3,260);(o.g?()=>{}:dimTo)(0,300);await wait(250)},
+ C13:async(sl,M,o={})=>{(o.g?()=>{}:dimTo)(.55,300);const P=pC(); // RAVAGER: rears, lashes the table, drags itself into a rift, one tentacle taps the table twice
   SFX.roar(.8);await tw(300,p=>{sl.oy=-8*p;sl.sy=1+.08*p});SFX.hiss();
   for(let k=0;k<5;k++){const x0=M.x+rnd(-20,20);fx('whip',{x0,y0:M.feet,x1:lerp(x0,P.x,.5+Math.random()*.3),y1:lerp(M.feet,P.feet,.6),col:k%2?PURP:VIS,amp:4,w:2,dur:700})}shake(2,300);
   await wait(400);fx('rift',{x:M.x,y:M.feet,w:30,h:7,col:ACID,dur:2200});V.glitch=.25;
   sl.rm='up';sl.jit=1;await tw(700,p=>{sl.rev=1-p;sl.oy=-8*(1-p)});sl.hid=1;sl.rev=1;sl.rm=null;sl.jit=0;sl.oy=0;sl.sy=1;V.glitch=0;
   for(let k=0;k<2;k++){fx('whip',{x0:M.x,y0:M.feet,x1:lerp(M.x,P.x,.35),y1:lerp(M.feet,P.feet,.35),col:VIS,amp:2,w:2,dur:380});await wait(200);SFX.thud(.5);await wait(220)}
-  SFX.splat();V.glitch=.4;await wait(90);V.glitch=0;dimTo(0,300);await wait(250)},
+  SFX.splat();V.glitch=.4;await wait(90);V.glitch=0;(o.g?()=>{}:dimTo)(0,300);await wait(250)},
  S14:async(sl,M)=>{ // THE INFERNAL SOVEREIGN: his domain flares, three falling gongs, he rises into a pillar of fire, the domain drains in his wake
   letterTo(1,600);dimTo(.75,600);ENVO.S=ENVS.S;V.tcol='hell';const unT=tintScr('#700000',.34,600);SFX.rumble(2.5);
   const surge=tw(2200,()=>{if(Math.random()<.9)emit(rnd(0,256),210,1,FIRE,{sx:0,sy:0,vx:.4,vy:1.2,up:.8,life:1800})}); // embers surge
@@ -2014,7 +2014,11 @@ async function avoid(){
   V.tcol=null;const bossI=old.map((c,i)=>i).filter(i=>old[i]&&kind(old[i])==='m'&&old[i].v>=11&&V.slots[i]&&LEAVE[old[i].s+old[i].v]).sort((a,b)=>old[a].v-old[b].v||(old[a].s==='S'?-1:1));
   V.slots.forEach((s,i)=>{if(s&&!bossI.includes(i)){s.st='poof';s.t0=T;const p=slotPos(i);emit(p.x,p.y-10,14,['#8a8aa8','#5a5a78','#c0c0d8'],{sx:14,sy:14,vy:.5,life:800})}});
   await wait(420);
-  for(const i of bossI){const sl=V.slots[i],c=old[i];try{await LEAVE[c.s+c.v](sl,mPos(i,c),i)}catch(e){console.error(e)}finally{sl.hid=1;sl.st='gone'}}
+  // J, Q and K leave together under one shared dim; each Ace then leaves on its own
+  const leave=(i,o)=>{const sl=V.slots[i],c=old[i];return LEAVE[c.s+c.v](sl,mPos(i,c),o).catch(e=>console.error(e)).finally(()=>{sl.hid=1;sl.st='gone'})};
+  const court=bossI.filter(i=>old[i].v<14),aces=bossI.filter(i=>old[i].v===14);
+  if(court.length){const g=court.length>1;if(g)dimTo(court.some(i=>old[i].v===13)?.55:.45,300);await Promise.all(court.map(i=>leave(i,{g})));if(g)dimTo(0,300)}
+  for(const i of aces)await leave(i,{});
   ENVO.S=ENVO.C=null;
   // fled cards go to the BOTTOM of the deck: the deck lifts off the table, the cards slide in beneath it, and it drops back onto them
   SFX.swish();tw(260,p=>V.deckLift=outB(p)*20);
