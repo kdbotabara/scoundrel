@@ -1,0 +1,70 @@
+-- new population from the current auto-mode AI
+baseline (current auto mode) in search, 300 deals: clears 53.7%, avg score -25.0
+gen   0 | top5 clear 5.29% score -34.8 | best clear 5.47% | species 2 | avg hidden 0.00 conns 11.0 | 21s
+gen   1 | top5 clear 6.90% score -34.2 | best clear 7.30% | species 7 | avg hidden 0.06 conns 11.2 | 20s
+gen   2 | top5 clear 4.95% score -35.3 | best clear 5.53% | species 20 | avg hidden 0.63 conns 11.9 | 19s
+gen   3 | top5 clear 5.09% score -36.3 | best clear 5.57% | species 25 | avg hidden 0.77 conns 12.3 | 20s
+gen   4 | top5 clear 5.26% score -36.5 | best clear 5.73% | species 30 | avg hidden 0.86 conns 12.6 | 20s
+gen   5 | top5 clear 5.71% score -36.5 | best clear 6.00% | species 33 | avg hidden 1.00 conns 12.9 | 19s
+gen   6 | top5 clear 4.89% score -36.2 | best clear 5.33% | species 34 | avg hidden 1.19 conns 13.2 | 19s
+gen   7 | top5 clear 4.67% score -40.0 | best clear 5.03% | species 31 | avg hidden 1.49 conns 13.8 | 20s
+gen   8 | top5 clear 6.05% score -38.0 | best clear 6.57% | species 10 | avg hidden 1.47 conns 13.9 | 19s
+gen   9 | top5 clear 5.65% score -35.9 | best clear 6.10% | species 20 | avg hidden 1.41 conns 14.1 | 18s
+gen  10 | top5 clear 7.19% score -37.5 | best clear 7.37% | species 21 | avg hidden 1.36 conns 13.7 | 19s
+   SEARCH CHECK gen 10: top performers in the real engine (300 deals): 58.0%/-22.2  58.0%/-22.2  55.3%/-21.5  54.3%/-24.7  49.3%/-28.5  48.7%/-26.8  | current auto mode 53.7%/-25.0
+gen  11 | top5 clear 6.71% score -35.5 | best clear 7.10% | species 24 | avg hidden 1.35 conns 13.9 | 21s
+gen  12 | top5 clear 5.83% score -36.9 | best clear 6.67% | species 23 | avg hidden 1.56 conns 14.4 | 19s
+gen  13 | top5 clear 6.64% score -35.4 | best clear 7.40% | species 22 | avg hidden 1.50 conns 14.4 | 18s
+gen  14 | top5 clear 5.55% score -37.1 | best clear 6.40% | species 21 | avg hidden 1.37 conns 14.5 | 19s
+gen  15 | top5 clear 5.29% score -36.0 | best clear 5.43% | species 22 | avg hidden 1.34 conns 14.9 | 20s
+gen  16 | top5 clear 5.85% score -38.1 | best clear 7.03% | species 20 | avg hidden 1.41 conns 15.3 | 19s
+gen  17 | top5 clear 5.68% score -39.1 | best clear 5.47% | species 17 | avg hidden 1.38 conns 15.2 | 19s
+gen  18 | top5 clear 4.68% score -35.6 | best clear 5.10% | species 15 | avg hidden 1.61 conns 15.7 | 20s
+gen  19 | top5 clear 6.33% score -36.3 | best clear 6.63% | species 15 | avg hidden 1.61 conns 16.1 | 19s
+-- resumed at generation 20
+gen  20 | top5 clear 6.72% score -35.5 | best clear 6.85% | species 15 | avg hidden 1.77 conns 16.4 | 40s
+   SEARCH CHECK gen 20: top performers in the real engine (300 deals): 59.3%/-22.6  53.7%/-23.2  53.3%/-23.3  51.0%/-22.3  51.0%/-22.3  39.3%/-24.2  | current auto mode 53.7%/-25.0
+gen  21 | top5 clear 5.57% score -35.8 | best clear 5.95% | species 15 | avg hidden 1.70 conns 16.1 | 38s
+gen  22 | top5 clear 7.12% score -35.4 | best clear 7.83% | species 14 | avg hidden 1.71 conns 16.2 | 38s
+gen  23 | top5 clear 7.09% score -37.1 | best clear 7.32% | species 13 | avg hidden 1.62 conns 16.2 | 40s
+gen  24 | top5 clear 5.98% score -36.2 | best clear 6.47% | species 9 | avg hidden 1.64 conns 16.3 | 42s
+gen  25 | top5 clear 6.09% score -35.6 | best clear 6.47% | species 10 | avg hidden 1.71 conns 16.3 | 41s
+gen  26 | top5 clear 6.43% score -35.7 | best clear 6.83% | species 8 | avg hidden 1.55 conns 16.3 | 41s
+gen  27 | top5 clear 5.40% score -35.6 | best clear 5.55% | species 9 | avg hidden 1.85 conns 16.9 | 44s
+gen  28 | top5 clear 5.53% score -36.8 | best clear 5.58% | species 1 | avg hidden 1.93 conns 16.9 | 42s
+gen  29 | top5 clear 6.02% score -35.5 | best clear 6.17% | species 1 | avg hidden 1.76 conns 17.1 | 44s
+gen  30 | top5 clear 5.53% score -34.7 | best clear 5.80% | species 6 | avg hidden 1.84 conns 17.2 | 42s
+   SEARCH CHECK gen 30: top performers in the real engine (300 deals): 54.3%/-21.8  53.7%/-26.1  53.3%/-24.9  53.0%/-25.4  51.3%/-25.7  48.3%/-21.5  | current auto mode 53.7%/-25.0
+gen  31 | top5 clear 5.80% score -34.6 | best clear 6.32% | species 6 | avg hidden 1.70 conns 17.3 | 45s
+gen  32 | top5 clear 7.29% score -34.4 | best clear 7.78% | species 1 | avg hidden 1.75 conns 17.5 | 42s
+gen  33 | top5 clear 6.64% score -34.7 | best clear 7.28% | species 7 | avg hidden 1.58 conns 17.5 | 41s
+gen  34 | top5 clear 6.71% score -35.0 | best clear 7.55% | species 2 | avg hidden 2.10 conns 18.1 | 45s
+gen  35 | top5 clear 7.35% score -34.6 | best clear 7.78% | species 6 | avg hidden 1.87 conns 17.3 | 40s
+gen  36 | top5 clear 6.39% score -34.9 | best clear 6.78% | species 8 | avg hidden 1.98 conns 17.6 | 44s
+gen  37 | top5 clear 5.82% score -35.0 | best clear 6.33% | species 1 | avg hidden 1.67 conns 17.5 | 40s
+gen  38 | top5 clear 7.34% score -37.1 | best clear 8.97% | species 5 | avg hidden 1.92 conns 18.1 | 41s
+gen  39 | top5 clear 6.69% score -37.7 | best clear 7.70% | species 9 | avg hidden 1.48 conns 17.2 | 44s
+-- resumed at generation 40
+gen  40 | top5 in search: clear 45.0% score -23.2 | best 47.5% | instinct-only top5 6.19% | species 11 | avg hidden 1.17 conns 16.9 | 335s
+   SEARCH CHECK gen 40: top performers in the real engine (300 deals): 58.7%/-19.2  55.3%/-26.9  54.3%/-24.8  50.0%/-26.5  49.7%/-21.5  47.3%/-26.0  | current auto mode 53.7%/-25.0
+gen  41 | top5 in search: clear 45.0% score -24.9 | best 45.8% | instinct-only top5 5.27% | species 4 | avg hidden 1.41 conns 17.2 | 268s
+gen  42 | top5 in search: clear 40.5% score -28.8 | best 43.0% | instinct-only top5 5.81% | species 2 | avg hidden 2.31 conns 18.0 | 251s
+gen  43 | top5 in search: clear 42.4% score -25.0 | best 43.0% | instinct-only top5 5.74% | species 5 | avg hidden 2.03 conns 17.4 | 260s
+-- resumed at generation 44
+-- resumed at generation 44
+baseline (current auto mode) in search, 300 deals: clears 55.7%, avg score -23.8
+gen  44 | top5: depth 38.20 clear 44.8% score -27.9 over 600 deals, vs current AI on same deals +0.3 pts | best: 43.8% (proven >= 39.9%), h2h -0.7 (>= -5.3), batch spread 6.5 | current AI depth 38.22 clear 44.5% | species 6 | avg hidden 1.63 conns 17.4 | 441s
+gen  45 | top5: depth 38.86 clear 44.6% score -25.0 over 600 deals, vs current AI on same deals +2.1 pts | best: 46.2% (proven >= 42.2%), h2h 3.7 (>= -1.1), batch spread 8.2 | current AI depth 37.33 clear 42.5% | species 6 | avg hidden 1.35 conns 17.1 | 462s
+-- resumed at generation 46
+-- fitness: depth + 2 x position quality (win chance at 8 cards) + execution (won - win chance); agents play every move themselves
+gen  46 | top5: fitness 1.787 clear 42.8% score -27.5 depth 38.5 position 56.0% execution -4.3 | current AI same deals: fitness 1.835 clear 45.5% depth 38.4 position 58.9% execution -4.0 | best: fitness 1.822 clear 44.0% h2h -1.5 | species 5 | avg hidden 1.35 conns 17.4 | 547s
+gen  47 | top5: fitness 1.734 clear 39.9% score -26.0 depth 39.2 position 49.6% execution -2.7 | current AI same deals: fitness 1.711 clear 38.7% depth 39.2 position 48.5% execution -2.9 | best: fitness 1.765 clear 41.0% h2h 2.3 | species 5 | avg hidden 2.14 conns 17.9 | 548s
+gen  48 | top5: fitness 1.800 clear 42.6% score -24.0 depth 39.3 position 53.5% execution -3.8 | current AI same deals: fitness 1.740 clear 41.0% depth 38.7 position 51.5% execution -2.5 | best: fitness 1.839 clear 44.5% h2h 3.5 | species 7 | avg hidden 1.75 conns 18.0 | 469s
+gen  49 | top5: fitness 1.670 clear 38.8% score -36.7 depth 36.7 position 55.3% execution -4.2 | current AI same deals: fitness 1.652 clear 37.8% depth 36.7 position 54.3% execution -4.6 | best: fitness 1.676 clear 39.3% h2h 1.5 | species 6 | avg hidden 2.09 conns 18.2 | 444s
+gen  50 | top5: fitness 1.814 clear 43.2% score -22.9 depth 39.7 position 52.8% execution -3.2 | current AI same deals: fitness 1.808 clear 42.7% depth 39.7 position 52.8% execution -3.8 | best: fitness 1.840 clear 45.7% h2h 3.0 | species 9 | avg hidden 2.31 conns 18.2 | 513s
+   SEARCH CHECK gen 50: top performers in the real engine (300 deals): 59.3%/-23.4  57.0%/-22.3  56.7%/-22.6  56.7%/-22.6  56.7%/-22.6  56.0%/-21.9  | current auto mode 55.7%/-23.8
+gen  51 | top5: fitness 1.772 clear 42.4% score -27.6 depth 38.6 position 54.2% execution -3.1 | current AI same deals: fitness 1.761 clear 42.3% depth 38.0 position 56.2% execution -3.6 | best: fitness 1.788 clear 44.0% h2h 1.7 | species 4 | avg hidden 2.35 conns 18.1 | 489s
+gen  52 | top5: fitness 1.704 clear 39.7% score -31.6 depth 37.7 position 53.5% execution -3.9 | current AI same deals: fitness 1.750 clear 42.0% depth 37.7 position 56.5% execution -3.8 | best: fitness 1.725 clear 39.7% h2h -2.3 | species 8 | avg hidden 2.39 conns 18.1 | 440s
+gen  53 | top5: fitness 1.812 clear 42.6% score -23.7 depth 39.5 position 53.9% execution -4.8 | current AI same deals: fitness 1.739 clear 40.0% depth 38.9 position 51.3% execution -4.1 | best: fitness 1.816 clear 42.7% h2h 2.7 | species 6 | avg hidden 2.18 conns 18.2 | 485s
+gen  54 | top5: fitness 1.772 clear 43.9% score -33.2 depth 37.1 position 60.1% execution -3.6 | current AI same deals: fitness 1.613 clear 36.8% depth 36.0 position 54.1% execution -4.3 | best: fitness 1.794 clear 45.2% h2h 8.3 | species 11 | avg hidden 2.34 conns 18.5 | 471s
+gen  55 | top5: fitness 1.797 clear 43.3% score -25.8 depth 38.9 position 54.2% execution -3.0 | current AI same deals: fitness 1.761 clear 41.0% depth 39.3 position 50.8% execution -3.1 | best: fitness 1.812 clear 44.0% h2h 3.0 | species 3 | avg hidden 2.21 conns 18.6 | 543s

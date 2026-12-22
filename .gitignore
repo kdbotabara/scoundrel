@@ -1,0 +1,4 @@
+tests/auto.html
+tests/*.png
+node_modules/
+*.png

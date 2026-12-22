@@ -1,0 +1,5 @@
+{"rooms":2528,"avoid":603,"avoidFast":303,"disagreeAvoid":378,"disagreePlan":511,"bareSave":164,"bareSaveOpp":3115,"leaveWeapon":495,"weaponSeen":1261,"wastePotion":130,"potionLeft":175,"potionSeen":1048,"wins":90}
+games 150, wins 60.0%; decisions 2528
+avoids: engine 23.9% of rooms, instinct 12.0%; disagree on avoiding 15.0%, on how to play the room 20.2%
+fights where the weapon could be used but the engine fought bare to save it: 5.3%
+rooms with a weapon where it left the weapon for the next room: 39.3%; rooms with a potion where it carried the potion over: 16.7%; wasted potions 130

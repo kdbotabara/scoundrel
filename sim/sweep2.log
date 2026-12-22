@@ -1,0 +1,3 @@
+{"kind":"mc","budget":1600,"topK":2}                         win 48.60% ±3.10  score -32.98  util 453.0  358s
+{"kind":"mc","budget":1600,"topK":3}                         win 54.10% ±3.09  score -30.32  util 510.7  329s
+{"kind":"mc","budget":4000,"topK":4}                         win 56.40% ±3.07  score -27.85  util 536.1  940s

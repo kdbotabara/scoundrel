@@ -1,0 +1,5 @@
+current auto mode   clears 54.4%  avg score -27.8  (5.0 min)
+gen 50 #1          clears 54.9%  avg score -28.6  gain +0.5 ±2.5 pts  (won 326 deals the AI lost, lost 315 it won)  (5.3 min)
+gen 50 #2          clears 55.8%  avg score -28.7  gain +1.5 ±2.5 pts  (won 347 deals the AI lost, lost 318 it won)  (6.4 min)
+gen 55 #1          clears 53.5%  avg score -28.3  gain -0.8 ±2.6 pts  (won 331 deals the AI lost, lost 347 it won)  (5.5 min)
+gen 55 #2          clears 53.8%  avg score -28.8  gain -0.6 ±2.5 pts  (won 311 deals the AI lost, lost 323 it won)  (5.6 min)
