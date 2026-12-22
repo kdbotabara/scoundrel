@@ -58,6 +58,15 @@ kbd{font:inherit;background:#120e16;border:1px solid #7d7488;border-radius:3px;p
 .veil p{margin:0 0 10px;color:#e8dcc4}
 .veil .big{font:400 40px/1 "Press Start 2P",monospace;margin:6px 0 12px;color:var(--gold)}
 .stage{position:relative}
+aside,.top{transition:opacity .5s}.stage{transition:transform .6s ease-in-out}
+.menu .top{opacity:0}.menu aside{opacity:0;pointer-events:none;visibility:hidden}
+@media(min-width:921px){.menu .stage{transform:translateX(158px)}}
+@media(max-width:920px){.menu aside,.menu .how{display:none}}
+.veil.end.menu .win{display:block;width:auto;background:none;border:0;box-shadow:none;padding:0}
+.mbtns{display:flex;flex-wrap:wrap;gap:12px 16px;justify-content:center}
+.mb{min-width:190px;min-height:50px;padding:10px 20px;border:3px solid;border-color:#a59bb4 #4a4454 #35303e #857c92;border-radius:3px;background:linear-gradient(#4a4356,#2a2531 60%,#211d28);box-shadow:0 0 0 3px #05040a,0 5px 0 3px #0008;color:#f4ecd8;font:400 14px/1.2 "Press Start 2P",monospace;text-shadow:2px 2px 0 #0a0810;cursor:pointer}
+.mb:hover,.mb:focus-visible{outline:none;color:var(--gold);border-color:#ffe890 #b07a20 #8a5a14 #e0b040;background:linear-gradient(#5e3a34,#3a1c22 60%,#2c141a)}.mb:active{transform:translateY(3px)}
+.sheet .rk{color:var(--gold)}
 .veil.end{position:absolute;inset:auto 0 10px;background:none;padding:0 12px;pointer-events:none;animation:eup .35s ease-out}
 .veil.end .win{pointer-events:auto;width:min(620px,100%);padding:10px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 18px;align-items:center}
 .ehead{display:grid;gap:4px;justify-items:center;font:400 9px/1.4 "Press Start 2P",monospace;color:var(--dim)}
@@ -67,7 +76,7 @@ kbd{font:inherit;background:#120e16;border:1px solid #7d7488;border-radius:3px;p
 .estat dt{font:400 9px/1.6 "Press Start 2P",monospace;color:var(--dim)}.estat dd{margin:0;font-size:28px;line-height:1}
 .veil.end .enote{grid-column:1/-1;margin:0;font-size:18px;color:var(--dim);text-align:center}
 @keyframes eup{from{transform:translateY(14px);opacity:0}}@keyframes eblink{50%{color:var(--gold)}}
-@media(max-width:920px) and (orientation:portrait){.stage{flex-direction:column;align-items:center}.veil.end{position:static;width:100%;padding:12px 0 0}.veil.end .win{grid-template-columns:auto 1fr;gap:8px 14px}.estat{gap:6px}.estat dt{font-size:8px}.veil.end .list{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+@media(max-width:920px) and (orientation:portrait){.mbtns{flex-direction:column;align-items:center}.mb{width:min(300px,86%)}.stage{flex-direction:column;align-items:center}.veil.end{position:static;width:100%;padding:12px 0 0}.veil.end .win{grid-template-columns:auto 1fr;gap:8px 14px}.estat{gap:6px}.estat dt{font-size:8px}.veil.end .list{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
 @media(max-height:720px) and (min-aspect-ratio:1/1){.veil.end .enote{display:none}.veil.end .opt{min-height:36px}}
 @media(prefers-reduced-motion:reduce){.veil.end,.rec .ehead span:first-child{animation:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -275,7 +284,7 @@ function musStart(){if(!AC||MUS.timer)return;
   MUS.next=AC.currentTime+.12;MUS.step=0;MUS.hero=MUS.heroWant;MUS.rest=MUS.restWant;musLevel(MUS.want,true);MUS.timer=setInterval(musTick,25);musTick();musBus()}
 document.addEventListener('visibilitychange',musBus);
 function roomLevel(){
-  if(!G)return 0;if(G.over)return G.over.won?0:-1;
+  if(!G||(V.end&&V.end.menu))return 0;if(G.over)return G.over.won?0:-1;
   let m=0;for(const sl of V.slots)if(sl&&kind(sl.card)==='m'&&(sl.st==='idle'||sl.st==='summon'))m=Math.max(m,sl.card.v);
   return m===0?0:m<=4?1:m<=7?2:m<=10?3:m<=12?4:m===13?5:6}
 function heroLevel(){const w=V&&V.wcard;return w&&w.v>=7?w.v-6:0}
@@ -2334,8 +2343,75 @@ async function avoid(){
   await dealNew();busy=false;save();renderUI();
 }
 function undo(){if(busy||!hist.length||modal||AUTO.on)return;SFX.undo();const au=G.autoUsed;G=JSON.parse(hist.pop());G.autoUsed=G.autoUsed||au;G.msg='Time rewinds...';save();resetView()}
+const freshGame=()=>({deck:newDeck(),room:[null,null,null,null],hp:20,weapon:null,stack:[],lastAvoided:false,potionUsed:false,taken:0,roomNo:0,last:null,disc:null,over:null,msg:'',tail:0,autoUsed:AUTO.on,eq:G?!!G.eq:!!store.get('scoundrel.eq')});
+/* ================= main menu =================
+   The victory scene without the victory: the hero in the light, the cards adrift. Whoever won last stands here. */
+const PKY=62;
+const champ=()=>{const v=store.get('scoundrel.champ');return v>=2&&v<=10?{s:'D',v,id:'D'+v}:null};
+function menuTitle(E){const a=E.ti,y=27-Math.round(6*(1-ease(a))),b=store.get('scoundrel.best');for(const[d,c]of[[2,'#2a060c'],[1.2,'#8a1a26']])txt('SCOUNDREL',128+d,y+d,17,c,'center',a);txt('SCOUNDREL',128,y,17,'#ffffff','center',a);if(b!==null)txt('Best '+b,128,y+22,5,'#ffe070','center',a)}
+function menuState(cont){document.body.classList.add('menu');return{won:1,menu:1,done:1,cont,t0:T,w:0,wc:RUSTY,k:.85,ti:0,dk:0,gl:0,gr:0,so:-1,i:-1,vf:0,sp:1,fl:T-1e5}}
+function menuTable(cont,w){busy=true;if(!G)G=Object.assign(freshGame(),{deck:[]});const keep=G;resetView();V.msg=null;V.slots=[null,null,null,null];V.deckN=0;V.disc=null;V.wstack=[];V.wcard=w;V.tcol=null;V.letter=1;V.hp=20;G=keep;
+  const E=V.end=menuState(cont);E.w=w?w.v:0;return E}
+function openMenu(cont){const E=menuTable(cont,champ());Object.assign(V.pl,{u:0,d:.25,front:1,fw:1,pose:'idle',anim:null});E.k=0;tw(900,p=>E.k=.85*p);tw(700,p=>E.ti=p);menuPanel()}
+function menuPanel(){const E=V.end;open(`<div class="mbtns">${E.cont?'<button class="mb" id="cont">Continue</button>':''}<button class="mb" id="go">New Game</button><button class="mb" id="set">Settings</button></div>`,m=>{
+  m.classList.add('end','menu');document.querySelector('.stage').append(m);const w=m.querySelector('.win');w.removeAttribute('aria-modal');w.setAttribute('aria-label','Main menu');
+  m.querySelector('#go').onclick=()=>menuGo(0);m.querySelector('#cont')?.addEventListener('click',()=>menuGo(1));m.querySelector('#set').onclick=settings;m.querySelector('.mb').focus({preventScroll:true})})}
+function settings(){SFX.ok();open('',m=>{m.classList.add('sheet');const w=m.querySelector('.win'),row=(id,n,v)=>`<button class="opt" id="${id}"><span class="nm">${n}</span><span class="rk">${v}</span></button>`;
+  const back=()=>{close();if(V.end&&V.end.menu)menuPanel()};
+  const draw=f=>{w.innerHTML=`<h3>Settings</h3><div class="list">${row('s1','Speed',SP<1?'Fast':'Normal')}${row('s2','Music',MUS.on?'On':'Off')}${row('s3','Effects',muted?'Off':'On')}${row('s4','House rule: hit equal monsters',$('eq').checked?'On':'Off')}<button class="opt" id="s5"><span class="nm">Back</span></button></div>`;
+    const on=(id,g)=>w.querySelector('#'+id).onclick=()=>{g();draw(id)};on('s1',()=>$('speed').click());on('s2',toggleMusic);on('s3',toggleMute);on('s4',()=>{const c=$('eq');c.checked=!c.checked;store.set('scoundrel.eq',c.checked);if(G)G.eq=c.checked});w.querySelector('#s5').onclick=back;w.querySelector('#'+f).focus({preventScroll:true})};
+  draw('s1');m.addEventListener('click',e=>{if(e.target===m){e.stopImmediatePropagation();back()}},true)})}
+// the win has been seen: its effects fade, he lowers his weapon, and the menu gathers around him
+async function toMenu(E){if(!E||E.menu)return;const P=V.pl;close();SFX.ok();E.menu=1;E.done=1;E.vf=1;V.slots=[null,null,null,null];V.disc=null;V.wstack=[];V.deckN=0;store.set('scoundrel.champ',V.wcard?V.wcard.v:0);store.set('scoundrel.game',null);document.body.classList.add('menu');
+  tw(260,p=>{E.ti=p;E.vf=1-p;E.k=1-.15*p});tw(500,p=>{P.pwing=lerp(P.pwing||0,0,p);P.levK=lerp(P.levK,1,p);P.wingK=lerp(P.wingK,1,p)});
+  if(E.w===6){P.pose='idle';bkick(1.6)}if(E.stk){const q=proj(P.u,P.d);E.stk=0;puffs(q.x-24,q.y+1,6);SFX.thud(.6);wrig({rh:[-3,13],lh:[2,14],a:-2.55})}
+  E.hold=0;E.bs=null;const A=P.anim,to=frontRig(STANCE[V.wcard?V.wcard.v:1],V.wcard||RUSTY,0);if(A){const g0=A.gs||0,k0=A.k??1,turn=Math.PI*2,na=to.a+Math.round((A.a-to.a)/turn)*turn;A.el=A.er=0;
+    if(!A.sh)await Promise.all([wmv(tween,{rh:to.rh,lh:to.two?[to.rh[0]+Math.sin(to.a)*to.two,to.rh[1]-Math.cos(to.a)*to.two]:to.lh,a:na},420),tween(420,p=>{A.gs=g0*(1-p);A.k=lerp(k0,1,p)})])}
+  if(V.end!==E)return;P.anim=null;P.fw=1;P.front=1;P.turnT=0;E.w=V.wcard?V.wcard.v:0;busy=true;menuPanel()}
+// a run lost: the cards tear loose until the hall is one dark blur, and when they settle the table is clean and someone new walks in
+async function sweep(E){const P=V.pl;close();E.going=1;E.done=0;E.skip=0;busy=true;SFX.ok();store.set('scoundrel.champ',0);store.set('scoundrel.game',null);document.body.classList.add('menu');
+  let ew=endT(E);const s0=E.ti;tw(350,p=>E.ti=s0*(1-p));
+  E.fq=.4;E.fl=T;E.sp=2;noise(3.2,{f:220,to:1500,q:.9,vol:.1});for(let k=0;k<16;k++)wait(120+1500*Math.sqrt(k/16)).then(()=>{if(!E.skip)SFX.deal()});
+  await ew(1500,p=>{E.sp=2+46*p*p;E.ch=ease(p);E.mb=.62*p});
+  await ew(520,p=>{E.dark=p;E.sp=48+16*p});await ew(160);if(V.end!==E)return;
+  // nothing can be seen: clear away the last run
+  G=null;hist=[];const N=menuTable(0,null);Object.assign(N,{going:1,done:0,skip:E.skip,k:0,ft:-37000,fT:T,sp:64,ch:1,mb:.62,dark:1});ENVS.S=ENVS.C=0;Object.assign(P,{u:0,d:-.14,front:0,fw:0,pose:'idle',anim:null});ew=endT(N);
+  await ew(300);tw(N.skip?1:900,p=>N.k=.85*p);await ew(620,p=>{N.dark=1-p;N.sp=64-22*p});
+  const calm=ew(1700,p=>{const q=1-p;N.sp=1+41*q*q;N.ch=1-ease(p);N.mb=.62*q*q});
+  await ew(1000);if(!N.skip){await walkTo(0,.25);await ew(160)}Object.assign(P,{u:0,d:.25});if(N.skip)P.front=1;else await turnHero(1);P.fw=1;await calm;
+  if(V.end!==N)return;N.sp=1;N.ch=0;N.mb=0;N.dark=0;N.going=0;N.done=1;bkick(1.2);if(!N.skip)tone(660,.35,{type:'triangle',vol:.05});tw(500,p=>N.ti=p);menuPanel()}
+// the cards whirl, close up into one deck above him, and spring across into place
+async function menuGo(cont){const E=V.end,P=V.pl;if(!E||!E.menu||E.going)return;E.going=1;E.done=0;E.skip=0;busy=true;close();SFX.ok();const ew=endT(E),q=proj(P.u,P.d);
+  if(cont){}else{hist=[];G=freshGame();fill();G.msg='You descend into the dungeon...';save()}
+  const total=G.deck.length+(cont?0:4);tw(260,p=>E.ti=1-p);
+  if(!E.skip)noise(1.5,{f:500,to:2600,q:1.4,vol:.07});
+  const whirl=ew(1050,p=>{E.sp=1+34*p*p;E.k=.85+.15*p;E.mb=.5*p});
+  await ew(420);if(V.wcard!==(cont?G.weapon:null)){P.flash=T;P.flashCol='#fff3c0';emit(q.x,q.y-14,22,['#ffffff','#ffe8a0'],{sx:16,sy:22,vy:.7,life:800,star:1});V.wcard=cont?G.weapon:null;E.w=V.wcard?V.wcard.v:0;E.wc=V.wcard||RUSTY;if(!E.skip)tone(880,.3,{type:'triangle',vol:.05})}
+  await whirl;if(!E.skip)for(let k=0;k<9;k++)wait(k*55).then(()=>SFX.deal());
+  await ew(720,p=>{E.ga=p;E.sp=35-30*p;E.mb=.5*(1-p)});
+  // one deck, hanging in the air
+  E.pk={x:128,y:PKY,n:8,r:0,s:1};if(!E.skip){SFX.thud(.7);fx('ring',{x:128,y:PKY,r:30,col:'#ffe8a0',fy:1,dur:420});fx('burst',{x:128,y:PKY,col:'#ffe080',dur:300});emit(128,PKY,16,['#ffffff','#ffe8a0'],{sx:26,sy:30,vy:.6,life:700,star:1})}
+  await ew(620,p=>{E.pk.y=PKY-Math.sin(p*Math.PI*2)*2;E.pk.s=1+.12*Math.max(0,1-p*4);E.pk.r=Math.sin(p*Math.PI)*.1});
+  // it leans back to the right, then springs over his head into the deck's place
+  await ew(300,p=>{const e=ease(p);E.pk.x=lerp(128,206,e);E.pk.y=lerp(PKY,92,e)+Math.sin(Math.PI*p)*6;E.pk.r=.75*e});
+  const D=proj(DECK.u,DECK.d),N=38,gap=.62/N,B=E.spr={p:0,N,gap,x0:206,y0:92,x1:D.x,y1:D.y-6};let got=0;
+  await ew(1350,p=>{B.p=p;E.pk.n=Math.max(0,Math.ceil(8*(1-p/.62)));const in_=Math.max(0,Math.min(N,Math.floor((p-.38)/gap)+1)),dn=p<.38?0:Math.round(total*in_/N);if(dn!==V.deckN){V.deckN=dn;if(!E.skip&&in_-got>=2){got=in_;noise(.035,{f:2600+in_*40,q:1.2,vol:.06})}}});
+  E.spr=null;E.pk={n:0,x:0,y:0,r:0,s:1};V.deckN=total;if(!E.skip){SFX.thud(.9);shake(1.2,120);puffs(D.x,D.y+4,5)}tw(200,p=>V.deckLift=5*Math.sin(Math.PI*p));
+  await ew(260);
+  // he turns to the table and the dungeon opens
+  tw(500,p=>E.k=1-p);letterTo(0,500);document.body.classList.remove('menu');if(E.skip)P.front=0;else await turnHero(0);P.fw=1;V.end=null;V.hp=G.hp;V.disc=G.disc||null;V.wstack=[...G.stack];renderUI();
+  await walkTo(HOME.u,HOME.d);V.slots=[null,null,null,null];P.fw=0;say(G.msg);if(cont)V.deckN=total;await dealNew();V.deckN=G.deck.length;busy=false;renderUI()}
+function floatCardAt(x,y,yaw,pt,rl,w,c){const h=Math.round(w*1.4),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pt),sp=Math.sin(pt),cr=Math.cos(rl),sr=Math.sin(rl),nz=cp*cy,face=nz>0,ax=face?cy:-cy,bx=sp*sy,C=bx*cr-cp*sr,D=bx*sr+cp*cr;
+  if(Math.abs(nz)<.12){pline(x-C*h/2,y-D*h/2,x+C*h/2,y+D*h/2,2,'#1a0c14');pline(x-C*h/2,y-D*h/2,x+C*h/2,y+D*h/2,1,'#f0e0b8');return}
+  g.save();g.transform(ax*cr,ax*sr,C,D,Math.round(x),Math.round(y));g.drawImage(floatTex(face?c:null,w,h),-w/2,-h/2);g.fillStyle=`rgba(20,6,30,${.35*(1-Math.abs(nz))})`;g.fillRect(-w/2,-h/2,w,h);g.restore()}
+function drawPacket(K){const E=V.end;if(E.spr)drawSpring(E.spr);if(K.n<=0)return;const w=20,h=28;pglow(K.x,K.y,'#ffe8a0',.35,34);g.save();g.translate(Math.round(K.x),Math.round(K.y));g.rotate(K.r);g.scale(K.s,K.s);
+  g.fillStyle='#140a12';for(let i=K.n;i>=0;i--)g.fillRect(-w/2-1+i,-h/2-1+i,w+2,h+2);for(let i=K.n;i>0;i--){g.fillStyle=i%2?'#e8d6a8':'#a88850';g.fillRect(-w/2+i,-h/2+i,w,h)}g.drawImage(floatTex(null,w,h),-w/2,-h/2);g.restore()}
+// each card leaps off the packet along one high arc, turning over once on the way
+function drawSpring(B){const at=q=>{const x=lerp(lerp(B.x0,120,q),lerp(120,B.x1,q),q),y=lerp(lerp(B.y0,-34,q),lerp(-34,B.y1,q),q);return[x,y]};
+  for(let i=B.N-1;i>=0;i--){const q=(B.p-i*B.gap)/.38;if(q<=0||q>=1)continue;const e=q<.5?.5*(2*q)**1.15:1-.5*(2*(1-q))**1.15,[x,y]=at(e),[x2,y2]=at(Math.min(1,e+.02)),f=FLT[i%FLT.length];
+    if(i%4===0)shadow(x,150+(y-60)*.12,5);floatCardAt(x,y,Math.PI+e*Math.PI*2,.25,Math.atan2(y2-y,x2-x)*.55+(1-e)*.9-.2,Math.round(lerp(19,22,e)),f.c)}}
 async function newGame(){
-  if(busy)return; // never start over while a move is still animating: the move would keep running against the new game
+  if(busy)return;if(G&&G.over&&!G.over.won)store.set('scoundrel.champ',0); // never start over while a move is still animating: the move would keep running against the new game
   busy=true;close();
   G={deck:newDeck(),room:[null,null,null,null],hp:20,weapon:null,stack:[],lastAvoided:false,potionUsed:false,taken:0,roomNo:0,last:null,disc:null,over:null,msg:'',tail:0,autoUsed:AUTO.on,eq:G?!!G.eq:!!store.get('scoundrel.eq')};
   hist=[];fill();G.msg='You descend into the dungeon...';save();
@@ -2449,7 +2525,7 @@ function draw(){
     if(V.deckPulse){const q=(T-V.deckPulse.t0)/(900*SP);if(q>=1)V.deckPulse=null;else{const p=proj(DECK.u,DECK.d),cs=V.deckPulse.cols;cs.forEach(c=>pglow(p.x,p.y-4,c,.55*Math.sin(Math.PI*q)/Math.sqrt(cs.length),26+q*10))}}
     if(dn>0){const layers=Math.min(6,Math.ceil(dn/7)),lb=L+un*.6+(L>.5?Math.sin(T/110)*.8:0);drawCard(shadowTex,DECK.u+.02,DECK.d-.01,lb,1);for(let l=0;l<layers;l++)drawCard(edgeTex[l%2],DECK.u,DECK.d,lb+l,1);drawCard1(cardTex(null).near,DECK.u,DECK.d,lb+layers,1,.12,.1);
       const p=proj(DECK.u,DECK.d-.1);txt(String(dn+un),p.x,Math.round(p.y+2-lb),6,'#ffffff','center')}}
-  if(!(V.end&&V.end.fl)){if(V.disc)drawCard(cardTex(V.disc),DISC.u,DISC.d);
+  if(!(V.end&&V.end.fl&&V.end.won)){if(V.disc)drawCard(cardTex(V.disc),DISC.u,DISC.d);
   // weapon area
   if(V.wcard){drawCard(cardTex(V.wcard),WEPP.u,WEPP.d);V.wstack.forEach((c,k)=>drawCard(cardTex(c),WEPP.u+.07*(k+1),WEPP.d,k+1));
     const lk=V.wstack[V.wstack.length-1],p=proj(WEPP.u,WEPP.d-.1);
@@ -2472,14 +2548,15 @@ function draw(){
   const items=[];
   V.slots.forEach((sl,i)=>{if(sl&&sl.st!=='gone')items.push({y:slotPos(i).y,i,f:()=>drawFig(sl,i)})});
   const pp=proj(V.pl.u,V.pl.d);items.push({y:pp.y+.1,f:()=>drawPlayer(pp)});
-  if(V.end&&V.end.won){winLight(pp);if(V.end.sil)items[items.length-1].f=()=>silHero(pp)}
+  if(V.end&&V.end.won){winLight(V.end.menu?proj(0,.25):pp);if(V.end.sil)items[items.length-1].f=()=>silHero(pp)}
   if(V.end&&!V.end.won){const E=V.end;items.push({y:pp.y+2,f:()=>drawGrave(pp)});items.sort((a,b)=>a.y-b.y);items.filter(o=>o.i!==undefined&&o.i!==E.i).forEach(o=>o.f());
-    if(E.dk>0){g.fillStyle=`rgba(5,2,12,${E.dk})`;g.fillRect(0,0,LW,LH)}loseLight(pp);items.filter(o=>o.i===undefined||o.i===E.i).forEach(o=>o.f());drawSoul(pp)}
+    if(E.dk>0){g.fillStyle=`rgba(5,2,12,${E.dk})`;g.fillRect(0,0,LW,LH)}loseLight(pp);items.filter(o=>o.i===undefined||o.i===E.i).forEach(o=>o.f());drawSoul(pp);if(E.fl){const c=proj(0,.25);floatCards(c,0);floatCards(c,1)}}
   else items.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
-  if(V.end&&V.end.won){poseFx(pp,1);floatCards(pp,1)}
+  if(V.end&&V.end.won){poseFx(pp,1);floatCards(V.end.menu?proj(0,.25):pp,1)}
   // flyers
   for(const f of V.flyers)if(!f.under)drawFlyer(f);
   envOver();
+  if(V.end&&V.end.dark>0)drawGale(V.end.dark);
   // fx over
   V.fx=V.fx.filter(f=>T-f.t0<f.dur);
   for(const f of V.fx){const p=(T-f.t0)/f.dur;
@@ -2534,12 +2611,13 @@ function draw(){
   ctx.imageSmoothingEnabled=false;if(shx||shy){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height)}if(V.glitch>0){const gl=V.glitch;ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
     for(let y=0;y<LH;y+=4){const o=Math.random()<gl*.5?Math.round((Math.random()*2-1)*gl*10):0;ctx.drawImage(scr,0,y,LW,4,(shx+o)*K,(shy+y)*K,LW*K,4*K)}
     ctx.globalCompositeOperation='lighter';ctx.globalAlpha=gl*.3;ctx.drawImage(scr,(shx+2)*K,shy*K,cv.width,cv.height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
-  else ctx.drawImage(scr,shx*K,shy*K,cv.width,cv.height);
+  else{ctx.globalAlpha=1-(V.end&&V.end.mb||0);ctx.drawImage(scr,shx*K,shy*K,cv.width,cv.height);ctx.globalAlpha=1}
   if(V.gray>0){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=Math.min(1,V.gray);ctx.fillStyle='#808080';ctx.fillRect(0,0,cv.width,cv.height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   if(V.sflash&&LASTF-V.sflash.t0<V.sflash.dur){ctx.globalAlpha=V.sflash.a*(1-(LASTF-V.sflash.t0)/V.sflash.dur);ctx.fillStyle=V.sflash.col;ctx.fillRect(0,0,cv.width,cv.height);ctx.globalAlpha=1}
   // text overlay
   ctx.textBaseline='top';
   for(const t of TX){ctx.globalAlpha=t.a;ctx.font=`${t.size*K}px "Press Start 2P",monospace`;ctx.textAlign=t.al;ctx.fillStyle=t.sh||'#05061a';ctx.fillText(t.s,(t.x+(t.sh?.35:.6))*K,(t.y+(t.sh?.35:.6))*K);ctx.fillStyle=t.col;ctx.fillText(t.s,t.x*K,t.y*K)}
+  ctx.globalAlpha=1; // fading text must not leave the next frame see-through
   // damage numbers
   V.nums=V.nums.filter(n=>T-n.t0<1300);
   for(const n of V.nums){const p=(T-n.t0)/1300,b=p<.25?-Math.sin(p/.25*Math.PI)*10:p<.4?-Math.sin((p-.25)/.15*Math.PI)*3:0;
@@ -2750,7 +2828,7 @@ function pick(i){
    Both play out on the table, with the result in a slim panel beneath. A click or tap skips ahead. */
 const ECOL={0:['#ffb070','#ffffff'],2:['#dfe8f4','#ffffff'],3:['#dfe8f4','#ffffff'],4:['#dfe8f4','#ffffff'],5:['#ffe080','#e8a030'],6:['#e8f4ff','#b8d0e8'],7:['#9af0c8','#e8fff4'],8:['#9ad8ff','#ffffff'],9:['#ffc040','#ff7020'],10:['#fff3a0','#ffffff']};
 const fadeIn=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
-function endSkip(){const E=V.end;if(!E||E.done)return;E.skip=1;for(const t of tweens)t.t0-=1e5}
+function endSkip(){const E=V.end;if(!E||(E.menu&&!E.going))return;if(E.done&&!E.menu&&!E.going)return leaveEnd();if(E.done&&!E.going)return;E.skip=1;for(const t of tweens)t.t0-=1e5}
 async function endScene(now){const E=V.end={won:G.over.won,t0:T,w:V.wcard?V.wcard.v:0,wc:V.wcard||RUSTY,k:0,ti:0,skip:now?1:0,c:G.over.by,i:G.over.at??-1,dk:0,gl:0,gr:0,so:-1};
   try{await(E.won?winScene(E):loseScene(E,now))}catch(e){console.error(e)}
   if(V.end!==E)return;E.done=1;showOver()}
@@ -2819,7 +2897,7 @@ function silHero(pp){const E=V.end,P=V.pl,q=Math.min(1,(T-E.sil)/(430*SP)),k=q<.
   drawPlayer(pp);g.globalAlpha=Math.min(1,k*1.3);g.drawImage(im,0,0);g.globalAlpha=1}
 const RUNES=['010101010101101','100110101110100','001010100010001','101101010101101','010011101110010','110101110101100'];
 // what stays around him while he holds the pose; drawn once behind him and once in front
-function poseFx(pp,front){const E=V.end;if(!E.hold&&E.cut==null&&!E.bird&&!E.stk)return;const k=E.hold?Math.min(1,(T-E.hold)/(600*SP)):0,w=E.w,x=pp.x,y=pp.y;
+function poseFx(pp,front){const E=V.end;if(!E.hold&&E.cut==null&&!E.bird&&!E.stk)return;const k=(E.hold?Math.min(1,(T-E.hold)/(600*SP)):0)*(E.vf??1),w=E.w,x=pp.x,y=pp.y;if(E.vf===0)return;
   if(w===5&&E.stk&&!front){const t=T-E.stk,W=spr(E.wc,Math.floor(T/170)%4),[gx,gy]=GRIP[E.wc.v-2],wob=t<520?Math.sin(t/24)*.1*(1-t/520):0,X=Math.round(x-24),Y=Math.round(y+1);
     g.fillStyle='#1a0810';for(const[a,b,c,d]of[[-9,1,-3,0],[3,0,10,2],[-2,1,-5,4],[2,1,5,5]])pline(X+a,Y+b,X+c,Y+d,1,'#1a0810');shadow(X+5,Y,14);pglow(X,Y-4,'#ffc040',.3+.1*Math.sin(T/300),16);
     g.save();g.beginPath();g.rect(0,0,LW,Y+1);g.clip();g.translate(X,Y+3);g.rotate(-2.55+wob);g.drawImage(W,-gx,0-3);g.restore();g.fillStyle='#8a4a40';for(const a of[-7,-4,5,8])g.fillRect(X+a,Y-1+(a&1),2,1)}
@@ -2873,15 +2951,24 @@ async function loseScene(E,now){const P=V.pl,ew=endT(E),c=E.c;P.pose='dead';
 // gravity lets go of the deck: cards rise off their piles and drift around him, turning over as they go
 const FLT=[['S',14],['C',13],['D',9],['H',10],['S',12],['C',11],['S',7],['H',7],['C',14],['D',10],['S',13],['C',9],['H',8],['C',12],['D',7],['S',11],['C',6],['H',9],['D',8],['S',9]].map(([s,v],i)=>{const h=k=>hsh(i,k,91);
   return{c:{s,v,id:s+v},a0:i*2.39996,r:[1,.8,.62][i%3]+(h(1)-.5)*.1,sp:1/(9500+h(2)*2500),hi:12+h(3)*30,yw:h(4)*6.28,ys:(h(5)>.5?1:-1)/(1500+h(6)*1100),ps:1/(2100+h(7)*1500),rs:1/(2600+h(8)*1800),ph:h(9)*6.28,from:Math.cos(i*2.39996)>0?1:i%2?0:2,del:i*65}});
+const GALE=FLT.concat(FLT).map((f,i)=>({...f,x:1,a0:f.a0+1.1+i*.37,r:.35+(i%7)*.13,sp:(i%3?1:-1)*f.sp*1.15,ph:f.ph+i,del:0}));
+// the cards fly so thick and fast that they put out the light
+function drawGale(k){const e=ease(k);g.fillStyle=`rgba(7,3,12,${.97*e})`;g.fillRect(0,0,LW,LH);const n=Math.round(230*k);
+  for(let i=0;i<n;i++){const h=j=>hsh(i,j,57),r=.12+h(1)*1.1,a=h(2)*6.283+T*(h(3)>.2?1:-.7)/(150+r*130),len=.25+h(4)*.5,cy=98+(h(5)-.5)*74,c=h(6);let px=null,py;g.globalAlpha=k*(c>.9?.5:.85);
+    const col=c>.96?'#a8905c':c>.92?'#5a1420':c>.88?'#24306a':['#000000','#120a18','#1c1024','#271630'][i%4];
+    for(let j=0;j<=5;j++){const b=a+len*j/5,x=128+Math.cos(b)*150*r,y=cy+Math.sin(b)*52*r;if(px!==null)pline(px,py,x,y,c>.88?1:j<4&&i%3?3:2,col);px=x;py=y}}
+  g.globalAlpha=1}
 const FTX={};function floatTex(c,w,h){const k=(c?c.id:'back')+w;return FTX[k]||(FTX[k]=paint(c,w,h))}
-function floatCards(pp,front){const E=V.end;if(!E.fl)return;const out=[];
-  for(const f of FLT){const t=T-E.fl-f.del*SP;if(t<0)continue;const q=ease(Math.min(1,t/(1900*SP))),a=f.a0+t*f.sp,z=Math.sin(a);
+function floatCards(pp,front){const E=V.end;if(!E.fl)return;if(!front){const dt=Math.min(60,T-(E.fT||T));E.fT=T;E.ft=(E.ft??4e4)+dt*(E.sp||1)}if(E.pk){if(front)drawPacket(E.pk);return}const out=[],ga=E.ga||0,ch=E.ch||0;let n=0;
+  for(const f of ch>0?FLT.concat(GALE):FLT){const t=T-E.fl-f.del*SP*(E.fq||1);if(t<0)continue;const q=ease(Math.min(1,t/(1900*SP*(E.fq||1)))),a=f.a0+E.ft*f.sp+ch*2.4*Math.sin(E.ft*f.ps*.5+f.ph),z=Math.sin(a),u=ga?ease(Math.max(0,Math.min(1,ga*1.7-(n++)*.035))):0;
     const src=[DISC,WEPP,DECK][f.from],o=proj(src.u,src.d),nr=(z+1)/2,gx=128+Math.cos(a)*112*f.r,gy=pp.y+2+(z<0?z*44*f.r:z*(16+14*f.r)),
       X=lerp(o.x,gx,q),G0=lerp(o.y,gy,q),lift=(lerp(f.hi+8,6,nr**1.5)+Math.sin(T/900+f.ph)*2.5)*q+Math.sin(Math.PI*q)*12;
-    out.push({f,z:q<.5&&f.from!==0?1:z,X,Y:G0-lift,G0,q,nr,lift})}
+    const cx=ch*62*Math.sin(E.ft*f.ps*1.7+f.ph*3)+(f.x?(1-ch)*(f.a0%2<1?-190:190):0),cy=ch*46*Math.sin(E.ft*f.rs*1.9+f.ph*5);
+    if(ch){out.push({f,u:0,z,X:X+cx*q,Y:G0-lift*(1+ch*.5)+cy*q,G0,q,nr,lift:lift+70*ch});continue}
+    out.push(u?{f,u,z:lerp(z,1,Math.min(1,u*2)),X:lerp(X,128,u),Y:lerp(G0-lift,PKY,u)-Math.sin(Math.PI*u)*10,G0,q,nr:lerp(nr,1.3,u),lift}:{f,u:0,z:q<.5&&f.from!==0?1:z,X,Y:G0-lift,G0,q,nr,lift})}
   out.sort((a,b)=>a.z-b.z);
-  for(const c of out){if((c.z>=0)!==!!front)continue;shadow(c.X,c.G0+4,9-c.lift*.1)}
-  for(const c of out){if((c.z>=0)!==!!front)continue;const f=c.f,w=Math.round(lerp(14,19,c.nr)),h=Math.round(w*1.4),yaw=f.yw*c.q+T*f.ys*c.q,pt=lerp(1,Math.sin(T*f.ps+f.ph)*.55,c.q),rl=Math.sin(T*f.rs+f.ph*2)*.4*c.q;
+  for(const c of out){if((c.z>=0)!==!!front||c.u>.2)continue;shadow(c.X,c.G0+4,9-c.lift*.1)}
+  for(const c of out){if((c.z>=0)!==!!front)continue;const f=c.f,w=Math.round(lerp(14,19,c.nr)),h=Math.round(w*1.4),y0=f.yw*c.q+E.ft*f.ys*c.q,yaw=c.u?lerp(y0,(Math.round((y0/Math.PI-1)/2)*2+1)*Math.PI,c.u):y0,pt=lerp(1,Math.sin(T*f.ps+f.ph)*.55,c.q)*(1-c.u),rl=Math.sin(T*f.rs+f.ph*2)*.4*c.q*(1-c.u);
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pt),sp=Math.sin(pt),cr=Math.cos(rl),sr=Math.sin(rl);let ax=cy,ay=0,bx=sp*sy,by=cp;const nz=cp*cy,face=nz>0;if(!face)ax=-ax;
     const A=ax*cr-ay*sr,B=ax*sr+ay*cr,C=bx*cr-by*sr,D=bx*sr+by*cr;
     if(Math.abs(nz)<.1){pline(c.X-C*h/2,c.Y-D*h/2,c.X+C*h/2,c.Y+D*h/2,2,'#1a0c14');pline(c.X-C*h/2,c.Y-D*h/2,c.X+C*h/2,c.Y+D*h/2,1,'#f0e0b8');continue} // seen edge on
@@ -2913,16 +3000,18 @@ function drawSoul(pp){const q=V.end.so;if(q<0||q>=1)return;const a=Math.min(1,q*
   g.globalAlpha=Math.min(1,a*1.4);for(let k=7;k>=0;k--){const X=Math.round(x+Math.sin(T/420-k*.38)*k*.55),w=k<2?3:k<5?2:1;g.fillStyle=k<2?'#ffffff':k<5?'#d0e6ff':'#88b0e8';g.fillRect(X-(w>>1),Math.round(y+k*1.6),w,2)}g.globalAlpha=1}
 function endTitle(){const E=V.end,a=E.ti;if(E.gn&&E.gn[2]<1){const[x,y,q]=E.gn,L=Math.round(5*Math.sin(Math.PI*q));g.fillStyle='#ffffff';g.fillRect(Math.round(x)-L,Math.round(y),L*2+1,1);g.fillRect(Math.round(x),Math.round(y)-L,1,L*2+1);E.gn=null}
   TX.length=0;if(a<=0)return;const y=30-Math.round(5*(1-ease(a)));
-  if(E.won)txt('DUNGEON CLEARED',128,y,11,'#ffe070','center',a);else{txt('SLAIN',128,y-2,13,'#ff5a4a','center',a);if(E.c)txt('by '+the(E.c),128,y+15,6,'#e8dcc8','center',a)}}
+  if(E.menu)menuTitle(E);else if(E.won)txt('DUNGEON CLEARED',128,y,11,'#ffe070','center',a);else{txt('SLAIN',128,y-2,13,'#ff5a4a','center',a);if(E.c)txt('by '+the(E.c),128,y+15,6,'#e8dcc8','center',a)}}
 function showOver(){if(!G.over)return;const o=G.over,all=[...G.deck,...G.room.filter(Boolean)].filter(c=>kind(c)==='m'),lost=o.won?0:1,big=all.filter(c=>c.v>=11).length+(lost&&o.by&&o.by.v>=11?1:0),auto=G.autoUsed;if(!auto)SFX.blip();
   open(`<div class="ehead"><span>${auto?'Auto mode run':o.record?'New best score!':'Score'}</span><b class="big${o.won?'':' bad'}">${auto?'–':o.score}</b><span>${auto?'Not scored':'Best '+store.get('scoundrel.best')}</span></div>
   <dl class="estat"><div><dt>Rooms</dt><dd>${G.roomNo}</dd></div><div><dt>Monsters</dt><dd>${26-all.length-lost}/26</dd></div><div><dt>Bosses</dt><dd>${8-big}/8</dd></div></dl>
-  <div class="list"><button class="opt" id="again">${auto&&AUTO.on?'Watch another':'Play again'}</button>${o.won||auto?'':'<button class="opt" id="back">Undo last move</button>'}</div>
+  <div class="list"><button class="opt" id="again">Continue</button>${!o.won&&auto&&AUTO.on?'<button class="opt" id="more">Watch another</button>':''}${o.won||auto?'':'<button class="opt" id="back">Undo last move</button>'}</div>
   <p class="enote">${auto?'Auto mode played this run, so it isn’t scored.':o.won?'Your remaining HP is your score.':'Your HP minus every monster left in the dungeon.'}</p>`,m=>{
     m.classList.add('end');if(o.record&&!auto)m.classList.add('rec');document.querySelector('.stage').append(m);const w=m.querySelector('.win');w.removeAttribute('aria-modal');w.setAttribute('aria-label',o.won?'Dungeon cleared':'Slain');m.scrollIntoView({block:'nearest'});
     if(!auto){const b=m.querySelector('.big');tw(650,p=>{b.textContent=Math.round(o.score*ease(p))})}
-    m.querySelector('#again').onclick=()=>{close();newGame()};m.querySelector('#back')?.addEventListener('click',()=>{close();undo()})})}
-function askNew(){if(busy)return;if(G.over||(!hist.length&&G.roomNo<=1))return newGame();
+    if(V.end)V.end.shown=T;w.onclick=e=>{const b=e.target.closest('button');if(b&&b.id==='back'){close();undo()}else if(b&&b.id==='more'){close();newGame()}else leaveEnd(b)}})}
+// a press meant for the fight must not wipe the ending the moment it appears
+function leaveEnd(btn){const E=V.end;if(!E||!E.done||E.menu||E.going||(!btn&&T-(E.shown||0)<600))return;E.won?toMenu(E):sweep(E)}
+function askNew(){if(V.end)return leaveEnd(1);if(busy)return;if(G.over||(!hist.length&&G.roomNo<=1))return newGame();
   open(`<h3>Start a new game?</h3><p>Your current run will be lost.</p><div class="list"><button class="opt" id="yes">New game</button><button class="opt" id="no">Keep playing</button></div>`,m=>{
     m.querySelector('#yes').onclick=()=>{close();newGame()};m.querySelector('#no').onclick=close})}
 
@@ -2932,7 +3021,7 @@ function hit(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*
 cv.addEventListener('pointermove',e=>{const i=hit(e);V.fleeHover=i===-2;cv.style.cursor=(i>=0||(i===-2&&canAvoid()))&&!busy?'pointer':'default';
   if(e.pointerType==='mouse'){const s=i>=0?i:-1;if(s!==V.sel){V.sel=s;if(s>=0&&!busy)SFX.blip();renderUI()}}});
 cv.addEventListener('pointerleave',()=>{V.sel=-1;V.fleeHover=false});
-cv.addEventListener('click',e=>{if(V.end){endSkip();return}const i=hit(e);if(i>=0)pick(i);else if(i===-2){if(AUTO.on)return;if(canAvoid())avoid();else if(!busy)SFX.nope()}});
+cv.addEventListener('click',e=>{if(V.end){e.stopPropagation();endSkip();return}const i=hit(e);if(i>=0)pick(i);else if(i===-2){if(AUTO.on)return;if(canAvoid())avoid();else if(!busy)SFX.nope()}});
 $('rlist').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)pick(+b.dataset.i)});
 $('rlist').addEventListener('focusin',e=>{const b=e.target.closest('.opt');if(b)V.sel=+b.dataset.i});
 function toggleMute(){muted=!muted;store.set('scoundrel.mute',muted);renderUI();if(!muted){ac();SFX.ok()}}
@@ -2945,7 +3034,8 @@ $('speed').onclick=()=>{SP=SP<1?1:.55;store.set('scoundrel.speed',SP<1?'fast':'n
 $('eq').onchange=e=>{G.eq=e.target.checked;store.set('scoundrel.eq',G.eq);save();renderUI()};
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
-  if(e.key==='Escape')return close();
+  if(V.end&&!(modal&&modal.classList.contains('sheet'))){if(V.end.done&&!V.end.menu&&!V.end.going&&!['Tab','Shift','Escape'].includes(e.key)&&!(e.target.closest&&e.target.closest('.veil.end')&&(e.key==='Enter'||e.key===' '))){e.preventDefault();if(!V.end.won&&(e.key==='u'||e.key==='U')&&!G.autoUsed){close();undo()}else leaveEnd()}return}
+  if(e.key==='Escape'){close();if(V.end&&V.end.menu)menuPanel();return}
   if(modal)return;
   const live=[0,1,2,3].filter(i=>G.room[i]);
   if(e.key>='1'&&e.key<='4'){const i=+e.key-1;if(G.room[i]){V.sel=i;pick(i)}}
@@ -2978,7 +3068,7 @@ function aiThink(v){const seed=(Math.random()*4294967296)>>>0,id=++AUTO.seq;
   return new Promise(res=>{let done=false;const h=e=>{if(e.data.id!==id)return;done=true;w.removeEventListener('message',h);res(e.data.a)};w.addEventListener('message',h);
     w.postMessage({id,seed,v});setTimeout(()=>{if(!done){w.removeEventListener('message',h);AUTO.wDead=true;try{w.terminate()}catch(e){}AUTO.w=null;local().then(res)}},10000)})}
 async function autoTick(){
-  if(!AUTO.on||!G||G.over||AUTO.thinking)return;
+  if(!AUTO.on||!G||G.over||V.end||AUTO.thinking)return;
   const sig=aiSig();
   if(!AUTO.plan||AUTO.sig!==sig){ // plan the room as soon as it is dealt, even while the last move is still animating
     AUTO.thinking=1;const a=await aiThink(aiView());AUTO.thinking=0;
@@ -3002,8 +3092,8 @@ function toggleAuto(){if(modal)return;if(AUTO.on)return setAuto(false);
 /* ================= boot ================= */
 function start(d){
   const s=(d&&d.G)?d:store.get('scoundrel.game');
-  if(s&&s.G&&Array.isArray(s.G.deck)&&s.G.room){G=s.G;hist=s.hist||[];resetView();if(G.over)setTimeout(()=>{if(G.over)endScene(1)},400)}
-  else newGame();
+  if(s&&s.G&&Array.isArray(s.G.deck)&&s.G.room){G=s.G;hist=s.hist||[];if(d&&d.G||G.over){resetView();if(G.over)setTimeout(()=>{if(G.over)endScene(1)},400)}else openMenu(1)}
+  else openMenu(0);
   window.claude?.hot?.snapshot?.(()=>({G,hist:hist.slice(-20)}));
 }
 resize();requestAnimationFrame(frame);

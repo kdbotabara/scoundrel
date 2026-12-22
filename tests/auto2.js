@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1100,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+__dirname+'/auto.html');await p.waitForTimeout(1500);
+await p.goto('file://'+__dirname+'/auto.html');await p.click('#go');await p.waitForFunction(()=>!__dbg().busy,null,{timeout:20000});
 // fallback: no worker
 await p.evaluate(()=>{__a.AUTO.wDead=true});await p.click('#speed');await p.click('#auto');
 const t0=Date.now();while(Date.now()-t0<60000){const r=await p.evaluate(()=>__a.G.roomNo);if(r>=3)break;await p.waitForTimeout(500)}
