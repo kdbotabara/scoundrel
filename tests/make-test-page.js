@@ -24,6 +24,7 @@ window.__equip = v => { const c = G.deck.find(c => c.s === 'D' && c.v === v) || 
   const j = G.deck.indexOf(c); if (j >= 0) G.deck.splice(j, 1); else { const r = G.room.indexOf(c); G.room[r] = null; V.slots[r] = null; }
   G.weapon = c; G.stack = []; V.wcard = c; V.wstack = []; };
 window.__play = (i, useW) => play(i, useW);
+window.__px = { Px, bake, BASE, R, mk, cardTex, spr, POT };
 window.__pick = i => pick(i);
 window.__dbg = () => ({ busy, modal: !!modal, over: !!(G && G.over), won: !!(G && G.over && G.over.won), hp: G && G.hp, room: G && G.room.map(c => c ? c.s + c.v : null),
   deck: G && G.deck.length, tweens: tweens.length, parts: V.parts.length, fx: V.fx.length, flyers: V.flyers.length, env: { S: ENVS.S, C: ENVS.C },

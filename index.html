@@ -454,16 +454,46 @@ const WEP=[
 WEP[-1]={n:'Rusty sword',w:9,h:19,pal:{Ru:R('#4a2414','#8a4a24','#c07a40'),Rd:'#5a3a2a'},d(P){for(let y=1;y<12;y++){P.set(3,y,y%3?'Ru':'m');P.set(4,y,y%4===1?'m':'Ru');P.set(5,y,'Ru')}
   P.set(4,0,'Ru');P.set(5,4,null);P.set(5,5,null);P.set(3,8,null);P.rect(1,12,7,1,'Rd');P.set(0,13,'Rd');P.set(8,11,'Rd');P.rect(3,13,3,4,'h');P.set(4,14,'k');P.set(3,16,'k');P.set(4,17,'Rd')}};
 const RUSTY={s:'D',v:1,id:'RUSTY'};
+// Health cards: 2-6 are common red potions, the red richer with each step; 7-10 are legendary, each its own piece (wind, storm, fire, prism), like the 7-10 weapons.
 const POT=[
-{n:'Herb',w:11,h:12,d(P){P.line(5,11,5,4,'G');P.ell(3,6,2.5,1.5,'G');P.ell(8,5,2.5,1.5,'G');P.ell(5,2,1.5,2.2,'G');P.ell(3,9,2,1.2,'G')}},
-{n:'Vial',w:6,h:13,d(P){P.rect(1,3,4,9,'q');P.rect(2,6,2,6,'R');P.rect(1,1,4,2,'h')}},
-{n:'Tonic',w:10,h:13,d(P){P.ell(5,9,4.5,3.8,'q');P.ell(5,10,3.5,2.6,'P');P.rect(4,3,3,3,'q');P.rect(3,1,5,2,'h');P.set(3,8,'w')}},
-{n:'Flask',w:13,h:16,d(P){P.ell(6.5,10.5,6,5,'q');P.ell(6.5,12,5,3.5,'R');P.rect(5,2,3,4,'q');P.rect(4,0,5,2,'h');P.set(3,8,'w');P.set(4,7,'w')}},
-{n:'Draught',w:11,h:19,d(P){P.poly([[1,8],[3,5],[8,5],[10,8],[10,18],[1,18]],'q');P.rect(2,10,7,8,'C');P.rect(3,12,5,3,'w');P.rect(4,1,3,4,'q');P.rect(3,0,5,2,'h')}},
-{n:'Great flask',w:17,h:20,d(P,f){P.ell(8.5,13,8,6.5,'q');P.ell(8.5,14.5,7,5,'R');P.rect(7,2,3,6,'q');P.rect(6,0,5,2,'h');P.line(6,7,11,7,'g');P.set(5+f,14,'w');P.set(11,16-(f%2),'w');P.set(4,10,'w');P.set(5,9,'w')}},
-{n:'Golden apple',w:13,h:14,aura:'#ffe070',d(P){P.ell(6.5,8.5,5.8,5.2,'g');P.line(6,3,7,1,'h');P.ell(9,2,2,1.2,'G');P.set(4,6,'w');P.set(4,7,'w')}},
-{n:'Fairy jar',w:13,h:17,aura:'#ffc0ff',d(P,f){P.rect(1,4,11,12,'q');P.rect(0,2,13,2,'h');P.rect(2,1,9,1,'h');const y=9+[0,-1,0,1][f],o=(f%2)*.6;P.ell(4.5,y-1,2,1.4+o,'w');P.ell(8.5,y-1,2,1.4+o,'w');P.ell(6.5,y+1,1.2,2,'P');P.set(6,y-1,'F')}},
-{n:'Grand elixir',w:15,h:23,aura:'#ff9af0',d(P){P.poly([[7.5,6],[14,12],[11,22],[4,22],[1,12]],'q');P.poly([[7.5,9],[12,13],[10,21],[5,21],[3,13]],'V');P.rect(6,3,3,4,'q');P.rect(5,2,5,1,'g');P.rect(6,6,3,1,'g');P.poly([[7.5,-.5],[9.5,1.5],[7.5,3],[5.5,1.5]],'g');P.set(5,13,'w');P.set(5,14,'w')}}
+// 2 Drop: a tiny ampoule, a little pale rose in the bottom
+{n:'Drop',w:7,h:11,pal:{L:R('#b06070','#e8a0aa','#ffd8dc')},d(P){P.rect(2,0,3,2,'h');P.rect(2,2,3,2,'q');P.ell(3.5,7,3,3.5,'q');P.ell(3.5,8.6,2.2,1.6,'L');P.set(2,5,'w')}},
+// 3 Vial: a slim corked tube, half full of light red
+{n:'Vial',w:7,h:14,pal:{L:R('#a03848','#e06474','#ffb4bc')},d(P){P.rect(2,0,3,2,'h');P.rect(1,2,5,11,'q');P.rect(2,13,3,1,'q');P.rect(2,7,3,6,'L');P.line(2,3,2,5,'w')}},
+// 4 Phial: a small round vial, full of red, cork tied with string
+{n:'Phial',w:10,h:14,pal:{L:R('#901c30','#d83448','#ff8a96'),s:R('#8a7050','#c8a878','#f0d8a8')},d(P){P.rect(3,0,4,2,'h');P.rect(3,2,4,3,'q');P.line(2,2,7,2,'s');P.set(2,3,'s');P.ell(5,9.5,4.5,4,'q');P.ell(5,9.9,3.6,3.2,'L');P.set(3,7,'w');P.set(3,8,'w')}},
+// 5 Flask: round-bottom flask of rich red, red wax seal, a bubble now and then
+{n:'Flask',w:12,h:16,pal:{L:R('#7a0c1c','#c81830','#ff5a6a'),W:R('#6a0a14','#a81a2a','#e04050')},d(P,f){P.rect(4,0,4,2,'W');P.set(4,2,'W');P.set(7,3,'W');P.rect(5,2,2,4,'q');P.rect(4,4,4,2,'q');P.ell(6,11,5.5,4.8,'q');P.ell(6,11.6,4.6,3.9,'L');if(f===1||f===2)P.set(5+(f===2),12-f*2,'w');P.set(3,8,'w');P.set(3,9,'w')}},
+// 6 Draught: broad-shouldered bottle of deep crimson, thick wax seal, steady bubbles and a faint glow
+{n:'Draught',w:12,h:19,glow:'#ff2040',pal:{L:R('#4a0210','#a00c22','#f03a50'),W:R('#4a0610','#8a1020','#c83040')},d(P,f){P.rect(3,0,6,2,'W');P.set(3,2,'W');P.set(8,3,'W');P.rect(4,2,4,3,'q');P.poly([[1,7],[3,5],[9,5],[11,7],[11,18],[1,18]],'q');P.poly([[2,8],[10,8],[10,17],[2,17]],'L');
+  P.line(2,8,2,11,'w');for(const[x,y0]of[[5,0],[8,2]]){const y=16-((f*2+y0)%8);if(y>8)P.set(x,y,'w')}}},
+// 7 Zephyr draught (legendary, wind): a teardrop of jade with a living swirl inside, silver wire wrap, a silver feather stopper
+{n:'Zephyr draught',w:14,h:21,legend:1,glow:'#40f0c0',pal:{L:R('#0a4a3e','#1ea888','#8af8d8'),s:R('#6a7a88','#b8c8d8','#ffffff'),e:R('#8aa0b0','#d8e8f0','#ffffff'),l:'#e0fff4'},d(P,f){
+  P.poly([[7,0],[9,2],[8,6],[6,6],[5,2]],'e');P.line(7,1,7,6,'s');P.rect(6,6,3,2,'s');
+  P.poly([[5,8],[9,8],[12,13],[12,17],[9,20],[5,20],[2,17],[2,13]],'q');P.poly([[5.5,10],[8.5,10],[11,14],[11,17],[8.5,19],[5.5,19],[3,17],[3,14]],'L');
+  const a=f*Math.PI/2;for(let k=0;k<6;k++){const t=a+k*.9,r=1+k*.55;P.set(7+Math.cos(t)*r,15+Math.sin(t)*r*.8,'l')}
+  P.line(5,8,9,7,'s');P.line(5,9,9,8,'s')}},
+// 8 Stormglass (legendary, storm): a tall cylinder of electric violet, copper bands and coil, a lightning-rod stopper; a bolt flickers inside
+{n:'Stormglass',w:13,h:23,legend:1,glow:'#7a80ff',pal:{L:R('#22146a','#4a50e0','#b0c0ff'),c:R('#6a3010','#b86a30','#f0a868'),F:'#fff8c0'},d(P,f){
+  P.line(6,0,6,2,'m');P.set(5,1,'m');P.set(7,1,'m');P.rect(4,3,5,2,'c');P.rect(5,5,3,2,'q');
+  P.rect(2,7,9,14,'q');P.rect(3,21,7,1,'q');P.rect(3,9,7,11,'L');P.rect(3,20,7,1,'L');
+  P.rect(1,8,11,1,'c');P.rect(1,19,11,1,'c');for(let y=10;y<18;y+=3){P.set(1,y,'c');P.set(11,y+1,'c')}
+  if(f!==3){const o=f;P.line(5+o%2,10,7-o%2,13,'F');P.line(7-o%2,13,5+o,15,'F');P.line(5+o,15,7,18,'F')}P.line(3,10,3,13,'w')}},
+// 9 Phoenix tears (legendary, fire): a gold-winged amphora of molten gold-orange, a living flame on its stopper
+{n:'Phoenix tears',w:19,h:24,legend:1,glow:'#ff9020',pal:{L:R('#a02a08','#f07a18','#ffe070'),D:R('#6a1404','#c04a10','#f07a18'),M:R('#d06a10','#ffb030','#fff0a0'),f:R('#c02808','#ff7a10','#fff0a0')},d(P,f){
+  const fl=[0,1,0,-1][f];P.poly([[9.5,0+Math.max(0,fl)],[11,3],[10.5,5],[8.5,5],[8,3]],'f');P.set(9,4-fl,'F');
+  P.rect(8,5,3,2,'g');P.rect(8,7,3,3,'q');P.rect(7,9,5,1,'g');
+  P.ell(9.5,16,6.5,7,'q');P.ell(9.5,16.6,5.4,5.8,'L');P.ell(9.5,19.5,4.2,2.6,'D');P.ell(9.5,14.2,3.4,2,'M');P.line(8,12,11,12,'F');P.rect(7,23,5,1,'g');
+  P.poly([[7,10],[2,6],[0,9],[1,11],[0,13],[3,14],[4,16]],'g');P.line(2,9,5,12,'h');P.line(1,12,4,14,'h');
+  P.poly([[12,10],[17,6],[19,9],[18,11],[19,13],[16,14],[15,16]],'g');P.line(17,9,14,12,'h');P.line(18,12,15,14,'h');
+  P.set(7,13,'w');P.set(7,14,'w');P.set(8+f,20-f%2,'F')}},
+// 10 Panacea (legendary, prism): a heart-shaped crystal under a gold crown, its liquid an iridescent shimmer that never holds one colour
+{n:'Panacea',w:17,h:25,legend:1,irid:1,glow:'#ffffff',pal:{a:R('#c070a8','#ffc0e0','#ffffff'),b:R('#c0a060','#ffeab0','#ffffff'),c:R('#60b098','#c0ffe8','#ffffff'),d:R('#6890c8','#c8e0ff','#ffffff'),e:R('#9878c8','#e0d0ff','#ffffff'),X:R('#6a0a30','#ff3a80','#ffd0e8')},d(P,f){
+  P.rect(6,4,5,2,'g');P.set(6,3,'g');P.set(8,2,'g');P.set(10,3,'g');P.set(8,3,'g');P.set(8,4,'X');P.rect(7,6,3,2,'q');P.rect(6,8,5,1,'g');
+  P.ell(5.2,13.5,4.6,4.6,'q');P.ell(11.8,13.5,4.6,4.6,'q');P.poly([[.8,15],[16.2,15],[8.5,24.5]],'q');
+  P.ell(5.4,13.8,3.4,3.4,'L');P.ell(11.6,13.8,3.4,3.4,'L');P.poly([[2.2,15],[14.8,15],[8.5,22.8]],'L');
+  const B='abcde';for(let i=0;i<P.m.length;i++)if(P.m[i]==='L'){const x=i%P.w,y=i/P.w|0;P.m[i]=B[((Math.floor((x*.6+y)/3.2)+f)%5+5)%5]}
+  P.set(3,11,'H');P.set(4,10,'H');P.set(12,11,'w')}}
 ];
 const HPAL={...BASE,H:R('#5a2412','#b4532a','#ee9050'),S:R('#a8604a','#e8a07a','#ffd0b0'),T:R('#163e5a','#2a6a9a','#5aa8d8'),C:R('#5a0e1c','#b02a38','#e8585c'),B:R('#2a1a12','#5a3a22','#8a5a34')};
 const ARMS={idle:[[1,10,2,7,1],[13,10,2,7,1]],walk:[[1,10,2,7,1],[13,10,2,7,1]],raise:[[2,2,2,8,0],[12,2,2,8,0]],
@@ -869,7 +899,7 @@ const tween=(ms,fn)=>new Promise(res=>tweens.push({t0:T,dur:Math.max(1,ms*SP),fn
 const wait=ms=>tween(ms,()=>{});
 function say(t){V.msg={text:t,t:T};$('sr').textContent=t}
 function setHP(v){V.hp=Math.max(0,v);renderUI()}
-function num(txt,x,y,col){V.nums.push({txt,x,y,col,t0:T})}
+function num(txt,x,y,col,sz){V.nums.push({txt,x,y,col,sz,t0:T})}
 function emit(x,y,n,col,o={}){for(let i=0;i<n;i++)V.parts.push({x:x+(Math.random()-.5)*(o.sx||8),y:y+(Math.random()-.5)*(o.sy||4),vx:(Math.random()-.5)*(o.vx??.6),vy:-(Math.random()*(o.vy??.8))-(o.up??.2),life:0,max:(o.life||700)*(.6+Math.random()*.6),col:Array.isArray(col)?col[i%col.length]:col,star:o.star,gr:o.gr})}
 const slotPos=i=>proj(LANE[i],SD);
 
@@ -1394,6 +1424,9 @@ Object.assign(SFX,{
 });
 /* ground-level effects (drawn over the darkness, under the figures) */
 const GFX={
+  stain(f,p){const a=(p<.08?p/.08:1-Math.max(0,(p-.5)/.5))*(f.a??.7);g.save();g.translate(f.x,f.y);g.scale(1,.35);g.fillStyle=rgba(f.col,a);g.beginPath();g.arc(0,0,f.r,0,7);g.fill();
+    if(f.core){g.fillStyle=rgba(f.core,a*.8);g.beginPath();g.arc(0,0,f.r*.6,0,7);g.fill()}g.restore();
+    if(f.ember&&p<.6&&Math.random()<.3)emit(f.x+rnd(-f.r,f.r),f.y+rnd(-2,2),1,['#ff6010','#ffb030'],{sx:1,sy:1,vx:.1,vy:.1,up:.15,life:500})},
   sigil(f,p){const R=f.r*outQ(Math.min(1,p*4)),a=p>.75?(1-p)/.25:1,rt=T/900*(f.spin||1),fy=.32;
     g.globalCompositeOperation='lighter';g.save();g.translate(f.x,f.y);g.scale(1,fy);const gl=g.createRadialGradient(0,0,1,0,0,Math.max(2,R));gl.addColorStop(0,rgba(f.col,.4*a));gl.addColorStop(1,rgba(f.col,0));g.fillStyle=gl;g.beginPath();g.arc(0,0,Math.max(2,R),0,7);g.fill();g.restore();
     g.globalAlpha=a;g.fillStyle=f.col;
@@ -1754,13 +1787,117 @@ async function equipSeq(i,c){
   if(old.length){const jobs=old.map((x,k)=>fly(x,{u:WEPP.u+.07*k,d:WEPP.d,h:0},{...DISC,h:0},360));V.wcard=null;V.wstack=[];await Promise.all(jobs);V.disc=old[old.length-1]}
   await toPile(i,c,{...WEPP,h:0});V.wcard=c;P.pose='idle';if(c.v===5||c.v===6){const q=proj(P.u,P.d);P.flash=T;P.flashCol=c.v===5?'#ffd080':'#e8f4ff';emit(q.x,q.y-12,14,c.v===5?['#ffe080','#e8a030']:['#ffffff','#e8f4ff'],{sx:8,sy:12,vy:.6,up:.3,life:600,star:1});tone(c.v===5?660:1320,.25,{type:'triangle',vol:.04})}P.form=null;P.formPal=null;P.levK=P.wingK=P.haloK=1;
 }
+/* ================= health cards: idle, drinking, wasting =================
+   2-6: common red potions. The bigger the heal, the longer the drink, the more sparkle and the richer the chime.
+   7-10: legendary. Each has its own drink and, when wasted, lashes out (purely visual: losing the potion is the only cost). */
+const PCOL={2:['#b06070','#e8a0aa','#ffd8dc'],3:['#a03848','#e06474','#ffb4bc'],4:['#901c30','#d83448','#ff8a96'],5:['#7a0c1c','#c81830','#ff5a6a'],6:['#4a0210','#a00c22','#f03a50'],
+  7:['#0a4a3e','#1ea888','#8af8d8'],8:['#22146a','#4a50e0','#b0c0ff'],9:['#a02a08','#f07a18','#ffe070'],10:['#c070a8','#ffc0e0','#ffffff']};
+const PRISM=['#ffc0e0','#ffeab0','#c0ffe8','#c8e0ff','#e0d0ff'],PRISMS=['#ff4aa0','#ffb020','#20d890','#3a8cff','#9a50ff'],GLASS=['#e8f0ff','#a8bcd4','#ffffff'];
+function pglow(x,y,col,a,r){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(x,y,1,x,y,r);gl.addColorStop(0,rgba(col,a));gl.addColorStop(1,rgba(col,0));g.fillStyle=gl;g.fillRect(x-r,y-r,2*r,2*r);g.globalCompositeOperation='source-over'}
+// a particle with a set direction (emit() scatters symmetrically)
+function pdir(x,y,vx,vy,col,life,o={}){V.parts.push({x,y,vx,vy,life:0,max:life*(.7+Math.random()*.5),col,star:o.star,gr:o.gr})}
+function potIdle(v,x,y,img){const h=img.height,cy=y-h*.55,s=Math.sin(T/420);
+  if(v===6)pglow(x,cy,'#ff2040',.2+.05*s,h*.9);
+  else if(v===7){pglow(x,cy,'#40f0c0',.34+.07*s,h*1.15);if(Math.random()<.1)emit(x+rnd(-1,1),y-h+3,1,['#c0fff0','#8af8d8','#ffffff'],{sx:1,sy:1,vx:.3,vy:.1,up:.22,life:1000})}
+  else if(v===8){const fl=((T/90)|0)%37===0;pglow(x,cy,fl?'#c0c8ff':'#7a80ff',fl?.75:.3+.05*s,h*(fl?1.4:1.1));if(Math.random()<.05)emit(x+rnd(-6,6),y-h*rnd(.2,.8),2,['#ffffff','#c0d0ff','#fff8c0'],{sx:1,sy:1,vx:1.2,vy:.8,life:160,star:1})}
+  else if(v===9){pglow(x,cy,'#ff9020',.36+.06*s+Math.random()*.05,h*1.2);if(Math.random()<.16)emit(x+rnd(-1,1),y-h+1,1,['#fff0a0','#ffb030','#ff6010'],{sx:1,sy:1,vx:.25,vy:.2,up:.35,life:800})}
+  else if(v===10){const k=Math.floor(T/600)%5,q=(T%600)/600;pglow(x,cy,PRISM[k],.36*(1-q)+.1,h*1.25);pglow(x,cy,PRISM[(k+1)%5],.36*q+.1,h*1.25);
+    if(Math.random()<.05)emit(x+rnd(-7,7),y-h*rnd(.2,.9),1,['#ffffff',PRISM[(Math.random()*5)|0]],{sx:1,sy:1,vx:.1,vy:.1,life:500,star:1});potMotes(v,x,y,img,0)}}
+// the Panacea's orbiting motes: the far half is drawn behind the bottle, the near half in front
+function potMotes(v,x,y,img,front){if(v!==10)return;const cy=y-img.height*.55;for(let k=0;k<5;k++){const a=T/650+k*Math.PI*2/5;if((Math.sin(a)>=0)!==!!front)continue;
+  const mx=Math.round(x+Math.cos(a)*11),my=Math.round(cy+Math.sin(a)*4);g.fillStyle=PRISM[k];g.fillRect(mx-1,my,3,1);g.fillRect(mx,my-1,1,3);g.fillStyle='#ffffff';g.fillRect(mx,my,1,1)}}
+function hpShine(col,v){V.hpShine={col,t0:T,big:v>=7};const b=$('hpbar');b.style.transition='box-shadow .25s';b.style.boxShadow=`0 0 ${v>=7?14:8}px ${col}`;wait(v>=7?1400:800).then(()=>{b.style.boxShadow=''})}
+function healSnd(v){const N=[523,659,784,1047,1319,1568];arp(N.slice(0,Math.min(6,v)),.06,{type:'triangle',vol:.05+v*.006});if(v>=5)tone(262,.5,{type:'sine',vol:.06})}
+// the heal itself: sparkles in the potion's colour, a number sized by the heal, the HP bar shines
+function healFx(v,pp,o){const C=PCOL[v],cols=v===10?[...PRISM,'#ffffff']:[C[1],C[2],'#ffffff'];
+  emit(pp.x,pp.y-12,6+v*3,cols,{sx:10+v,sy:14,vy:.8,up:.35,life:900+v*40,star:1});
+  num('+'+o.heal,pp.x,pp.y-30,v===10?'#ffffff':C[2],v>=7?11:v>=5?9:8);setHP(V.hp+o.heal);say(G.msg);hpShine(v===10?'#ffffff':C[1],v)}
+function shards(x,y,n,k,C){emit(x,y,n,GLASS,{sx:3+k,sy:3+k,vx:1+k*.35,vy:.8+k*.2,life:500+k*60,gr:.06,star:1});if(C)emit(x,y,Math.round(n*.7),[C[0],C[1],C[2]],{sx:3,sy:2,vx:.8+k*.25,vy:.4,life:600,gr:.09})}
+
+const DRINK={
+ common:async(P,pp,c,o)=>{const v=c.v,C=PCOL[v],k=v-2;
+  await wait(260+k*30);
+  if(v>=5){noise(.08,{f:1800,q:1,vol:.08});emit(pp.x,pp.y-36,3+k,[C[0],C[1]],{sx:3,sy:2,vx:.8,vy:.6,life:400,gr:.06})} // the wax seal cracks
+  else tone(900,.05,{type:'square',to:1400,vol:.04}); // the cork pops
+  P.pose='drink';await wait(200+k*70);P.item=null;P.flash=T;P.flashCol=C[2];healSnd(v);
+  if(v>=5)await tween(380+k*40,p=>{if(Math.random()<.8)emit(pp.x+rnd(-6,6),pp.y-p*28,1,[C[1],C[2]],{sx:1,sy:1,vx:.2,vy:.2,up:.15,life:500,star:1})}); // a warm glow rises up the hero
+  if(v===6){fx('ring',{x:pp.x,y:pp.y,r:20,col:C[2],dur:520});tone(196,.6,{type:'sine',vol:.05})}
+  healFx(v,pp,o);await wait(380+k*70)},
+ 7:async(P,pp,c,o)=>{const C=PCOL[7];say('The Zephyr draught stirs...');dimTo(.3,300);await wait(320); // a jade breeze spirals out and lifts him
+  SFX.gust();fx('gale',{x:pp.x,y:pp.y+2,h:44,r:15,n:7,spin:1.2,dur:1700});
+  const lv=tw(1500,p=>{if(Math.random()<.5){const a=T/160+Math.random()*6;emit(pp.x+Math.cos(a)*14,pp.y-8-p*20+Math.sin(a)*4,1,['#8af8d8','#1ea888','#e0fff4'],{sx:1,sy:1,vx:.6,vy:.2,up:.15,life:420,star:1})}});
+  await wait(350);P.pose='drink';await wait(320);P.item=null;
+  liftH(7,380,outQ);P.hglow={col:'#40f0c0',a:.5,r:28};arp([1568,1760,2093,2349,2637,3136],.07,{type:'sine',vol:.04}); // wind chimes
+  P.flash=T;P.flashCol=C[2];await wait(420);fx('ring',{x:pp.x,y:pp.y,r:26,col:C[2],dur:600});
+  healFx(7,pp,o);await liftH(0,320,inQ);await lv;P.hglow=null;dimTo(0,300);await wait(300)},
+ 8:async(P,pp,c,o)=>{say('The Stormglass crackles...');dimTo(.4,300);await wait(300); // lightning surges through him
+  SFX.zap();emit(pp.x,pp.y-40,8,['#ffffff','#c0d0ff','#fff8c0'],{sx:4,sy:4,vx:1.4,vy:1,life:200,star:1});await wait(220);
+  P.pose='drink';await wait(300);P.item=null;
+  fx('bolt',{x:pp.x,y:pp.y-14,col:'#8a8aff',dur:320});sflash('#c0c8ff',.4,140);SFX.zap();shake(2,200);P.hglow={col:'#7a80ff',a:.6,r:30};
+  const sp=tw(1100,()=>{if(Math.random()<.6)emit(pp.x+rnd(-8,8),pp.y-rnd(2,26),1,['#ffffff','#c0d0ff','#8a8aff'],{sx:1,sy:1,vx:1.6,vy:1.2,life:140,star:1});if(Math.random()<.2){P.flash=T;P.flashCol='#e0e4ff'}});
+  wait(200).then(()=>SFX.thunder());await wait(450);healFx(8,pp,o);await sp;P.hglow=null;dimTo(0,300);await wait(250)},
+ 9:async(P,pp,c,o)=>{say('Phoenix tears blaze in your hand...');dimTo(.4,300);SFX.ignite();await wait(380); // a phoenix spirit wraps him in harmless fire
+  P.pose='drink';await wait(320);P.item=null;
+  fx('fire',{x:pp.x,y:pp.y,dur:1000});SFX.flame();P.hglow={col:'#ff9020',a:.55,r:30};
+  await wait(250);fx('phoenix',{x0:pp.x,y0:pp.y-58,x1:pp.x,y1:pp.y-16,s:1.1,arc:0,dur:620});SFX.phx();
+  await wait(600);emit(pp.x,pp.y-16,34,['#fff0a0','#ffb030','#ff6010','#ffffff'],{sx:10,sy:12,vx:2.2,vy:1.8,up:.2,life:800,star:1});fx('ring',{x:pp.x,y:pp.y,r:30,col:'#ffb030',dur:600});sflash('#ffb030',.25,200);
+  arp([392,523,659,784,1047,1319],.07,{type:'triangle',vol:.07}); // rebirth
+  P.glow=1;healFx(9,pp,o);await wait(700);P.glow=0;P.hglow=null;dimTo(0,300);await wait(250)},
+ 10:async(P,pp,c,o)=>{say('The Panacea shimmers with every colour...');dimTo(.5,400);letterTo(1,400); // time slows, light descends, he shines in every colour
+  tone(1047,1.2,{type:'sine',vol:.03});tone(1568,1.2,{type:'sine',vol:.02,at:.3});
+  await tween(900,()=>{if(Math.random()<.6)emit(pp.x+rnd(-6,6),pp.y-44+rnd(-6,6),1,[...PRISM,'#ffffff'],{sx:1,sy:1,vx:.5,vy:.5,life:500,star:1})});
+  P.pose='drink';await wait(380);P.item=null;
+  for(let k=0;k<5;k++)wait(k*110).then(()=>fx('cpillar',{x:pp.x+(k-2)*4,y:pp.y+2,w:7,h:130,col:PRISMS[k],dur:1300}));
+  for(let k=0;k<5;k++)wait(k*140).then(()=>fx('ring',{x:pp.x,y:pp.y,r:18+k*8,col:PRISMS[k],dur:700}));
+  for(let k=0;k<3;k++)wait(k*160).then(()=>fx('rays',{x:pp.x,y:pp.y-14,col:PRISMS[k*2],dur:800}));sflash(PRISM[3],.18,240);
+  const pr=tw(1400,()=>{if(Math.random()<.7)emit(pp.x+rnd(-12,12),pp.y-rnd(0,40),1,PRISM,{sx:1,sy:1,vx:.3,vy:.4,up:.1,life:700,star:1})});
+  for(const[f,at]of[[523,0],[659,.05],[784,.1],[1047,.15],[1319,.25]])tone(f,1.4,{type:'sine',vol:.045,at}); // a choir-like chord
+  P.prism=1;P.hglow={col:PRISMS[3],a:.45,r:32};await wait(300);healFx(10,pp,o);
+  await wait(1000);P.prism=0;P.hglow=null;letterTo(0,400);dimTo(0,400);await wait(350)}
+};
+
+const WASTE={
+ common:async(P,pp,c)=>{const v=c.v,C=PCOL[v],k=v-2,hx=pp.x,hy=pp.y-36;
+  await wait(260);P.item=null;
+  if(v===2){tone(3200,.06,{type:'triangle',vol:.05});emit(hx,hy,3,GLASS,{sx:2,sy:2,vx:.5,vy:.3,life:400,gr:.05});emit(hx,hy+2,2,[C[1]],{sx:1,sy:1,vx:.1,vy:.1,life:700,gr:.08})} // a tiny tink
+  else if(v===3){tone(2600,.06,{type:'square',to:1800,vol:.04});noise(.08,{f:4000,q:1,vol:.08});shards(hx,hy,6,1,C)} // snaps in two
+  else{SFX.shatter();if(v>=5)noise(.25,{f:3000,q:.7,vol:.12});if(v===6)SFX.thud(.6);
+    shards(hx,hy,4+k*5,k,C);fx('stain',{x:hx,y:pp.y+3,r:4+k*3,col:C[1],core:v>=5?C[0]:null,a:.75,dur:900+k*500});
+    if(v===6){shake(1.5,200);P.pose='hurt';await wait(160);P.pose='raise';await wait(120);P.pose='idle';emit(pp.x+6,pp.y-14,5,[C[1],C[2]],{sx:2,sy:2,vx:.8,vy:.3,life:500,gr:.08})}} // he shakes it off his hand
+  num('Wasted',pp.x,pp.y-38,'#b8b8d0');say(G.msg);await wait(450+k*90)},
+ 7:async(P,pp,c)=>{const hx=pp.x,hy=pp.y-36;await wait(300);tone(2600,.1,{type:'square',to:1800,vol:.04});await wait(140);P.item=null; // the trapped wind escapes
+  SFX.gust();noise(1.2,{f:500,to:1800,q:4,vol:.14});fx('gale',{x:pp.x,y:pp.y+2,h:50,r:22,n:8,spin:2.4,dur:900});shards(hx,hy,10,2);
+  P.pose='hurt';const back=moveD(P.d-.07,260,outQ);shake(2,500);
+  await tween(800,()=>{for(const s of V.slots)if(s&&s.st==='idle'&&!(s.shake&&T-s.shake<200))s.shake=T; // the cards on the table rattle
+    if(Math.random()<.9)pdir(hx+rnd(-6,6),hy+rnd(-8,24),-(3+Math.random()*3),rnd(-.5,.3),['#8af8d8','#c0fff0','#ffffff'][(Math.random()*3)|0],500)}); // the jade mist screams off the edge of the table
+  await back;P.pose='idle';num('Wasted',pp.x,pp.y-38,'#8af8d8');say('The Zephyr draught escapes in a howling gust!');await par(moveD(P.d+.07,300),wait(500))},
+ 8:async(P,pp,c)=>{const hx=pp.x,hy=pp.y-36;await wait(300);tone(3000,.08,{type:'square',to:2000,vol:.04});emit(hx,hy,6,['#ffffff','#c0d0ff'],{sx:3,sy:3,vx:1.4,vy:1,life:160,star:1});await wait(200);P.item=null; // the storm inside discharges
+  shards(hx,hy,12,2,PCOL[8]);fx('bolt',{x:pp.x,y:pp.y-10,col:'#8a8aff',dur:380});SFX.zap();SFX.thunder();shake(3,400);
+  P.pose='hurt';for(let k=0;k<5;k++){P.flash=T;P.flashCol=k%2?'#ffffff':'#8a8aff';sflash(k%2?'#000000':'#c0c8ff',.35,60);await wait(80)}
+  P.soot=T;emit(pp.x,pp.y-24,10,['#5a5050','#3a3434'],{sx:8,sy:4,vx:.4,vy:.3,up:.3,life:900});await wait(200);P.pose='idle';
+  num('Wasted',pp.x,pp.y-38,'#b0c0ff');say('The Stormglass discharges into you!');await wait(600)},
+ 9:async(P,pp,c)=>{const hx=pp.x,hy=pp.y-36;await wait(300);P.item=null;SFX.ignite();shards(hx,hy,10,2,PCOL[9]);fx('fire',{x:pp.x,y:pp.y-20,dur:700}); // the phoenix rises, angry
+  fx('phoenix',{x0:hx,y0:hy,x1:hx,y1:hy-26,s:1.2,arc:0,dur:520});await wait(500);
+  SFX.screech();fx('phoenix',{x0:hx,y0:hy-26,x1:hx,y1:hy-28,s:1.2,arc:0,dur:620});fx('ring',{x:hx,y:hy-26,r:14,col:'#ff3010',fy:1,dur:400}); // it glares down at him
+  await wait(300);SFX.gust();shake(2.5,350);P.pose='hurt';for(let k=0;k<26;k++)pdir(hx+rnd(-8,8),hy-24+rnd(-4,4),rnd(-1.2,1.2),1.6+Math.random()*1.6,['#fff0a0','#ffb030','#ff6010'][k%3],520); // a gust of embers
+  P.soot=T;fx('stain',{x:pp.x,y:pp.y+2,r:14,col:'#1a0c08',core:'#0a0404',a:.75,ember:1,dur:3200}); // a scorch mark
+  await wait(320);fx('phoenix',{x0:hx,y0:hy-28,x1:hx+50,y1:-30,s:1.2,arc:10,dur:620});SFX.phx();P.pose='idle';
+  num('Wasted',pp.x,pp.y-38,'#ffb030');say('The phoenix spirit scorches you and flies away!');await wait(650)},
+ 10:async(P,pp,c)=>{const hx=pp.x,hy=pp.y-36;say('The Panacea curdles...');await wait(260); // the shimmer drains away, and with it the colour of the room
+  for(const[f,at]of[[784,0],[740,.3],[622,.6],[523,.9],[466,1.2]])tone(f,.5,{type:'sine',vol:.05,at}); // a sorrowful falling chord
+  await tween(600,p=>{P.itemGray=p});tone(2400,.08,{type:'square',to:1600,vol:.04});await wait(120);
+  P.item=null;P.itemGray=0;SFX.shatter();shards(hx,hy,16,3,['#5a5a60','#9a9aa0','#d0d0d8']);
+  tw(500,p=>V.gray=p*.9);P.pose='kneel';SFX.thud(1);shake(1.5,200);
+  await tween(900,()=>{if(Math.random()<.7)pdir(rnd(0,LW),-2,rnd(-.2,.2),1.2+Math.random(),['#c0c0c8','#9a9aa0','#e8e8f0'][(Math.random()*3)|0],1300,{gr:.02,star:1})}); // grey prism shards rain down
+  num('Wasted',pp.x,pp.y-38,'#d0d0d8');say('The Panacea is lost. The colour drains from the room...');
+  await tween(900,p=>V.gray=.9*(1-p));V.gray=0;P.pose='idle';await wait(200)}
+};
+
 async function potionSeq(i,c,o){
-  const sl=V.slots[i],P=V.pl,pp=proj(P.u,P.d);
-  P.pose='raise';sl.st='gone';P.item=spr(c,0);P.itemCard=c;await wait(450);
-  if(o.wasted){P.item=null;SFX.shatter();emit(pp.x,pp.y-34,16,['#9a9ab8','#6a6a88','#d0d0e8'],{sx:10,sy:8,vx:1.2,vy:.6,life:700});num('Wasted',pp.x,pp.y-38,'#b8b8d0');say(G.msg);await wait(600)}
-  else{P.pose='drink';await wait(300);P.item=null;P.flash=T;P.flashCol='#80ff90';
-    emit(pp.x,pp.y-10,22,['#8aff9a','#ffffff','#5ae07a'],{sx:14,sy:16,vy:.9,up:.4,life:1000,star:1});num('+'+o.heal,pp.x,pp.y-30,'#8aff9a');SFX.heal();setHP(V.hp+o.heal);say(G.msg);await wait(650)}
-  P.pose='idle';P.item=null;
+  const sl=V.slots[i],P=V.pl,pp=proj(P.u,P.d),v=c.v;
+  P.pose='raise';sl.st='gone';P.item=spr(c,0);P.itemCard=c;
+  try{if(o.wasted)await(WASTE[v]||WASTE.common)(P,pp,c);else await(DRINK[v]||DRINK.common)(P,pp,c,o)}
+  finally{Object.assign(P,{pose:'idle',item:null,itemGray:0,hglow:null,prism:0,glow:0,h:0});V.gray=0;dimTo(0,200);letterTo(0,200)}
   await toPile(i,c,{...DISC,h:0});V.disc=c;
 }
 async function play(i,useW){
@@ -1958,6 +2095,7 @@ function draw(){
   if(V.msg&&T-V.msg.t<4200){win(4,3,166,22);wrap(V.msg.text,26).forEach((l,k)=>txt(l,10,8+k*8,6,'#ffffff'))}
   win(174,3,78,22);txt('HP',179,8,6,'#b8c0ff');txt(V.hp+'/20',247,8,8,V.hp<=5?'#ff8a7a':'#ffffff','right');
   g.fillStyle='#05061a';g.fillRect(179,18,68,4);g.fillStyle=V.hp<=5?'#e03a2a':'#4ad04a';g.fillRect(180,19,Math.round(66*V.hp/20),2);}
+  if(V.hpShine){const q=(T-V.hpShine.t0)/((V.hpShine.big?1400:800)*SP);if(q>=1)V.hpShine=null;else{g.globalCompositeOperation='lighter';g.globalAlpha=.6*(1-q);g.fillStyle=V.hpShine.col;g.fillRect(178,17,70,6);g.globalAlpha=1;g.fillStyle='#ffffff';g.fillRect(180+Math.round(q*60),19,6,2);g.globalCompositeOperation='source-over'}}
   if(LB>0){const h=Math.round(24*LB);g.fillStyle='#000000';g.fillRect(0,0,LW,h);g.fillRect(0,LH-h,LW,h)}
   if(V.banner){const b=V.banner,p=(T-b.t0)/b.dur;if(p>=1)V.banner=null;else{const a=p<.12?p/.12:p>.85?(1-p)/.15:1,y=94,hh=b.sub?28:20,wv=Math.round(LW*outQ(Math.min(1,p*5)));
     g.globalAlpha=a*.78;g.fillStyle='#000000';g.fillRect(0,y-6,LW,hh);g.globalAlpha=a;g.fillStyle=b.col;g.fillRect(128-wv/2,y-6,wv,1);g.fillRect(128-wv/2,y-7+hh,wv,1);g.globalAlpha=1;
@@ -1968,6 +2106,7 @@ function draw(){
     for(let y=0;y<LH;y+=4){const o=Math.random()<gl*.5?Math.round((Math.random()*2-1)*gl*10):0;ctx.drawImage(scr,0,y,LW,4,(shx+o)*K,(shy+y)*K,LW*K,4*K)}
     ctx.globalCompositeOperation='lighter';ctx.globalAlpha=gl*.3;ctx.drawImage(scr,(shx+2)*K,shy*K,cv.width,cv.height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   else ctx.drawImage(scr,shx*K,shy*K,cv.width,cv.height);
+  if(V.gray>0){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=Math.min(1,V.gray);ctx.fillStyle='#808080';ctx.fillRect(0,0,cv.width,cv.height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   if(V.sflash&&T-V.sflash.t0<V.sflash.dur){ctx.globalAlpha=V.sflash.a*(1-(T-V.sflash.t0)/V.sflash.dur);ctx.fillStyle=V.sflash.col;ctx.fillRect(0,0,cv.width,cv.height);ctx.globalAlpha=1}
   // text overlay
   ctx.textBaseline='top';
@@ -1975,7 +2114,7 @@ function draw(){
   // damage numbers
   V.nums=V.nums.filter(n=>T-n.t0<1300);
   for(const n of V.nums){const p=(T-n.t0)/1300,b=p<.25?-Math.sin(p/.25*Math.PI)*10:p<.4?-Math.sin((p-.25)/.15*Math.PI)*3:0;
-    ctx.globalAlpha=p>.8?(1-p)/.2:1;ctx.font=`${8*K}px "Press Start 2P",monospace`;ctx.textAlign='center';ctx.fillStyle='#05061a';ctx.fillText(n.txt,(n.x+.8)*K,(n.y+b+.8)*K);ctx.fillStyle=n.col;ctx.fillText(n.txt,n.x*K,(n.y+b)*K);ctx.globalAlpha=1}
+    ctx.globalAlpha=p>.8?(1-p)/.2:1;ctx.font=`${(n.sz||8)*K}px "Press Start 2P",monospace`;ctx.textAlign='center';ctx.fillStyle='#05061a';ctx.fillText(n.txt,(n.x+.8)*K,(n.y+b+.8)*K);ctx.fillStyle=n.col;ctx.fillText(n.txt,n.x*K,(n.y+b)*K);ctx.globalAlpha=1}
 }
 function bmSmall(s,X,Y){const col=s==='D'||s==='H'?'#ff6a6a':'#e8e8ff';g.fillStyle=col;SUITBM[s].forEach((r,j)=>{if(j%1===0)[...r].forEach((ch,i)=>{if(ch==='#'&&i%1===0)g.fillRect(X+Math.floor(i*5/7),Y+Math.floor(j*5/7),1,1)})})}
 function drawFig(sl,i){
@@ -1985,6 +2124,7 @@ function drawFig(sl,i){
   if(d.aura&&sl.st==='idle'){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(x,y-img.height/2,1,x,y-img.height/2,img.height*.8);gl.addColorStop(0,d.aura+'88');gl.addColorStop(1,d.aura+'00');g.fillStyle=gl;g.fillRect(x-30,y-img.height-20,60,img.height+30);g.globalCompositeOperation='source-over';
     if(Math.random()<.06)emit(x,y-img.height/2,1,[d.aura,'#ffffff'],{sx:img.width,sy:img.height,vy:.3,life:600,star:1})}
   if(kind(c)!=='m'&&sl.st==='idle')y-=2+Math.round(Math.sin(T/300+i)*1.5);
+  if(kind(c)==='p'&&sl.st==='idle')potIdle(c.v,x,y,img);
   if((kind(c)==='m'||sl.cust)&&sl.st!=='poof'){const j=sl.jit||0;return drawMon(sl,img,x+(sl.ox||0)+(j?(Math.random()*2-1)*j:0),y+(sl.oy||0)+(j?(Math.random()*2-1)*j*.5:0))}
   if(sl.st==='summon'){const q=Math.min(1,(T-sl.t0)/(450*SP)),h=Math.max(1,Math.round(img.height*q));
     g.drawImage(img,0,img.height-h,img.width,h,Math.round(x-img.width/2),Math.round(y-h),img.width,h);
@@ -1992,6 +2132,7 @@ function drawFig(sl,i){
   if(sl.st==='die'){const q=Math.min(5,Math.floor((T-sl.t0)/(100*SP)));sprite(sl.dis[q],x,y);return}
   if(sl.st==='poof'){const q=Math.min(1,(T-sl.t0)/(400*SP));sprite(img,x,y-q*6,1-q);return}
   sprite(sl.flash&&T-sl.flash<140?tint(img,'#ffffff'):img,x,y);
+  if(kind(c)==='p'&&sl.st==='idle')potMotes(c.v,x,y,img,1);
 }
 function drawMon(sl,img,x,y){
   if(sl.hid)return;let src=img;if(sl.dis&&sl.dq!=null){if(sl.dq>=6)return;src=sl.dis[Math.max(0,Math.floor(sl.dq))]}
@@ -2071,6 +2212,9 @@ function drawPlayer(pp){
   const fist0=!!(P.anim&&P.bare);
   if(behind){weapon();arm(ox+4,oy+11+b,lx,ly,0);body();saya()}else{body();saya();weapon()}
   if(tier&&!flat)auraFront(tier,vr,x,y,ox,oy,b,P);
+  if(P.hglow)pglow(x,y-14,P.hglow.col,P.hglow.a,P.hglow.r||26); // a potion's light around the hero
+  if(P.prism){g.globalAlpha=.45;g.drawImage(tint(img,PRISM[Math.floor(T/120)%5]),ox,oy);g.globalAlpha=1}
+  if(P.soot&&T-P.soot<2600){const q=1-(T-P.soot)/2600;g.globalAlpha=.6*q;g.drawImage(tint(img,'#241a1a'),ox,oy);g.globalAlpha=1;if(Math.random()<.25*q)emit(x+rnd(-4,4),oy+rnd(2,10),1,['#5a5050','#3a3434','#8a8080'],{sx:1,sy:1,vx:.2,vy:.1,up:.25,life:800})}
   if(P.gbl>0&&P.tip){const a=Rg.a||0,dx=Math.sin(a),dy=-Math.cos(a),L=100*P.gbl,x0=P.tip.x-dx*4,y0=P.tip.y-dy*4,x1=x0+dx*L,y1=y0+dy*L;
     g.globalCompositeOperation='lighter';g.globalAlpha=.3;pline(x0,y0,x1,y1,13,'#ffd040');g.globalAlpha=.55;pline(x0,y0,x1,y1,7,'#fff3a0');g.globalAlpha=.9;pline(x0,y0,x1-dx*4,y1-dy*4,3,'#ffffff');
     g.globalAlpha=1;g.globalCompositeOperation='source-over';if(Math.random()<.9){const t=Math.random();emit(lerp(x0,x1,t),lerp(y0,y1,t),1,['#fff3a0','#ffffff','#ffd040'],{sx:6,sy:6,vx:.5,vy:.5,life:350,star:1})}}
@@ -2085,7 +2229,8 @@ function drawPlayer(pp){
     if(wc.v===8&&Math.random()<.07)emit(ex,ey,2,['#ffffff','#c0e8ff','#4a9aff'],{sx:2,sy:2,vx:1.2,vy:.8,life:180,star:1})}
   if(P.glow&&P.tip){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(P.tip.x,P.tip.y,1,P.tip.x,P.tip.y,10);gl.addColorStop(0,'rgba(255,255,255,.9)');gl.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gl;g.fillRect(P.tip.x-10,P.tip.y-10,20,20);g.globalCompositeOperation='source-over'}
   if(!behind)arm(ox+4,oy+11+b,lx,ly,fist0);arm(ox+13,oy+11+b,hx,hy,fist0);
-  if(P.item){if(P.pose==='drink')g.drawImage(P.item,ox+10-Math.round(P.item.width/2),oy+2-Math.round(P.item.height/2));else g.drawImage(P.item,Math.round(x-P.item.width/2),oy-P.item.height+1)}
+  if(P.item){const IT=P.itemCard&&kind(P.itemCard)==='p'?spr(P.itemCard,Math.floor(T/170)%4):P.item,ix=P.pose==='drink'?ox+10-Math.round(IT.width/2):Math.round(x-IT.width/2),iy=P.pose==='drink'?oy+2-Math.round(IT.height/2):oy-IT.height+1;
+    g.drawImage(IT,ix,iy);if(P.itemGray){g.globalAlpha=P.itemGray;g.drawImage(tint(IT,'#8a8a92'),ix,iy);g.globalAlpha=1}}
 }
 
 /* ================= loop ================= */
