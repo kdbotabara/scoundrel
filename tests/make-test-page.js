@@ -5,6 +5,7 @@
 //   __deal   deal given cards into the room with the real summon sequences
 //   __equip  equip the diamond weapon of that value; __play(i, useW) runs a real move
 //   __env    boss-domain state
+//   __ev     evaluate a string in the game's own scope (profiling)
 //   __cfg, __fac  engine config and factory (for timing the AI)
 const fs = require('fs'), M = '/* ================= boot ================= */';
 const HOOKS = `
@@ -46,6 +47,7 @@ window.__check = () => { const bad = [];
 // frame-time monitor
 window.__frames = { n: 0, slow: 0, worst: 0, last: 0 }; (function f(t) { const F = window.__frames; if (F.last) { const d = t - F.last; F.n++; if (d > 50) F.slow++; if (d > F.worst) F.worst = d; } F.last = t; requestAnimationFrame(f); })(0);
 window.__cfg = AI_CFG; window.__fac = aiFactory;
+window.__ev = s => eval(s);
 window.__a = { AUTO, get G() { return G; }, setAuto, showOver };
 `;
 const h = fs.readFileSync(__dirname + '/../index.html', 'utf8');
