@@ -991,6 +991,104 @@ const ATK={
   emit(M.x,M.y,10,['#ffffff','#e8f4ff'],{sx:4,sy:4,vx:1.6,vy:1.3,life:400,star:1});
   noise(.55,{f:5000,to:2500,q:.6,vol:.08});tw(600,p=>{if(Math.random()<.5)emit(M.x+rnd(-6,6),M.y+rnd(-6,6),1,['#ffffff','#d0d8e0','#a0a8b0'],{sx:2,sy:2,vx:.3,vy:.2,up:.45,life:900})});
   await wait(280);await par(rig(STANCE[6],240),moveD(STAND,260))},
+ b0:async(sl,M,P)=>{ // rusty sword vs. bosses: LAST-DITCH STRIKE. Hesitation, a glancing hack, a stuck blade torn free, a heartbeat, one desperate thrust, then collapse
+  P.rusty=1;P.anim=RG(STANCE[1]);say('You grit your teeth and hold the rusty sword up...');dimTo(.3,300);
+  await rig({rh:[14,8],a:.2},220);const pant=()=>{noise(.22,{f:700,to:300,q:.8,vol:.05})};pant();
+  await tween(650,p=>{P.anim.a=.2+Math.sin(T/28)*.09;P.anim.rh=[14+Math.sin(T/41)*.6,8]});pant();
+  // the first hack glances off
+  await par(rig({rh:[13,1],a:-.9},200),moveD(STAND+.03,200));
+  trail(1,'#a06a40');await par(rig({rh:[16,13],a:1.8},110,lin),moveD(STAND+.07,110));trail(0);
+  tone(1900,.12,{type:'square',to:1300,vol:.05});tone(950,.25,{type:'triangle',vol:.05});fx('impact',{x:M.x,y:M.y,col:'#ffffff',dur:220});
+  emit(M.x,M.y,10,['#ffffff','#ffd070','#c07a40'],{sx:4,sy:4,vx:2.4,vy:1.8,life:350,star:1});hitMon(sl,.3);shake(1.5,150);
+  SFX.grunt(3);await par(rig({rh:[14,-2],a:-1.4},130,outQ),moveD(STAND-.02,180,outQ));await wait(160);
+  // a wild swing bites in and sticks
+  SFX.step();trail(1,'#a06a40');await par(rig({rh:[15,12],a:1.5},120,lin),moveD(STAND+.08,120));trail(0);
+  SFX.chop();fx('impact',{x:M.x,y:M.y,col:'#c07a40',dur:240});hitMon(sl,.8);shake(1.5,140);
+  for(let k=0;k<3;k++){await par(moveD(STAND+.045,110,outQ),rig({rh:[13,13],a:1.35},110));SFX.grunt(2+k);shake(1,90);
+    emit(M.x,M.y,4,['#8a4a24','#c07a40','#5a3a2a'],{sx:4,sy:4,vx:1.2,vy:.8,life:500,gr:.05});await par(moveD(STAND+.08,80),rig({rh:[15,12],a:1.5},80));await wait(50)}
+  tone(420,.12,{type:'sawtooth',to:180,vol:.05});emit(M.x,M.y,8,['#8a4a24','#c07a40'],{sx:6,sy:6,vx:1.8,vy:1.2,life:500,gr:.05});
+  await par(moveD(STAND-.03,230,outQ),rig({rh:[12,4],a:-.3},230,outQ));SFX.step();
+  // a heartbeat, the last of his strength
+  dimTo(.55,300);SFX.heart();await rig({rh:[11,-2],a:-.4},420);SFX.heart();
+  {const t=P.tip;if(t){fx('ring',{x:t.x,y:t.y,r:4,col:'#ffe0a0',dur:260});emit(t.x,t.y,4,['#ffffff','#ffe0a0'],{sx:2,sy:2,vx:.6,vy:.6,life:300,star:1})}}tone(2100,.12,{type:'sine',vol:.03});
+  await tween(320,p=>{P.anim.a=-.4+Math.sin(T/24)*.05*(1-p)});
+  say('A desperate last strike!');SFX.step();trail(1,'#ffd0a0');await par(rig({rh:[12,5],a:.05},100,lin),moveD(STAND+.13,100),liftH(4,100));trail(0);liftH(0,140);
+  SFX.stab();SFX.chop();fx('stab',{x:M.x,y:M.y,dur:320});fx('thrust',{x:M.x,y:M.y,dur:340,col:'#c07a40',big:1});fx('burst',{x:M.x,y:M.y,col:'#ffd0a0',dur:420});
+  sflash('#ffffff',.45,220);shake(4,380);hitMon(sl,2.6);emit(M.x,M.y,22,['#8a4a24','#c07a40','#5a3a2a','#ffd070'],{sx:8,sy:8,vx:2.4,vy:1.8,life:700,gr:.05});
+  await wait(380);
+  // he drops to a knee, panting, and only then gets up
+  P.pose='kneel';SFX.thud(1.5);{const q=proj(P.u,P.d);emit(q.x,q.y,8,['#8a6a5a','#b89a8a'],{sx:8,sy:2,vx:1,vy:.3,up:.3,life:500})}
+  await wait(260);pant();await wait(330);pant();await wait(300);P.pose='atk';dimTo(0,300);
+  await par(rig(STANCE[1],260),moveD(STAND,300))},
+ b2:async(sl,M,P)=>{ // short sword vs. bosses: CROSSING STORM. Three X-slashes, each faster, then a hop and a great X that hangs in the air before it bursts
+  P.anim=RG(STANCE[2]);say('Crossing Storm!');dimTo(.35,250);
+  await rig({rh:[16,2],a:-.7},150);{const t=P.tip;if(t)fx('ring',{x:t.x,y:t.y,r:4,col:'#ffffff',dur:200})}tone(2600,.08,{type:'sine',vol:.03});
+  for(let k=0;k<3;k++){const ms=95-k*18,dx=(k-1)*3;
+    trail(1,'#cfe6ff');await par(rig({rh:[5,15],a:3.5},ms,lin),moveD(STAND+.06+k*.005,ms));SFX.slash();fx('arc',{x:M.x+dx,y:M.y-k,r:14,a0:-.9,a1:2.3,col2:'#9ac8ff',th:2,dur:300});hitMon(sl,.7);
+    await rig({rh:[2,2],a:-1},ms);await rig({rh:[16,15],a:2.6},ms,lin);trail(0);SFX.slash();fx('arc',{x:M.x+dx,y:M.y-k,r:14,a0:-2.2,a1:-5.4,col2:'#9ac8ff',th:2,dur:300});hitMon(sl,.7);shake(1,90);
+    await rig({rh:[16,2],a:-.7},ms*.8)}
+  SFX.jump();await par(liftH(9,170,outQ),rig({rh:[9,-1],a:-.6},170));trail(1,'#ffffff');
+  await par(liftH(0,130,inQ),rig({rh:[16,15],a:2.6},130,lin),moveD(STAND+.08,130));SFX.slash();SFX.slash();
+  fx('arc',{x:M.x,y:M.y,r:22,a0:-.9,a1:2.3,col2:'#cfe6ff',th:3,dur:1000});fx('arc',{x:M.x,y:M.y,r:22,a0:-2.2,a1:-5.4,col2:'#cfe6ff',th:3,dur:1000});trail(0);hitMon(sl,.6);
+  await wait(320);
+  SFX.cleave();tone(1400,.3,{type:'triangle',to:2600,vol:.04});fx('burst',{x:M.x,y:M.y,col:'#9ac8ff',dur:450});fx('ring',{x:M.x,y:M.y,r:30,col:'#cfe6ff',dur:500});
+  sflash('#e0f0ff',.4,220);shake(3,280);hitMon(sl,2.6);emit(M.x,M.y,24,['#ffffff','#cfe6ff','#9ac8ff'],{sx:10,sy:10,vx:2.6,vy:2,life:550,star:1});
+  await wait(240);dimTo(0,300);await par(rig(STANCE[2],220),moveD(STAND,220))},
+ b3:async(sl,M,P)=>{ // long sword vs. bosses: MOONFALL. A rising cut lifts the hero; he hangs blade-high under a pale crescent, then falls into a two-handed cut
+  P.anim=RG(STANCE[3]);say('Moonfall!');dimTo(.4,250);
+  await rig({rh:[14,16],a:2.6},190);
+  trail(1,'#dfe8f0');await par(rig({rh:[13,2],a:-.4},130,lin),moveD(STAND+.07,130),liftH(16,190,outQ));SFX.jump();SFX.slash();
+  fx('arc',{x:M.x,y:M.y,r:18,a0:1.9,a1:-1.4,col2:'#cfe6ff',th:2,dur:340});hitMon(sl,1);trail(0);
+  await rig({rh:[11,-1],a:-.2},140);
+  {const t=P.tip||{x:M.x,y:M.y-30};fx('arc',{x:t.x,y:t.y+8,r:12,a0:-2.6,a1:-.4,fy:.9,col2:'#e8f0ff',th:2,dur:900});fx('ring',{x:t.x,y:t.y,r:5,col:'#ffffff',dur:260});
+    emit(t.x,t.y,6,['#ffffff','#e8f0ff'],{sx:3,sy:3,vx:.8,vy:.6,life:400,star:1})}tone(1760,.5,{type:'sine',vol:.03});tone(2637,.5,{type:'sine',vol:.02});
+  await wait(220);trail(1,'#ffffff');
+  await par(liftH(0,150,inQ),rig({rh:[13,15],a:2.9},150,lin),moveD(STAND+.09,150));trail(0);
+  SFX.cleave();SFX.chop();tone(80,.35,{type:'sine',to:40,vol:.2});fx('arc',{x:M.x,y:M.y,r:20,a0:-1.7,a1:1.5,col2:'#e8f0ff',th:3,dur:420});
+  fx('burst',{x:M.x,y:M.y,col:'#e8f0ff',dur:420});fx('ring',{x:M.x,y:M.feet,r:34,col:'#cfe6ff',dur:520});sflash('#e8f0ff',.35,220);shake(3.5,300);hitMon(sl,2.6);
+  emit(M.x,M.y,20,['#ffffff','#e8f0ff','#9ac8ff'],{sx:10,sy:12,vx:2.2,vy:1.8,life:600,star:1});
+  await wait(260);dimTo(0,300);await par(rig(STANCE[3],240),moveD(STAND,240))},
+ b4:async(sl,M,P)=>{ // great sword vs. bosses: CYCLONE CLEAVE. A full spinning windup, a huge sweeping cleave that rolls over the shoulder into a floor-cracking slam
+  P.anim=RG(STANCE[4]);say('Cyclone Cleave!');dimTo(.4,250);
+  await rig({rh:[12,8],a:-1.2},220);SFX.step();trail(1,'#b0b8c4');SFX.swish&&SFX.swish();
+  await par(tween(460,p=>{P.anim.a=-1.2-ease(p)*Math.PI*2;const t=P.tip;if(t&&Math.random()<.5)emit(t.x,t.y,1,['#ffffff','#d0d8e0'],{sx:2,sy:2,vx:.8,vy:.6,life:260,star:1})}),moveD(STAND+.05,460));
+  P.anim.a=-1.2;await rig({rh:[3,10],a:-1.9},120);
+  await par(rig({rh:[17,12],a:1.9},150,lin),moveD(STAND+.09,150));
+  SFX.cleave();SFX.chop();fx('arc',{x:M.x,y:M.y+2,r:26,a0:Math.PI+.2,a1:-.2,fy:.45,col2:'#d0d8e0',th:4,dur:420});fx('burst',{x:M.x,y:M.y,dur:300,col:'#d0d8e0'});hitMon(sl,1.4);shake(2.5,200);
+  await par(rig({rh:[8,-3],a:-.6},210,outQ),liftH(6,210,outQ));
+  await par(rig({rh:[13,16],a:2.8},140,lin),liftH(0,140,inQ));trail(0);
+  SFX.chop();SFX.bonk();tone(60,.6,{type:'sine',to:28,vol:.3});noise(.4,{f:500,to:120,q:.7,vol:.18});
+  fx('crack',{x:M.x,y:M.feet,col:'#b0b8c4',n:10,len:70,dur:2000});fx('ring',{x:M.x,y:M.feet,r:40,col:'#d0d8e0',dur:520});fx('burst',{x:M.x,y:M.y,col:'#ffffff',dur:360});
+  sflash('#ffffff',.3,200);shake(5,420);hitMon(sl,2.8);
+  emit(M.x,M.feet,22,['#8a6a5a','#b89a8a','#5a4040','#d0c0b0'],{sx:30,sy:3,vx:2.2,vy:1,up:.6,life:800});emit(M.x,M.y,12,['#ffffff','#d0d8e0'],{sx:10,sy:6,vx:2,vy:1.4,life:400,star:1});
+  await wait(300);dimTo(0,300);await par(rig(STANCE[4],300),moveD(STAND,300))},
+ b5:async(sl,M,P)=>{ // runed war axe vs. bosses: RUNE BREAKER. Three rune-sigils ignite around the boss, a high leaping cleave, then every rune fires into the wound
+  P.anim=RG(STANCE[5]);say('Rune Breaker!');dimTo(.42,250);
+  const RS=[[M.x-22,M.y+6],[M.x+22,M.y+6],[M.x,M.y-24]];
+  await rig({rh:[16,0],a:-1.2},200);
+  for(let k=0;k<3;k++){const[x,y]=RS[k];fx('sigil',{x,y,r:9,col:'#e8a030',n:5,step:2,spin:1.4,dur:1900-k*250});fx('ring',{x,y,r:9,col:'#ffe080',dur:300});
+    tone([440,554,659][k],.3,{type:'triangle',vol:.045});emit(x,y,6,['#ffe080','#e8a030'],{sx:6,sy:6,vx:.8,vy:.8,life:400,star:1});
+    {const t=P.tip;if(t)emit(t.x,t.y,4,['#ffe080','#e8a030'],{sx:3,sy:3,vx:.5,vy:.5,life:350,star:1})}await wait(200)}
+  SFX.jump();await par(liftH(14,230,outQ),rig({rh:[14,-2],a:-1.3},230),moveD(STAND+.04,230));
+  trail(1,'#e8a030');await par(rig({rh:[8,15],a:2.6},120,lin),moveD(STAND+.08,120),liftH(0,120,inQ));trail(0);
+  SFX.chop();SFX.cleave();fx('arc',{x:M.x,y:M.y,r:18,a0:-2.2,a1:.9,col2:'#e8a030',th:3,dur:450});fx('arc',{x:M.x,y:M.y,r:20,a0:-2.2,a1:.9,col2:'#ffe080',th:1,dur:1300});
+  hitMon(sl,1.4);shake(2.5,220);emit(M.x,M.y,12,['#ffe080','#e8a030'],{sx:8,sy:8,vx:2,vy:1.5,life:500,star:1});
+  await wait(200);
+  for(let k=0;k<3;k++){const[x,y]=RS[k];fx('beamL',{x0:x,y0:y,x1:M.x,y1:M.y,col:'#ffc040',w:3,dur:300});fx('burst',{x,y,col:'#ffe080',dur:280});SFX.chop();tone(330*(k+2),.12,{type:'square',vol:.03});hitMon(sl,.6);shake(1.5,100);await wait(110)}
+  SFX.cleave();tone(110,.5,{type:'sawtooth',to:55,vol:.08});fx('burst',{x:M.x,y:M.y,col:'#ffc040',dur:480});fx('ring',{x:M.x,y:M.y,r:40,col:'#e8a030',dur:560});fx('ring',{x:M.x,y:M.y,r:22,col:'#fff0b0',dur:420});
+  sflash('#ffd080',.4,240);shake(3.5,320);hitMon(sl,2.8);emit(M.x,M.y,30,['#ffe080','#e8a030','#fff0b0'],{sx:12,sy:12,vx:2.8,vy:2.2,life:650,star:1});
+  await wait(280);dimTo(0,300);await par(rig(STANCE[5],220),moveD(STAND,220))},
+ b6:async(sl,M,P)=>{ // silver lance vs. bosses: SILVER COMET. A long draw-back as the tip flares twice, a streaking charge, a piercing starburst, and the demon burns long
+  P.anim=RG(STANCE[6]);say('Silver Comet!');dimTo(.42,250);
+  await par(rig({rh:[13,21],a:.05},220),moveD(STAND-.06,260));
+  for(let k=0;k<2;k++){const t=P.tip;if(t){fx('ring',{x:t.x,y:t.y,r:5+k*3,col:'#ffffff',dur:240});emit(t.x,t.y,6,['#ffffff','#e8f4ff'],{sx:3,sy:3,vx:.8,vy:.8,life:350,star:1})}tone(1800+k*900,.16,{type:'sine',vol:.035});await wait(170)}
+  SFX.step();trail(1,'#ffffff');
+  await par(rig({rh:[12,6],a:0},150,outQ),moveD(STAND+.15,150),tween(150,()=>{const q=proj(P.u,P.d);emit(q.x+rnd(-4,4),q.y-rnd(4,20),2,['#ffffff','#e8f4ff','#c0d0e0'],{sx:2,sy:2,vx:.3,vy:.2,up:.1,life:420,star:1})}));trail(0);
+  SFX.stab();SFX.slash();tone(3000,.25,{type:'sine',to:1500,vol:.04});
+  fx('thrust',{x:M.x,y:M.y,dur:420,col:'#e8f4ff',big:1});fx('beamL',{x0:M.x,y0:M.y+40,x1:M.x,y1:M.y-24,col:'#e8f4ff',w:4,dur:380});fx('rays',{x:M.x,y:M.y,col:'#e8f4ff',dur:900});fx('ring',{x:M.x,y:M.y,r:26,col:'#ffffff',dur:420});
+  sflash('#ffffff',.4,220);shake(3,280);hitMon(sl,2.8);emit(M.x,M.y,22,['#ffffff','#e8f4ff','#c0d0e0'],{sx:6,sy:6,vx:2.4,vy:2,life:520,star:1});
+  noise(1.1,{f:5000,to:2000,q:.6,vol:.1});tw(1100,p=>{if(Math.random()<.7)emit(M.x+rnd(-9,9),M.y+rnd(-10,8),1,['#ffffff','#d0d8e0','#a0a8b0','#707880'],{sx:2,sy:2,vx:.4,vy:.25,up:.45,life:1000})});
+  await wait(420);dimTo(0,300);await par(rig(STANCE[6],240),moveD(STAND,260))},
  7:(sl,M,P)=>sl.card.v>=11?ATK.b7(sl,M,P):ATK.s7(sl,M,P),
  s7:async(sl,M,P)=>{ // wind katana: Iai, Gale Slash. Crouch, one-beat draw, two hairline cuts, sheathe, and only then do the cuts land
   P.anim=RG(STANCE[7]);say('Iai: Gale Slash!');
@@ -1636,7 +1734,8 @@ async function fightSeq(i,c,useW,o){
   Object.assign(P,{pose:'idle',h:0});P.d=STAND;await wait(120);
   say(useW?`You attack with the ${name(V.wcard)}!`:'You hack with your rusty sword!');
   P.pose='atk';
-  try{await ATK[useW?V.wcard.v:0](sl,M,P)}catch(e){console.error(e)}
+  // bosses (J-A) get each weapon's boss move where it has one (b0-b6 here; 7-10 pick theirs inside ATK[v])
+  {const k=useW?V.wcard.v:0,f=c.v>=11&&ATK['b'+k]&&k<7?ATK['b'+k]:ATK[k];try{await f(sl,M,P)}catch(e){console.error(e)}}
   Object.assign(P,{anim:null,bare:0,rusty:0,fire:0,spark:0,gbl:0,wingK:1,glow:0,ghost:0,trailOn:0,h:0,pose:'idle'});V.dim=0;P.d=STAND;
   resetPose(sl);sl.st='die';sl.t0=T;try{await MX[c.s+c.v].die(sl,mPos(i,c),c)}catch(e){console.error(e)}sl.hid=1;
   sl.st='gone';
