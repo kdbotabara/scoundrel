@@ -644,6 +644,17 @@ const proj=(u,d)=>{const s=1/(1+d*DEP);return{x:128+u*HALF*s,y:HZ+SPAN*s,s}};
 const FLEE=[208,136,40,15];
 const LANE=[-.66,-.22,.22,.66],SD=.62,STAND=.43,HOME={u:0,d:.1},DECK={u:-.56,d:.12},DISC={u:-.86,d:.4},WEPP={u:.46,d:.11};
 
+// torchlight falls on the stones themselves, in steps: the light of each colour is worked out once from the painted room
+const TORX=[22,234],TORY=33,LIT={};
+function torchLight(tx,col,k){const key=tx+col+k;if(LIT[key])return LIT[key];const W=96,H=112,x0=tx-48,y0=TORY-44,t=mk(W,H),x=t.getContext('2d'),im=x.createImageData(W,H),cw=mk(W,H),cx=cw.getContext('2d');cx.drawImage(bg,-x0,-y0);const B=cx.getImageData(0,0,W,H).data,c=col.split(',').map(Number);
+  for(let y=0;y<H;y++)for(let X=0;X<W;X++){const o=(y*W+X)*4;if(!B[o+3])continue;const dx=(X-48)/(40+k*2),dy=(y-44)/(y>44?56+k*2:36+k*2);let f=1-Math.hypot(dx,dy);if(f<=0)continue;f=Math.floor(f*6+((X+y)&1?.32:-.02))/6;if(f<=0)continue;
+    const lum=Math.min(1,(B[o]*.4+B[o+1]*.4+B[o+2]*.2)/72),v=Math.min(1,f*(.13+1.05*lum));im.data[o]=c[0]*v;im.data[o+1]=c[1]*v;im.data[o+2]=c[2]*v;im.data[o+3]=255}
+  x.putImageData(im,0,0);return LIT[key]={t,x0,y0}}
+const FLAME=[['...1...','..11...','..12.1.','.1221..','.12221.','1223321','1233321','.12321.'],['....1..','...11..','.1.21..','.11221.','.12221.','1223221','1233321','.12321.'],['..1....','...1...','..121..','.12211.','1122211','1223321','1233321','.12321.'],['...1...','...11..','.1121..','..1221.','.122211','1233221','1233321','.12321.']];
+function sconce(tx){const p=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(tx+a,TORY+b,w,h)}; // an iron basket on a riveted plate
+  p(-3,4,7,12,'#0a0810');p(-2,5,5,10,'#2c2834');p(-2,5,5,1,'#5a5466');p(-2,5,1,10,'#443e50');p(0,6,1,1,'#8a8296');p(0,13,1,1,'#8a8296');
+  p(-1,1,3,10,'#1e0f08');p(-1,2,1,8,'#7a4a26');p(0,2,1,8,'#54301a');p(1,2,1,8,'#38200f');p(0,10,1,2,'#2a1810');
+  p(-4,-1,9,4,'#0a0810');p(-3,0,7,1,'#6a6274');p(-3,2,7,1,'#3a3444');for(const a of[-3,-1,1,3])p(a,0,1,3,'#8a8296')}
 const cv=$('cv'),ctx=cv.getContext('2d');
 const scr=mk(LW,LH),g=scr.getContext('2d');
 let K=3;
@@ -651,13 +662,22 @@ function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;const k=
 const ro=new ResizeObserver(resize);ro.observe(cv);
 
 const bg=(()=>{const c=mk(LW,LH),x=c.getContext('2d');
-  // wall
-  x.fillStyle='#120e1c';x.fillRect(0,0,LW,LH);
-  for(let r=0;r<9;r++){const y=r*6,off=r%2?6:0;for(let i=-1;i<22;i++){const X=i*12+off,v=((i*7+r*13)%5);x.fillStyle=['#2a2240','#262036','#2e2646','#231d33','#2b2342'][v];x.fillRect(X+1,y+1,11,5)}}
-  const gr=x.createLinearGradient(0,30,0,56);gr.addColorStop(0,'rgba(10,8,16,0)');gr.addColorStop(1,'rgba(10,8,16,.9)');x.fillStyle=gr;x.fillRect(0,30,LW,26);
-  // floor
-  x.fillStyle='#16121f';x.fillRect(0,50,LW,LH-50);
-  for(let y=52;y<LH;y+=Math.max(3,(y-40)/6)){x.fillStyle='#1d1828';x.fillRect(0,Math.round(y),LW,1)}
+  // the back wall: rough stone blocks, each with its own tone, a lit upper edge, chips and cracks
+  const STONE=['#0d0a16','#171325','#211b33','#2b2442','#362e51','#453b64'],MOSS=['#18221c','#25372a','#35503a'],WF=50,put=(X,Y,q)=>{x.fillStyle=q;x.fillRect(X,Y,1,1)},st5=l=>STONE[Math.max(0,Math.min(5,Math.round(l)))];
+  {const RH=[7,6,8,6,7,6,10];let y0=0;RH.forEach((h,r)=>{const last=r===RH.length-1;let X0=-Math.floor(hsh(r,3,11)*14);for(let b=0;X0<LW;b++){const w=last?22+Math.floor(hsh(b,r,12)*10):11+Math.floor(hsh(b,r,12)*9),tone=1.75+hsh(b,r,13)*1.2+(last?.35:0),crack=hsh(b,r,14)>.84?X0+3+Math.floor(hsh(b,r,15)*(w-6)):-99,chip=hsh(b,r,16);
+      for(let Y=y0;Y<y0+h;Y++)for(let X=Math.max(0,X0);X<Math.min(LW,X0+w);X++){const a=X-X0,d=Y-y0,n=hsh(X,Y,17);let l=tone+(hsh(X>>1,Y>>1,18)-.5)*.9;
+        if(a===w-1||d===h-1)l=0;else if((a===0||a===w-2)&&(d===0||d===h-2))l=.4;else if(d===0)l+=1.1;else if(a===0)l+=.6;else if(d===h-2||a===w-2)l-=.9;
+        if(chip>.8&&a>w-6&&d<3&&a-d>w-6)l=.6;if(crack>0&&d<h-1&&X===crack+Math.round((hsh(d,b,19)-.5)*2+d*.4))l=.3;if(n>.965)l-=1;
+        l-=Y<8?(8-Y)*.09:0;l-=Y>38?(Y-38)*.05:0;let q=st5(l);
+        const damp=hsh(X>>3,0,20);if(damp>.72&&Y>30+hsh(X>>2,1,21)*14&&(d>=h-2||n>.7)&&l>.2)q=MOSS[Math.min(2,Math.floor(hsh(X,Y,22)*2.2+(d===0?1:0)))]; // moss climbs from the damp corners
+        put(X,Y,q)}
+      X0+=w}y0+=h})}
+  // the floor: worn flagstones running back to the wall, in the shadow of the table
+  for(let Y=WF;Y<LH;Y++){const sc=(Y+.5-HZ)/SPAN,dep=1/sc*7.2,row=Math.floor(dep),fy=dep-row,py=7.2/(sc*sc*SPAN),edge=HALF*sc;for(let X=0;X<LW;X++){const off=Math.abs(X+.5-128)-edge;if(off<-3&&Y>proj(0,1).y+3)continue;
+      const wx=(X+.5-128)/sc/21+(row%2?.5:0)+hsh(row,1,30)*.3,col=Math.floor(wx),fx=wx-col,px=1/sc/21,n=hsh(X,Y,31);let l=1.35+hsh(col+40,row,32)*1.25+(hsh(X>>1,Y>>1,33)-.5)*.7;
+      if(fx<px||fy<py)l=0;else if(fy>1-py*1.1)l+=.9;else if(fx<px*2)l+=.5;else if(fx>1-px*1.1)l-=.6;if(n>.97)l-=1;
+      const cr=hsh(col+9,row,34);if(cr>.78&&Math.abs(fx-.3-fy*.45-(hsh(Math.floor(fy*6),col,35)-.5)*.12)<px*.6)l=.1;
+      if(off<9)l-=(9-off)*.17+((X+Y)&1?.25:0);if(Y<WF+7)l-=(WF+7-Y)*.22;put(X,Y,st5(l*.86))}}
   // the table, painted straight onto the screen so every pixel stays one pixel
   const far=Math.round(proj(0,1).y),near=Math.round(proj(0,0).y),mixc=(a,b,t)=>{const p=rgb(a),q=rgb(b);return`rgb(${p.map((v,i)=>Math.round(v+(q[i]-v)*t))})`};
   const FELT=['#350a18','#430f20','#511427','#60192e','#702036'],WOOD=['#2a120a','#46210f','#5f3016','#7a4320','#98592c','#bd7a40'],GOLD=['#6a4818','#a87a2a','#e0b450'];
@@ -2198,10 +2218,12 @@ function draw(){
   // torches
   envStep();
   {const tm=V.tm??1,TPS={n:['#ff5a1a','#ffb02a','#fff2a0','255,150,60'],hell:['#c01010','#ff3010','#ffb070','255,40,20'],void:['#30a040','#a8ff40','#f0ffc0','140,255,80']};
-  for(const tx of[22,234]){const TP=TPS[V.tcol||envTorch(tx)],fl=Math.floor(T/90+tx)%3;g.fillStyle='#4a3020';g.fillRect(tx-1,26,3,9);g.fillStyle='#8a6a40';g.fillRect(tx-2,25,5,2);if(tm<.04)continue;
-    g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(tx,22,1,tx,22,(22+fl)*Math.max(.3,Math.min(1.4,tm)));gl.addColorStop(0,`rgba(${TP[3]},${.35*Math.min(1.6,tm)})`);gl.addColorStop(1,`rgba(${TP[3]},0)`);g.fillStyle=gl;g.fillRect(tx-34,0,68,60);g.globalCompositeOperation='source-over';
-    if(tm<.5){g.fillStyle=TP[0];g.fillRect(tx-1,23,3,2);continue}
-    g.fillStyle=TP[0];g.fillRect(tx-2,20-fl%2,5,5);g.fillStyle=TP[1];g.fillRect(tx-1,18+fl%2,3,5);g.fillStyle=TP[2];g.fillRect(tx,20,1,3+(fl===1));if(tm>1.1){g.fillStyle=TP[1];g.fillRect(tx-1,15+fl%2,3,3)}}}
+  for(const tx of TORX){const TP=TPS[V.tcol||envTorch(tx)],fr=Math.floor(T/95+tx)%4,k=[0,1,2,1][Math.floor(T/140+tx*.3)%4];
+    if(tm>=.04){const L=torchLight(tx,TP[3],k);g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,tm);g.drawImage(L.t,L.x0,L.y0);if(tm>1){g.globalAlpha=Math.min(1,(tm-1)*1.6);g.drawImage(L.t,L.x0,L.y0)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+    sconce(tx);if(tm<.04)continue;
+    if(tm<.5){g.fillStyle=TP[0];g.fillRect(tx-1,TORY-2,3,2);continue}
+    const F=FLAME[fr],up=tm>1.1?2:0;F.forEach((r,y)=>{for(let X=0;X<7;X++){const c=r[X];if(c==='.')continue;g.fillStyle=TP[c-1];g.fillRect(tx-3+X,TORY-8+y-(y<5?up:0),1,1+(y===4?up:0))}});
+    if(Math.random()<.035*tm)V.parts.push({x:tx+rnd(-2,2),y:TORY-8,vx:rnd(-.12,.12),vy:-.35-Math.random()*.25,life:0,max:700+Math.random()*500,col:TP[Math.random()<.5?1:2]})}}
   envUnder();
   // deck
   {const dn=V.deckN,L=V.deckLift||0,un=V.underN||0;
