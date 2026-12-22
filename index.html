@@ -97,7 +97,7 @@ kbd{font:inherit;background:#0a1040;border:1px solid #8a94d8;border-radius:3px;p
   <p><b>Auto mode</b> lets the engine play while you watch. It sees only what you would: the room, your HP and weapon, and a perfect memory of every card already played or sent to the bottom. It plans each room by playing thousands of possible futures. A run that auto mode touches isn't scored.</p>
   <label class="chk"><input type="checkbox" id="eq"> House rule: weapons can also hit monsters equal to their last kill</label>
   <p>Keys: <kbd>←</kbd><kbd>→</kbd> or <kbd>1</kbd>–<kbd>4</kbd> choose, <kbd>Enter</kbd> face it, <kbd>A</kbd> or the FLEE sign on the table to flee, <kbd>U</kbd> undo, <kbd>N</kbd> new game, <kbd>P</kbd> auto mode, <kbd>M</kbd> mute all.</p>
-  <p><b>Music</b> follows the strongest monster in the room. An empty or treasure room is a quiet pad; each tier of monster (2–4, 5–7, 8–10, J–Q, K) adds a layer, up to the full boss arrangement. An Ace brings in one more layer of its own: choir, brass, timpani and harmony. Holding a special weapon adds heroic layers on top, whatever the room: the Wind katana brings a galloping march, the Storm hammer adds a horn call and timpani, the Phoenix glaive adds brass and driving drums, and the Holy sword crowns it all with choir, bells and a soaring descant.</p>
+  <p><b>Music</b> follows the strongest monster in the room. An empty or treasure room is a quiet pad, and once no monster is left on the table a breather layer comes in: a plucked harp, the theme on a flute and a light walking beat, a short rest before the next fight. Each tier of monster (2–4, 5–7, 8–10, J–Q, K) adds a layer, up to the full boss arrangement. An Ace brings in one more layer of its own: choir, brass, timpani and harmony. Holding a special weapon adds heroic layers on top, whatever the room: the Wind katana brings a galloping march, the Storm hammer adds a horn call and timpani, the Phoenix glaive adds brass and driving drums, and the Holy sword crowns it all with choir, bells and a soaring descant.</p>
 </div></section>
 <div class="sr" id="sr" aria-live="polite"></div>
 
@@ -165,10 +165,11 @@ const SFX={
 /* ================= adaptive music =================
    One 8-bar loop in A minor. Six layers share one clock; each has its own gain,
    so intensity changes are crossfades inside the running track, never restarts. */
-const MUS={on:store.get('scoundrel.music')!==false,lvl:0,want:0,hero:0,heroWant:0,step:0,next:0,timer:null,bus:null,L:[],live:[]};
-const BPM=116,STEP=60/BPM/4,LAYERS=11;
-// layers 0-6 follow the room; 7-10 are the hero's: one more for each special weapon (7 wind, 8 storm, 9 phoenix, 10 holy)
-const layerOn=i=>MUS.lvl>=0&&(i<7?i<=MUS.lvl:MUS.hero>=i-6);
+const MUS={on:store.get('scoundrel.music')!==false,lvl:0,want:0,hero:0,heroWant:0,rest:false,restWant:false,restSince:0,step:0,next:0,timer:null,bus:null,L:[],live:[]};
+const BPM=116,STEP=60/BPM/4,LAYERS=12;
+// layers 0-6 follow the room; 7-10 are the hero's: one more for each special weapon (7 wind, 8 storm, 9 phoenix, 10 holy);
+// 11 is the breather, only while no monster is on the table during a run
+const layerOn=i=>MUS.lvl>=0&&(i===11?MUS.rest:i<7?i<=MUS.lvl:MUS.hero>=i-6);
 const hz=m=>440*2**((m-69)/12);
 const CHORD=[[57,60,64],[53,57,60],[55,59,62],[52,56,59],[57,60,64],[53,57,60],[50,53,57],[52,56,59]];
 const MEL=[[[0,76,4],[4,74,2],[6,72,2],[8,71,2],[10,72,2],[12,69,4]],
@@ -213,6 +214,16 @@ function schedHero(bar,st,t,ch,root,on){
       const dm=(bar%2?ch[1]:ch[2])+24;nt(10,dm,t,STEP*15,'triangle',.035,{a:.25,r:.4,vib:1});nt(10,dm,t,STEP*15,'square',.008,{a:.25,r:.4,vib:1,lp:3000})}
     if(st%4===0)nt(10,ch[(st>>2)%3]+36,t,.8,'sine',.03,{r:.7});if(st%4===2&&bar%2)nt(10,ch[((st>>2)+1)%3]+31+5,t,.5,'sine',.018,{r:.45})}
 }
+// breather (no monsters on the table): a plucked harp in brighter chord colours, the theme on a flute that relaxes into
+// long notes for the second half, a soft walking bass and brushed percussion, and a rising pickup back into the fight
+function schedRest(bar,st,t,ch,root){
+  if(st%2===0){const pool=[root,ch[2],root+12,ch[1]+12,root+14,ch[2]+12],n=pool[[0,1,2,3,4,3,2,1][st>>1]]+12;
+    nt(11,n,t,STEP*2.6,'triangle',.038,{a:.004,r:STEP*2.2});nt(11,n+12,t,STEP*1.2,'sine',.01,{a:.004,r:STEP})}
+  for(const[a,m,len]of MEL[bar])if(a===st&&(bar<4||len>=4)){const d=STEP*(bar<4?len*.95:len*1.6);
+    nt(11,m,t,d,'sine',.04,{a:.05,r:.12,vib:len>=4});nt(11,m,t,d,'triangle',.012,{a:.07,r:.12,lp:2200});nz(11,t,.08,1800,.012,'bandpass',1.2)}
+  if(st===0||st===8)nt(11,root-12,t,STEP*3,'triangle',.1,{r:.1});if(st===6||st===14)nt(11,root-12+7,t,STEP*1.5,'triangle',.07,{r:.08});
+  if(st%4===2)nz(11,t,.07,6500,.028);else if(st%2)nz(11,t,.03,8000,.01);if(st===4||st===12)nz(11,t,.04,3200,.04,'bandpass',2);
+  if(bar===7&&st>=10&&st%2===0)nt(11,[64,68,71][(st-10)>>1],t,STEP*1.8,'triangle',.035,{r:.1})}
 function sched(s,t){
   const bar=s>>4,st=s&15,ch=CHORD[bar],root=ch[0],on=i=>MUS.live[i];
   if(on(0)&&st===0){ch.forEach(n=>nt(0,n,t,STEP*16,'triangle',.045,{a:.35,r:.5}));nt(0,root-24,t,STEP*16,'sine',.09,{a:.3,r:.5})}
@@ -225,7 +236,7 @@ function sched(s,t){
     if(st%2)nt(5,ch[(st>>1)%3]+24,t,STEP*.8,'square',.022);
     if(st===0&&bar%4===0)nz(5,t,1.4,3000,.09);
     if(bar%4===3&&st>=12)nt(5,[50,47,45,43][st-12],t,.12,'sine',.25,{to:hz([50,47,45,43][st-12])*.5})}
-  schedHero(bar,st,t,ch,root,on);
+  schedHero(bar,st,t,ch,root,on);if(on(11))schedRest(bar,st,t,ch,root);
   if(on(6)){ // Ace only: choir, brass, timpani, harmony, cymbal swell
     if(st===0)ch.forEach(n=>{for(const d of[-9,9])nt(6,n+12,t,STEP*16,'sawtooth',.016,{a:.6,r:.7,lp:1500,det:d,vib:1})});
     if(st===0||st===6||st===12){const len=STEP*(st===12?3.5:2.5);for(const n of[...ch,root-12])for(const d of[-7,7])nt(6,n,t,len,'sawtooth',.022,{lp:2400,det:d,r:.1});timp(6,t,root-12,.45)}
@@ -248,14 +259,17 @@ function musBus(){if(!MUS.bus)return;const t=AC.currentTime,v=MUS.on&&!document.
 function musStart(){if(!AC||MUS.timer)return;
   MUS.bus=AC.createGain();MUS.bus.gain.value=0;const comp=AC.createDynamicsCompressor();MUS.bus.connect(comp).connect(AC.destination);
   MUS.L=Array.from({length:LAYERS},()=>{const g=AC.createGain();g.gain.value=0;g.connect(MUS.bus);return g});
-  MUS.next=AC.currentTime+.12;MUS.step=0;MUS.hero=MUS.heroWant;musLevel(MUS.want,true);MUS.timer=setInterval(musTick,25);musTick();musBus()}
+  MUS.next=AC.currentTime+.12;MUS.step=0;MUS.hero=MUS.heroWant;MUS.rest=MUS.restWant;musLevel(MUS.want,true);MUS.timer=setInterval(musTick,25);musTick();musBus()}
 document.addEventListener('visibilitychange',musBus);
 function roomLevel(){
   if(!G)return 0;if(G.over)return G.over.won?0:-1;
   let m=0;for(const sl of V.slots)if(sl&&kind(sl.card)==='m'&&(sl.st==='idle'||sl.st==='summon'))m=Math.max(m,sl.card.v);
   return m===0?0:m<=4?1:m<=7?2:m<=10?3:m<=12?4:m===13?5:6}
 function heroLevel(){const w=V&&V.wcard;return w&&w.v>=7?w.v-6:0}
-function musUpdate(){const l=roomLevel(),h=heroLevel();MUS.want=l;MUS.heroWant=h;if(MUS.bus&&(l!==MUS.lvl||h!==MUS.hero)){MUS.hero=h;musLevel(l)}}
+// the breather needs a table with no monsters that isn't about to be dealt a new room, held for a second, so it never flickers between rooms
+function restLevel(l){const calm=!!G&&!G.over&&l===0&&!G.room.some(c=>c&&kind(c)==='m')&&!(left()===1&&G.deck.length>0),now=performance.now();if(!calm){MUS.restSince=0;return false}
+  if(!MUS.restSince)MUS.restSince=now;return now-MUS.restSince>1500}
+function musUpdate(){const l=roomLevel(),h=heroLevel(),r=restLevel(l);MUS.want=l;MUS.heroWant=h;MUS.restWant=r;if(MUS.bus&&(l!==MUS.lvl||h!==MUS.hero||r!==MUS.rest)){MUS.hero=h;MUS.rest=r;musLevel(l)}}
 
 /* ================= pixel sprite builder ================= */
 class Px{
