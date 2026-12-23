@@ -2695,26 +2695,60 @@ async function sweep(E){const P=V.pl;close();E.going=1;E.done=0;E.skip=0;busy=tr
   Object.assign(P,{u:0,d:.25,pose:'idle',wk:0});if(N.skip)P.front=1;else await turnHero(1,1);P.fw=1;P.stick=null;
   if(V.end!==N)return;N.going=0;N.done=1;bkick(1.2);if(!N.skip)tone(660,.35,{type:'triangle',vol:.05});tw(500,p=>N.ti=p);menuPanel()}
 // the cards whirl, close up into one deck above him, and spring across into place
-// the hero takes his place. Everything fits between the end of the menu and the beat the first card falls on
-let START='walk';
-const START_OPTS={now:'As it is now',walk:'Walks to his place',back:'Backs into guard',leap:'Leaps into place'};
-async function guard(E,turn){const P=V.pl,ew=endT(E),wc=V.wcard,v=wc?wc.v:0,st=STANCE[v||1],spin=!st.sh&&v!==10;if(E.skip)return;SFX.swish();
-  if(turn)await ew(100,p=>P.h=5*outQ(p));const h0=P.h||0;P.front=0;let A=null;if(spin){A=P.anim=aim(RG(st),P);A.raw=1}const a1=A?A.a:0;
-  await ew(turn?270:330,p=>{P.h=turn?h0*(1-inQ(p)):3*Math.sin(Math.PI*p);if(A)A.a=a1-Math.PI*2*(1-outQ(p))});P.h=0;P.anim=null;if(E.skip)return;
-  const t=P.tip,q=proj(P.u,P.d);bkick(-2.4);hfeet(3);v?SFX.clang():SFX.wood(.8);SFX.thud(.5);if(t)emit(t.x,t.y,5,['#ffffff','#ffe8a0'],{sx:3,sy:3,vx:.7,vy:.7,life:420,star:1});fx('ring',{x:q.x,y:q.y,r:15,col:'#d8b888',dur:320});tw(620,p=>V.tm=1+.45*Math.sin(Math.PI*p))}
-async function intoPlace(E){const P=V.pl,ew=endT(E),B=document.body.classList,ms=E.skip?1:musCue(1650*SP)/SP,k0=E.k,d0=P.d,u0=P.u,go=(p,e=lin)=>{P.u=lerp(u0,HOME.u,e(p));P.d=lerp(d0,HOME.d,e(p))};
-  V.hud=0;V.open=1;V.hp=G.hp;renderUI();B.add('enter');B.remove('menu');setTimeout(()=>B.remove('enter'),1700);
+// the hero takes his place, each time in a way of its own. Everything fits between the end of the menu and the beat the first card falls on,
+// so each entrance gets the time it was given (ms), walks for what its own moves leave over, and ends on guard with a moment to spare
+const HOLD_=270;
+async function plant(E){if(E.skip)return;const P=V.pl,v=V.wcard?V.wcard.v:0,t=P.tip,q=proj(P.u,P.d);bkick(-2.4);hfeet(3);v?SFX.clang():SFX.wood(.8);SFX.thud(.5);if(t)emit(t.x,t.y,5,['#ffffff','#ffe8a0'],{sx:3,sy:3,vx:.7,vy:.7,life:420,star:1});fx('ring',{x:q.x,y:q.y,r:15,col:'#d8b888',dur:320});tw(620,p=>V.tm=1+.45*Math.sin(Math.PI*p))}
+// on guard: the weapon goes round once and stops dead; with turn he spins to the table as it does. 370 ms with the turn, 330 without
+async function guard(E,turn){const P=V.pl,ew=endT(E),v=V.wcard?V.wcard.v:0,st=STANCE[v||1],spin=!st.sh&&v!==10;if(E.skip)return;SFX.swish();
+  if(turn)await ew(100,p=>P.h=5*outQ(p));const h0=P.h||0;P.front=0;let A=P.anim=null;if(spin){A=P.anim=aim(RG(st),P);A.raw=1}const a1=A?A.a:0;
+  await ew(turn?270:330,p=>{P.h=turn?h0*(1-inQ(p)):3*Math.sin(Math.PI*p);if(A)A.a=a1-Math.PI*2*(1-outQ(p))});P.h=0;P.anim=null;await plant(E)}
+// 210 ms: he hops round to face the table, weapon as it is
+async function about(E){const P=V.pl,ew=endT(E);if(E.skip)return;SFX.swish();await ew(100,p=>P.h=4*outQ(p));P.front=0;P.anim=null;await ew(110,p=>P.h=4*(1-inQ(p)));P.h=0}
+const ENTRY={
+ walk:['Walks to his place',1650,async X=>{await X.walk(X.ms-370-HOLD_);await guard(X.E,1)}],
+ back:['Backs into guard',1650,async X=>{await about(X.E);await X.walk(X.ms-210-330-HOLD_,1);await guard(X.E,0)}],
+ leap:['Leaps into place',1650,async({E,P,ew,ms,go})=>{const pre=ms-640-330-HOLD_;ew(pre,p=>P.crouch=-.13*Math.sin(Math.PI*.5*Math.min(1,p*1.6)));await ew(pre);P.crouch=0;if(E.skip)return;SFX.swish();hfeet(3);bkick(2);
+   await ew(640,p=>{go(p);P.h=38*Math.sin(Math.PI*p);P.rot=-Math.PI*2*ease(Math.min(1,p*1.08));P.front=p<.45?1:0});P.h=0;P.rot=0;if(E.skip)return;const q=proj(P.u,P.d);SFX.thud(1);shake(1.8,170);puffs(q.x,q.y+1,7);bkick(-2.8);await guard(E,0)}],
+ salute:['Salutes',2300,async X=>{const{E,P,ew,col}=X,A=X.take();SFX.swish();await wmv(ew,{rh:[8,11],lh:[13,14],a:0},230,outQ);if(E.skip)return;bkick(-1);tone(1320,.5,{type:'triangle',vol:.05});const t=P.tip;if(t){fx('burst',{x:t.x,y:t.y,col,dur:300});emit(t.x,t.y,5,['#ffffff',col],{sx:2,sy:2,vx:.6,vy:.6,life:460,star:1})}
+   await ew(330);if(E.skip)return;SFX.swish();trail(1,col);await wmv(ew,{rh:[-3,15],lh:[16,14],a:-2.2},190,outQ);trail(0);await ew(130);if(E.skip)return;await X.put(150);await X.walk(X.ms-1030-370-HOLD_);await guard(E,1)}],
+ toss:['Weapon flourish',2000,async X=>{const{E,P,ew,wc,v,col,ms}=X;
+   if(v===7){await X.walk(ms-210-160-230-250-HOLD_);await about(E);if(E.skip)return;const st=STANCE[7],A=P.anim={...RG(st),sh:0,raw:1,a:-1.1,rh:[4,14]};SFX.draw();trail(1,col);sflash('#e8fff4',.14,160);bkick(1.4); // a katana isn't thrown: it is out and back before the light has left it
+     await wmv(ew,{rh:[16,9],a:1.55},160,outQ);trail(0);await ew(230);if(E.skip)return;await wmv(ew,{rh:[...st.rh],a:-.5},250);P.anim=null;return plant(E)}
+   const A=X.take();await wmv(ew,{rh:[A.rh[0]+1,A.rh[1]+4]},140);if(E.skip)return;SFX.swish();bkick(2);await wmv(ew,{rh:[-1,2],a:-.3},90,outQ);if(E.skip)return;
+   const W=ms-230-190-200-HOLD_,[x0,y0]=handAt(P,[-1,2]),q=proj(HOME.u,HOME.d),x1=Math.round(q.x-9)+14,y1=Math.round(q.y-GY)+3,F=E.fly={wc,x:x0,y:y0,a:-.3,s:1,gs:0,col,h:[]};A.none=1;Object.assign(A,{rh:[1,15],lh:[15,17]});
+   let n=0;const fly_=ew(W+190,p=>{F.x=lerp(x0,x1,p);F.y=lerp(y0,y1,p)-88*Math.sin(Math.PI*p);F.a=-.3+(Math.PI*6+.4)*p;const k=Math.floor(p*4);if(k>n){n=k;if(!E.skip)SFX.swish()}});
+   await X.walk(W);if(!E.skip){await ew(80,p=>P.h=4*outQ(p));P.front=0;P.anim={rh:[14,3],lh:[2,15],a:0,two:0,none:1,raw:1,k:1};ew(110,p=>P.h=4*(1-inQ(p)))}await fly_;E.fly=null;P.h=0;if(E.skip)return;
+   const st=aim(RG(STANCE[v||1]),P);Object.assign(P.anim,{none:0,a:.1});v?SFX.clang():SFX.wood(.8);bkick(-2.2);emit(x1,y1,6,['#ffffff',col],{sx:4,sy:4,vx:1,vy:.8,life:300,star:1});await wmv(ew,{rh:st.rh,lh:X.hold(st),a:st.a},200,inQ);P.anim=null;await plant(E)}],
+ kneel:['Kneels, then rises',2300,async X=>{const{E,P,ew,wc,ms}=X,A=X.take(),W=spr(wc,0),lo=W.height-GRIP[wc.v-2][1],y=Math.max(9,Math.min(22,GY-lo));A.el=1; // his weapon stands upright beside him while he bows his head in the light
+   ew(200,p=>P.levK=1-p);const g=GY-y-lo;ew(200,p=>A.gs=g*p);await wmv(ew,{rh:[-3,y],lh:[12,19],a:-.06},200,inQ);if(E.skip)return;P.pose='kneel';SFX.thud(.5);SFX.cloth?.();bkick(-1);const q=proj(P.u,P.d);puffs(q.x,q.y+1,3);
+   await ew(560);if(E.skip)return;P.pose='idle';bkick(1.6);ew(180,p=>{A.gs=g*(1-p);P.levK=p});await X.put(180);P.levK=1;await X.walk(ms-940-370-HOLD_);await guard(E,1)}],
+ dash:['Dashes in',1850,async({E,P,ew,ms})=>{await ew(190,p=>P.crouch=-.12*Math.sin(Math.PI*.5*p));P.crouch=0;if(E.skip)return;const W=ms-190-270-330-HOLD_,u0=P.u,d0=P.d;let k=-1;SFX.dash?.();SFX.swish();hfeet(4);P.ghost=1;P.pose='walk';P.w0=T;P.wk=.42;
+   await ew(W,p=>{const e=lerp(p,p*p,.4);P.u=u0-.4*Math.sin(Math.PI*e*.9)*(1-.1*e);P.d=lerp(d0,HOME.d,e);P.front=p<.42?1:0;P.rot=p<.42?-.12:.14;const s=Math.floor(p*W/110);if(s!==k){k=s;if(!E.skip){SFX.step();hfeet(1)}}});if(E.skip)return;
+   P.pose='idle';P.wk=0;const u1=P.u;noise(.28,{f:900,to:300,q:.8,vol:.14});await ew(270,p=>{P.u=lerp(u1,HOME.u,outQ(p));P.d=HOME.d;P.rot=-.24*(1-p);if(!E.skip&&Math.random()<.7){const q=proj(P.u,P.d);puffs(q.x+4,q.y+1,1)}});P.ghost=0;P.rot=0;if(E.skip)return;bkick(-1.6);await guard(E,0)}],
+ whirl:['Whirls in',1850,async X=>{const{E,P,ew,ms,go,col}=X,W=ms-330-HOLD_-140,A=X.take();SFX.swish();await wmv(ew,{rh:[-2,12],lh:[14,15],a:-1.35},140,outQ);if(E.skip)return;let k=0;trail(1,col); // seven half turns, so he ends with his back to us
+   await ew(W,p=>{go(p,ease);P.h=2.5*Math.abs(Math.sin(p*Math.PI*3.5));const n=Math.min(7,Math.floor(p*7.6));if(n!==k){k=n;const f=n%2===0;P.front=f?1:0;P.turnT=T;A.rh=f?[-2,12]:[19,12];A.lh=f?[14,15]:[3,15];A.a=f?-1.35:1.35;if(!E.skip&&n%2){SFX.swish();hfeet(1)}}});trail(0);P.h=0;P.turnT=0;P.front=0;if(E.skip)return;await guard(E,0)}],
+ slam:['Strikes the ground',2150,async X=>{const{E,P,ew,ms,v}=X;await X.walk(ms-210-250-110-240-200-HOLD_);await about(E);if(E.skip)return;const st=aim(RG(STANCE[v||1]),P),A=P.anim={...st,lh:X.hold(st),two:0,sh:0,raw:1};ew(250,p=>P.crouch=.07*Math.sin(Math.PI*.5*p));
+   await wmv(ew,{rh:[11,1],lh:[7,3],a:-.25},250,outQ);P.crouch=0;if(E.skip)return;SFX.swish();trail(1,X.col);await Promise.all([wmv(ew,{rh:[14,16],lh:[9,17],a:.95},110,inQ),ew(110,p=>P.h=7*Math.sin(Math.PI*p))]);trail(0);P.h=0;if(E.skip)return;
+   const q=proj(P.u,P.d);SFX.stomp();SFX.thud(1);shake(3,260);bkick(-3);puffs(q.x+8,q.y,8);for(const[r,d]of[[22,340],[44,520],[70,700]])fx('ring',{x:q.x,y:q.y,r,col:X.col,dur:d});tw(700,p=>V.tm=1+.9*Math.sin(Math.PI*p));tw(240,p=>V.deckLift=4*Math.sin(Math.PI*p));
+   await ew(240);if(E.skip)return;await wmv(ew,{rh:st.rh,lh:X.hold(st),a:st.a},200);P.anim=null;bkick(-1);v?SFX.clang():SFX.wood(.5)}]};
+let START='mix';
+// any of them may come up, but not one of the last four
+function nextEntry(){const all=Object.keys(ENTRY),was=store.get('scoundrel.entry'),seen=Array.isArray(was)?was.filter(k=>ENTRY[k]):[],pool=all.filter(k=>!seen.includes(k)),k=pool[Math.random()*pool.length|0]||'walk';store.set('scoundrel.entry',[...seen,k].slice(-4));return k}
+async function intoPlace(E){const P=V.pl,ew=endT(E),B=document.body.classList,key=ENTRY[START]?START:nextEntry(),[,min,play_]=ENTRY[key],ms=E.skip?1:musCue(min*SP)/SP,k0=E.k,d0=P.d,u0=P.u,go=(p,e=lin)=>{P.u=lerp(u0,HOME.u,e(p));P.d=lerp(d0,HOME.d,e(p))};
+  E.entry=key;V.hud=0;V.open=1;V.hp=G.hp;renderUI();
   // the light stays where it was and goes out behind him; the black bars open; then the signs come in
-  ew(ms*.72,p=>E.k=k0*(1-ease(p)));const signs=ew(ms*.55,p=>V.letter=1-ease(p)).then(()=>{V.letter=0;say(G.msg);return ew(420,p=>V.hud=p)});
-  const lay=async()=>{const jobs=[];if(!E.skip){await ew(ms*.3);if(V.disc=null,G.disc&&!E.skip)jobs.push(fly(G.disc,{...DECK,h:0},DISC,380,{face:true}));if(G.weapon&&!E.skip)jobs.push(fly(G.weapon,{...DECK,h:0},WEPP,440,{face:false,flipTo:true}))}await Promise.all(jobs);V.disc=G.disc||null;V.wstack=[...G.stack];E.laid=1};
-  const laid=lay(),walk=async(W,back)=>{const n=Math.max(2,Math.round(W/330));P.pose='walk';P.w0=T;P.wk=W*SP/n/420;P.wr=back;let s=-1;await ew(W,p=>{go(p);const k=Math.min(n-1,Math.floor(p*n));if(k!==s){s=k;if(!E.skip&&!(V.wcard&&V.wcard.v===10)){SFX.step();bkick(-.7);hfeet(1)}}});P.pose='idle';P.wk=0;P.wr=0;bkick(-.9)};
-  if(!E.skip){
-    if(START==='walk'){await walk(ms-370-420);await guard(E,1)}
-    else if(START==='back'){SFX.swish();await ew(90,p=>P.h=4*outQ(p));P.front=0;await ew(110,p=>P.h=4*(1-inQ(p)));await walk(ms-200-330-400,1);await guard(E,0)}
-    else{const pre=ms-640-330-330;ew(pre,p=>P.crouch=-.13*Math.sin(Math.PI*.5*Math.min(1,p*1.6)));await ew(pre);P.crouch=0;if(!E.skip){SFX.swish();hfeet(3);bkick(2)}
-      await ew(640,p=>{go(p);P.h=38*Math.sin(Math.PI*p);P.rot=-Math.PI*2*ease(Math.min(1,p*1.08));P.front=p<.45?1:0});P.h=0;P.rot=0;if(!E.skip){const q=proj(P.u,P.d);SFX.thud(1);shake(1.8,170);puffs(q.x,q.y+1,7);bkick(-2.8)}await guard(E,0)}
-    const left=ms-(T-E.t1)/SP;if(!E.skip&&left>0)await ew(left)} // he holds his ground until the first card
-  await Promise.all([signs,laid]);Object.assign(P,{u:HOME.u,d:HOME.d,h:0,rot:0,crouch:0,front:0,fw:0,wk:0,wr:0,pose:'idle',anim:null});V.letter=0;V.hud=1}
+  const late=Math.max(0,min-1650);ew(late).then(()=>{B.add('enter');B.remove('menu');setTimeout(()=>B.remove('enter'),1700)});ew(late).then(()=>ew((ms-late)*.72,p=>E.k=k0*(1-ease(p))));
+  const signs=ew(late).then(()=>ew((ms-late)*.55,p=>V.letter=1-ease(p))).then(()=>{V.letter=0;say(G.msg);return ew(420,p=>V.hud=p)});
+  const lay=async()=>{const jobs=[];if(!E.skip){await ew(late+(ms-late)*.3);if(V.disc=null,G.disc&&!E.skip)jobs.push(fly(G.disc,{...DECK,h:0},DISC,380,{face:true,under:1,arc:5}));if(G.weapon&&!E.skip)jobs.push(fly(G.weapon,{...DECK,h:0},WEPP,440,{face:false,flipTo:true,under:1,arc:5}))}await Promise.all(jobs);V.disc=G.disc||null;V.wstack=[...G.stack];E.laid=1};
+  const v=V.wcard?V.wcard.v:0,hold=r=>r.two?[r.rh[0]+Math.sin(r.a)*r.two,r.rh[1]-Math.cos(r.a)*r.two]:r.lh||[2,17],rest=()=>frontRig(STANCE[v||1],V.wcard||STAFF,0);
+  const X={E,P,ew,ms,go,v,wc:V.wcard||STAFF,col:v?WPC[v]:'#ffe8a0',hold,
+    // a free hold on the weapon, as he stands facing us, and back to rest from it
+    take(){const r=rest(),A=P.anim={rh:[...r.rh],lh:hold(r),a:r.a,two:0,raw:1,k:1};if(r.sh){SFX.draw();Object.assign(A,{rh:[2,12],a:-.6})}return A},
+    async put(t){const r=rest();await wmv(ew,{rh:r.rh,lh:hold(r),a:r.sh?-.6:r.a},t);P.anim=null},
+    async walk(W,back){if(E.skip)return;const n=Math.max(2,Math.round(W/330));P.pose='walk';P.w0=T;P.wk=W*SP/n/420;P.wr=back;let s=-1;await ew(W,p=>{go(p);const k=Math.min(n-1,Math.floor(p*n));if(k!==s){s=k;if(!E.skip&&v!==10){SFX.step();bkick(-.7);hfeet(1)}}});P.pose='idle';P.wk=0;P.wr=0;bkick(-.9)}};
+  const laid=lay();if(!E.skip){try{await play_(X)}catch(e){console.error(e)}const left=ms-(T-E.t1)/SP;if(!E.skip&&left>0)await ew(left)} // he holds his ground until the first card
+  await Promise.all([signs,laid]);trail(0);E.fly=null;B.remove('menu');Object.assign(P,{u:HOME.u,d:HOME.d,h:0,rot:0,crouch:0,front:0,fw:0,wk:0,wr:0,turnT:0,ghost:0,levK:1,pose:'idle',anim:null});V.letter=0;V.hud=1;V.tm=1}
 async function menuGo(cont){const E=V.end,P=V.pl;if(!E||!E.menu||E.going)return;E.going=1;E.go=START!=='now';E.done=0;E.skip=0;busy=true;close();SFX.ok();const ew=endT(E),q=proj(P.u,P.d);
   if(cont){}else{hist=[];G=freshGame();fill();G.msg='You descend into the dungeon...';save()}
   const total=G.deck.length+(cont?0:4);tw(260,p=>E.ti=1-p);
