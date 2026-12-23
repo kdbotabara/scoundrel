@@ -11,13 +11,14 @@ require('child_process').execFileSync('node', [__dirname + '/../debug/music/buil
   const st = (p, v) => p.evaluate(v => { const m = __m(), S = m.M[v || m.Q.ver].S; return { lvl: S.lvl, S: S.tiers.S, C: S.tiers.C, sc: S.scene, ab: S.ab, lg: S.lg, rest: S.rest }; }, v);
   const until = (p, f, a) => p.waitForFunction(f, a, { timeout: 5000 }).then(() => true, () => false);
   const lit = p => p.$$eval('.lay .on', e => e.map(x => x.textContent).join());
+  const names = (p, g) => p.evaluate(g => [...document.querySelectorAll('#mix h2')].find(h => h.textContent === g).nextSibling.innerText.trim().split(/\s*\n\s*/).join(), g);
   await Promise.all([(async () => { // layers and sound
     const p = await open(); await p.click('#go'); await p.waitForTimeout(700); const all = await loud(p); ok('plays', all > .01, all);
     await btn(p, 'C', 'King'); ok('both kings', await until(p, () => { const m = __m(), S = m.M[m.Q.ver].S; return S.tiers.S === 5 && S.tiers.C === 5; }), await st(p));
-    await btn(p, 'ear', 'Legion only'); await p.waitForTimeout(400); const l = await loud(p); ok('legion only', l > .001 && l < all && await lit(p) === 'Legion', [l, await lit(p)]);
-    await btn(p, 'ear', 'Abyss only'); await p.waitForTimeout(400); ok('abyss only', await loud(p) > .001 && await lit(p) === 'Abyss', await lit(p));
-    await p.click('#l-13'); await p.waitForTimeout(3500); const q = await loud(p); ok('all muted is silent', q < .0005, q);
-    await btn(p, 'ear', 'Trunk only'); await p.waitForTimeout(400); ok('trunk only', await loud(p) > .01 && !/Legion|Abyss/.test(await lit(p)), await lit(p));
+    await btn(p, 'ear', 'Legion only'); await p.waitForTimeout(400); const l = await loud(p); ok('legion only', l > .001 && l < all && await lit(p) === await names(p, 'Legion'), [l, await lit(p)]);
+    await btn(p, 'ear', 'Abyss only'); await p.waitForTimeout(400); ok('abyss only', await loud(p) > .001 && await lit(p) === await names(p, 'Abyss'), await lit(p));
+    for (const n of (await names(p, 'Abyss')).split(',')) await p.locator('.lay button', { hasText: new RegExp('^' + n + '$') }).click(); await p.waitForTimeout(3500); const q = await loud(p); ok('all muted is silent', q < .0005, q);
+    await btn(p, 'ear', 'Trunk only'); await p.waitForTimeout(400); ok('trunk only', await loud(p) > .01 && (await names(p, 'Trunk')).startsWith(await lit(p)), await lit(p));
     await btn(p, 'S', 'None'); await btn(p, 'C', 'None'); ok('breather', await until(p, () => { const m = __m(); return m.M[m.Q.ver].S.rest; }), await st(p));
     await p.click('#reset'); ok('reset', await p.evaluate(() => { const Q = __m().Q; return Q.S === 13 && Q.C === 0 && !Q.off.length && !Q.hero; })); await p.click('#go'); await p.waitForTimeout(400); ok('pause', await loud(p) < .0005 || await loud(p) < .0005);
   })(), (async () => { // versions, scenes, weapons, reload

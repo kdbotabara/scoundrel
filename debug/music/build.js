@@ -12,7 +12,7 @@ function engine(file, name) {
   s = swap(s, 'const weight=i=>', MUTE);                              // any layer can be muted
   s = swap(s, 'w?(sc?.06:.4):(sc?.35:1)', 'S.fast?.05:w?(sc?.06:.4):(sc?.35:1)', 2); // and muting is quick
   s = swap(s, 'return{sched,set,', 'return{weight,sched,set,');
-  return { own, js: `// taken from the game by debug/music/build.js\n(window.ENG??={}).${name}=(()=>{\n${s}\nreturn{makeMusic,musicTable,opts:typeof MUSIC_OPTS==='undefined'?[]:MUSIC_OPTS}})();\n` };
+  return { own, js: `// taken from the game by debug/music/build.js\n(window.ENG??={}).${name}=(()=>{\n${s}\nreturn{makeMusic,musicTable,opts:typeof MUSIC_OPTS==='undefined'?[]:MUSIC_OPTS,layers:typeof MUSIC_LAYERS==='undefined'?null:MUSIC_LAYERS}})();\n` };
 }
 const game = engine(at('../../index.html'), 'game'), next = process.argv[3] ? engine(process.argv[3], 'next') : null, two = next && next.own !== game.own;
 // the weapon drafts were written on an older engine; here it plays its weapon layers and nothing else

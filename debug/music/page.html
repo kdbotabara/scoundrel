@@ -8,11 +8,11 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--felt);color:var(--ink);font:21px/1.35 VT323,ui-monospace,monospace;overflow-x:clip}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh;background:linear-gradient(90deg,var(--deep) 50%,var(--felt) 50%)}
-.see{background:var(--deep);padding:20px clamp(16px,3vw,36px) 32px;display:flex;flex-direction:column;gap:12px;align-self:start;position:sticky;top:0}
-.mix{display:flex;flex-direction:column;gap:10px}
+.see{background:var(--deep);padding:20px clamp(16px,3vw,36px) 32px;display:flex;flex-direction:column;gap:12px}
+.mix h2{margin:16px 0 8px}.mix p{margin-top:10px}#mix>:first-child{margin-top:0}
 .do{padding:20px clamp(16px,3vw,36px) 32px}
 h1{font:400 clamp(16px,2.4vw,24px)/1.3 "Press Start 2P",monospace;margin:0}
-h2{font:400 13px/1.4 "Press Start 2P",monospace;color:var(--gold);margin:22px 0 9px}.see h2{margin:4px 0 -4px}
+h2{font:400 13px/1.4 "Press Start 2P",monospace;color:var(--gold);margin:22px 0 9px}
 p{margin:0;max-width:60ch}.do p{color:var(--soft);margin-top:8px}
 #pic{display:block;width:100%;aspect-ratio:256/208;max-height:42vh;object-fit:cover;image-rendering:pixelated;border:3px solid var(--line)}
 #now{min-height:2.7em}.do>:first-child{margin-top:0}
@@ -33,7 +33,7 @@ label{display:flex;align-items:center;gap:12px;margin-top:20px}input{flex:1;min-
 </style></head><body>
 <main>
 <section class="see"><h1>Scoundrel music tester</h1><img id="pic" src="menu.webp" alt="The game scene that matches the music"><button id="go">Start the music</button><p id="now" aria-live="polite"></p>
-<div class="mix"><h2>Trunk</h2><div class="lay" id="trunk"></div><h2>Branches and other music</h2><div class="lay" id="rest"></div><p>Lit layers are playing. Press a layer to mute it.</p></div></section>
+<div class="mix"><div id="mix"></div><p>Lit layers are playing. Press a layer to mute it.</p></div></section>
 <section class="do">
 <div class="ab" id="ver"><button id="vgame">In the game</button><button id="vnext">New</button></div>
 <div id="opts"></div>
@@ -51,10 +51,12 @@ label{display:flex;align-items:center;gap:12px;margin-top:20px}input{flex:1;min-
 {const $=i=>document.getElementById(i),two=!!ENG.next,phone=matchMedia('(pointer:coarse)').matches,KEY='scoundrel.tester';
 const SU={S:'Legion',C:'Abyss'},LV=[['None',0],['2 to 4',3],['5 to 7',6],['8 to 10',9],['Jack, Queen',12],['King',13],['Ace',14]],say=v=>LV.find(l=>l[1]===v)[0];
 const PAIR=[['Two weak',3,3],['Legion King, Abyss 5 to 7',13,6],['Legion 5 to 7, Abyss King',6,13],['Two 8 to 10s',9,9],['Two Kings',13,13],['Two Aces',14,14]];
-const NAME={0:'Strings',1:'Harp',2:'Bass',3:'Drums',4:'Theme',5:'Boss drive',6:'Ace',12:'Legion',13:'Abyss',11:'Breather',14:'Menu',15:'Victory',16:'Defeat',17:'Card cyclone'},TR=[0,1,2,3,4,5,6],RE=[12,13,11,14,15,16,17];
-const EAR=[['Everything',[]],['Trunk only',[12,13]],['Both branches',TR],['Legion only',[...TR,13]],['Abyss only',[...TR,12]]];
+// each version lists its own layers; a version from before the tree gets this list
+const OLD={Trunk:[[0,'Strings'],[1,'Harp'],[2,'Bass'],[3,'Drums'],[4,'Theme'],[5,'Boss drive'],[6,'Ace']],Legion:[[12,'Legion']],Abyss:[[13,'Abyss']],Other:[[11,'Breather'],[14,'Menu'],[15,'Victory'],[16,'Defeat'],[17,'Card cyclone']]},GR=v=>ENG[v].layers||OLD,ALL=v=>Object.values(GR(v)).flat();
+const EAR=[['Everything'],['Trunk only',['Trunk']],['Both branches',['Legion','Abyss']],['Legion only',['Legion']],['Abyss only',['Abyss']]],FREE=[11,14,15,16,17]; // the breather and the scenes always play alone
+const mute=n=>{const k=EAR.find(e=>e[0]===n)[1];if(!k)return[];const g=GR(Q.ver),keep=k.flatMap(x=>g[x].map(l=>l[0]));if(k.length>1)keep.push(24);return ALL(Q.ver).map(l=>l[0]).filter(i=>!keep.includes(i)&&!FREE.includes(i))};
 const SC=[['Main menu','menu'],['Victory','win'],['Defeat','lose'],['Card cyclone','storm']],HE=[['None',0],['Wind katana',1],['Storm hammer',2],['Phoenix glaive',3],['Holy sword',4]];
-const opts=two?ENG.next.opts:[],first=()=>({ver:two?'next':'game',S:13,C:0,scene:'room',off:[],hero:0,o:Object.fromEntries(opts.map(o=>[o.key,Object.keys(o.opts)[0]]))});
+const opts=two?ENG.next.opts:[],first=()=>({ver:two?'next':'game',S:13,C:0,scene:'room',off:[],ear:'Everything',hero:0,o:Object.fromEntries(opts.map(o=>[o.key,Object.keys(o.opts)[0]]))});
 let Q=first();try{const w=JSON.parse(localStorage.getItem(KEY));if(w){for(const k of['S','C'])if(LV.some(l=>l[1]===w[k]))Q[k]=w[k];if(two&&w.ver==='game')Q.ver='game';for(const o of opts)if(o.opts[w.o?.[o.key]])Q.o[o.key]=w.o[o.key]}}catch(e){}
 let AC=null,out,M={},G={},on=false,step=0,next=0,after=0,look='';
 const row=(id,L,f)=>{$(id).innerHTML=L.map((l,i)=>`<button id="${id}-${i}">${l[0]}</button>`).join('');L.forEach((l,i)=>$(id+'-'+i).onclick=()=>{f(l);act()})},press=(id,L,f)=>L.forEach((l,i)=>$(id+'-'+i).setAttribute('aria-pressed',!!f(l)));
@@ -62,9 +64,9 @@ const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 $('opts').innerHTML=opts.map(o=>`<h2>${o.name}</h2><div class="row" id="o-${o.key}"></div>`).join('');
 for(const o of opts)row('o-'+o.key,Object.entries(o.opts).map(([k,n])=>[n,k]),l=>Q.o[o.key]=l[1]);
 for(const k of['S','C'])row(k,LV,l=>{Q[k]=l[1];Q.scene='room'});
-row('pair',PAIR,l=>{Q.S=l[1];Q.C=l[2];Q.scene='room'});row('ear',EAR,l=>Q.off=[...l[1]]);
+row('pair',PAIR,l=>{Q.S=l[1];Q.C=l[2];Q.scene='room'});row('ear',EAR,l=>{Q.ear=l[0];Q.off=mute(l[0])});
 row('sc',SC,l=>{Q.scene=l[1];after=step+68;if(M[Q.ver]&&l[1]==='storm')M[Q.ver].S.scene='room'});row('he',HE,l=>{Q.hero=l[1];if(l[1])Q.scene='room'});
-for(const[id,L]of[['trunk',TR],['rest',RE]]){$(id).innerHTML=L.map(i=>`<button id="l-${i}">${NAME[i]}</button>`).join('');for(const i of L)$('l-'+i).onclick=()=>{Q.off=Q.off.includes(i)?Q.off.filter(x=>x!==i):[...Q.off,i];act()}}
+let built='';function build(){if(built===Q.ver)return;built=Q.ver;look='';$('mix').innerHTML=Object.entries(GR(Q.ver)).map(([g,L])=>`<h2>${g}</h2><div class="lay">${L.map(([i,n])=>`<button id="l-${i}">${n}</button>`).join('')}</div>`).join('');for(const[i]of ALL(Q.ver))$('l-'+i).onclick=()=>{Q.off=Q.off.includes(i)?Q.off.filter(x=>x!==i):[...Q.off,i];act()}}
 const cards=()=>['S','C'].filter(k=>Q[k]).map(k=>({s:k,v:Q[k]}));
 function words(){if(Q.scene!=='room')return`${SC.find(s=>s[1]===Q.scene)[0]} music.`+(two?' It is the same in both versions.':'');const a=Q.S,b=Q.C;if(!a&&!b)return'No monsters, so the breather plays.';
  const t=v=>v>10?`a${v===14?'n':''} ${say(v).replace(', ',' or ')}`:say(v);if(!a||!b)return`Only the ${a?'Legion':'Abyss'} is on the table, at ${t(a||b)}.`+(Math.max(a,b)===14?' The Ace music is on top of the King level.':'');
@@ -74,10 +76,10 @@ function tell(ver,now){const m=M[ver],r=ENG[ver].musicTable(cards()),t=now?0:und
  if(!room){if(m.S.scene!==Q.scene)m.set({scene:Q.scene},t,now)}else if(now||m.S.scene!=='room')m.set({scene:'room',lvl:now?r.lvl:0,rest:!!now&&!r.lvl,tiers:now?r.tiers:{S:0,C:0}},t,now)}
 function draft(){const r=ENG[Q.ver].musicTable(cards()),o={lvl:r.lvl,hero:Q.hero,force:1,amb:true,deep:false,roles:{S:'',C:''},tiers:r.tiers,rest:!r.lvl};if(!M.draft){if(!Q.hero)return;G.draft=AC.createGain();G.draft.connect(out);M.draft=makeMusic2(AC,G.draft);M.draft.set({scene:'room',...o},0,true)}
  if(Q.scene!=='room')M.draft.set({hero:0});else M.draft.set({scene:'room',...o})}
-function show(){$('ver').hidden=!two;$('opts').hidden=Q.ver!=='next';$('vgame').setAttribute('aria-pressed',Q.ver==='game');$('vnext').setAttribute('aria-pressed',Q.ver==='next');const room=Q.scene==='room';
- for(const k of['S','C'])press(k,LV,l=>room&&Q[k]===l[1]);press('pair',PAIR,l=>room&&Q.S===l[1]&&Q.C===l[2]);press('ear',EAR,l=>same(Q.off,l[1]));press('sc',SC,l=>Q.scene===l[1]);press('he',HE,l=>Q.hero===l[1]);
+function show(){build();$('ver').hidden=!two;$('opts').hidden=Q.ver!=='next';$('vgame').setAttribute('aria-pressed',Q.ver==='game');$('vnext').setAttribute('aria-pressed',Q.ver==='next');const room=Q.scene==='room';
+ for(const k of['S','C'])press(k,LV,l=>room&&Q[k]===l[1]);press('pair',PAIR,l=>room&&Q.S===l[1]&&Q.C===l[2]);press('ear',EAR,l=>same(Q.off,mute(l[0])));press('sc',SC,l=>Q.scene===l[1]);press('he',HE,l=>Q.hero===l[1]);
  for(const o of opts)press('o-'+o.key,Object.keys(o.opts).map(k=>[0,k]),l=>Q.o[o.key]===l[1]);const T=v=>!v?0:v<11?1:v<14?2:3;$('pic').src=(room?`r${T(Q.S)}${T(Q.C)}`:Q.scene)+'.webp';$('now').textContent=words();lamps()}
-function lamps(){const m=M[Q.ver],w=[...TR,...RE].map(i=>[i,m&&on&&m.weight(i)>0?'on':'',Q.off.includes(i)?'off':'']),k=w.join();if(k===look)return;look=k;for(const[i,a,b]of w){const e=$('l-'+i);e.className=a+' '+b;e.setAttribute('aria-label',NAME[i]+(b?', muted':a?', playing':', not playing'))}}
+function lamps(){const m=M[Q.ver],w=ALL(Q.ver).map(([i])=>[i,m&&on&&m.weight(i)>0?'on':'',Q.off.includes(i)?'off':'']),k=w.join();if(k===look)return;look=k;for(const[i,a,b]of w){const e=$('l-'+i);e.className=a+' '+b;e.setAttribute('aria-label',e.textContent+(b?', muted':a?', playing':', not playing'))}}
 function act(){try{localStorage.setItem(KEY,JSON.stringify(Q))}catch(e){}if(on){for(const v in ENG)tell(v);draft();const t=AC.currentTime;for(const v in ENG)G[v].gain.setTargetAtTime(v===Q.ver?1:0,t,.05)}show();if(!on)play()}
 function tick(){if(!on||AC.state!=='running')return;const n=AC.currentTime,ahead=phone?.45:.2,m=M[Q.ver];if(next<n-.05){const k=Math.ceil((n+.05-next)/m.STEP);next+=k*m.STEP;step+=k}
  while(next<n+ahead){if(Q.scene==='storm'&&step>=after){Q.scene='menu';for(const v in ENG)M[v].set({scene:'menu'},next);setTimeout(show,0)}m.sched(step,next);if(M.draft&&Q.scene==='room')M.draft.sched(step,next);next+=m.STEP;step++}lamps()}
@@ -85,7 +87,7 @@ function play(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)(p
  AC.resume().catch(()=>{});on=true;draft();vol();$('go').textContent='Pause';show()}
 function vol(){if(out)out.gain.setTargetAtTime(on?($('vol').value/100)**1.6*1.1:0,AC.currentTime,.04)}
 $('go').onclick=()=>{if(on){on=false;vol();$('go').textContent='Resume the music';lamps()}else{play();act()}};
-$('vgame').onclick=()=>{Q.ver='game';act()};$('vnext').onclick=()=>{Q.ver='next';act()};$('vol').oninput=vol;$('reset').onclick=()=>{Q=first();$('vol').value=80;vol();if(on)act();else{try{localStorage.removeItem(KEY)}catch(e){}show()}};
+for(const v of['game','next'])$('v'+v).onclick=()=>{Q.ver=v;Q.off=mute(Q.ear);act()};$('vol').oninput=vol;$('reset').onclick=()=>{Q=first();$('vol').value=80;vol();if(on)act();else{try{localStorage.removeItem(KEY)}catch(e){}show()}};
 document.addEventListener('visibilitychange',()=>{if(AC&&on)document.hidden?AC.suspend():AC.resume()});
 window.__m=()=>({M,G,Q,AC,out,step});show()}
 </script></body></html>
