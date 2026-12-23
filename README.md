@@ -41,6 +41,7 @@ node tests/auto.js           # full auto-mode game in Chromium
 node tests/auto2.js          # auto mode without the worker + game-over dialog
 node tests/h2.js             # manual-play smoke test
 node tests/combat.js         # special and basic attacks: menu, damage, weapon in hand
+node tests/start.js 0 4       # from the menu into the fight, one quarter of the runs (0 to 3)
 node debug/build.js          # build debug/test-copy.html (game + debug panel)
 node tests/debug.js          # every debug control, and Reset
 node debug/music/build.js out [build]  # build the music tester; [build] is a version to compare with the game's music
