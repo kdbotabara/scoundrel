@@ -236,7 +236,7 @@ const hallHP=AC.createBiquadFilter();hallHP.type='highpass';hallHP.frequency.val
 const eIn=AC.createGain(),dl=AC.createDelay(1),dr=AC.createDelay(1),fb=AC.createGain(),eF=AC.createBiquadFilter(),pl=AC.createStereoPanner(),pr=AC.createStereoPanner();dl.delayTime.value=STEP*3;dr.delayTime.value=STEP*3;fb.gain.value=.34;eF.type='lowpass';eF.frequency.value=2600;pl.pan.value=-.7;pr.pan.value=.7;
 eIn.connect(eF).connect(dl);dl.connect(pl).connect(master);dl.connect(dr);dr.connect(pr).connect(master);dr.connect(fb).connect(dl);
 const SEND=[.3,.32,.05,.16,.24,.12,.42,.25,.38,.3,.55,.5,.2,.5,.6,.42,.7,.5,.3,.42,.22,.26,.45,.55,.45,.16,.3,.2,.3,.42,.5,.22,.3,.42,.26,.45,.6],ECHO=[0,.16,0,0,.2,0,0,0,.12,0,.14,.16,0,0,.2,.1,.14,0,0,0,0,0,.1,0,.1,0,.08,0,.06,.1,.12,0,.05,.06,.12,.06,.08];
-const FAD=[0.95,3.9,0.82,0.9,2.4,2.65,1,2,1.15,1.9,1.9,1.6,2.85,0.55,1.55,1.5,1.35,1.15,3.9,1.3,1.2,2.5,1.5,1.02,2.5,0.75,4.4,2.05,4.1,1.8,1.95,2.2,4.9,1.9,3.1,2.5,2.35];
+const FAD=[0.95,3.9,0.82,0.9,2.4,2.65,1,2,1.15,1.9,1.9,1.6,2.85,0.55,1.55,1.5,1.35,1.15,3.9,1.3,1.2,2.5,1.5,1.02,2.5,0.75,4.4,2.05,4.1,1.8,1.95,2.2,4.9,1.9,3.1,2.5,2.7];
 const L=[];for(let i=0;i<N;i++){if(i>5&&i<11){L.push(null);continue}const f=AC.createGain(),F=AC.createGain();f.gain.value=0;F.gain.value=FAD[i];f.connect(F);F.connect(master);const s=AC.createGain();s.gain.value=SEND[i];F.connect(s).connect(hall);if(ECHO[i]){const e=AC.createGain();e.gain.value=ECHO[i];F.connect(e).connect(eIn)}L.push({f})}
 // a choir is saws sung through two vowels
 const choirs={};function choir(i){if(choirs[i])return choirs[i];const inp=AC.createGain();for(const[f,q,a]of[[640,4,1],[1080,6,.6],[2600,7,.22]]){const b=AC.createBiquadFilter(),k=AC.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;k.gain.value=a*2.1;inp.connect(b).connect(k).connect(L[i].f)}const body=AC.createBiquadFilter(),bg=AC.createGain();body.type='lowpass';body.frequency.value=420;bg.gain.value=.5;inp.connect(body).connect(bg).connect(L[i].f);return choirs[i]=inp}
@@ -244,7 +244,8 @@ const pulse=d=>{const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let
 const ranks=a=>AC.createPeriodicWave(new Float32Array(a.length),new Float32Array(a));
 const W={p25:pulse(.25),p12:pulse(.125),pipes:ranks([0,.55,1,.22,.5,0,.16,0,.2]),full:ranks([0,.5,1,.4,.8,.12,.45,0,.55,0,.2,0,.3,0,0,0,.25]),flute:AC.createPeriodicWave(new Float32Array([0,0,0,0,0]),new Float32Array([0,1,.18,.07,.02]))};
 // ---- one voice
-function v(i,m,t,dur,wave,vol,o={}){const os=AC.createOscillator(),g=AC.createGain(),f=hz(m);g.gain.value=0;if(W[wave])os.setPeriodicWave(W[wave]);else os.type=wave;
+let bend=null; // moves every note of a passage by one rule
+function v(i,m,t,dur,wave,vol,o={}){if(bend&&m===Math.round(m)){const k=bend(m)-m;m+=k;if(o.from||o.to)o={...o,from:o.from&&o.from+k,to:o.to&&o.to+k}}const os=AC.createOscillator(),g=AC.createGain(),f=hz(m);g.gain.value=0;if(W[wave])os.setPeriodicWave(W[wave]);else os.type=wave;
   os.frequency.setValueAtTime(o.from?hz(o.from):f,t);if(o.from)os.frequency.exponentialRampToValueAtTime(f,t+(o.gl||.06));if(o.to)os.frequency.exponentialRampToValueAtTime(hz(o.to),t+dur);if(o.det)os.detune.value=o.det;
   if(o.vib&&(!lite||(dur>.4&&(i===4||i===11||i>13)))){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=o.vr||5.3;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(o.vib,t+Math.min(dur,.45));if(os.detune.automationRate)os.detune.automationRate='k-rate';l.connect(lg).connect(os.detune);l.start(t);l.stop(t+dur+.1)}
   const a=o.a??.004,r=o.r??.05;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);
@@ -272,7 +273,7 @@ const B={
  bell(i,m,t,vol){for(const[d,a,k]of[[0,1,.9],[12.1,.5,.5],[15.2,.35,.35],[19.4,.2,.2],[24.3,.12,.12]])v(i,m+d,t,5,'sine',vol*a,{pluck:k})}
 };
 const near=(ch,m,dir)=>{let b=null;for(const n of ch)for(let k=-2;k<5;k++){const c=n+12*k;if(dir>0?c>=m+3&&(b===null||c<b):c<=m-3&&(b===null||c>b))b=c}return b};
-const S={lvl:0,rest:false,scene:'menu',tiers:{S:0,C:0},from:null,boss:'',la:'song',bossAt:0,flair:null,form:0,left:0},live=new Array(N).fill(false);
+const S={lvl:0,rest:false,scene:'menu',tiers:{S:0,C:0},from:null,boss:'',la:'both',bossAt:0,flair:null,form:0,left:0},live=new Array(N).fill(false);
 // The tree. The trunk is the original theme with its groove, kept light: so every fight is the same song; it grows only a little with the strongest
 // monster. The danger grows in the branches: each suit adds one layer per step of its own strongest monster, up to the King. When both suits
 // are out a last layer ties them together. 7 to 10 are kept for the special weapons, whose music is not written yet
@@ -281,7 +282,7 @@ const tier=k=>S.lvl?S.tiers[k]:0,pair=()=>S.tiers.S&&S.tiers.C?.82:1,branch=(L,i
 const trio=()=>tier('S')>3; // from the Jack up the Legion has a voice of its own
 // while an Ace is out its own piece plays instead of the tree; flair is the short passage in and out of it
 const PIECE={S:[27,28,36],C:[29,30],SC:[31,32,33,34]},UNDER={0:.95,1:1.05,2:.95,25:1.05,4:1.2}; // the trunk goes on under the Legion's Ace
-const weight=i=>S.scene==='room'&&(S.flair||S.boss)?(S.flair?+(i===35):S.boss==='S'&&S.la!=='march'&&UNDER[i]?UNDER[i]:+PIECE[S.boss].includes(i)):S.scene==='room'?(i===0?(S.rest?.38:HELD[S.lvl]):i===4?LEAD[S.lvl]*(pair()<1?1.08:1):TRUNK.includes(i)?(S.lvl?HELD[S.lvl]:0):LEGION.includes(i)?branch(LEGION,i,'S'):ABYSS.includes(i)?branch(ABYSS,i,'C'):i===HORNS?(trio()?branch(LEGION,3,'S'):0):i===BOTH?GROW[Math.min(tier('S'),tier('C'))]:i===11?(S.rest?1.25:0):0):+(S.scene==='menu'?i===14:S.scene==='win'?i===15:S.scene==='lose'?i===16:S.scene==='storm'?i===17:false);
+const weight=i=>S.scene==='room'&&(S.flair||S.boss)?(S.flair?+(i===35):S.boss==='S'&&UNDER[i]?UNDER[i]:+PIECE[S.boss].includes(i)):S.scene==='room'?(i===0?(S.rest?.38:HELD[S.lvl]):i===4?LEAD[S.lvl]*(pair()<1?1.08:1):TRUNK.includes(i)?(S.lvl?HELD[S.lvl]:0):LEGION.includes(i)?branch(LEGION,i,'S'):ABYSS.includes(i)?branch(ABYSS,i,'C'):i===HORNS?(trio()?branch(LEGION,3,'S'):0):i===BOTH?GROW[Math.min(tier('S'),tier('C'))]:i===11?(S.rest?1.25:0):0):+(S.scene==='menu'?i===14:S.scene==='win'?i===15:S.scene==='lose'?i===16:S.scene==='storm'?i===17:false);
 const onNow=i=>weight(i)>0;
 const acc=[1,.5,.72,.55,.9,.5,.75,.6]; // how hard each eighth is struck
 // both branches use only notes of the chord, so any two of them fit. ct: the chord note n in the octave above lo; fifth: the chord note nearest a fifth over the bass
@@ -351,12 +352,6 @@ function rest(b8,st,t,ch,bass,mel){if(st%2===0){const Q=[ch[0],ch[2],ch[0]+12,ch
 const chop=mel=>mel.flatMap(([a,m,l])=>l<4?[[a,m,l]]:l===4?[[a,m,2],[a+2,m,1],[a+3,m,1]]:l===6?[[a,m,4],[a+4,m,1],[a+5,m,1]]:[[a,m,4],[a+4,m,2],[a+6,m,1],[a+7,m,1]]);
 const stretch=mel=>[0,1].map(h=>mel.filter(e=>e[0]>>3===h).map(([a,m,l])=>[a*2-h*16,m,l*2]));
 const Am=cA[0],F_=cA[1],Dm=cA[6],E_=cA[3],Bb=cB[6];
-const minor=n=>[n,n+3,n+7],up=(L,d)=>L.map(([a,m,l])=>[a,m+d,l]),STAMP=[[0,64,2],[2,64,1],[3,64,1],[4,62,2],[6,60,2],[8,59,2],[10,60,1],[11,60,1],[12,57,4]],REPLY=[[0,57,2],[2,57,1],[3,57,1],[4,60,4],[8,64,6],[14,65,2]]; // the first bar of the theme, stamped out low
-// the Legion's march has no bright chord in it, and its second half climbs a step at a time: they are getting closer
-const WARC=[Am,minor(53),Am,E_,Am,minor(53),minor(58),E_,Am,Am,minor(58),minor(58),minor(59),minor(60),E_,E_];
-const WARM=[STAMP,[[0,56,2],[2,60,2],[4,65,4],[8,64,2],[10,65,1],[11,65,1],[12,60,4]],[[0,64,2],[2,64,1],[3,64,1],[4,69,4],[8,68,2],[10,69,1],[11,69,1],[12,64,4]],[[0,64,4],[4,65,1],[5,64,1],[6,56,2],[8,59,4],[12,64,2],[14,65,2]],
- [[0,69,2],[2,69,1],[3,69,1],[4,68,2],[6,64,2],[8,60,4],[12,64,2],[14,69,2]],[[0,65,2],[2,65,1],[3,65,1],[4,64,2],[6,60,2],[8,56,4],[12,60,4]],[[0,58,2],[2,61,2],[4,65,4],[8,66,2],[10,65,2],[12,61,2],[14,58,2]],[[0,59,4],[4,56,4],[8,64,6],[14,65,1],[15,64,1]],
- STAMP,REPLY,up(STAMP,1),up(REPLY,1),up(STAMP,2),up(STAMP,3),[[0,68,4],[4,68,2],[6,64,2],[8,59,4],[12,64,4]],[[0,71,4],[4,65,2],[6,65,2],[8,64,8]]];
 const DEEPC=[Am,Dm,F_,[56,60,64],cA[2],[55,58,62],E_,E_,Am,[54,57,60,64],F_,[57,60,63],Dm,[55,58,62],E_,E_],DEEPB=[45,38,41,44,43,46,40,40,45,42,41,39,38,43,40,40],DEEPM=mA.flatMap(stretch);
 const ENDC=[Am,Am,Bb,Am,F_,Dm,Bb,E_],ENDH=[[64,69,72],[64,72,76],[65,70,74],[64,69,76],[65,69,72],[65,69,74],[65,70,74],[64,68,71]];
 const CHASE=[[[0,76,8],[8,74,4],[12,72,4]],[[0,72,8],[8,69,8]],[[0,71,4],[4,74,4],[8,79,8]],[[0,76,8],[8,71,8]],[[0,76,8],[8,72,4],[12,69,4]],[[0,72,4],[4,77,4],[8,76,4],[12,72,4]],[[0,77,12],[12,69,4]],[[0,71,8],[8,76,8]]]; // the theme at half speed, fitted to the chords of the theme at full speed
@@ -370,45 +365,29 @@ function hammer(i,ch,st,t,vol){if(lite&&st%2)return;const N=ch.map(n=>ct(n,57)).
 function bellow(i,t,m,len,vol){for(const d of few()?[0]:[-11,0,12])v(i,m,t,STEP*len,'sawtooth',d?vol*.7:vol,{det:d,from:m-7,gl:.5,a:.12,s:.85,r:.4,lpa:260,lp:1500,lpt:.7,lpd:600,lpk:.5,vib:14,vr:4,pan:d/16})} // a horn the size of a gate
 function growl(i,m,t,d,vol,pan){for(const q of few()?[0]:[-8,8])v(i,m,t,d,'sawtooth',q?vol:vol*1.4,{det:q,a:.012,s:.8,r:.05,lpa:700,lp:2300,lpt:.05,lpd:1300,vib:d>.5?10:0,pan:pan+q/30});v(i,m-12,t,d,'p25',vol*.9,{a:.008,s:.75,r:.05,lp:1500,lpd:800})}
 function boots(t,st,q){if(st%4)return;const p=st%8?.8*q:q;nz(27,t,.13,240,.42*p,'lowpass',.9);if(p>.3)nz(27,t+.018,.07,1300,.07*p,'bandpass',.8,.2);v(27,45,t,.4,'sine',.3*p,{to:31,pluck:.09})}
-// the occupation: the trunk plays on under the Legion's Ace, with its rhythm and its shape, but bent: some notes of the theme sink a half step, and the
-// chords sink with them. The bass grinds on low notes instead of following, low brass growls along with the theme, and a choir of the damned sings
-const HOLD=[45,45,43,40,45,45,45,40],Gm=[55,58,62],Ad=[57,60,63];
-const BENTC=[Am,F_,Gm,E_,Ad,F_,Dm,E_,Am,F_,Gm,E_,Ad,F_,Dm,E_,Am,E_,[55,60,63],[54,57,60],F_,[52,57,60],Dm,E_];
-const BENT=[[[0,76,4],[4,74,2],[6,72,2],[8,70,2],[10,72,2],[12,69,4]],mA[1],[[0,74,4],[4,70,2],[6,67,2],[8,74,2],[10,79,2],[12,77,2],[14,74,2]],[[0,76,4],[4,77,2],[6,68,2],[8,71,4],[12,76,4]],
- [[0,81,4],[4,79,2],[6,75,2],[8,72,4],[12,75,2],[14,81,2]],mA[5],[[0,74,2],[2,77,2],[4,81,4],[8,79,2],[10,77,2],[12,76,2],[14,74,2]],[[0,71,4],[4,68,4],[8,77,4],[12,76,4]],
- [[0,76,3],[3,77,1],[4,76,1],[5,74,1],[6,72,2],[8,70,2],[10,72,1],[11,70,1],[12,69,4]],mA[1],[[0,74,4],[4,70,2],[6,67,2],[8,74,1],[9,75,1],[10,79,2],[12,77,2],[14,74,2]],[[0,76,6],[6,80,2],[8,83,4],[12,80,2],[14,77,2]],
- [[0,81,3],[3,82,1],[4,84,2],[6,82,2],[8,81,4],[12,75,4]],mA2[5],[[0,74,2],[2,77,2],[4,81,4],[8,79,2],[10,77,2],[12,76,2],[14,74,2]],[[0,71,2],[2,74,2],[4,80,4],[8,77,4],[12,76,4]],
- mC[0],mC[1],[[0,67,4],[4,72,4],[8,75,6],[14,74,2]],[[0,72,4],[4,78,4],[8,81,8]],mC[4],[[0,76,4],[4,81,4],[8,84,6],[14,82,2]],mC[6],[[0,76,4],[4,80,4],[8,83,6],[14,77,2]]];
-// where the theme leans on a dark note, the ground heaves a half step under it and falls back
-const HEAVE={0:[Bb,46,12],8:[Bb,46,12],1:[Am,45,16],9:[Am,45,16],7:[F_,41,12],15:[F_,41,12]};
+// the occupation: under the Legion's Ace the song itself plays on, every note of it, but the whole of it is moved at once: down to a lower key, and into
+// a darker scale (Phrygian: its second, and the raised notes of the bright chords, all sit a half step lower). Because everything moves by one rule it
+// stays the same song. The bass grinds on low notes instead of following, low brass growls along with the theme, and a choir of the damned sings
+const HOLD=[45,45,43,40,45,45,45,40],DARKER=n=>n-([11,8,6].includes((n%12+12)%12)?1:0),MOVE={key:n=>n-5,scale:DARKER,both:n=>DARKER(n)-5};
 // the damned: a darker vowel than the other choir. low: men, wail: voices that slide down into their note
 let pit=null;function hell(){if(pit)return pit;pit=AC.createGain();for(const[f,q,a]of[[430,5,1.1],[820,6,.75],[2500,8,.2]]){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.value=a*2.4;pit.connect(b).connect(g).connect(L[36].f)}const b=AC.createBiquadFilter(),g=AC.createGain();b.type='lowpass';b.frequency.value=380;g.gain.value=.45;pit.connect(b).connect(g).connect(L[36].f);return pit}
 function damned(m,t,d,vol,o={}){for(const q of few()?[0]:[-11,10])v(36,m,t,d,'sawtooth',q?vol:vol*1.4,{det:q,a:o.a??.06,s:o.s,d:.2,r:o.r??.18,vib:d>.5?(o.vib??12):0,vr:4.4+q/40,from:o.from,gl:o.gl,pan:(o.pan||0)+q/22,in:hell()})}
-function occupied(k,t,on){const at=(k>>4)%24,bar=at<16?at:at+8,st=k&15,b8=bar&7,part=at>>3,w=HEAVE[at],up_=w&&st>=8&&st<w[2],home=BENTC[at],ch=up_?w[0]:home,bass=up_?w[1]:part<2?HOLD[b8]:BR[bar],mel=BENT[at],low=ct(bass,38),g=st%4,roll=b8===7&&st>=8;
-  trunk(on,bar,st,t,ch,bass,bar*16+st,b8,mel);
+function occupied(k,t,on){const at=(k>>4)%24,bar=at<16?at:at+8,st=k&15,b8=bar&7,part=at>>3,ch=CH[bar],bass=part<2?HOLD[b8]:BR[bar],mel=ML[bar],low=ct(bass,38),g=st%4,roll=b8===7&&st>=8;
+  const to=MOVE[S.la],free=(L,len,min=2)=>L.filter(n=>!mel.some(e=>e[2]>=min&&e[0]<st+len&&e[0]+e[2]>st&&[1,11].includes(((to(n)-to(e[1]))%12+12)%12))); // the theme leads: whatever would rub against it stays out
+  bend=to;trunk(on,bar,st,t,ch,bass,bar*16+st,b8,mel);
   if(on(27)){boots(t,st,part?.95:.8);
-    if(g!==1)for(const d of few()?[0]:[-6,6])v(27,low+(st===14&&(home===Am||home===E_)&&part<2?1:0),t,STEP*(g?.8:1.6),'sawtooth',(d?.042:.06)*(g?.75:1),{det:d,a:.004,r:.03,lp:g?900:1500,lpd:340,lpk:.07,pan:d/12}); // the grinding ground
+    if(g!==1)for(const d of few()?[0]:[-6,6])v(27,low+(st===14&&(ch===Am||ch===E_)&&part<2?1:0),t,STEP*(g?.8:1.6),'sawtooth',(d?.042:.06)*(g?.75:1),{det:d,a:.004,r:.03,lp:g?900:1500,lpd:340,lpk:.07,pan:d/12}); // the grinding ground
     if(roll)B.snare(27,t,.04+(st-8)*.012,(st-11.5)*.1);else if([2,3,6,7,10,11,14,15].includes(st))B.snare(27,t,part?.05:.03,.3);if(part&&(st===4||st===12))B.anvil(27,t,st===4?.022:.034);
     if(part>1&&[3,6,11,14].includes(st))B.tom(27,t,st===6||st===14?38:43,.13,st<8?-.35:.35);
-    if(st===0||st===8){const X=st?[low,low+12]:[low,...ch.map(n=>ct(n,52))];X.forEach((n,q)=>B.brass(27,n,t,STEP*(st?3:5),q?.015:.026,(q-1.5)*.25))}
-    if(st===0||(part&&st===8))for(const n of[low,low+12])chant(27,n,t,STEP*2.4,.05);if(st===0)B.timp(27,t,low,.3);if(st===0&&b8===0)B.crash(27,t,.05,2.4);if(roll&&st===8)B.swell(27,t,STEP*8,.08);if((b8===3||b8===7)&&st===8)bellow(27,t,40,8,.045)}
+    if(st===0||st===8){const X=st?[low,low+12]:[low,...ch.map(n=>ct(n,52))];free(X,4).forEach((n,q)=>B.brass(27,n,t,STEP*(st?3:5),q?.015:.026,(q-1.5)*.25))}
+    if(st===0||(part&&st===8))for(const n of free([low,low+12],3))chant(27,n,t,STEP*2.4,.05);if(st===0)B.timp(27,t,low,.3);if(st===0&&b8===0)B.crash(27,t,.05,2.4);if(roll&&st===8)B.swell(27,t,STEP*8,.08);if((b8===3||b8===7)&&st===8)bellow(27,t,40,8,.045)}
   if(on(28)){for(const[a,m,len]of mel)if(a===st){const d=STEP*len*.92;growl(28,m-12,t,d,len<2?.032:.041,-.15);if(len>3&&part)chant(28,m-12,t,d,.03)}
-    if(part)for(const[a,c,len]of CALL[bar])if(a===st){const m=nearest(ch,c),d=STEP*len*(len<2?.72:.86),q=len<2?.8:1;B.brass(28,m,t,d,.024*q,.35);B.brass(28,m-12,t,d,.024*q,.3)}} // the war horns still answer, with a deeper copy below
-  if(on(36)){const lo=ct(ch[0],43),men=[lo,ct(ch[2],lo),lo+12];const hold=part?(st?0:5.4):st===0?(w?7.6:14.6):w&&st===8?w[2]-8-.4:w&&st===12&&w[2]===12?3.6:0;if(hold)men.forEach((n,q)=>damned(n,t,STEP*hold,.05,{a:part?.04:st?.09:.3,pan:(q-1)*.4})); // men hold the chord, then chant it
+    if(part)for(const[a,m,len]of CALL[bar])if(a===st){const d=STEP*len*(len<2?.72:.86),q=len<2?.8:1;B.brass(28,m,t,d,.024*q,.35);B.brass(28,m-12,t,d,.024*q,.3)}} // the war horns still answer, with a deeper copy below
+  if(on(36)){const lo=ct(ch[0],43),men=free([lo,ct(ch[2],lo),lo+12],part?4:15);if(st===0)men.forEach((n,q)=>damned(n,t,STEP*(part?5.4:14.6),.05,{a:part?.04:.3,pan:(q-1)*.4})); // men hold the chord, then chant it
     if(part&&[6,8,12,14].includes(st))men.forEach((n,q)=>damned(n,t,STEP*(st===8?3.4:1.6),st===8?.055:.045,{a:.025,s:.8,r:.06,pan:(q-1)*.4}));
     if(st===(part>1?0:8)){const h=ct(ch[(bar+1)%3],part?67:62);damned(h,t,STEP*(part>1?14:7.2),.04,{from:h+3,gl:.75,a:.2,vib:30,r:.5,pan:bar%2?.6:-.6})} // the wail
-    if(part)for(const[a,m,len]of mel)if(a===st&&len>3){const n=m-(m>79?12:0);damned(n,t,STEP*len*.95,.034,{from:n+1,gl:.16,vib:18})}}}
-function aceS(k,t,on){if(S.la!=='march')return occupied(k,t,on);const bar=(k>>4)%16,st=k&15,b8=bar&7,g=st%4,near_=bar>7,ch=WARC[bar],root=ct(ch[0],33),low=root<36?root+12:root,fi=low+7,roll=b8===7&&st>=8;
-  if(on(27)){
-    if(!g){const q=st%8?.8:1;nz(27,t,.13,240,.42*q,'lowpass',.9);nz(27,t+.018,.07,1300,.07*q,'bandpass',.8,.2);v(27,45,t,.4,'sine',.3*q,{to:31,pluck:.09})} // ten thousand boots, one step
-    if(roll)B.snare(27,t,.05+(st-8)*.014,(st-11.5)*.1);else if([2,3,6,7,10,11,14,15].includes(st))B.snare(27,t,near_?.06:.04,.3);if(!g&&near_)B.snare(27,t,.07,-.1);
-    if(st===4||st===12)B.anvil(27,t,st===4?.03:.045);if(near_&&g>1)B.tom(27,t,g===2?40:38,.12,g===2?-.4:.4);
-    if(g!==1)for(const d of few()?[0]:[-6,6])v(27,low+(st===14?1:0),t,STEP*(g?.8:1.6),'sawtooth',(d?.05:.07)*(g?.75:1),{det:d,a:.004,r:.03,lp:g?900:1500,lpd:340,lpk:.07,pan:d/12}); // low strings grinding under it all
-    if(st===0||st===6||st===8){const d=STEP*(st===6?1.4:st?5:4.6);for(const n of[low,fi,ct(ch[1],low+12)])B.brass(27,n,t,d,st===6?.02:.03,(n-52)/16)}
-    if(st===0||st===8||(near_&&!g))for(const n of[low,fi,low+12])chant(27,n,t,STEP*(near_?1.7:2.4),st%8?.04:.055);
-    if(st===0)B.timp(27,t,low,.34);if(b8===0&&st===0)B.crash(27,t,.05,2.6);if(roll&&st===8)B.swell(27,t,STEP*8,.1);
-    if((bar===3||bar===7||bar===11)&&st===8)bellow(27,t,ch[0]>58?46:40,7,.05);if(bar===14&&st===0)bellow(27,t,40,30,.055)}
-  if(on(28))for(const[a,m,len]of WARM[bar])if(a===st){const d=STEP*len*(len<2?.72:.9),q=len<2?.8:1;growl(28,m-12,t,d,.05*q,-.15);B.brass(28,m,t,d,.026*q,.2);if((k>>8)&1||near_)chant(28,m,t,d,.03*q);if(near_&&len>1)B.brass(28,near(ch,m,-1),t,d,.02*q,-.35)}}
+    if(part)for(const[a,m,len]of mel)if(a===st&&len>3){const n=m-(m>79?12:0);damned(n,t,STEP*len*.95,.034,{from:n+1,gl:.16,vib:18})}}bend=null}
+const aceS=occupied;
 function deepChord(i,ch,bass,t,len,vol){pipe(i,bass,t,len,vol*1.5,{a:.03,r:.25});v(i,bass-12<33?bass:bass-12,t,len,'sine',.12,{a:.04,r:.2});ch.map(n=>ct(n,52)).forEach((n,k)=>pipe(i,n,t,len,vol,{a:.03,r:.25,vib:5,full:1,pan:(k-1)*.35}))}
 function deepLead(i,m,t,d,vol){pipe(i,m,t,d,vol,{a:.02,vib:d>.6?8:0,full:1,r:.16});pipe(i,m+12,t,d,vol*.55,{a:.03,vib:d>.6?10:0,full:1,r:.16,pan:.2})}
 function aceC(k,t,on){const bar=(k>>4)%16,st=k&15,again=(k>>8)&1,late=bar>7,ch=DEEPC[bar],bass=DEEPB[bar];
@@ -488,7 +467,7 @@ return{sched,set,table,S,STEP}}
 // which layers the monsters on the table ask for. The strongest one sets the shared layers; each suit plays its own sounds at the level of its
 // own strongest monster. An Ace silences the other suit, unless both Aces are out
 function musicTable(cards){const T=m=>m===0?0:m<=4?1:m<=7?2:m<=10?3:m<=12?4:m===13?5:6,top=k=>cards.reduce((m,c)=>c.s===k?Math.max(m,c.v):m,0),a=top('S'),b=top('C'),one=(a===14)!==(b===14);return{lvl:T(Math.max(a,b)),boss:(a===14?'S':'')+(b===14?'C':''),tiers:{S:one&&b===14?0:T(a),C:one&&a===14?0:T(b)}}}
-const MUSIC_OPTS=[{key:'la',name:'Ace of the Legion',opts:{song:'New: on the trunk',march:'The march'}}];
+const MUSIC_OPTS=[{key:'la',name:'Ace of the Legion',opts:{both:'Lower key and evil scale',scale:'Evil scale',key:'Lower key'}}];
 // the layers by name, for the debug tools and the music tester
 const MUSIC_LAYERS={Trunk:[[0,'Strings'],[1,'Harp'],[2,'Bass'],[25,'Beat'],[4,'Melody']],Legion:[[12,'March'],[5,'The hunt'],[18,'Horns and iron'],[3,'War drums'],[26,'War horns'],[19,'The host']],Abyss:[[13,'Dark chords'],[20,'Heartbeat'],[21,'Undertow'],[22,'Dark melody'],[23,'Cathedral']],'Ace of the Legion':[[27,'War band'],[28,'War march'],[36,'Hell choir']],'Ace of the Abyss':[[29,'The deep'],[30,'Slow theme']],'Both Aces':[[31,'Final band'],[32,'Final horns'],[33,'Final organ'],[34,'Your theme']],Other:[[35,'Ace flairs'],[24,'Together'],[11,'Breather'],[14,'Menu'],[15,'Victory'],[16,'Defeat'],[17,'Card cyclone']]};
 const MUS={on:store.get('scoundrel.music')!==false,m:null,bus:null,timer:null,step:0,next:0,key:''};
