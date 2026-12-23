@@ -30,6 +30,7 @@ node tests/make-test-page.js # build tests/auto.html (game + test hooks)
 node tests/auto.js           # full auto-mode game in Chromium
 node tests/auto2.js          # auto mode without the worker + game-over dialog
 node tests/h2.js             # manual-play smoke test
+node tests/music.js          # layers, scenes and volume sliders (real time)
 node tests/brbench.js        # move time at 10 cards in Chromium
 node tests/egbench.js 10 20  # endgame solver speed (cards, positions)
 node tests/egcmp.js 8 300    # fast solver vs the original exact one
