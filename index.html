@@ -68,7 +68,7 @@ kbd{font:inherit;background:#120e16;border:1px solid #7d7488;border-radius:3px;p
 .pow{display:flex;gap:2px;margin-top:7px}.pow i{flex:1;max-width:16px;height:8px;background:#2c2734;box-shadow:inset 0 0 0 1px #4a4454}.pow i.on{background:var(--pc);box-shadow:inset 0 -2px 0 #0004}.pow i.at{outline:2px solid #ff7a6a;outline-offset:0}
 .veil .big{font:400 40px/1 "Press Start 2P",monospace;margin:6px 0 12px;color:var(--gold)}
 .stage{position:relative}
-aside,.top{transition:opacity .5s}.stage{transition:transform .6s ease-in-out}
+aside,.top{transition:opacity .5s}.stage{transition:transform .6s ease-in-out}.enter .stage{transition:transform 1.3s ease-in-out}.enter aside,.enter .top{transition:opacity 1s .5s}
 .menu .top{opacity:0}.menu aside{opacity:0;pointer-events:none;visibility:hidden}
 @media(min-width:921px){.menu .stage{transform:translateX(158px)}}
 @media(max-width:920px){.menu aside,.menu .how{display:none}}
@@ -213,7 +213,7 @@ function stoneHall(lite){if(hallWas)return hallWas;const sr=48000,len=Math.floor
   for(const[ms,a]of c?[[19,.5],[37,.35],[61,.25]]:[[23,.5],[41,.32],[53,.28]])d[Math.floor(sr*ms/1000)]+=a;return d})}
 function makeMusic(AC,out,lite=false){let seed=20261223;const dice=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const BPM=116,STEP=60/BPM/4,hz=m=>440*2**((m-69)/12),rnd=(a,b)=>a+dice()*(b-a);
-const NAMES=['Strings','Harp','Bass','War drums','Melody','The hunt','','Wind katana','Storm hammer','Phoenix glaive','Holy sword','Breather','March','Dark chords','Menu','Victory','Defeat','Storm of cards','Horns and iron','The host','Heartbeat','Undertow','Dark melody','Cathedral','Together','Beat','War horns','War band','War march','The deep','Slow theme','Final band','Final horns','Final organ','Your theme','Ace flairs','Hell choir'],N=NAMES.length;
+const NAMES=['Strings','Harp','Bass','War drums','Melody','The hunt','','Wind katana','Storm hammer','Phoenix glaive','Holy sword','Breather','March','Dark chords','Menu','Victory','Defeat','Storm of cards','Horns and iron','The host','Heartbeat','Undertow','Dark melody','Cathedral','Together','Beat','War horns','War band','War march','The deep','Slow theme','Final band','Final horns','Final organ','Your theme','Ace flairs','Hell choir','Into the fight'],N=NAMES.length;
 // ---- form: A A2 B C, eight bars each
 const cA=[[57,60,64],[53,57,60],[55,59,62],[52,56,59],[57,60,64],[53,57,60],[50,53,57],[52,56,59]],
  cB=[[53,57,60],[55,59,62],[48,52,55],[57,60,64],[50,53,57],[57,60,64],[58,62,65],[52,56,59]],
@@ -235,8 +235,8 @@ const hallHP=AC.createBiquadFilter();hallHP.type='highpass';hallHP.frequency.val
 // echo in dotted eighths, bouncing side to side
 const eIn=AC.createGain(),dl=AC.createDelay(1),dr=AC.createDelay(1),fb=AC.createGain(),eF=AC.createBiquadFilter(),pl=AC.createStereoPanner(),pr=AC.createStereoPanner();dl.delayTime.value=STEP*3;dr.delayTime.value=STEP*3;fb.gain.value=.34;eF.type='lowpass';eF.frequency.value=2600;pl.pan.value=-.7;pr.pan.value=.7;
 eIn.connect(eF).connect(dl);dl.connect(pl).connect(master);dl.connect(dr);dr.connect(pr).connect(master);dr.connect(fb).connect(dl);
-const SEND=[.3,.32,.05,.16,.24,.12,.42,.25,.38,.3,.55,.5,.2,.5,.6,.42,.7,.5,.3,.42,.22,.26,.45,.55,.45,.16,.3,.2,.3,.42,.5,.22,.3,.42,.26,.45,.6],ECHO=[0,.16,0,0,.2,0,0,0,.12,0,.14,.16,0,0,.2,.1,.14,0,0,0,0,0,.1,0,.1,0,.08,0,.06,.1,.12,0,.05,.06,.12,.06,.08];
-const FAD=[0.95,3.9,0.82,0.9,2.4,2.65,1,2,1.15,1.9,1.9,1.6,2.85,0.55,1.55,1.5,1.35,1.15,3.9,1.3,1.2,2.5,1.5,1.02,2.5,0.75,4.4,2.05,4.1,1.8,1.95,2.2,4.9,1.9,3.1,2.5,2.5];
+const SEND=[.3,.32,.05,.16,.24,.12,.42,.25,.38,.3,.55,.5,.2,.5,.6,.42,.7,.5,.3,.42,.22,.26,.45,.55,.45,.16,.3,.2,.3,.42,.5,.22,.3,.42,.26,.45,.6,.5],ECHO=[0,.16,0,0,.2,0,0,0,.12,0,.14,.16,0,0,.2,.1,.14,0,0,0,0,0,.1,0,.1,0,.08,0,.06,.1,.12,0,.05,.06,.12,.06,.08];
+const FAD=[0.95,3.9,0.82,0.9,2.4,2.65,1,2,1.15,1.9,1.9,1.6,2.85,0.55,1.55,1.5,1.35,1.15,3.9,1.3,1.2,2.5,1.5,1.02,2.5,0.75,4.4,2.05,4.1,1.8,1.95,2.2,4.9,1.9,3.1,2.5,2.5,1.9];
 const L=[];for(let i=0;i<N;i++){if(i>5&&i<11){L.push(null);continue}const f=AC.createGain(),F=AC.createGain();f.gain.value=0;F.gain.value=FAD[i];f.connect(F);F.connect(master);const s=AC.createGain();s.gain.value=SEND[i];F.connect(s).connect(hall);if(ECHO[i]){const e=AC.createGain();e.gain.value=ECHO[i];F.connect(e).connect(eIn)}L.push({f})}
 // a choir is saws sung through two vowels
 const choirs={};function choir(i){if(choirs[i])return choirs[i];const inp=AC.createGain();for(const[f,q,a]of[[640,4,1],[1080,6,.6],[2600,7,.22]]){const b=AC.createBiquadFilter(),k=AC.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;k.gain.value=a*2.1;inp.connect(b).connect(k).connect(L[i].f)}const body=AC.createBiquadFilter(),bg=AC.createGain();body.type='lowpass';body.frequency.value=420;bg.gain.value=.5;inp.connect(body).connect(bg).connect(L[i].f);return choirs[i]=inp}
@@ -273,7 +273,7 @@ const B={
  bell(i,m,t,vol){for(const[d,a,k]of[[0,1,.9],[12.1,.5,.5],[15.2,.35,.35],[19.4,.2,.2],[24.3,.12,.12]])v(i,m+d,t,5,'sine',vol*a,{pluck:k})}
 };
 const near=(ch,m,dir)=>{let b=null;for(const n of ch)for(let k=-2;k<5;k++){const c=n+12*k;if(dir>0?c>=m+3&&(b===null||c<b):c<=m-3&&(b===null||c>b))b=c}return b};
-const S={lvl:0,rest:false,scene:'menu',tiers:{S:0,C:0},from:null,boss:'',lowFirst:0,bossAt:0,flair:null,form:0,left:0},live=new Array(N).fill(false);
+const S={lvl:0,rest:false,scene:'menu',tiers:{S:0,C:0},from:null,boss:'',lowFirst:0,bossAt:0,flair:null,form:0,left:0,sh:0,in:null,go:null},live=new Array(N).fill(false);
 // The tree. The trunk is the original theme with its groove, kept light: so every fight is the same song; it grows only a little with the strongest
 // monster. The danger grows in the branches: each suit adds one layer per step of its own strongest monster, up to the King. When both suits
 // are out a last layer ties them together. 7 to 10 are kept for the special weapons, whose music is not written yet
@@ -282,7 +282,7 @@ const tier=k=>S.lvl?S.tiers[k]:0,pair=()=>S.tiers.S&&S.tiers.C?.82:1,branch=(L,i
 const trio=()=>tier('S')>3; // from the Jack up the Legion has a voice of its own
 // while an Ace is out its own piece plays instead of the tree; flair is the short passage in and out of it
 const PIECE={S:[27,28,36],C:[29,30],SC:[31,32,33,34]},UNDER={0:.95,1:1.05,2:.95,25:1.05,4:1.2}; // the trunk goes on under the Legion's Ace
-const weight=i=>S.scene==='room'&&(S.flair||S.boss)?(S.flair?+(i===35):S.boss==='S'&&UNDER[i]?UNDER[i]:+PIECE[S.boss].includes(i)):S.scene==='room'?(i===0?(S.rest?.38:HELD[S.lvl]):i===4?LEAD[S.lvl]*(pair()<1?1.08:1):TRUNK.includes(i)?(S.lvl?HELD[S.lvl]:0):LEGION.includes(i)?branch(LEGION,i,'S'):ABYSS.includes(i)?branch(ABYSS,i,'C'):i===HORNS?(trio()?branch(LEGION,3,'S'):0):i===BOTH?GROW[Math.min(tier('S'),tier('C'))]:i===11?(S.rest?1.25:0):0):+(S.scene==='menu'?i===14:S.scene==='win'?i===15:S.scene==='lose'?i===16:S.scene==='storm'?i===17:false);
+const weight=i=>S.scene==='room'&&(S.flair||S.boss)?(S.flair?+(i===35):S.boss==='S'&&UNDER[i]?UNDER[i]:+PIECE[S.boss].includes(i)):S.scene==='room'?(i===0?(S.rest?.38:HELD[S.lvl]):i===4?LEAD[S.lvl]*(pair()<1?1.08:1):TRUNK.includes(i)?(S.lvl?HELD[S.lvl]:0):LEGION.includes(i)?branch(LEGION,i,'S'):ABYSS.includes(i)?branch(ABYSS,i,'C'):i===HORNS?(trio()?branch(LEGION,3,'S'):0):i===BOTH?GROW[Math.min(tier('S'),tier('C'))]:i===11?(S.rest?1.25:0):0):+(S.scene==='menu'?i===14:S.scene==='win'?i===15:S.scene==='lose'?i===16:S.scene==='storm'?i===17:S.scene==='start'?i===37||i===14:false);
 const onNow=i=>weight(i)>0;
 const acc=[1,.5,.72,.55,.9,.5,.75,.6]; // how hard each eighth is struck
 // both branches use only notes of the chord, so any two of them fit. ct: the chord note n in the octave above lo; fifth: the chord note nearest a fifth over the bass
@@ -435,6 +435,22 @@ function flairs(f,s,t){const togo=f.end-s,k=s-f.at,gone=f.out.length,kin=s-(gone
   if(kin===0){B.timp(X,t,40,.45);B.crash(X,t,.07,1.8);if(L_||both)for(const m of[40,52,64])B.brass(X,m,t,STEP*3.4,.04,(m-50)/20);if(L_&&!both)bellow(X,t,40,togo,.06);if(D_||both){v(X,64,t,STEP*7,'sine',.16,{to:33,a:.01,r:.2});heart(X,t,1)}B.swell(X,t,STEP*togo,D_?.16:.1)}
   if(L_||both){if(togo<=8||q>0)B.snare(X,t,.03+.13*q*q,(s%4-1.5)*.15);if(s%2===0)B.tom(X,t,38,.06+.14*q);if([4,3,2].includes(togo))B.brass(X,64,t,STEP*(togo===2?1.8:.75),.05,.2);if(togo===2)B.brass(X,59,t,STEP*1.8,.04,-.2)}
   if(D_){if(kin===3)heart(X,t,.62);if(togo===8){heart(X,t,.9);for(const m of[40,52])pipe(X,m,t,STEP*7.6,.04,{a:STEP*6,r:.05})}if(togo===5)heart(X,t,.55);if(!L_&&togo<=4)pipe(X,[71,68,64,59][4-togo],t,STEP*.95,.05,{full:1,a:.006,r:.05})}}
+// from the menu into the fight: the menu's tune stops but its harmony rings on, then the bass goes down to E and stays there while the drums gather.
+// Every piece the first room can ask for, from the quiet song to both Aces, is happy to start from an E, so this never has to know what is coming.
+// go is the beat where the first card leaves the deck: the song's first bar lands on it
+const inC=[[50,57,62,65],[52,57,59,64],[52,56,59,64]],RUN=[64,68,71,74,76,80,83,86];
+function start(k,s,t){if(S.in==null)S.in=k;const n=k-S.in,b=(k>>4)-(S.in>>4),st=k&15,left=S.go==null?99:S.go-s,ch=b?inC[Math.min(2,b-1)]:mnC[(k>>4)&7],g=Math.min(1,n/40);if(left<=0)return;
+  if(n===0||st===0){const len=Math.min(16-st,left);ch.forEach(m=>B.strings(37,m+(b?0:12),t,STEP*len*.8,b?.013+.013*g:.009,{lp:1100+900*g,a:n?.25:.5}));if(b)v(37,ct(ch[0],33),t,STEP*len,'sine',.055+.035*g*g,{a:.15,r:.3})}
+  if(b>1&&n&&st===0)ch.slice(1).forEach(m=>B.sing(37,m+12,t,STEP*Math.min(16,left),.012));
+  if(left>8&&k%(b>1?2:4)===0){const Q=[...ch.slice(-3),ch[ch.length-3]+12,ch[ch.length-2]+12],e=(k>>(b>1?1:2))%8;B.harp(37,ct(Q[[0,1,2,3,4,3,2,1][e]],57),t,.027+.012*g,(e-3.5)*.14)} // the harp never stops: it only quickens
+  if(b&&left>8){if(k%8===0)B.timp(37,t,40,.05+.15*g*g);if(k%8===6)B.timp(37,t,40,.02+.09*g*g)}
+  if(left===8)B.swell(37,t,STEP*8,.06);
+  if(left<=8){B.timp(37,t,40,.05+.018*(8-left));B.harp(37,RUN[8-left],t,.036+.003*(8-left),(4-left)*.14);if(left<=4)B.snare(37,t,.03+.02*(4-left),(left-2.5)*.15)}
+  if(left===4||left===2)B.brass(37,left===4?59:62,t,STEP*1.8,.03,.15)} // the horns lean into the theme's first note
+// when the first card should fall: the first beat at least min seconds from now. Returns how many seconds away it is
+function cue(step,next,min){const s=step+S.sh,now=AC.currentTime,k0=S.from??s;let n=Math.max(0,Math.ceil((now+min-next)/STEP));while((s+n-k0)%4)n++;S.go=s+n;want={lvl:1,tiers:{S:0,C:0},boss:'',calm:false,dead:[]};return next+n*STEP-now}
+// the game is there before the music (the player skipped ahead): land on the next beat
+function hurry(step){const s=step+S.sh;let n=0;while((s+n-(S.from??s))%4)n++;if(S.go==null||S.go>s+n)S.go=s+n}
 // ---- scenes: menu, victory, defeat and the storm have their own music, counted from the moment they begin
 const mnC=[[57,60,64],[53,57,60],[48,55,64],[55,59,62],[57,60,64],[53,57,60],[50,57,65],[52,56,59]],mnM=[[[0,76,8],[8,74,4],[12,72,4]],[[0,69,12],[12,71,4]],[[0,72,8],[8,76,8]],[[0,74,12],[12,72,4]],[[0,76,8],[8,74,4],[12,72,4]],[[0,77,12],[12,76,4]],[[0,74,8],[8,77,4],[12,74,4]],[[0,71,8],[8,68,8]]];
 function menu(s,t){const bar=(s>>4)&7,pass=(s>>7)&3,st=s&15,ch=mnC[bar];if(st===0){ch.forEach(n=>B.strings(14,n,t,STEP*16,.017,{lp:1300,a:.6}));v(14,ch[0]-12,t,STEP*16+.4,'sine',.07,{a:.4,r:.6});if(pass%2)ch.forEach(n=>B.sing(14,n+12,t,STEP*16,.008))}
@@ -452,7 +468,7 @@ function lose(s,t){if(s===0){B.timp(16,t,33,.4);[45,51,57].forEach(n=>B.brass(16
 function storm(s,t){const n=34;if(s>=n+16)return;if(s<n){const q=s/n,m=45+Math.floor(s/6);if(s===0){B.timp(17,t,28,.5);B.bell(17,45,t,.03)}for(const[d,p]of[[0,-.5],[6,.1],[13,.5]])v(17,m+d+(s%2?.12:-.12),t,STEP*.9,'sawtooth',.012+.02*q,{lp:700+2400*q,r:.03,pan:p});if(s%2===0||q>.6)B.timp(17,t,33+(s%8===6?6:0),.07+.2*q);if(s%16===0)B.brass(17,m-12,t,STEP*12,.018+.012*q);if(s%3===0)nz(17,t,.05,1800+4000*q,.02+.05*q,'bandpass',2,Math.sin(s*1.7)*.8);if(s===n-24)B.swell(17,t,STEP*24,.13)}
   if(s===n){B.timp(17,t,33,.45);B.crash(17,t,.09,3)}}
 const pace=(w,sc,cut)=>cut?(w?.008:.07):w?(sc?.06:.4):(sc?.35:1); // how fast a layer comes and goes
-function set(o,t=AC.currentTime,now=false,cut=false){const sc=o.scene&&o.scene!==S.scene;Object.assign(S,o);if(sc){S.from=null;S.boss='';S.flair=null}for(let i=0;i<N;i++){if(!L[i])continue;const w=weight(i);if(w)live[i]=true;const g=L[i].f.gain;g.cancelScheduledValues(t);if(!now)g.setValueAtTime(cur(i,t),t);if(now)g.setValueAtTime(w,t);else g.setTargetAtTime(w,t,pace(w,sc,cut));st[i]={t,a:now?w:cur(i,t),b:w,k:pace(w,sc,cut)}}}
+function set(o,t=AC.currentTime,now=false,cut=false){const sc=o.scene&&o.scene!==S.scene,was=S.from;Object.assign(S,o);if(sc){S.from=o.scene==='start'?was:null;S.in=S.go=null;S.boss='';S.flair=null}for(let i=0;i<N;i++){if(!L[i])continue;const w=weight(i);if(w)live[i]=true;const g=L[i].f.gain;g.cancelScheduledValues(t);if(!now)g.setValueAtTime(cur(i,t),t);if(now)g.setValueAtTime(w,t);else g.setTargetAtTime(w,t,pace(w,sc,cut));st[i]={t,a:now?w:cur(i,t),b:w,k:pace(w,sc,cut)}}}
 const st=Array.from({length:N},()=>({t:0,a:0,b:0,k:1})),cur=(i,t)=>{const q=st[i];return q.b+(q.a-q.b)*Math.exp(-Math.max(0,t-q.t)/q.k)};
 let want=null,calmAt=null;const quiet=q=>!q.S&&!q.C;
 function table(o){want=o}
@@ -462,35 +478,38 @@ function turn(s,t){const w=want,to=w.boss||'',had=[...S.boss],inn=[...to].filter
 function arrive(s,t){const f=S.flair,w=want,o={flair:null,lowFirst:+(S.boss==='S'),boss:f.to,lvl:w.lvl,tiers:w.tiers,rest:!w.lvl&&!!w.calm};
   if(f.to)o.bossAt=f.end-(f.out.length&&!f.inn.length?128:0);else o.form=(((S.left>>7)+1)*128-f.end%512+512)%512; // an Ace left alone goes straight to its second half; the song goes on with its next phrase
   set(o,t,false,true);if((w.boss||'')!==f.to)turn(s,t)}
+function begin(s,t){S.sh+=(16-s%16)%16;s+=(16-s%16)%16;S.form=(512-s%512)%512;set({scene:'room',lvl:want?.lvl||1,rest:false,tiers:{S:0,C:0}},t,false,true);B.timp(0,t,45,.34);B.crash(0,t,.05,2.2);return s}
 function land(s,t){if(S.scene!=='room'||!want)return;if(S.flair){if(s>=S.flair.end)arrive(s,t);return}if(s%4)return;if((want.boss||'')!==S.boss){turn(s,t);return}if(S.boss)return;const o={},w=want;if(w.lvl!==S.lvl)o.lvl=w.lvl;
   if(w.lvl){calmAt=null;if(S.rest)o.rest=false;if((w.tiers.S!==S.tiers.S||w.tiers.C!==S.tiers.C)&&(s%16===0||!S.lvl||quiet(S.tiers)))o.tiers=w.tiers}
   else if(!w.calm){calmAt=null;if(S.rest)o.rest=false}
   else{calmAt??=t;if(!S.rest&&t-calmAt>=.5-STEP*4)o.rest=true}
   if(Object.keys(o).length)set(o,t)}
-function sched(s,t){land(s,t);for(let i=0;i<N;i++)live[i]=onNow(i)||cur(i,t)>.004;if(S.scene!=='room'&&S.from==null){S.from=s}if(!S.boss)room((s+S.form)%512,t);if(S.scene==='room'){const on=i=>live[i],k=s-S.bossAt;if(live[27]||live[28]||S.boss==='S')aceS(k,t,on);if(live[29]||live[30])aceC(k,t,on);if(live[31]||live[32]||live[33]||live[34])aceB(k,t,on);if(S.flair)flairs(S.flair,s,t)}const k=S.from==null?0:s-S.from;if(live[14])menu(S.scene==='menu'?k:s,t);if(live[15]&&S.scene==='win')win(k,t);if(live[16]&&S.scene==='lose')lose(k,t);if(live[17]&&S.scene==='storm')storm(k,t)}
-return{sched,set,table,S,STEP}}
+function sched(s,t){s+=S.sh;if(S.scene==='start'&&S.go!=null&&s>=S.go)s=begin(s,t);land(s,t);for(let i=0;i<N;i++)live[i]=onNow(i)||cur(i,t)>.004;if(S.scene!=='room'&&S.from==null){S.from=s}if(!S.boss)room((s+S.form)%512,t);if(S.scene==='room'){const on=i=>live[i],k=s-S.bossAt;if(live[27]||live[28]||S.boss==='S')aceS(k,t,on);if(live[29]||live[30])aceC(k,t,on);if(live[31]||live[32]||live[33]||live[34])aceB(k,t,on);if(S.flair)flairs(S.flair,s,t)}const k=S.from==null?0:s-S.from;if(live[37]&&S.scene==='start')start(k,s,t);if(live[14]&&S.scene!=='start')menu(S.scene==='menu'?k:s,t);if(live[15]&&S.scene==='win')win(k,t);if(live[16]&&S.scene==='lose')lose(k,t);if(live[17]&&S.scene==='storm')storm(k,t)}
+return{sched,set,table,cue,hurry,S,STEP}}
 
 // which layers the monsters on the table ask for. The strongest one sets the shared layers; each suit plays its own sounds at the level of its
 // own strongest monster. An Ace silences the other suit, unless both Aces are out
 function musicTable(cards){const T=m=>m===0?0:m<=4?1:m<=7?2:m<=10?3:m<=12?4:m===13?5:6,top=k=>cards.reduce((m,c)=>c.s===k?Math.max(m,c.v):m,0),a=top('S'),b=top('C'),one=(a===14)!==(b===14);return{lvl:T(Math.max(a,b)),boss:(a===14?'S':'')+(b===14?'C':''),tiers:{S:one&&b===14?0:T(a),C:one&&a===14?0:T(b)}}}
 // the layers by name, for the debug tools and the music tester
-const MUSIC_LAYERS={Trunk:[[0,'Strings'],[1,'Harp'],[2,'Bass'],[25,'Beat'],[4,'Melody']],Legion:[[12,'March'],[5,'The hunt'],[18,'Horns and iron'],[3,'War drums'],[26,'War horns'],[19,'The host']],Abyss:[[13,'Dark chords'],[20,'Heartbeat'],[21,'Undertow'],[22,'Dark melody'],[23,'Cathedral']],'Ace of the Legion':[[27,'War band'],[28,'War march'],[36,'Hell choir']],'Ace of the Abyss':[[29,'The deep'],[30,'Slow theme']],'Both Aces':[[31,'Final band'],[32,'Final horns'],[33,'Final organ'],[34,'Your theme']],Other:[[35,'Ace flairs'],[24,'Together'],[11,'Breather'],[14,'Menu'],[15,'Victory'],[16,'Defeat'],[17,'Card cyclone']]};
+const MUSIC_LAYERS={Trunk:[[0,'Strings'],[1,'Harp'],[2,'Bass'],[25,'Beat'],[4,'Melody']],Legion:[[12,'March'],[5,'The hunt'],[18,'Horns and iron'],[3,'War drums'],[26,'War horns'],[19,'The host']],Abyss:[[13,'Dark chords'],[20,'Heartbeat'],[21,'Undertow'],[22,'Dark melody'],[23,'Cathedral']],'Ace of the Legion':[[27,'War band'],[28,'War march'],[36,'Hell choir']],'Ace of the Abyss':[[29,'The deep'],[30,'Slow theme']],'Both Aces':[[31,'Final band'],[32,'Final horns'],[33,'Final organ'],[34,'Your theme']],Other:[[35,'Ace flairs'],[24,'Together'],[11,'Breather'],[14,'Menu'],[15,'Victory'],[16,'Defeat'],[17,'Card cyclone'],[37,'Into the fight']]};
 const MUS={on:store.get('scoundrel.music')!==false,m:null,bus:null,timer:null,step:0,next:0,key:''};
 // what is happening, in the music's terms
-function musScene(){const E=V.end;return!E?'room':E.menu?(E.tw?'storm':'menu'):E.won?'win':E.going?'storm':'lose'}
+function musScene(){const E=V.end;return!E?'room':E.menu?(E.tw?'storm':E.go?'start':'menu'):E.won?'win':E.going?'storm':'lose'}
 function musState(){const sc=musScene();if(sc!=='room')return{sc,key:sc};const cards=[];let key='';for(const sl of V.slots)if(sl&&kind(sl.card)==='m'&&(sl.st==='idle'||sl.st==='summon')){cards.push(sl.card);key+=sl.card.s+sl.card.v}
   // the breather needs a table with no monsters that isn't about to be dealt a new room
-  const calm=!cards.length&&!G.over&&!G.room.some(c=>c&&kind(c)==='m')&&!(left()===1&&G.deck.length>0);return{sc,cards,calm,key:key||(calm?'calm':'gap')}}
+  const calm=!cards.length&&!G.over&&!G.room.some(c=>c&&kind(c)==='m')&&!(left()===1&&G.deck.length>0);return{sc,cards,calm:calm&&!V.open,key:key||(V.open?'open':calm?'calm':'gap')}}
 function musUpdate(now){if(!MUS.m)return;const q=musState();if(q.key===MUS.key)return;MUS.key=q.key;const M=MUS.m,t=now?0:undefined;
   if(q.sc!=='room'){M.set({scene:q.sc},t,now);return}
-  M.table({...musicTable(q.cards),calm:q.calm,dead:['S','C'].filter(k=>!G.deck.some(c=>c.s===k&&c.v===14))}); // an Ace that isn't back in the deck was killed, not fled
- if(M.S.scene!=='room')M.set({scene:'room',lvl:0,rest:false,tiers:{S:0,C:0}},t,now)}
+  M.table({...musicTable(q.cards),...(q.key==='open'?{lvl:1}:{}),calm:q.calm,dead:['S','C'].filter(k=>!G.deck.some(c=>c.s===k&&c.v===14))}); // an Ace that isn't back in the deck was killed, not fled
+ if(M.S.scene==='start')M.hurry(MUS.step);else if(M.S.scene!=='room')M.set({scene:'room',lvl:0,rest:false,tiers:{S:0,C:0}},t,now)}
 // The music has an audio channel to itself. On phones it runs with a deep buffer and is written further ahead, so a heavy moment on screen cannot
 // interrupt it; the sound effects keep the quick channel
 let MC=null;
 function musTick(){if(!MC||MC.state!=='running')return;const now=MC.currentTime,M=MUS.m,ahead=onPhone()?.45:.2;
   if(MUS.next<now-.05){const skip=Math.ceil((now+.05-MUS.next)/M.STEP);MUS.next+=skip*M.STEP;MUS.step+=skip}
   while(MUS.next<now+ahead){M.sched(MUS.step,MUS.next);MUS.next+=M.STEP;MUS.step++}}
+// how long until the music is ready for the first card: at least min milliseconds, and always on a beat
+function musCue(min){const M=MUS.m;if(!M||!MC||MC.state!=='running')return min;musUpdate();return M.S.scene==='start'?M.cue(MUS.step,MUS.next,min/1000)*1000:min}
 function musBus(){if(!MUS.bus)return;const t=MC.currentTime,v=MUS.on&&!document.hidden?musGain():0;MUS.bus.gain.cancelScheduledValues(t);MUS.bus.gain.setValueAtTime(MUS.bus.gain.value,t);MUS.bus.gain.setTargetAtTime(v,t,v?.3:.25)}
 function musStart(){if(MUS.timer)return;try{MC=new(window.AudioContext||window.webkitAudioContext)(onPhone()?{latencyHint:'playback'}:{})}catch(e){return}
   MUS.bus=MC.createGain();MUS.bus.gain.value=0;MUS.bus.connect(MC.destination);MUS.m=makeMusic(MC,MUS.bus,onPhone());MUS.next=MC.currentTime+.12;MUS.step=0;MUS.key='';if(G||V.end)musUpdate(true);MUS.timer=setInterval(musTick,25);musTick();musBus()}
@@ -1279,7 +1298,7 @@ const slotPos=i=>proj(LANE[i],SD);
 function resetView(){V.end=null;if(modal&&modal.classList.contains('end'))close();
   V.slots=G.room.map(c=>c?{card:c,st:'idle',t0:T-2000}:null);
   V.wcard=G.weapon;V.wstack=[...G.stack];V.deckN=G.deck.length;V.deckLift=0;V.underN=0;V.disc=G.disc||null;V.flyers=[];V.fx=[];V.nums=[];V.parts=[];
-  Object.assign(V.pl,{gone:0,peel:null,front:0,fw:0,turnT:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.ov=null;V.banner=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
+  Object.assign(V.pl,{gone:0,peel:null,front:0,fw:0,turnT:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.hud=1;V.open=0;V.ov=null;V.banner=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
   if(G.msg)say(G.msg);renderUI();
 }
 
@@ -1300,7 +1319,7 @@ async function walkTo(u,d,ms){const P=V.pl,u0=P.u,d0=P.d,dist=Math.hypot(u-u0,(d
 async function dealOne(i,c){
   V.deckN--;SFX.deal();
   await fly(c,{...DECK,h:0},{u:LANE[i],d:SD,h:0},380,{face:false,flipTo:true});
-  const sl={card:c,st:'summon',t0:T};V.slots[i]=sl;
+  const sl={card:c,st:'summon',t0:T};V.slots[i]=sl;if(V.open)renderUI();
   if(kind(c)==='w'&&WX[c.v]){sl.hid=1;sl.cust=1;try{await WX[c.v](sl,mPos(i,c))}catch(e){console.error(e)}clr(sl);if(V.slots[i]===sl)sl.st='idle';return}
   if(kind(c)==='m'){sl.hid=1;try{await MX[c.s+c.v].sum(sl,mPos(i,c),c)}catch(e){console.error(e)}clr(sl);if(V.slots[i]===sl)sl.st='idle';return}
   const p=slotPos(i),col=kind(c)==='m'?(c.s==='S'?'#ff7a18':'#b8ff2a'):{w:'#6ab8ff',p:'#7aff9a'}[kind(c)];
@@ -2676,7 +2695,27 @@ async function sweep(E){const P=V.pl;close();E.going=1;E.done=0;E.skip=0;busy=tr
   Object.assign(P,{u:0,d:.25,pose:'idle',wk:0});if(N.skip)P.front=1;else await turnHero(1,1);P.fw=1;P.stick=null;
   if(V.end!==N)return;N.going=0;N.done=1;bkick(1.2);if(!N.skip)tone(660,.35,{type:'triangle',vol:.05});tw(500,p=>N.ti=p);menuPanel()}
 // the cards whirl, close up into one deck above him, and spring across into place
-async function menuGo(cont){const E=V.end,P=V.pl;if(!E||!E.menu||E.going)return;E.going=1;E.done=0;E.skip=0;busy=true;close();SFX.ok();const ew=endT(E),q=proj(P.u,P.d);
+// the hero takes his place. Everything fits between the end of the menu and the beat the first card falls on
+let START='walk';
+const START_OPTS={now:'As it is now',walk:'Walks to his place',back:'Backs into guard',leap:'Leaps into place'};
+async function guard(E,turn){const P=V.pl,ew=endT(E),wc=V.wcard,v=wc?wc.v:0,st=STANCE[v||1],spin=!st.sh&&v!==10;if(E.skip)return;SFX.swish();
+  if(turn)await ew(100,p=>P.h=5*outQ(p));const h0=P.h||0;P.front=0;let A=null;if(spin){A=P.anim=aim(RG(st),P);A.raw=1}const a1=A?A.a:0;
+  await ew(turn?270:330,p=>{P.h=turn?h0*(1-inQ(p)):3*Math.sin(Math.PI*p);if(A)A.a=a1-Math.PI*2*(1-outQ(p))});P.h=0;P.anim=null;if(E.skip)return;
+  const t=P.tip,q=proj(P.u,P.d);bkick(-2.4);hfeet(3);v?SFX.clang():SFX.wood(.8);SFX.thud(.5);if(t)emit(t.x,t.y,5,['#ffffff','#ffe8a0'],{sx:3,sy:3,vx:.7,vy:.7,life:420,star:1});fx('ring',{x:q.x,y:q.y,r:15,col:'#d8b888',dur:320});tw(620,p=>V.tm=1+.45*Math.sin(Math.PI*p))}
+async function intoPlace(E){const P=V.pl,ew=endT(E),B=document.body.classList,ms=E.skip?1:musCue(1650*SP)/SP,k0=E.k,d0=P.d,u0=P.u,go=(p,e=lin)=>{P.u=lerp(u0,HOME.u,e(p));P.d=lerp(d0,HOME.d,e(p))};
+  V.hud=0;V.open=1;V.hp=G.hp;renderUI();B.add('enter');B.remove('menu');setTimeout(()=>B.remove('enter'),1700);
+  // the light stays where it was and goes out behind him; the black bars open; then the signs come in
+  ew(ms*.72,p=>E.k=k0*(1-ease(p)));const signs=ew(ms*.55,p=>V.letter=1-ease(p)).then(()=>{V.letter=0;say(G.msg);return ew(420,p=>V.hud=p)});
+  const lay=async()=>{const jobs=[];if(!E.skip){await ew(ms*.3);if(V.disc=null,G.disc&&!E.skip)jobs.push(fly(G.disc,{...DECK,h:0},DISC,380,{face:true}));if(G.weapon&&!E.skip)jobs.push(fly(G.weapon,{...DECK,h:0},WEPP,440,{face:false,flipTo:true}))}await Promise.all(jobs);V.disc=G.disc||null;V.wstack=[...G.stack];E.laid=1};
+  const laid=lay(),walk=async(W,back)=>{const n=Math.max(2,Math.round(W/330));P.pose='walk';P.w0=T;P.wk=W*SP/n/420;P.wr=back;let s=-1;await ew(W,p=>{go(p);const k=Math.min(n-1,Math.floor(p*n));if(k!==s){s=k;if(!E.skip&&!(V.wcard&&V.wcard.v===10)){SFX.step();bkick(-.7);hfeet(1)}}});P.pose='idle';P.wk=0;P.wr=0;bkick(-.9)};
+  if(!E.skip){
+    if(START==='walk'){await walk(ms-370-420);await guard(E,1)}
+    else if(START==='back'){SFX.swish();await ew(90,p=>P.h=4*outQ(p));P.front=0;await ew(110,p=>P.h=4*(1-inQ(p)));await walk(ms-200-330-400,1);await guard(E,0)}
+    else{const pre=ms-640-330-330;ew(pre,p=>P.crouch=-.13*Math.sin(Math.PI*.5*Math.min(1,p*1.6)));await ew(pre);P.crouch=0;if(!E.skip){SFX.swish();hfeet(3);bkick(2)}
+      await ew(640,p=>{go(p);P.h=38*Math.sin(Math.PI*p);P.rot=-Math.PI*2*ease(Math.min(1,p*1.08));P.front=p<.45?1:0});P.h=0;P.rot=0;if(!E.skip){const q=proj(P.u,P.d);SFX.thud(1);shake(1.8,170);puffs(q.x,q.y+1,7);bkick(-2.8)}await guard(E,0)}
+    const left=ms-(T-E.t1)/SP;if(!E.skip&&left>0)await ew(left)} // he holds his ground until the first card
+  await Promise.all([signs,laid]);Object.assign(P,{u:HOME.u,d:HOME.d,h:0,rot:0,crouch:0,front:0,fw:0,wk:0,wr:0,pose:'idle',anim:null});V.letter=0;V.hud=1}
+async function menuGo(cont){const E=V.end,P=V.pl;if(!E||!E.menu||E.going)return;E.going=1;E.go=START!=='now';E.done=0;E.skip=0;busy=true;close();SFX.ok();const ew=endT(E),q=proj(P.u,P.d);
   if(cont){}else{hist=[];G=freshGame();fill();G.msg='You descend into the dungeon...';save()}
   const total=G.deck.length+(cont?0:4);tw(260,p=>E.ti=1-p);
   if(!E.skip)noise(1.5,{f:500,to:2600,q:1.4,vol:.07});
@@ -2694,6 +2733,7 @@ async function menuGo(cont){const E=V.end,P=V.pl;if(!E||!E.menu||E.going)return;
   E.spr=null;E.pk={n:0,x:0,y:0,r:0,s:1};V.deckN=total;if(!E.skip){SFX.thud(.9);shake(1.2,120);puffs(D.x,D.y+4,5)}tw(200,p=>V.deckLift=5*Math.sin(Math.PI*p));
   await ew(260);
   await held;await onGuard(E);
+  if(E.go){E.t1=T;await intoPlace(E);if(V.end!==E)return;V.end=null;V.slots=[null,null,null,null];if(cont)V.deckN=total;await dealNew();V.open=0;V.deckN=G.deck.length;busy=false;renderUI();return}
   // he turns to the table and the dungeon opens
   tw(500,p=>E.k=1-p);letterTo(0,500);document.body.classList.remove('menu');if(E.skip)P.front=0;else await turnHero(0,1);P.fw=1;V.end=null;V.hp=G.hp;V.disc=G.disc||null;V.wstack=[...G.stack];renderUI();
   await walkTo(HOME.u,HOME.d);V.slots=[null,null,null,null];P.fw=0;say(G.msg);if(cont)V.deckN=total;await dealNew();V.deckN=G.deck.length;busy=false;renderUI()}
@@ -2821,7 +2861,7 @@ function draw(){
     if(V.deckPulse){const q=(T-V.deckPulse.t0)/(900*SP);if(q>=1)V.deckPulse=null;else{const p=proj(DECK.u,DECK.d),cs=V.deckPulse.cols;cs.forEach(c=>pglow(p.x,p.y-4,c,.55*Math.sin(Math.PI*q)/Math.sqrt(cs.length),26+q*10))}}
     if(dn>0){const layers=Math.min(6,Math.ceil(dn/7)),lb=L+un*.6+(L>.5?Math.sin(T/110)*.8:0);drawCard(shadowTex,DECK.u+.02,DECK.d-.01,lb,1);for(let l=0;l<layers;l++)drawCard(edgeTex[l%2],DECK.u,DECK.d,lb+l,1);drawCard1(cardTex(null).near,DECK.u,DECK.d,lb+layers,1,.12,.1);
       const p=proj(DECK.u,DECK.d-.1);txt(String(dn+un),p.x,Math.round(p.y+2-lb),6,'#ffffff','center')}}
-  if(!(V.end&&V.end.fl&&V.end.won)){if(V.disc)drawCard(cardTex(V.disc),DISC.u,DISC.d);
+  if(!(V.end&&V.end.fl&&V.end.won)||V.end.laid){if(V.disc)drawCard(cardTex(V.disc),DISC.u,DISC.d);
   // weapon area
   if(V.wcard){drawCard(cardTex(V.wcard),WEPP.u,WEPP.d);V.wstack.forEach((c,k)=>drawCard(cardTex(c),WEPP.u+.07*(k+1),WEPP.d,k+1));
     const lk=V.wstack[V.wstack.length-1],p=proj(WEPP.u,WEPP.d-.1);
@@ -2881,7 +2921,7 @@ function draw(){
     else if(q.star&&(q.life/90|0)%2){g.fillRect(X-1,Y,3,1);g.fillRect(X,Y-1,1,3)}else g.fillRect(X,Y,1,1)}
   g.globalAlpha=1;
   // flee button
-  if(!V.end){const on=canAvoid()&&!modal,[x,y,w,h]=FLEE;
+  if(!V.end||V.end.go&&V.hud>0){const on=canAvoid()&&!modal,[x0,y,w,h]=FLEE,x=x0+Math.round(52*(1-ease(V.hud??1)));
     if(on){plate('wood',x,y,w,h);if(V.fleeHover){g.fillStyle='#ffe25a';g.fillRect(x+1,y,w-2,1);g.fillRect(x+1,y+h-1,w-2,1);g.fillRect(x,y+1,1,h-2);g.fillRect(x+w-1,y+1,1,h-2)}}
     else plate('dull',x,y,w,h);
     txt('FLEE',x+w/2,y+5,5,on?'#ffe6b0':'#8a7668','center');
@@ -2891,13 +2931,13 @@ function draw(){
   if(V.ov&&V.ov.a>0){g.globalAlpha=V.ov.a;g.fillStyle=V.ov.col;g.fillRect(0,0,LW,LH);g.globalAlpha=1}
   const LB=V.letter||0;
   // windows
-  if(LB<.05){
-  if(V.msg&&T-V.msg.t<4200){plate('paper',4,3,166,22);wrap(V.msg.text,26).forEach((l,k)=>txt(l,10,8+k*8,6,'#2c140c','left',1,'#fff2d0'))}
-  plate('iron',174,3,78,22);txt('HP',181,8,6,'#e8c070');txt(V.hp+'/20',245,8,8,V.hp<=5?'#ff8a7a':'#ffffff','right');
-  g.fillStyle='#08060c';g.fillRect(179,17,68,5);g.fillStyle='#777084';g.fillRect(179,22,68,1);{const W=Math.round(66*V.hp/20),lo=V.hp<=5;g.fillStyle=lo?'#b01c1c':'#2e9a34';g.fillRect(180,18,W,3);g.fillStyle=lo?'#ff7a5a':'#8af070';g.fillRect(180,18,W,1)}g.fillStyle='#08060c';for(let k=1;k<4;k++)g.fillRect(180+Math.round(66*k/4),19,1,2);}
+  const hy=-Math.round(30*(1-ease(V.hud??1)));if(LB<.05&&hy>-30){
+  if(V.msg&&T-V.msg.t<4200){plate('paper',4,3+hy,166,22);wrap(V.msg.text,26).forEach((l,k)=>txt(l,10,8+k*8+hy,6,'#2c140c','left',1,'#fff2d0'))}
+  plate('iron',174,3+hy,78,22);txt('HP',181,8+hy,6,'#e8c070');txt(V.hp+'/20',245,8+hy,8,V.hp<=5?'#ff8a7a':'#ffffff','right');
+  g.fillStyle='#08060c';g.fillRect(179,17+hy,68,5);g.fillStyle='#777084';g.fillRect(179,22+hy,68,1);{const W=Math.round(66*V.hp/20),lo=V.hp<=5;g.fillStyle=lo?'#b01c1c':'#2e9a34';g.fillRect(180,18+hy,W,3);g.fillStyle=lo?'#ff7a5a':'#8af070';g.fillRect(180,18+hy,W,1)}g.fillStyle='#08060c';for(let k=1;k<4;k++)g.fillRect(180+Math.round(66*k/4),19+hy,1,2);}
   if(V.hpShine){const q=(T-V.hpShine.t0)/((V.hpShine.big?1400:800)*SP);if(q>=1)V.hpShine=null;else{g.globalCompositeOperation='lighter';g.globalAlpha=.6*(1-q);g.fillStyle=V.hpShine.col;g.fillRect(178,17,70,6);g.globalAlpha=1;g.fillStyle='#ffffff';g.fillRect(180+Math.round(q*60),19,6,2);g.globalCompositeOperation='source-over'}}
   if(LB>0){const h=Math.round(24*LB);g.fillStyle='#000000';g.fillRect(0,0,LW,h);g.fillRect(0,LH-h,LW,h)}
-  if(V.end)endTitle();
+  if(V.end&&!(V.end.t1&&LB<.05))endTitle();
   if(V.banner){const b=V.banner,p=(T-b.t0)/b.dur;if(p>=1)V.banner=null;else{const a=p<.12?p/.12:p>.85?(1-p)/.15:1,y=94,hh=b.sub?28:20,wv=Math.round(LW*outQ(Math.min(1,p*5)));
     g.globalAlpha=a*.78;g.fillStyle='#000000';g.fillRect(0,y-6,LW,hh);g.globalAlpha=a;g.fillStyle=b.col;g.fillRect(128-wv/2,y-6,wv,1);g.fillRect(128-wv/2,y-7+hh,wv,1);g.globalAlpha=1;
     txt(b.t,128,y,b.size||8,b.col,'center',a);if(b.sub)txt(b.sub,128,y+12,5,'#e8e0d0','center',a)}}
@@ -3125,7 +3165,7 @@ function drawPlayer(pp){const P=V.pl;if(P.gone)return;if(P.pose!=='idle'||P.anim
 function drawHero(pp){
   const P=V.pl,dead=P.pose==='dead',flat=dead||P.pose==='down',kn=P.pose==='kneel',tier=P.form!=null?P.form:(V.wcard&&V.wcard.v>=7?V.wcard.v:0),vr=P.formPal!=null?P.formPal:(tier||(V.wcard&&(V.wcard.v===5||V.wcard.v===6)?V.wcard.v:0)),
     lev=tier===10&&!flat?(P.levK??1)*(7+Math.sin(T/420)*1.5):0,
-    wkg=P.pose==='walk'&&!lev,f=wkg?Math.floor((T-(P.w0||0))/(P.wk?105*P.wk:58))%8:Math.floor(T/240)%8,ac=!!P.anim&&!P.front&&!flat&&!kn,bp=dead?'dead':flat?'down':P.front?(wkg?'fwalk':kn?'fkneel':P.pose==='drink'||P.pose==='hurt'?'fclosed':'front'):kn?'kneel':P.pose==='walk'&&!lev?'walk':'idle',
+    wkg=P.pose==='walk'&&!lev,f=wkg?(P.wr?7:0)+(P.wr?-1:1)*(Math.floor((T-(P.w0||0))/(P.wk?105*P.wk:58))%8):Math.floor(T/240)%8,ac=!!P.anim&&!P.front&&!flat&&!kn,bp=dead?'dead':flat?'down':P.front?(wkg?'fwalk':kn?'fkneel':P.pose==='drink'||P.pose==='hurt'?'fclosed':'front'):kn?'kneel':P.pose==='walk'&&!lev?'walk':'idle',
     br=(P.pose==='idle'||lev)&&!P.anim&&!kn,b=(kn?5:0)+(br?IDLEB[f]:wkg&&(bp==='walk'||bp==='fwalk')?WALKB[f]:0),bd=ac?bodyLean(P):(P.ln=0,P.hx0=null,null),
     img=ac?hero('sway',bd.hem+2,vr):hero(bp,bp==='idle'?(br?f:0):bp==='front'||bp==='fclosed'?b:bp==='kneel'||bp==='fkneel'?0:f,vr),x=pp.x,y=pp.y-P.h-lev;
   ARMC=vr===5?'#6a7080':vr===6?'#8a94a4':vr===7?'#1f7a55':vr===8?'#22408a':vr===9?'#8a1a14':vr===10?'#e8e4f0':'#2a6a9a';
@@ -3206,8 +3246,8 @@ function renderUI(){
   $('deck').textContent=G.deck.length;$('roomno').textContent=G.roomNo;const b=store.get('scoundrel.best');$('best').textContent=b===null?'–':b;
   $('wline').innerHTML=!G.weapon?'Wooden staff: basic attacks only.':`${name(G.weapon)} (${G.weapon.v}) · ${powTxt()}${powBar()}`;
   const rl=$('rlist');
-  if(!G.room.some(Boolean))rl.innerHTML='<div class="empty">Empty</div>';
-  else rl.innerHTML=G.room.map((c,i)=>{if(!c)return'';const[e]=effect(c),cls=kind(c)==='m'?'m':kind(c)==='w'?'w':(labS().potionUsed?'x':'p');
+  if(!G.room.some((c,i)=>c&&(!V.open||V.slots[i])))rl.innerHTML='<div class="empty">Empty</div>';
+  else rl.innerHTML=G.room.map((c,i)=>{if(!c||(V.open&&!V.slots[i]))return'';const[e]=effect(c),cls=kind(c)==='m'?'m':kind(c)==='w'?'w':(labS().potionUsed?'x':'p');
     return`<button class="opt${i===V.sel?' sel':''}" data-i="${i}"${busy||G.over?' disabled':''}><span class="nm">${name(c)}</span><span class="rk">${RANK(c.v)}${({S:'♠',C:'♣',D:'♦',H:'♥'})[c.s]}\uFE0E</span><span class="ef ${cls}">${e==='EQUIP'?'Equip':e==='WASTE'?'Wasted':e}</span></button>`}).join('');
   const av=$('avoid');av.disabled=!canAvoid()||AUTO.on;$('auto').textContent='Auto mode: '+(AUTO.on?'On':'Off');$('auto').classList.toggle('sel',AUTO.on);av.textContent=G.lastAvoided&&G.taken===0&&!G.over?'Flee room (not twice)':'Flee room';
   $('undo').disabled=busy||!hist.length||AUTO.on;$('new').disabled=busy;
