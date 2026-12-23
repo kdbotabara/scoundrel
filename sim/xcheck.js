@@ -5,7 +5,7 @@ const grab=(a,b)=>{const i=src.indexOf(a);const j=src.indexOf(b,i);if(i<0||j<0)t
 const code=[grab('function fill(){','\n'),grab('const left=','\n'),grab('const lastKill=','\n'),grab('const canUse=','\n'),grab('const canAvoid=','\n'),
   grab('function apply(i,useW){','\n/* ================= view state'),grab('const kind=','\n')].join('\n');
 const avoidState=grab("const old=[...G.room];","say(G.msg)");
-const game=new Function('ctx',`let G,busy=false;const store={get(){return null},set(){}};const save=()=>{};const name=c=>c.id;const the=c=>c.id,The=c=>c.id;
+const game=new Function('ctx',`let G,busy=false;const store={get(){return null},set(){}};const save=()=>{};const name=c=>c.id;const the=c=>c.id,The=c=>c.id;const special=()=>'';
 ${code}
 return{set g(x){G=x},get g(){return G},fill,left,canUse,canAvoid,apply,lastKill,avoid(){${avoidState}}}`)();
 const toObj=c=>c>=200?{s:'H',v:c%100,id:'H'+c%100}:c>=100?{s:'D',v:c%100,id:'D'+c%100}:{s:'S',v:c,id:'S'+c};

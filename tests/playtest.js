@@ -36,7 +36,7 @@ while(games<(MODE==='auto'?2:4)&&Date.now()-t0<14*60000){
   if(x<.12){await p.reload();reloads++;await viaMenu('cont');await idle();if(FAST&&!(await p.evaluate(()=>document.getElementById('speed').textContent.includes('Fast'))))await p.click('#speed').catch(()=>{});await idle();await check('after reload');continue}
   let i=occ[Math.floor(rnd()*occ.length)];
   if(rnd()<.8){const sc=j=>{const c=d.room[j],v=+c.slice(1);return c[0]==='H'?(d.hp<14?-50+v:40):c[0]==='D'?(v>(d.wv||0)?-20:30):v};i=occ.slice().sort((a,b)=>sc(a)-sc(b))[0]}await p.evaluate(i=>__pick(i),i);await p.waitForTimeout(150);
-  const m=await dbg();if(m.modal){const useBare=rnd()<.2;if(useBare)bare++;await p.evaluate(b=>document.getElementById(b).click(),useBare?'dh':'dw')}
+  const m=await dbg();if(m.modal){const useBare=rnd()<.2;if(useBare)bare++;await p.evaluate(b=>{const w=document.getElementById('dw');(b||!w||w.disabled?document.getElementById('dh'):w).click()},useBare)}
   moves++;await idle();moveMs.push([d.room[i],Date.now()-tm]);await check('after '+d.room[i]);
   const h=(await dbg()).heap;if(!heap0)heap0=h;heapMax=Math.max(heapMax,h)}
 const F=await p.evaluate(()=>window.__frames);const D=await dbg();

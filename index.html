@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scoundrel</title>
-<meta name="claude:search" content="A playable version of Scoundrel, the solo roguelike card game, staged as a pixel-art tabletop seen from a seat at the table. Each card dealt into a room summons an animated figure on top of it: themed monster suits (lawful devils of the Infernal Legion and chaotic demons of the Abyss) scaled to their strength, weapons and healing items. A hero figure with a unique stance and attack for every weapon, and a battered rusty sword when no real weapon is at hand, walks up to fight, pick up gear and drink potions, or flees with the sign on the table. Chiptune sound effects play for every action, and layered adaptive music grows more intense as stronger monsters appear. Retro 16-bit JRPG look with blue menu windows; works with mouse, touch and keyboard.">
+<meta name="claude:search" content="A playable version of Scoundrel, the solo roguelike card game, staged as a pixel-art tabletop seen from a seat at the table. Each card dealt into a room summons an animated figure on top of it: themed monster suits (lawful devils of the Infernal Legion and chaotic demons of the Abyss) scaled to their strength, weapons and healing items. A hero figure with a unique stance and attack for every weapon, and a battered wooden staff when no real weapon is at hand, walks up to fight, pick up gear and drink potions, or flees with the sign on the table. Chiptune sound effects play for every action, and layered adaptive music grows more intense as stronger monsters appear. Retro 16-bit JRPG look with blue menu windows; works with mouse, touch and keyboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -64,6 +64,8 @@ kbd{font:inherit;background:#120e16;border:1px solid #7d7488;border-radius:3px;p
 .veil .win{width:min(420px,100%);padding:16px}
 .veil h3{font:400 14px/1.5 "Press Start 2P",monospace;margin:0 0 8px}
 .veil p{margin:0 0 10px;color:#e8dcc4}
+.opt small{display:block;font-size:17px;line-height:1.15;color:var(--dim)}.opt:disabled small,.opt:disabled .ef{color:#8f8478}.opt.two{min-height:56px}
+.pow{display:flex;gap:2px;margin-top:7px}.pow i{flex:1;max-width:16px;height:8px;background:#2c2734;box-shadow:inset 0 0 0 1px #4a4454}.pow i.on{background:var(--pc);box-shadow:inset 0 -2px 0 #0004}.pow i.at{outline:2px solid #ff7a6a;outline-offset:0}
 .veil .big{font:400 40px/1 "Press Start 2P",monospace;margin:6px 0 12px;color:var(--gold)}
 .stage{position:relative}
 aside,.top{transition:opacity .5s}.stage{transition:transform .6s ease-in-out}
@@ -108,7 +110,7 @@ aside,.top{transition:opacity .5s}.stage{transition:transform .6s ease-in-out}
         <div><span>Room</span><b id="roomno">1</b></div>
         <div><span>Best</span><b id="best">–</b></div>
       </div>
-      <p id="wline">Rusty sword</p>
+      <p id="wline">Wooden staff</p>
     </div>
     <div class="win"><h2>Room</h2><div class="list" id="rlist"></div></div>
     <div class="win"><h2>Command</h2><div class="list">
@@ -127,7 +129,7 @@ aside,.top{transition:opacity .5s}.stage{transition:transform .6s ease-in-out}
   <h2>How to play</h2>
   <p><b>Rooms.</b> Each room deals 4 cards. Face 3 of them one at a time; the last stays for the next room. You can avoid a room, sending its 4 cards to the bottom of the dungeon, but never two rooms in a row.</p>
   <p><b>Monsters</b> hit for their value. Spades are the Infernal Legion, lawful devils of iron and hellfire; clubs are the Abyss, chaotic demons of warped flesh. Values: 2–10, J 11, Q 12, K 13, A 14. While an Ace stays on the table its domain takes over the room: the Infernal Sovereign burns its law into the table in fire and ash, and The Unmaking lets the Abyss rot in from the edges while eyes watch from the dark. With a weapon you take only the difference, and afterwards it works only on monsters weaker than its last kill.</p>
-  <p><b>Weapons</b> (diamonds) replace the one you hold. Without one you fight with a rusty sword, which blocks nothing. <b>Healing</b> (hearts) restores up to 20 HP, but only one works per room.</p>
+  <p><b>Weapons</b> (diamonds) replace the one you hold. A weapon's <b>special attack</b> blocks damage equal to its value but spends power: afterwards it only overcomes monsters below the one it slew. A <b>basic attack</b> spends nothing and blocks nothing. The wooden staff you start with has basic attacks only. <b>Healing</b> (hearts) restores up to 20 HP, but only one works per room.</p>
   <p><b>Score.</b> Clear the dungeon and your HP is your score, plus a final healing item's value if you end at 20. Die and it is your HP minus every monster left.</p>
   <p><b>Auto mode</b> lets the engine play while you watch. It sees only what you would: the room, your HP and weapon, and a perfect memory of every card already played or sent to the bottom. It plans each room by playing thousands of possible futures. A run that auto mode touches isn't scored.</p>
   <label class="chk"><input type="checkbox" id="eq"> House rule: weapons can also hit monsters equal to their last kill</label>
@@ -587,9 +589,9 @@ const WEP=[
   for(let i=0;i<3;i++){const y0=5+i*4,x0=[12,13,12][i],h=(f+i)%3;for(let k=0;k<h;k++)P.set(Math.min(14,x0+(k>0?1:0)),y0-k,k===0?'Pf':'Py')}}},
 {n:'Holy sword',w:17,h:31,aura:'#fff3a0',d(P){P.rect(6,3,5,17,'H');P.poly([[6,3],[8.5,0],[11,3]],'H');P.line(8,3,8,18,'w');P.poly([[8,19],[0,16],[2,20],[0,21],[8,22],[16,21],[14,20],[16,16]],'g');P.set(8,20,'B');P.rect(7,22,3,5,'h');P.ell(8.5,28.5,2.2,2,'g');P.set(8,28,'B')}}
 ];
-WEP[-1]={n:'Rusty sword',w:9,h:19,pal:{Ru:R('#4a2414','#8a4a24','#c07a40'),Rd:'#5a3a2a'},d(P){for(let y=1;y<12;y++){P.set(3,y,y%3?'Ru':'m');P.set(4,y,y%4===1?'m':'Ru');P.set(5,y,'Ru')}
-  P.set(4,0,'Ru');P.set(5,4,null);P.set(5,5,null);P.set(3,8,null);P.rect(1,12,7,1,'Rd');P.set(0,13,'Rd');P.set(8,11,'Rd');P.rect(3,13,3,4,'h');P.set(4,14,'k');P.set(3,16,'k');P.set(4,17,'Rd')}};
-const RUSTY={s:'D',v:1,id:'RUSTY'};
+WEP[-1]={n:'Wooden staff',w:6,h:39,pal:{Wo:R('#7a4e26','#b98446','#e0b878'),Wk:'#5a3418',Wb:'#8a2a2a'},d(P){ // a fighting staff: straight, tapered, waxed pale, bound at both ends and wrapped where the hands go
+  P.rect(2,1,2,36,'Wo');for(let y=2;y<36;y++)P.set(2,y,'Wo');for(const y of[4,33])P.rect(2,y,2,1,'Wk');P.rect(2,1,2,1,'Wk');P.rect(2,36,2,1,'Wk');for(let y=14;y<25;y++)if(y<17||y>21)P.rect(2,y,2,1,y%2?'Wb':'Wk')}};
+const STAFF={s:'D',v:1,id:'STAFF'};
 // Health cards: 2-6 are common red potions, the red richer with each step; 7-10 are legendary, each its own piece (wind, storm, fire, prism), like the 7-10 weapons.
 const POT=[
 // 2 Drop: a tiny ampoule, a little pale rose in the bottom
@@ -1104,7 +1106,7 @@ function apply(i,useW){
   if(k==='p'){if(G.potionUsed){o.wasted=true;G.msg=`${The(c)} fizzles. Only one heal per room.`}else{o.heal=Math.min(20,G.hp+c.v)-G.hp;G.hp+=o.heal;G.potionUsed=true;G.msg=`Used ${the(c)}. Restored ${o.heal} HP.`}G.disc=c}
   else if(k==='w'){if(G.weapon)G.disc=lastKill()||G.weapon;G.msg=`Got ${the(c)}!`;G.weapon=c;G.stack=[]}
   else{o.dmg=useW?Math.max(0,c.v-G.weapon.v):c.v;G.hp-=o.dmg;if(useW)G.stack.push(c);else G.disc=c;
-    G.msg=(useW?`Slew ${the(c)}`:`Beat ${the(c)} with your rusty sword`)+(o.dmg?`, took ${o.dmg} damage.`:` without a scratch.`)}
+    G.msg=(useW?`${special(G.weapon,c)} slew ${the(c)}`:`Beat ${the(c)} with ${G.weapon?'a basic attack':'your wooden staff'}`)+(o.dmg?`, took ${o.dmg} damage.`:` without a scratch.`)}
   G.last=c;G.room[i]=null;G.taken++;
   if(G.hp<=0){const rest=[...G.deck,...G.room.filter(Boolean)].filter(x=>kind(x)==='m').reduce((a,x)=>a+x.v,0);G.over={won:false,score:G.hp-rest,by:c,at:i};G.msg=`Slain by ${the(c)}...`}
   else if(!left()&&!G.deck.length){G.over={won:true,score:G.hp+(G.hp===20&&kind(c)==='p'?c.v:0)};G.msg='The dungeon is cleared!'}
@@ -1173,8 +1175,8 @@ async function toPile(i,c,dest,face=true){const sl=V.slots[i];V.slots[i]=null;SF
 
 /* ---------- attack choreography ---------- */
 const GRIP=[[5,16.5],[5.5,23.5],[7.5,31.5],[8,22],[5.5,35],[6.5,27],[9.5,26],[7.5,33],[9,25]];
-GRIP[-1]=[4,15];
-const STANCE={1:{rh:[16,12],lh:[1,14],a:.42},2:{rh:[16,11],lh:[0,11],a:.3},3:{rh:[14,12],a:.34,two:-3},4:{rh:[14,12],a:.5,two:-4},5:{rh:[16,13],lh:[1,13],a:.22},
+GRIP[-1]=[3,15];
+const STANCE={1:{rh:[15,12],a:.82,two:-9},2:{rh:[16,11],lh:[0,11],a:.3},3:{rh:[14,12],a:.34,two:-3},4:{rh:[14,12],a:.5,two:-4},5:{rh:[16,13],lh:[1,13],a:.22},
   6:{rh:[15,13],a:.16,two:-6},7:{rh:[11,14],lh:[4,17],a:1.15,sh:1},8:{rh:[14,13],a:.42,two:-6},9:{rh:[15,13],a:.28,two:-7},10:{rh:[17,14],lh:[-1,14],a:2.45,raw:1}};
 const GUARD={rh:[14,8],lh:[3,8],a:0,none:1};
 const outQ=p=>1-(1-p)**3,lin=p=>p,par=(...a)=>Promise.all(a);
@@ -1182,7 +1184,7 @@ const outQ=p=>1-(1-p)**3,lin=p=>p,par=(...a)=>Promise.all(a);
 // Poses are written as free angles; past level the blade is seen foreshortened and never swings round to point at us.
 const aim=(R,P)=>{if(R.raw||P.front)return R;const a=R.a||0,m=Math.abs(a),y=R.rh[1],q={...R,rh:[R.rh[0],y>12?12+(y-12)*.35:y]};if(m>1.25)q.a=Math.sign(a)*(1.25+(Math.min(m,3.7)-1.25)*.17);return q};
 const RG=o=>({k:o.k??1,top:o.top||0,raw:o.raw||0,rh:[...o.rh],lh:o.lh?[...o.lh]:[2,17],a:o.a||0,two:o.two||0,none:o.none||0,sh:o.sh||0});
-const HW={0:.8,2:.6,3:1,4:1.6,5:1.4,6:1,7:.5,8:1.7,9:1.1,10:.5},hw=()=>V.pl.rusty||!V.wcard?.8:HW[V.wcard.v]||1;
+const HW={0:.8,2:.6,3:1,4:1.6,5:1.4,6:1,7:.5,8:1.7,9:1.1,10:.5},hw=()=>V.pl.stf||!V.wcard?.8:HW[V.wcard.v]||1;
 const bkick=(y,r=0)=>{const P=V.pl,B=P.B||(P.B={y:0,vy:0,r:0,vr:0}),k=V.wcard&&V.wcard.v===10&&P.pose!=='hurt'?.45:1;B.vy+=y*k;B.vr+=r*k};
 const hfeet=n=>{const P=V.pl;if(V.wcard&&V.wcard.v===10)return;const q=proj(P.u,P.d);puffs(q.x,q.y,n)};
 function bphys(P){const B=P.B||(P.B={y:0,vy:0,r:0,vr:0}),dt=Math.min(60,Math.max(0,T-(B.t??T)))/SP;B.t=T;if(!dt)return B;
@@ -1196,7 +1198,8 @@ function bphys(P){const B=P.B||(P.B={y:0,vy:0,r:0,vr:0}),dt=Math.min(60,Math.max
   B.y=Math.max(-.24,Math.min(.2,B.y));B.r=Math.max(-.3,Math.min(.3,B.r));return B}
 // standing about: each weapon gets handled its own way now and then
 function fidget(P,v,r){const t=(T-(P.idT||T))/SP%6800-2600;if(t<0||t>1000){P.fdg=0;return r}const q=t/1000,s=Math.sin(Math.PI*q),up=n=>{r.rh=[r.rh[0],r.rh[1]-n*s]};
-  if(v===2){const k=Math.min(1,q*1.7);r.raw=k<1?1:0;if(k<1)r.a+=ease(k)*Math.PI*2;up(1.5)}
+  if(v===1){const k=Math.min(1,q*1.35);if(k<1){r.raw=1;r.two=0;r.a+=ease(k)*Math.PI*4}up(2)} // a double twirl, back to guard
+  else if(v===2){const k=Math.min(1,q*1.7);r.raw=k<1?1:0;if(k<1)r.a+=ease(k)*Math.PI*2;up(1.5)}
   else if(v===3){up(3);r.a-=.42*s}else if(v===4||v===8||v===5){const k=q<.65?Math.sin(q/.65*Math.PI/2):Math.max(0,1-((q-.65)/.12)**2);r.rh=[r.rh[0]-k,r.rh[1]-4*k];r.a-=.2*k;if(q>.77&&!P.fdg){P.fdg=1;bkick(-1.3);hfeet(1)}}
   else if(v===6||v===9){const k=q<.6?Math.sin(q/.6*Math.PI/2):Math.max(0,1-((q-.6)/.1)**2);r.rh=[r.rh[0],r.rh[1]-4*k];r.a-=.14*k;if(q>.7&&!P.fdg){P.fdg=1;bkick(-.8);hfeet(1)}}
   else if(v===10)up(2);else if(v!==7){up(3);r.a+=.16*Math.sin(q*30)*s}
@@ -1222,18 +1225,78 @@ function flameWings(x,y,k,al){if(k<=0)return;g.globalCompositeOperation='lighter
     g.globalAlpha=al*.55;pline(x0,y0,x1,y1,2,i%2?'#ff8a20':'#ffb030');g.globalAlpha=al;pline(x0,y0,lerp(x0,x1,.7),lerp(y0,y1,.7),1,'#fff3c0');
     if(Math.random()<.05*k)emit(x1,y1,1,PFIRE,{sx:1,sy:1,vx:.3,vy:.5,up:.3,life:350})}
   g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+// Every weapon fights two ways. A SPECIAL spends its power: it blocks as much as the weapon is worth and only overcomes monsters below the last one it slew.
+// A BASIC attack is the same weapon in plain hands: no power, no block.
+const SPN={2:['Cross Cut','Blade Flurry'],3:['Rising Edge','Falling Edge'],4:['Wide Cleave','Cyclone Cleave'],5:['Rune Cleave','Rune Breaker'],6:['Silver Thrust','Silver Charge'],7:['Gale Slash','Thousand Winds'],8:['Thunderclap','Raging Tempest'],9:['Phoenix Rising','Phoenix Ascension'],10:['Holy Smite','Divine Judgment']};
+const special=(w,m)=>SPN[w.v][m.v>=11?1:0];
+const WPC={2:'#cfe6ff',3:'#cfe6ff',4:'#dfe6f0',5:'#ffb840',6:'#ffffff',7:'#9af0c8',8:'#6ab8ff',9:'#ffa030',10:'#fff3a0'};
+// 1 for a fresh weapon, falling with the last monster its power overcame; it eases down after the kill
+const powOf=()=>{const k=V.wstack[V.wstack.length-1];return!V.wcard?0:!k?1:Math.max(0,(k.v-2)/13)};
+function powNow(){const w=V.wcard,to=powOf(),dt=Math.min(60,Math.max(0,T-(V.powT??T)));V.powT=T;if(V.powW!==w){V.powW=w;V.pow=to}return V.pow+=(to-V.pow)*(1-Math.exp(-dt/260))}
+// what the weapon itself looks like as its power runs down. Plain steel (2-6) picks up rust near the end; a special weapon (7-10) never wears, its colours only go quiet
+const WORN=new WeakMap();
+function worn(W,kind,lv){let m=WORN.get(W);if(!m)WORN.set(W,m={});const id=kind+lv;if(m[id])return m[id];const c=mk(W.width,W.height),x=c.getContext('2d');x.drawImage(W,0,0);const D=x.getImageData(0,0,c.width,c.height),d=D.data;
+  const h=(a,b)=>{const q=Math.sin(a*127.1+b*311.7)*43758.5;return q-Math.floor(q)},RU=[[138,74,36],[106,58,32],[176,104,56]];
+  for(let y=0;y<c.height;y++)for(let X=0;X<c.width;X++){const i=(y*c.width+X)*4;if(!d[i+3])continue;const r=d[i],gg=d[i+1],b=d[i+2],l=.3*r+.59*gg+.11*b;
+    if(kind==='d'){const k=.62,z=.8;d[i]=(r+(l-r)*k)*z;d[i+1]=(gg+(l-gg)*k)*z;d[i+2]=(b+(l-b)*k)*z*1.04;continue}
+    if(Math.max(r,gg,b)-Math.min(r,gg,b)>62||l<58)continue; // only bare metal, not grips, gold or outlines
+    const n=h(X>>1,y>>1)*.7+h(X,y)*.3;if(n<.1+.075*lv){const q=RU[h(y,X)*3|0],s=.72+.28*l/200;d[i]=q[0]*s;d[i+1]=q[1]*s;d[i+2]=q[2]*s}else{const z=1-.05*lv;d[i]=r*z;d[i+1]=gg*z*.985;d[i+2]=b*z*.95}}
+  x.putImageData(D,0,0);return m[id]=c}
+const GLM=mk(64,64),GLx=GLM.getContext('2d');
+// a band of light sliding up the blade, cut to its exact shape; q runs 0 to 1 from grip to point
+function gleam(W,ox,oy,gy,q){GLx.globalCompositeOperation='source-over';GLx.clearRect(0,0,64,64);const y=gy+4-(gy+10)*q;for(let X=0;X<W.width;X++){const Y=Math.round(y+(X-W.width/2)*.7);GLx.fillStyle='#ffffff';GLx.fillRect(X,Y-2,1,4);GLx.fillStyle='rgba(255,255,255,.5)';GLx.fillRect(X,Y-4,1,2);GLx.fillRect(X,Y+2,1,3)}
+  GLx.globalCompositeOperation='destination-in';GLx.drawImage(W,0,0);g.drawImage(GLM,ox,oy)}
+function twinkle(x,y,p){const n=Math.round(4*Math.sin(Math.PI*p));if(n<1)return;g.fillStyle='#ffffff';g.fillRect(Math.round(x)-n,Math.round(y),2*n+1,1);g.fillRect(Math.round(x),Math.round(y)-n,1,2*n+1)}
+// the plain swing of each weapon: wind-up, strike, how long each takes, the reach, the weight behind it, and the shape it cuts
+const BAS={
+ 2:{w:{rh:[16,3],a:-.6},s:{rh:[7,14],a:3.1},wt:150,st:95,d:.06,k:.7,arc:[-.9,2.0,12]},
+ 3:{w:{rh:[14,-1],a:.95,k:.84},s:{rh:[10,9],a:-.22,k:.68},wt:190,st:105,d:.07,k:.9,arc:[-1.44,-4.34,14]},
+ 4:{w:{rh:[14,-2],a:.95,k:.85},s:{rh:[10,10],a:-.2,k:.64},wt:290,st:140,d:.08,k:1.2,arc:[-1.44,-4.44,16],hv:1},
+ 5:{w:{rh:[16,0],a:.9,k:.85},s:{rh:[9,9],a:-.3,k:.68},wt:230,st:115,d:.07,k:1.1,arc:[-1.0,-3.9,14],hv:1},
+ 6:{w:{rh:[13,19],a:.05},s:{rh:[12,8],a:0},wt:200,st:110,d:.1,k:.9,th:1},
+ 7:{w:{rh:[5,12],a:-1.2},s:{rh:[17,9],a:1.7},wt:150,st:90,d:.08,k:.8,arc:[Math.PI+.3,-.3,16,.4],kat:1},
+ 8:{w:{rh:[14,-2],a:.9,k:.85},s:{rh:[10,10],a:-.2,k:.66},wt:300,st:135,d:.08,k:1.2,hv:1,blunt:1},
+ 9:{w:{rh:[7,11],a:-1.25},s:{rh:[16,12],a:1.6},wt:220,st:125,d:.08,k:.9,arc:[Math.PI+.2,-.2,17,.42]},
+ 10:{w:{rh:[13,-1],a:.9,k:.85,two:-3},s:{rh:[10,9],a:-.2,k:.68},wt:230,st:115,d:.08,k:1,arc:[-1.44,-4.34,15]}};
+// the damage number says what happened by colour alone: the weapon's own colour when a special took part of the blow, white when nothing did
+const NCOL={...WPC,2:'#8ec4ff',3:'#8ec4ff',4:'#8ec4ff',6:'#8ec4ff',9:'#ff9a30',10:'#ffe060'};
+const dmgNum=(o,n)=>{const P=V.pl,q=proj(P.u,P.d);num(String(n),q.x,q.y-(V.wcard&&V.wcard.v===10?45:36),o.useW&&V.wcard?NCOL[V.wcard.v]:'#ffffff',9);Object.assign(V.nums[V.nums.length-1],{d:800,ol:1})};
+// the axe has one cutting edge, on the outside when he carries it: he turns it over in his hands so that edge leads the chop
+const edge=(to,ms)=>{const A=V.pl.anim,f=A.fl||0;return tw(ms,p=>A.fl=lerp(f,to,p))};
+const STEEL='#d8d4cc',GRIT=['#ffffff','#d8d4cc','#a09a94'];
+async function bswing(sl,M,B,big){const o=big?1.35:1;
+  trail(1,'#b8b4ac');await par(rig(B.s,B.st*(big?1.1:1),lin),moveD(STAND+B.d*o,B.st*(big?1.1:1)));trail(0);
+  if(B.th)SFX.stab();else if(B.blunt)SFX.bonk();else if(B.hv)SFX.chop();else SFX.slash();
+  if(B.th)fx('stab',{x:M.x,y:M.y,dur:220});else if(B.arc)fx('arc',{x:M.x,y:M.y,r:B.arc[2]*(big?1.25:1),a0:B.arc[0],a1:B.arc[1],fy:B.arc[3],col2:STEEL,th:big?3:2,dur:big?300:230})
+  fx('impact',{x:M.x,y:M.y,col:STEEL,dur:200});emit(M.x,M.y,big?16:7,GRIT,{sx:6,sy:6,vx:big?2.2:1.4,vy:big?1.6:1,life:380,gr:.04});
+  hitMon(sl,B.k*(big?2:1));shake(big?3:B.hv?1.6:1,big?260:130)}
+async function basic(sl,M,P){const v=V.wcard.v,B=BAS[v],S=STANCE[v],boss=sl.card.v>=11,home=async ms=>{if(B.kat){await par(rig({rh:[11,14],lh:[4,17],a:1.15},ms),moveD(STAND,ms));P.anim.sh=1;SFX.sheathe();await wait(90)}else{if(v===5)edge(0,ms);await par(rig(v===10?{...S,two:0}:S,ms),moveD(STAND,ms))}};
+  P.basic=1;P.anim=RG(S);if(v===5)edge(1,170);if(B.kat){SFX.draw();Object.assign(P.anim,{sh:0,rh:[12,12],a:.6})}
+  if(!boss){await par(rig(B.w,B.wt),moveD(STAND+.01,B.wt));await bswing(sl,M,B);await wait(170);return home(230)}
+  // a boss takes two: the first blow glances off, so he sets his feet and puts his whole body into the second
+  await par(rig(B.w,B.wt),moveD(STAND+.01,B.wt));trail(1,'#b8b4ac');await par(rig(B.s,B.st,lin),moveD(STAND+B.d*.8,B.st));trail(0);
+  SFX.clang();SFX.block();fx('ring',{x:M.x,y:M.y+4,r:9,col:'#ffffff',dur:220});spk(M.x,M.y+4,14);hitMon(sl,.3);shake(1.4,130);
+  P.crouch=0;await par(rig({rh:[15,6],a:.7},130,outQ),moveD(STAND-.05,190,outQ));hfeet(3);bkick(-1.4);await wait(170);
+  dimTo(.25,260);noise(.3,{f:500,to:900,q:.8,vol:.05});tone(120,.4,{type:'sawtooth',to:210,vol:.04});
+  await par(rig(B.w,B.wt*1.35),moveD(STAND-.02,B.wt*1.35));await wait(130);SFX.step();hfeet(2);
+  const hop=B.th?0:6;if(hop){SFX.jump();await par(liftH(hop,120,outQ),moveD(STAND+.04,120));liftH(0,110,inQ)}
+  await bswing(sl,M,B,1);tone(75,.35,{type:'sine',to:36,vol:.22});fx('burst',{x:M.x,y:M.y,col:STEEL,dur:300});
+  {const q=proj(P.u,P.d);dust(q.x,q.y,8)}dimTo(0,350);await wait(200);
+  if(v!==10&&v!==7){P.pose='kneel';SFX.thud(.6);await wait(260);noise(.3,{f:700,to:300,q:.8,vol:.05});await wait(240);P.pose='atk'}else await wait(260);
+  await home(300)}
+const WOOD=['#8a5a2c','#c08c4c','#5a3a1c','#d8a868'];
+SFX.wood=(k=1)=>{tone(330,.07,{type:'square',to:170,vol:.05*k});tone(820,.04,{type:'triangle',to:500,vol:.06*k});noise(.05,{f:1500,to:600,q:1.6,vol:.13*k})}; // a dry knock
 const ATK={
- 0:async(sl,M,P)=>{ // rusty sword: a clumsy hack that snags, a yank, and a desperate shove
-  P.rusty=1;P.anim=RG(STANCE[1]);
-  await par(rig({rh:[13,1],a:-.9},230),moveD(STAND+.03,230));
-  trail(1,'#a06a40');await par(rig({rh:[16,13],a:1.8},110,lin),moveD(STAND+.07,110));trail(0);
-  tone(300,.08,{type:'square',to:180,vol:.06});noise(.12,{f:1200,to:500,q:2,vol:.14});
-  fx('impact',{x:M.x,y:M.y,col:'#c07a40',dur:200});emit(M.x,M.y,12,['#8a4a24','#c07a40','#5a3a2a'],{sx:6,sy:6,vx:1.6,vy:1.2,life:600,gr:.05});hitMon(sl,.8);shake(1,120);
-  await rig({rh:[15,14],a:1.6},140);await wait(120);
-  SFX.step();await par(rig({rh:[13,12],a:1.2},90,outQ),moveD(STAND+.05,90));emit(M.x,M.y,6,['#8a4a24','#c07a40'],{sx:4,sy:4,vx:1.2,vy:1,life:500,gr:.05});
-  await wait(120);
-  await par(rig({rh:[12,4],a:.1},90,outQ),moveD(STAND+.08,90));SFX.stab();fx('stab',{x:M.x,y:M.y,dur:220});hitMon(sl,.8);
-  await wait(160);await par(rig(STANCE[1],200),moveD(STAND,220))},
+ 0:async(sl,M,P)=>{ // wooden staff: one end, then the other, and a twirl back to guard
+  P.stf=1;P.anim=RG(STANCE[1]);const A=P.anim;
+  await par(rig({rh:[15,8],a:1.15,two:-9},170),moveD(STAND+.01,170));
+  trail(1,'#c8a878');await par(rig({rh:[8,10],a:-.75,two:-9},100,lin),moveD(STAND+.06,100));trail(0);SFX.wood(1.1);SFX.swish();
+  fx('arc',{x:M.x,y:M.y,r:14,a0:-.94,a1:-3.3,col2:'#d8bc90',th:2,dur:210});fx('impact',{x:M.x-3,y:M.y,col:'#d8bc90',dur:180});emit(M.x,M.y,4,WOOD,{sx:5,sy:5,vx:1.3,vy:1,life:380,gr:.05});hitMon(sl,.6);
+  await wait(60);await par(rig({rh:[6,12],a:-1.3,two:-9},110),moveD(STAND+.04,110));
+  trail(1,'#c8a878');await par(rig({rh:[15,11],a:1.35,two:-9},105,lin),moveD(STAND+.09,105));trail(0);
+  SFX.wood(1.7);SFX.bonk();fx('arc',{x:M.x,y:M.y,r:16,a0:Math.PI+.2,a1:-.2,fy:.42,col2:'#d8bc90',th:2,dur:230});fx('impact',{x:M.x,y:M.y,col:'#ffffff',dur:200});emit(M.x,M.y,8,WOOD,{sx:6,sy:6,vx:1.6,vy:1.2,life:500,gr:.05});hitMon(sl,1);shake(1.3,140);
+  await wait(150);SFX.swish();const a0=A.a,a1=STANCE[1].a+Math.PI*2;A.two=0;await par(moveD(STAND,300),tween(300,p=>{A.raw=1;A.a=lerp(a0,a1,ease(p));A.rh[0]=lerp(15,STANCE[1].rh[0],p);A.rh[1]=lerp(11,STANCE[1].rh[1],p)}));
+  A.raw=0;A.a=STANCE[1].a;A.two=-9;SFX.wood(.35);bkick(-.8);await wait(90)},
  2:async(sl,M,P)=>{ // short sword: X-slash
   P.anim=RG(STANCE[2]);
   await rig({rh:[16,2],a:-.7},150);
@@ -1264,12 +1327,12 @@ const ATK={
   await wait(220);await par(rig(STANCE[4],300),moveD(STAND,300))},
  5:async(sl,M,P)=>{ // runed war axe: the runes flare, a leaping cleave leaves a lingering arc of rune-light
   P.anim=RG(STANCE[5]);
-  tone(440,.35,{type:'triangle',to:660,vol:.04});
+  tone(440,.35,{type:'triangle',to:660,vol:.04});edge(1,190);
   await par(rig({rh:[16,0],a:.9,k:.85},230),liftH(5,230),tween(230,p=>{const t=P.tip;if(t&&Math.random()<.6)emit(t.x+rnd(-4,4),t.y+rnd(-3,3),1,['#ffe080','#e8a030'],{sx:0,sy:0,vx:.3,vy:.3,up:.2,life:350,star:1})}));
   trail(1,'#e8a030');await par(rig({rh:[9,9],a:-.3,k:.68},110,lin),moveD(STAND+.08,110),liftH(0,110));trail(0);
-  SFX.chop();SFX.cleave();fx('arc',{x:M.x,y:M.y,r:16,a0:-2.2,a1:.9,col2:'#e8a030',th:3,dur:420});fx('arc',{x:M.x,y:M.y,r:18,a0:-2.2,a1:.9,col2:'#ffe080',th:1,dur:950});
+  SFX.chop();SFX.cleave();fx('arc',{x:M.x,y:M.y,r:16,a0:-.94,a1:-4.04,col2:'#e8a030',th:3,dur:420});fx('arc',{x:M.x,y:M.y,r:18,a0:-.94,a1:-4.04,col2:'#ffe080',th:1,dur:950});
   fx('ring',{x:M.x,y:M.y,r:12,col:'#e8a030',dur:420});emit(M.x,M.y,16,['#ffe080','#e8a030','#fff0b0'],{sx:8,sy:8,vx:2,vy:1.5,life:550,star:1});hitMon(sl,1.8);shake(2,200);
-  await wait(260);await par(rig(STANCE[5],220),moveD(STAND,220))},
+  await wait(260);edge(0,220);await par(rig(STANCE[5],220),moveD(STAND,220))},
  6:async(sl,M,P)=>{ // silver lance: a gleaming charge; silver sears the demon, which smokes and hisses
   P.anim=RG(STANCE[6]);
   await par(rig({rh:[13,20],a:.05},180),moveD(STAND-.03,180));
@@ -1279,56 +1342,52 @@ const ATK={
   emit(M.x,M.y,10,['#ffffff','#e8f4ff'],{sx:4,sy:4,vx:1.6,vy:1.3,life:400,star:1});
   noise(.55,{f:5000,to:2500,q:.6,vol:.08});tw(600,p=>{if(Math.random()<.5)emit(M.x+rnd(-6,6),M.y+rnd(-6,6),1,['#ffffff','#d0d8e0','#a0a8b0'],{sx:2,sy:2,vx:.3,vy:.2,up:.45,life:900})});
   await wait(280);await par(rig(STANCE[6],240),moveD(STAND,260))},
- b0:async(sl,M,P)=>{ // rusty sword vs. bosses: LAST-DITCH STRIKE. Everything into one swing: a two-handed raise, a battle cry, a leap, a blade-cracking blow, and a landing on one knee
-  P.rusty=1;P.anim=RG(STANCE[1]);say('Everything into one last swing!');
+ b0:async(sl,M,P)=>{ // wooden staff vs. bosses: LAST-DITCH STRIKE. Everything into one swing: a two-handed raise, a battle cry, a leap, a splintering blow, and a landing on one knee
+  P.stf=1;P.anim=RG(STANCE[1]);say('Everything into one last swing!');
   letterTo(1,300);dimTo(.5,300);const unT=tintScr('#3a1800',.2,300);SFX.heart();
-  // brace: feet planted, the old blade raised overhead in both hands, rust flaking off it
-  await par(rig({rh:[12,-2],a:.1,two:-3},320),moveD(STAND-.02,320),tween(320,()=>{const t=P.tip;if(t&&Math.random()<.5)emit(t.x+rnd(-2,2),t.y+rnd(0,8),1,['#8a4a24','#c07a40','#5a3a2a'],{sx:2,sy:2,vx:.4,vy:0,up:-.3,life:600,gr:.03})}));
-  // gather: a rising battle cry, a glint climbs to the tip, sparks swirl, the ground trembles
+  // brace: feet planted, the staff raised overhead in both hands, bark flaking off it
+  await par(rig({rh:[12,-2],a:.1,two:-8},320),moveD(STAND-.02,320),tween(320,()=>{const t=P.tip;if(t&&Math.random()<.5)emit(t.x+rnd(-2,2),t.y+rnd(0,8),1,WOOD,{sx:2,sy:2,vx:.4,vy:0,up:-.3,life:600,gr:.03})}));
+  // gather: a rising battle cry, dust swirls up, the ground trembles
   tone(170,.45,{type:'sawtooth',to:520,vol:.07});tone(340,.45,{type:'square',to:1040,vol:.025});shake(1.5,420);
   {const q=proj(P.u,P.d);emit(q.x,q.y,10,['#8a6a5a','#b89a8a'],{sx:12,sy:2,vx:1.2,vy:.4,up:.4,life:500})}
-  await tween(400,p=>{const t=P.tip;if(!t)return;if(Math.random()<.6){const q=proj(P.u,P.d),a=rnd(0,Math.PI*2);emit(q.x+Math.cos(a)*12,q.y-12+Math.sin(a)*8,1,['#ffb060','#ffe0a0','#ff7a18'],{sx:0,sy:0,vx:.4,vy:.6,up:.5,life:450,star:1})}
+  await tween(400,p=>{const t=P.tip;if(!t)return;if(Math.random()<.6){const q=proj(P.u,P.d),a=rnd(0,Math.PI*2);emit(q.x+Math.cos(a)*12,q.y-12+Math.sin(a)*8,1,['#d8c0a0','#ffe8c0','#a08868'],{sx:0,sy:0,vx:.4,vy:.6,up:.5,life:450,star:1})}
     if(p>.7&&!P._gl){P._gl=1;fx('ring',{x:t.x,y:t.y,r:5,col:'#ffe0a0',dur:260});emit(t.x,t.y,5,['#ffffff','#ffe0a0'],{sx:2,sy:2,vx:.8,vy:.8,life:300,star:1});tone(2200,.15,{type:'sine',vol:.035})}});P._gl=0;
   // leap and dive into a full-body two-handed chop
-  SFX.jump();await par(liftH(18,200,outQ),moveD(STAND+.06,200),rig({rh:[14,-2],a:.9,k:.85,two:-3},200));
-  trail(1,'#ffb060');await par(liftH(0,140,inQ),rig({rh:[10,9],a:-.2,k:.64,two:-3},140,lin),moveD(STAND+.1,140));trail(0);
-  SFX.cleave();SFX.chop();SFX.boom&&SFX.boom();tone(70,.7,{type:'sine',to:30,vol:.3});
-  fx('arc',{x:M.x,y:M.y,r:22,a0:-1.7,a1:1.5,col2:'#ffb060',th:4,dur:420});fx('burst',{x:M.x,y:M.y,col:'#ffd0a0',dur:450});
-  fx('ring',{x:M.x,y:M.feet,r:46,col:'#ffb060',dur:560});fx('ring',{x:M.x,y:M.feet,r:26,col:'#ffffff',dur:420});fx('crack',{x:M.x,y:M.feet,col:'#c07a40',n:8,len:50,dur:1600});
+  SFX.jump();SFX.swish();{const A=P.anim;A.two=0;trail(1,'#d8b888');await par(liftH(18,280,outQ),moveD(STAND+.06,280),tween(280,p=>{A.raw=1;A.a=.1+(Math.PI*4+.8)*p;A.rh[0]=lerp(12,14,p)}));A.raw=0;A.a=.9;A.k=.85;A.two=-8}
+  trail(1,'#d8b888');await par(liftH(0,140,inQ),rig({rh:[10,9],a:-.2,k:.64,two:-8},140,lin),moveD(STAND+.1,140));trail(0);
+  SFX.wood(2.2);SFX.bonk();SFX.chop();SFX.boom&&SFX.boom();tone(70,.7,{type:'sine',to:30,vol:.3});
+  fx('arc',{x:M.x,y:M.y,r:22,a0:-1.7,a1:1.5,col2:'#e0c090',th:4,dur:420});fx('burst',{x:M.x,y:M.y,col:'#ffd0a0',dur:450});
+  fx('ring',{x:M.x,y:M.feet,r:46,col:'#d8b888',dur:560});fx('ring',{x:M.x,y:M.feet,r:26,col:'#ffffff',dur:420});fx('crack',{x:M.x,y:M.feet,col:'#a88050',n:8,len:50,dur:1600});
   sflash('#fff0d0',.7,260);shake(6,480);hitMon(sl,3);
-  emit(M.x,M.y,26,['#ffffff','#ffe0a0','#ffb060','#ff7a18'],{sx:10,sy:10,vx:3,vy:2.4,life:600,star:1});emit(M.x,M.y,18,['#8a4a24','#c07a40','#5a3a2a'],{sx:8,sy:8,vx:2.4,vy:1.6,life:800,gr:.05});
-  await wait(130);// the old blade barely holds: a crack and a few shards fly off it
-  tone(3200,.08,{type:'square',to:2200,vol:.04});tone(1600,.25,{type:'triangle',vol:.04});{const t=P.tip||{x:M.x,y:M.y};emit(t.x,t.y,7,['#a0a0a8','#d0d0d8','#8a4a24'],{sx:4,sy:4,vx:1.8,vy:1.4,life:650,gr:.06})}
+  emit(M.x,M.y,26,['#ffffff','#ffe8c0','#d8b888'],{sx:10,sy:10,vx:3,vy:2.4,life:600,star:1});emit(M.x,M.y,18,WOOD,{sx:8,sy:8,vx:2.4,vy:1.6,life:800,gr:.05});
+  await wait(130);// the staff barely holds: a crack, and splinters fly off it
+  SFX.wood(1.8);noise(.09,{f:2600,to:900,q:1.2,vol:.14});{const t=P.tip||{x:M.x,y:M.y};emit(t.x,t.y,7,WOOD,{sx:4,sy:4,vx:1.8,vy:1.4,life:650,gr:.06})}
   // he lands on one knee, takes one heavy breath, and rises
   P.pose='kneel';SFX.thud(1.5);{const q=proj(P.u,P.d);emit(q.x,q.y,12,['#8a6a5a','#b89a8a','#d0c0b0'],{sx:14,sy:2,vx:1.4,vy:.4,up:.4,life:600})}
   await wait(300);noise(.3,{f:700,to:300,q:.8,vol:.05});await wait(200);P.pose='atk';letterTo(0,350);dimTo(0,350);unT(350);
   await par(rig(STANCE[1],260),moveD(STAND,300))},
  b2:async(sl,M,P)=>{ // short sword vs. bosses: CROSSING STORM. Three X-slashes, each faster, then a hop and a great X that hangs in the air before it bursts
-  P.anim=RG(STANCE[2]);say('Crossing Storm!');dimTo(.35,250);
+  P.anim=RG(STANCE[2]);say('Blade Flurry!');dimTo(.35,250);
   await rig({rh:[16,2],a:-.7},150);{const t=P.tip;if(t)fx('ring',{x:t.x,y:t.y,r:4,col:'#ffffff',dur:200})}tone(2600,.08,{type:'sine',vol:.03});
   for(let k=0;k<3;k++){const ms=95-k*18,dx=(k-1)*3;
     trail(1,'#cfe6ff');await par(rig({rh:[5,15],a:3.5},ms,lin),moveD(STAND+.06+k*.005,ms));SFX.slash();fx('arc',{x:M.x+dx,y:M.y-k,r:14,a0:-.9,a1:2.3,col2:'#9ac8ff',th:2,dur:300});hitMon(sl,.7);
     await rig({rh:[2,2],a:-1},ms);await rig({rh:[16,15],a:2.6},ms,lin);trail(0);SFX.slash();fx('arc',{x:M.x+dx,y:M.y-k,r:14,a0:-2.2,a1:-5.4,col2:'#9ac8ff',th:2,dur:300});hitMon(sl,.7);shake(1,90);
     await rig({rh:[16,2],a:-.7},ms*.8)}
-  SFX.jump();await par(liftH(9,170,outQ),rig({rh:[9,-1],a:-.6},170));trail(1,'#ffffff');
-  await par(liftH(0,130,inQ),rig({rh:[16,15],a:2.6},130,lin),moveD(STAND+.08,130));SFX.slash();SFX.slash();
-  fx('arc',{x:M.x,y:M.y,r:22,a0:-.9,a1:2.3,col2:'#cfe6ff',th:3,dur:1000});fx('arc',{x:M.x,y:M.y,r:22,a0:-2.2,a1:-5.4,col2:'#cfe6ff',th:3,dur:1000});trail(0);hitMon(sl,.6);
-  await wait(320);
-  SFX.cleave();tone(1400,.3,{type:'triangle',to:2600,vol:.04});fx('burst',{x:M.x,y:M.y,col:'#9ac8ff',dur:450});fx('ring',{x:M.x,y:M.y,r:30,col:'#cfe6ff',dur:500});
-  sflash('#e0f0ff',.4,220);shake(3,280);hitMon(sl,2.6);emit(M.x,M.y,24,['#ffffff','#cfe6ff','#9ac8ff'],{sx:10,sy:10,vx:2.6,vy:2,life:550,star:1});
+  SFX.step();await par(rig({rh:[16,1],a:-.8},170),moveD(STAND+.03,170));{const t=P.tip;if(t)fx('ring',{x:t.x,y:t.y,r:4,col:'#ffffff',dur:180})}await wait(110);
+  trail(1,'#ffffff');await par(rig({rh:[5,15],a:3.5},90,lin),moveD(STAND+.09,90));trail(0);SFX.slash();SFX.chop();
+  fx('arc',{x:M.x,y:M.y,r:18,a0:-.9,a1:2.3,col2:'#cfe6ff',th:3,dur:380});fx('burst',{x:M.x,y:M.y,col:'#ffffff',dur:280});shake(2.4,220);hitMon(sl,2);emit(M.x,M.y,12,['#ffffff','#cfe6ff'],{sx:8,sy:8,vx:2,vy:1.5,life:380,star:1});
   await wait(240);dimTo(0,300);await par(rig(STANCE[2],220),moveD(STAND,220))},
  b3:async(sl,M,P)=>{ // long sword vs. bosses: MOONFALL. A rising cut lifts the hero; he hangs blade-high under a pale crescent, then falls into a two-handed cut
-  P.anim=RG(STANCE[3]);say('Moonfall!');dimTo(.4,250);
+  P.anim=RG(STANCE[3]);say('Falling Edge!');dimTo(.4,250);
   await rig({rh:[14,16],a:2.6},190);
-  trail(1,'#dfe8f0');await par(rig({rh:[13,2],a:-.4},130,lin),moveD(STAND+.07,130),liftH(16,190,outQ));SFX.jump();SFX.slash();
+  trail(1,'#dfe8f0');await par(rig({rh:[13,2],a:-.4},130,lin),moveD(STAND+.07,130),liftH(9,190,outQ));SFX.jump();SFX.slash();
   fx('arc',{x:M.x,y:M.y,r:18,a0:1.9,a1:-1.4,col2:'#cfe6ff',th:2,dur:340});hitMon(sl,1);trail(0);
   await rig({rh:[14,-1],a:.95,k:.82},140);
-  {const t=P.tip||{x:M.x,y:M.y-30};fx('arc',{x:t.x,y:t.y+8,r:12,a0:-2.6,a1:-.4,fy:.9,col2:'#e8f0ff',th:2,dur:900});fx('ring',{x:t.x,y:t.y,r:5,col:'#ffffff',dur:260});
-    emit(t.x,t.y,6,['#ffffff','#e8f0ff'],{sx:3,sy:3,vx:.8,vy:.6,life:400,star:1})}tone(1760,.5,{type:'sine',vol:.03});tone(2637,.5,{type:'sine',vol:.02});
+  {const t=P.tip;if(t){fx('ring',{x:t.x,y:t.y,r:5,col:'#ffffff',dur:260});emit(t.x,t.y,4,['#ffffff','#e8f0ff'],{sx:3,sy:3,vx:.8,vy:.6,life:350,star:1})}}tone(1760,.3,{type:'sine',vol:.025});
   await wait(220);trail(1,'#ffffff');
   await par(liftH(0,150,inQ),rig({rh:[10,9],a:-.24,k:.66},150,lin),moveD(STAND+.09,150));trail(0);
   SFX.cleave();SFX.chop();tone(80,.35,{type:'sine',to:40,vol:.2});fx('arc',{x:M.x,y:M.y,r:20,a0:-1.7,a1:1.5,col2:'#e8f0ff',th:3,dur:420});
-  fx('burst',{x:M.x,y:M.y,col:'#e8f0ff',dur:420});fx('ring',{x:M.x,y:M.feet,r:34,col:'#cfe6ff',dur:520});sflash('#e8f0ff',.35,220);shake(3.5,300);hitMon(sl,2.6);
+  fx('burst',{x:M.x,y:M.y,col:'#e8f0ff',dur:420});shake(3,260);hitMon(sl,2.6);
   emit(M.x,M.y,20,['#ffffff','#e8f0ff','#9ac8ff'],{sx:10,sy:12,vx:2.2,vy:1.8,life:600,star:1});
   await wait(260);dimTo(0,300);await par(rig(STANCE[3],240),moveD(STAND,240))},
  b4:async(sl,M,P)=>{ // great sword vs. bosses: CYCLONE CLEAVE. A full spinning windup, a huge sweeping cleave that rolls over the shoulder into a floor-cracking slam
@@ -1348,33 +1407,33 @@ const ATK={
  b5:async(sl,M,P)=>{ // runed war axe vs. bosses: RUNE BREAKER. Three rune-sigils ignite around the boss, a high leaping cleave, then every rune fires into the wound
   P.anim=RG(STANCE[5]);say('Rune Breaker!');dimTo(.42,250);
   const RS=[[M.x-22,M.y+6],[M.x+22,M.y+6],[M.x,M.y-24]];
-  await rig({rh:[16,0],a:.9,k:.85},200);
+  edge(1,190);await rig({rh:[16,0],a:.9,k:.85},200);
   for(let k=0;k<3;k++){const[x,y]=RS[k];fx('sigil',{x,y,r:9,col:'#e8a030',n:5,step:2,spin:1.4,dur:1900-k*250});fx('ring',{x,y,r:9,col:'#ffe080',dur:300});
     tone([440,554,659][k],.3,{type:'triangle',vol:.045});emit(x,y,6,['#ffe080','#e8a030'],{sx:6,sy:6,vx:.8,vy:.8,life:400,star:1});
     {const t=P.tip;if(t)emit(t.x,t.y,4,['#ffe080','#e8a030'],{sx:3,sy:3,vx:.5,vy:.5,life:350,star:1})}await wait(200)}
   SFX.jump();await par(liftH(14,230,outQ),rig({rh:[15,-3],a:1.05,k:.85},230),moveD(STAND+.04,230));
   trail(1,'#e8a030');await par(rig({rh:[9,9],a:-.3,k:.68},120,lin),moveD(STAND+.08,120),liftH(0,120,inQ));trail(0);
-  SFX.chop();SFX.cleave();fx('arc',{x:M.x,y:M.y,r:18,a0:-2.2,a1:.9,col2:'#e8a030',th:3,dur:450});fx('arc',{x:M.x,y:M.y,r:20,a0:-2.2,a1:.9,col2:'#ffe080',th:1,dur:1300});
+  SFX.chop();SFX.cleave();fx('arc',{x:M.x,y:M.y,r:18,a0:-.94,a1:-4.04,col2:'#e8a030',th:3,dur:450});fx('arc',{x:M.x,y:M.y,r:20,a0:-.94,a1:-4.04,col2:'#ffe080',th:1,dur:1300});
   hitMon(sl,1.4);shake(2.5,220);emit(M.x,M.y,12,['#ffe080','#e8a030'],{sx:8,sy:8,vx:2,vy:1.5,life:500,star:1});
   await wait(200);
   for(let k=0;k<3;k++){const[x,y]=RS[k];fx('beamL',{x0:x,y0:y,x1:M.x,y1:M.y,col:'#ffc040',w:3,dur:300});fx('burst',{x,y,col:'#ffe080',dur:280});SFX.chop();tone(330*(k+2),.12,{type:'square',vol:.03});hitMon(sl,.6);shake(1.5,100);await wait(110)}
   SFX.cleave();tone(110,.5,{type:'sawtooth',to:55,vol:.08});fx('burst',{x:M.x,y:M.y,col:'#ffc040',dur:480});fx('ring',{x:M.x,y:M.y,r:40,col:'#e8a030',dur:560});fx('ring',{x:M.x,y:M.y,r:22,col:'#fff0b0',dur:420});
   sflash('#ffd080',.4,240);shake(3.5,320);hitMon(sl,2.8);emit(M.x,M.y,30,['#ffe080','#e8a030','#fff0b0'],{sx:12,sy:12,vx:2.8,vy:2.2,life:650,star:1});
-  await wait(280);dimTo(0,300);await par(rig(STANCE[5],220),moveD(STAND,220))},
+  await wait(280);dimTo(0,300);edge(0,220);await par(rig(STANCE[5],220),moveD(STAND,220))},
  b6:async(sl,M,P)=>{ // silver lance vs. bosses: SILVER COMET. A long draw-back as the tip flares twice, a streaking charge, a piercing starburst, and the demon burns long
-  P.anim=RG(STANCE[6]);say('Silver Comet!');dimTo(.42,250);
+  P.anim=RG(STANCE[6]);say('Silver Charge!');dimTo(.42,250);
   await par(rig({rh:[13,21],a:.05},220),moveD(STAND-.06,260));
   for(let k=0;k<2;k++){const t=P.tip;if(t){fx('ring',{x:t.x,y:t.y,r:5+k*3,col:'#ffffff',dur:240});emit(t.x,t.y,6,['#ffffff','#e8f4ff'],{sx:3,sy:3,vx:.8,vy:.8,life:350,star:1})}tone(1800+k*900,.16,{type:'sine',vol:.035});await wait(170)}
   SFX.step();trail(1,'#ffffff');
   await par(rig({rh:[12,6],a:0},150,outQ),moveD(STAND+.15,150),tween(150,()=>{const q=proj(P.u,P.d);emit(q.x+rnd(-4,4),q.y-rnd(4,20),2,['#ffffff','#e8f4ff','#c0d0e0'],{sx:2,sy:2,vx:.3,vy:.2,up:.1,life:420,star:1})}));trail(0);
   SFX.stab();SFX.slash();tone(3000,.25,{type:'sine',to:1500,vol:.04});
-  fx('thrust',{x:M.x,y:M.y,dur:420,col:'#e8f4ff',big:1});fx('beamL',{x0:M.x,y0:M.y+40,x1:M.x,y1:M.y-24,col:'#e8f4ff',w:4,dur:380});fx('rays',{x:M.x,y:M.y,col:'#e8f4ff',dur:900});fx('ring',{x:M.x,y:M.y,r:26,col:'#ffffff',dur:420});
-  sflash('#ffffff',.4,220);shake(3,280);hitMon(sl,2.8);emit(M.x,M.y,22,['#ffffff','#e8f4ff','#c0d0e0'],{sx:6,sy:6,vx:2.4,vy:2,life:520,star:1});
+  fx('thrust',{x:M.x,y:M.y,dur:420,col:'#e8f4ff',big:1});fx('beamL',{x0:M.x,y0:M.y+40,x1:M.x,y1:M.y-24,col:'#e8f4ff',w:4,dur:380});fx('burst',{x:M.x,y:M.y,col:'#e8f4ff',dur:360});fx('ring',{x:M.x,y:M.y,r:18,col:'#ffffff',dur:380});
+  sflash('#ffffff',.15,140);shake(3,280);hitMon(sl,2.8);emit(M.x,M.y,22,['#ffffff','#e8f4ff','#c0d0e0'],{sx:6,sy:6,vx:2.4,vy:2,life:520,star:1});
   noise(1.1,{f:5000,to:2000,q:.6,vol:.1});tw(1100,p=>{if(Math.random()<.7)emit(M.x+rnd(-9,9),M.y+rnd(-10,8),1,['#ffffff','#d0d8e0','#a0a8b0','#707880'],{sx:2,sy:2,vx:.4,vy:.25,up:.45,life:1000})});
   await wait(420);dimTo(0,300);await par(rig(STANCE[6],240),moveD(STAND,260))},
  7:(sl,M,P)=>sl.card.v>=11?ATK.b7(sl,M,P):ATK.s7(sl,M,P),
  s7:async(sl,M,P)=>{ // wind katana: Iai, Gale Slash. Crouch, one-beat draw, two hairline cuts, sheathe, and only then do the cuts land
-  P.anim=RG(STANCE[7]);say('Iai: Gale Slash!');
+  P.anim=RG(STANCE[7]);say('Gale Slash!');
   dimTo(.5,200);await par(liftH(-2,180),rig({rh:[10,15]},180));
   {const t=P.tip;if(t)fx('ring',{x:t.x,y:t.y,r:7,col:'#ffffff',dur:260})}tone(1400,.3,{type:'sine',vol:.04});
   await wait(280);
@@ -1390,7 +1449,7 @@ const ATK={
   emit(M.x,M.y,14,WIND,{sx:14,sy:10,vx:2.4,vy:1.6,life:420,star:1});leaves(M.x,M.y,24);
   await wait(380);dimTo(0,250);await liftH(0,120)},
  b7:async(sl,M,P)=>{ // wind katana vs. bosses: Iai, THOUSAND WINDS. Tornado lifts the foe, fourteen near-instant cuts, frozen silence, sheathe, everything detonates
-  P.anim=RG(STANCE[7]);say('Iai: Thousand Winds!');
+  P.anim=RG(STANCE[7]);say('Thousand Winds!');
   letterTo(1,300);dimTo(.8,350);const unT=tintScr('#0a3a28',.28,400);tone(62,2.6,{type:'triangle',vol:.09});SFX.gust();
   fx('gale',{x:M.x,y:M.feet,h:110,r:34,n:10,dur:3000,spin:1.6});
   let blow=1;(async()=>{while(blow){cyclone(M.x,M.feet,100,30,3);if(Math.random()<.4)leaves(M.x+rnd(-20,20),M.feet-rnd(10,80),1);await wait(16)}})();
@@ -1588,13 +1647,14 @@ const letterTo=(v,ms)=>{const d0=V.letter||0;return tw(ms,p=>V.letter=lerp(d0,v,
 function tintScr(col,a,ms){const o={col,a:0};V.ov=o;tw(ms,p=>o.a=a*p);return ms2=>tw(ms2,p=>o.a=a*(1-p)).then(()=>{if(V.ov===o)V.ov=null})}
 function hitP(o,type='claw',col='#ff4a4a'){if(o.hitDone)return;o.hitDone=1;const P=V.pl,pp=proj(P.u,P.d);
   if(!(o.dmg>0)){o.react=blockReact(o);return}
+  if(o.useW&&V.wcard){const c=WPC[V.wcard.v],bx=pp.x+((o.mx??pp.x)-pp.x)*.12,by=pp.y-24;SFX.clang();fx('ring',{x:bx,y:by,r:11,col:c,dur:300});spk(bx,by,12,['#ffffff',c])}
   const hp0=V.hp;hitStop(45+Math.min(50,o.dmg*5));SFX.monHit();SFX.hurt();
-  if(type)fx(type,{x:pp.x,y:pp.y-14,col,dur:380});P.pose='hurt';P.flash=T;P.flashCol='#ff5a5a';num(String(o.dmg),pp.x,pp.y-28,'#ffffff');setHP(V.hp-o.dmg);
+  if(type)fx(type,{x:pp.x,y:pp.y-14,col,dur:380});P.pose='hurt';P.flash=T;P.flashCol='#ff5a5a';dmgNum(o,o.dmg);setHP(V.hp-o.dmg);
   o.react=hurtReact(o.dmg,!!(G.over&&!G.over.won),o.boss?o.dmg/Math.max(1,hp0):null)}
 // a blow the weapon fully absorbs: sparks fly between the hero and the monster
 // a blow the weapon fully absorbs: every weapon parries in its own way
 async function blockReact(o){const P=V.pl,pp=proj(P.u,P.d),v=V.wcard?V.wcard.v:0;
-  num('0',pp.x,pp.y-28,'#ffffff');
+  dmgNum(o,0);
   const X={P,d0:P.d,pp,bx:pp.x+((o.mx??pp.x)-pp.x)*.12,by:pp.y-24,o};
   P.anim=RG(STANCE[v]||GUARD);
   try{await(PARRY[v]||PARRY.d)(X)}catch(e){console.error(e)}
@@ -2157,18 +2217,18 @@ const EQX={
 async function fightSeq(i,c,useW,o){
   const sl=V.slots[i],P=V.pl,mp=slotPos(i);
   const img0=spr(c,0),M={x:mp.x,y:mp.y-img0.height/2-(def(c).hover||0),feet:mp.y,h:img0.height};
-  o.boss=c.v>=11;o.mx=mp.x;o.my=M.y;
+  o.useW=useW;o.boss=c.v>=11;o.mx=mp.x;o.my=M.y;
   // the monster strikes first; the hero takes the blow (or blocks it), recovers, then attacks
   say(`${The(c)} strikes first!`);
   try{await MX[c.s+c.v].atk(sl,mPos(i,c),o,c)}catch(e){console.error(e)}
   hitP(o);resetPose(sl);try{await o.react}catch(e){console.error(e)}
   if(G.over&&!G.over.won){const pp=proj(P.u,P.d);P.pose='dead';SFX.dead();emit(pp.x,pp.y-8,12,['#ffffff','#b0b0d0'],{sx:12,life:900});return}
   Object.assign(P,{pose:'idle',h:0});P.d=STAND;await wait(120);
-  say(useW?`You attack with the ${name(V.wcard)}!`:'You hack with your rusty sword!');
+  say(useW?`${special(V.wcard,c)}!`:`You strike with your ${V.wcard?name(V.wcard).toLowerCase():'wooden staff'}!`);
   P.pose='atk';
   // bosses (J-A) get each weapon's boss move where it has one (b0-b6 here; 7-10 pick theirs inside ATK[v])
-  {const k=useW?V.wcard.v:0,f=c.v>=11&&ATK['b'+k]&&k<7?ATK['b'+k]:ATK[k];try{await f(sl,M,P)}catch(e){console.error(e)}}
-  Object.assign(P,{anim:null,bare:0,rusty:0,fire:0,spark:0,gbl:0,wingK:1,glow:0,ghost:0,trailOn:0,h:0,pose:'idle'});V.dim=0;P.d=STAND;
+  {const k=useW?V.wcard.v:0,f=!useW&&V.wcard?basic:c.v>=11&&ATK['b'+k]&&k<7?ATK['b'+k]:ATK[k];try{await f(sl,M,P)}catch(e){console.error(e)}}
+  Object.assign(P,{anim:null,bare:0,stf:0,basic:0,fire:0,spark:0,gbl:0,wingK:1,glow:0,ghost:0,trailOn:0,h:0,pose:'idle'});V.dim=0;P.d=STAND;
   V.kw=useW?V.wcard.v:0;resetPose(sl);sl.st='die';sl.t0=T;try{await MX[c.s+c.v].die(sl,mPos(i,c),c)}catch(e){console.error(e)}sl.hid=1;
   sl.st='gone';
   if(useW){const k=V.wstack.length+1;await toPile(i,c,{u:WEPP.u+.07*k,d:WEPP.d,h:0});V.wstack.push(c)}
@@ -2405,7 +2465,7 @@ const freshGame=()=>({deck:newDeck(),room:[null,null,null,null],hp:20,weapon:nul
 const PKY=62;
 const champ=()=>{const v=store.get('scoundrel.champ');return v>=2&&v<=10?{s:'D',v,id:'D'+v}:null};
 function menuTitle(E){const a=E.ti,y=27-Math.round(6*(1-ease(a))),b=store.get('scoundrel.best');for(const[d,c]of[[2,'#2a060c'],[1.2,'#8a1a26']])txt('SCOUNDREL',128+d,y+d,17,c,'center',a);txt('SCOUNDREL',128,y,17,'#ffffff','center',a);if(b!==null)txt('Best '+b,128,y+22,5,'#ffe070','center',a)}
-function menuState(cont){document.body.classList.add('menu');return{won:1,menu:1,done:1,cont,t0:T,w:0,wc:RUSTY,k:.85,ti:0,dk:0,gl:0,gr:0,so:-1,i:-1,vf:0,sp:1,fl:T-1e5}}
+function menuState(cont){document.body.classList.add('menu');return{won:1,menu:1,done:1,cont,t0:T,w:0,wc:STAFF,k:.85,ti:0,dk:0,gl:0,gr:0,so:-1,i:-1,vf:0,sp:1,fl:T-1e5}}
 function menuTable(cont,w){busy=true;if(!G)G=Object.assign(freshGame(),{deck:[]});const keep=G;resetView();V.msg=null;V.slots=[null,null,null,null];V.deckN=0;V.disc=null;V.wstack=[];V.wcard=w;V.tcol=null;V.letter=1;V.hp=20;G=keep;
   const E=V.end=menuState(cont);E.w=w?w.v:0;return E}
 function openMenu(cont){const E=menuTable(cont,champ());Object.assign(V.pl,{u:0,d:.25,front:1,fw:1,pose:'idle',anim:null});E.k=0;tw(900,p=>E.k=.85*p);tw(700,p=>E.ti=p);menuPanel()}
@@ -2422,7 +2482,7 @@ function settings(){SFX.ok();open('',m=>{m.classList.add('sheet');const w=m.quer
 async function toMenu(E){if(!E||E.menu)return;const P=V.pl;close();SFX.ok();E.menu=1;E.done=1;E.vf=1;V.slots=[null,null,null,null];V.disc=null;V.wstack=[];V.deckN=0;store.set('scoundrel.champ',V.wcard?V.wcard.v:0);store.set('scoundrel.game',null);document.body.classList.add('menu');
   tw(260,p=>{E.ti=p;E.vf=1-p;E.k=1-.15*p});tw(500,p=>{P.pwing=lerp(P.pwing||0,0,p);P.levK=lerp(P.levK,1,p);P.wingK=lerp(P.wingK,1,p)});
   if(E.w===6){P.pose='idle';bkick(1.6)}if(E.stk){const q=proj(P.u,P.d);E.stk=0;puffs(q.x-24,q.y+1,6);SFX.thud(.6);wrig({rh:[-3,13],lh:[2,14],a:-2.55})}
-  E.hold=0;E.bs=null;const A=P.anim,to=frontRig(STANCE[V.wcard?V.wcard.v:1],V.wcard||RUSTY,0);if(A){const g0=A.gs||0,k0=A.k??1,turn=Math.PI*2,na=to.a+Math.round((A.a-to.a)/turn)*turn;A.el=A.er=0;
+  E.hold=0;E.bs=null;const A=P.anim,to=frontRig(STANCE[V.wcard?V.wcard.v:1],V.wcard||STAFF,0);if(A){const g0=A.gs||0,k0=A.k??1,turn=Math.PI*2,na=to.a+Math.round((A.a-to.a)/turn)*turn;A.el=A.er=0;
     if(!A.sh)await Promise.all([wmv(tween,{rh:to.rh,lh:to.two?[to.rh[0]+Math.sin(to.a)*to.two,to.rh[1]-Math.cos(to.a)*to.two]:to.lh,a:na},420),tween(420,p=>{A.gs=g0*(1-p);A.k=lerp(k0,1,p)})])}
   if(V.end!==E)return;P.anim=null;P.fw=1;P.front=1;P.turnT=0;E.w=V.wcard?V.wcard.v:0;busy=true;menuPanel()}
 /* a run lost, swept away in plain sight: the table swallows the fallen, the wind takes everything else, and the cards become the storm.
@@ -2707,9 +2767,9 @@ function draw(){
   for(const t of TX){ctx.globalAlpha=t.a;ctx.font=`${t.size*K}px "Press Start 2P",monospace`;ctx.textAlign=t.al;ctx.fillStyle=t.sh||'#05061a';ctx.fillText(t.s,(t.x+(t.sh?.35:.6))*K,(t.y+(t.sh?.35:.6))*K);ctx.fillStyle=t.col;ctx.fillText(t.s,t.x*K,t.y*K)}
   ctx.globalAlpha=1; // fading text must not leave the next frame see-through
   // damage numbers
-  V.nums=V.nums.filter(n=>T-n.t0<1300);
-  for(const n of V.nums){const p=(T-n.t0)/1300,b=p<.25?-Math.sin(p/.25*Math.PI)*10:p<.4?-Math.sin((p-.25)/.15*Math.PI)*3:0;
-    ctx.globalAlpha=p>.8?(1-p)/.2:1;ctx.font=`${(n.sz||8)*K}px "Press Start 2P",monospace`;ctx.textAlign='center';ctx.fillStyle='#05061a';ctx.fillText(n.txt,(n.x+.8)*K,(n.y+b+.8)*K);ctx.fillStyle=n.col;ctx.fillText(n.txt,n.x*K,(n.y+b)*K);ctx.globalAlpha=1}
+  V.nums=V.nums.filter(n=>T-n.t0<(n.d||1300));
+  for(const n of V.nums){const p=(T-n.t0)/(n.d||1300),b=p<.25?-Math.sin(p/.25*Math.PI)*10:p<.4?-Math.sin((p-.25)/.15*Math.PI)*3:0;
+    ctx.globalAlpha=p>.8?(1-p)/.2:1;ctx.font=`${(n.sz||8)*K}px "Press Start 2P",monospace`;ctx.textAlign='center';ctx.fillStyle='#05061a';if(n.ol)for(let k=0;k<8;k++)ctx.fillText(n.txt,(n.x+[1,1,0,-1,-1,-1,0,1][k])*K,(n.y+b+[0,1,1,1,0,-1,-1,-1][k])*K);ctx.fillText(n.txt,(n.x+.8)*K,(n.y+b+.8)*K);ctx.fillStyle=n.col;ctx.fillText(n.txt,n.x*K,(n.y+b)*K);ctx.globalAlpha=1}
 }
 function bmSmall(s,X,Y){const col=s==='D'||s==='H'?'#ff6a6a':'#e8e8ff';g.fillStyle=col;SUITBM[s].forEach((r,j)=>{if(j%1===0)[...r].forEach((ch,i)=>{if(ch==='#'&&i%1===0)g.fillRect(X+Math.floor(i*5/7),Y+Math.floor(j*5/7),1,1)})})}
 function drawFig(sl,i){
@@ -2768,15 +2828,15 @@ function defRig(P,f,b,wc){
   if(P.pose==='hurt')return{...st,rh:[st.rh[0]+2,st.rh[1]-2],lh:[0,9],a:(st.a||0)+.5};
   if(P.front&&P.fw)return frontRig(st,wc,P.pose==='walk'?[0,1,1,1,0,-1,-1,-1][f]:b);
   const s=P.pose==='walk'?[0,1,1,1,0,-1,-1,-1][f]:b,l=st.lh||[2,17];
-  const r={...st,rh:[st.rh[0],st.rh[1]+s],lh:[l[0],l[1]+(P.pose==='walk'?-s:s)]};return wc&&P.pose==='idle'&&!P.front?fidget(P,P.rusty||!V.wcard?1:wc.v,r):r;
+  const r={...st,rh:[st.rh[0],st.rh[1]+s],lh:[l[0],l[1]+(P.pose==='walk'?-s:s)]};return wc&&P.pose==='idle'&&!P.front?fidget(P,P.stf||!V.wcard?1:wc.v,r):r;
 }
-function auraBack(t,vr,pp,x,y,P){g.globalCompositeOperation='lighter';
+function auraBack(t,vr,pp,x,y,P){const pw=Math.min(P.basic?.3:1,V.pow??1);g.globalAlpha=pw;for(let k=pw>.6?2:1;k--;){if(k)g.globalAlpha=(pw-.6)*1.6;else g.globalAlpha=pw;g.globalCompositeOperation='lighter';
   if(vr===7){const a=.16+.06*Math.sin(T/200),gl=g.createRadialGradient(x,y-12,1,x,y-12,20);gl.addColorStop(0,`rgba(140,240,190,${a})`);gl.addColorStop(1,'rgba(140,240,190,0)');g.fillStyle=gl;g.fillRect(x-22,y-34,44,44)}
   if(vr===8){const a=.22+.1*Math.sin(T/130)+(Math.random()<.05?.2:0),gl=g.createRadialGradient(x,y-12,1,x,y-12,20);gl.addColorStop(0,`rgba(90,170,255,${a})`);gl.addColorStop(1,'rgba(90,170,255,0)');g.fillStyle=gl;g.fillRect(x-22,y-34,44,44)}
   if(vr===9){const a=.26+.08*Math.random()+(P.pwing||0)*.15,gl=g.createRadialGradient(x,y-12,1,x,y-12,22);gl.addColorStop(0,`rgba(255,190,80,${a})`);gl.addColorStop(1,'rgba(255,110,30,0)');g.fillStyle=gl;g.fillRect(x-24,y-36,48,48)}
   if(t===10){g.save();g.translate(pp.x,pp.y);g.scale(1,.35);const lp=g.createRadialGradient(0,0,1,0,0,18);lp.addColorStop(0,'rgba(255,240,170,.55)');lp.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=lp;g.beginPath();g.arc(0,0,18,0,7);g.fill();g.restore();
-    const gl=g.createRadialGradient(x,y-14,1,x,y-14,28);gl.addColorStop(0,'rgba(255,250,220,.35)');gl.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=gl;g.fillRect(x-30,y-44,60,60)}
-  g.globalCompositeOperation='source-over'}
+    const gl=g.createRadialGradient(x,y-14,1,x,y-14,28);gl.addColorStop(0,'rgba(255,250,220,.35)');gl.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=gl;g.fillRect(x-30,y-44,60,60)}}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 const WC=mk(96,84),WCx=WC.getContext('2d'),WO=mk(96,84),WOx=WO.getContext('2d');
 function wingsDraw(x,y,wk,P){const q=WCx,B=P.B||{y:0,vy:0},hs=(P.hsm=lerp(P.hsm||0,P.h||0,.12)),lift=Math.max(-1,Math.min(1,((P.h||0)-hs)*.16)),drift=(B.wl||0)*.12;q.clearRect(0,0,96,84);
   const ln=(x0,y0,x1,y1,w0,w1,c)=>{const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)));q.fillStyle=c;for(let k=0;k<=n;k++){const t=k/(n||1),w=Math.max(1,Math.round(lerp(w0,w1,t*t)));q.fillRect(Math.round(lerp(x0,x1,t)-w/2),Math.round(lerp(y0,y1,t)-w/2),w,w)}};
@@ -2794,19 +2854,19 @@ function wingsDraw(x,y,wk,P){const q=WCx,B=P.B||{y:0,vy:0},hs=(P.hsm=lerp(P.hsm|
 function robeTails(x,y,P){const B=P.B||{},dr=(B.wl||0)*2.5,L=13,row=i=>{const t=i/L,sw=Math.sin(T/330-i*.3)*2*t*t-dr*t,out=[];for(let k=0;k<4;k++){const c=(k-1.5)*(2.7+t*1.1)+sw+Math.sin(T/260-i*.4+k*1.7)*1.1*t*t,end=[10,13,12,9][k];if(i<end)out.push([c,i<5?3:Math.max(1,3-Math.floor((i-4)/(end-4)*2.4)),k,i>=end-2])}return out};
   g.fillStyle='#2a1c30';for(let i=0;i<L;i++)for(const[c,w]of row(i))g.fillRect(Math.round(x+c-w/2)-1,y+i,w+2,2);
   for(let i=0;i<L;i++)for(const[c,w,k,e]of row(i)){g.fillStyle=e?'#e8c050':k===0?'#ffffff':k===3?'#c4b8d6':k===1?'#f4eefa':'#dcd2e8';g.fillRect(Math.round(x+c-w/2),y+i,w,1)}}
-function auraFront(t,vr,x,y,ox,oy,b,P){
-  if(vr===7){g.globalCompositeOperation='lighter';for(let i=0;i<2;i++){const ph=T/260*(i?-1:1)+i*Math.PI,cy=oy+12+i*7+b,r=11-i*2;g.globalAlpha=.55;for(let k=0;k<12;k++){const a=ph+k*.15;g.fillStyle=k>8?'#ffffff':'#9af0c8';g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r*.33),1,1)}}g.globalAlpha=1;g.globalCompositeOperation='source-over';
-    if(Math.random()<.04)emit(x+rnd(-10,10),y-rnd(6,26),1,LEAF,{sx:0,sy:0,vx:.9,vy:.2,up:-.05,life:900,gr:.006})}
-  if(vr===8){if(Math.random()<.14){let px=ox+rnd(3,13),py=oy+rnd(6,22);const a=Math.random()*Math.PI*2;const pts=[[px,py]];for(let k=0;k<3;k++){px+=Math.cos(a)*3+rnd(-2,2);py+=Math.sin(a)*3+rnd(-2,2);pts.push([px,py])}
+function auraFront(t,vr,x,y,ox,oy,b,P){const pw=Math.min(P.basic?.25:1,V.pow??1),hi=Math.max(0,pw-.5)*2;
+  if(vr===7){g.globalCompositeOperation='lighter';for(let i=0;i<(hi>.3?3:2);i++){if(!pw)break;const ph=T/260*(i?-1:1)+i*Math.PI,cy=oy+12+i*7+b,r=11-i*2;g.globalAlpha=.55*pw;for(let k=0;k<12;k++){const a=ph+k*.15;g.fillStyle=k>8?'#ffffff':'#9af0c8';g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r*.33),1,1)}}g.globalAlpha=1;g.globalCompositeOperation='source-over';
+    if(Math.random()<.04*pw+.07*hi)emit(x+rnd(-10,10),y-rnd(6,26),1,LEAF,{sx:0,sy:0,vx:.9,vy:.2,up:-.05,life:900,gr:.006})}
+  if(vr===8){if(Math.random()<.14*pw+.16*hi){let px=ox+rnd(3,13),py=oy+rnd(6,22);const a=Math.random()*Math.PI*2;const pts=[[px,py]];for(let k=0;k<3;k++){px+=Math.cos(a)*3+rnd(-2,2);py+=Math.sin(a)*3+rnd(-2,2);pts.push([px,py])}
       for(let k=1;k<pts.length;k++){pline(pts[k-1][0],pts[k-1][1],pts[k][0],pts[k][1],1,k%2?'#ffffff':'#9ad8ff')}}
-    if(Math.random()<.05)emit(x+rnd(-5,5),y,2,['#ffffff','#9ad8ff'],{sx:4,sy:1,vx:1.4,vy:.8,life:200,star:1})}
-  if(vr===9){flameWings(x,oy+9+b,P.pwing||.5,P.pwing?.9:.35);if(Math.random()<.5)emit(ox+rnd(3,13),oy+rnd(4,22),1,PFIRE,{sx:1,sy:1,vx:.2,vy:.7,up:.3,life:420});if(Math.random()<.2)emit(ox+rnd(5,11),oy+1,1,PFIRE,{sx:2,sy:1,vx:.1,vy:.5,up:.4,life:300});if(Math.random()<.012)pfeath(x,oy+8,1,{sx:14,sy:4,vx:.6,vy:.2,life:1400})}
+    if(Math.random()<.05*pw)emit(x+rnd(-5,5),y,2,['#ffffff','#9ad8ff'],{sx:4,sy:1,vx:1.4,vy:.8,life:200,star:1})}
+  if(vr===9){flameWings(x,oy+9+b,P.pwing||.25+.45*pw,P.pwing?.9:.6*pw);if(Math.random()<.5*pw+.35*hi)emit(ox+rnd(3,13),oy+rnd(4,22),1,PFIRE,{sx:1,sy:1,vx:.2,vy:.7,up:.3,life:420});if(Math.random()<.2*pw)emit(ox+rnd(5,11),oy+1,1,PFIRE,{sx:2,sy:1,vx:.1,vy:.5,up:.4,life:300});if(Math.random()<.012*pw+.02*hi)pfeath(x,oy+8,1,{sx:14,sy:4,vx:.6,vy:.2,life:1400})}
   if(t===10){const wk=P.wingK??1,hk=P.haloK??1;
     if(wk>0&&(!P.front||P._wb)&&!P._wd)wingsDraw(x,oy+11+b,wk,P);
     if(P._wb)return;
-    if(hk>0){const hx=x,hy=oy-6+b+Math.round(.8*Math.sin(T/420-.6));g.globalAlpha=hk;g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(hx,hy,1,hx,hy,9);gl.addColorStop(0,'rgba(255,240,160,.6)');gl.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gl;g.fillRect(hx-10,hy-10,20,20);g.globalCompositeOperation='source-over';
-      for(let k=0;k<34;k++){const a=k/34*Math.PI*2,X=Math.round(hx+Math.cos(a)*7),Y=Math.round(hy+Math.sin(a)*2.2);g.fillStyle='#8a5a10';g.fillRect(X,Y+1,1,1);g.fillStyle=Math.sin(a)<0?'#ffd040':'#fff8d0';g.fillRect(X,Y,1,1)}g.globalAlpha=1}
-    if(Math.random()<.08)emit(x+rnd(-14,14),y-rnd(10,30),1,['#fff3a0','#ffffff'],{sx:0,sy:0,vx:.2,vy:0,up:-.15,life:900,star:1})}}
+    if(hk>0){const hx=x,hy=oy-6+b+Math.round(.8*Math.sin(T/420-.6));g.globalAlpha=hk;g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(hx,hy,1,hx,hy,9);gl.addColorStop(0,`rgba(255,240,160,${.75*pw})`);gl.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gl;g.fillRect(hx-10,hy-10,20,20);g.globalCompositeOperation='source-over';
+      for(let k=0;k<34;k++){const a=k/34*Math.PI*2,X=Math.round(hx+Math.cos(a)*7),Y=Math.round(hy+Math.sin(a)*2.2);g.fillStyle='#8a5a10';g.fillRect(X,Y+1,1,1);g.fillStyle=pw<.2&&!P.basic?(Math.sin(a)<0?'#a88a48':'#cfc4a0'):Math.sin(a)<0?'#ffd040':'#fff8d0';g.fillRect(X,Y,1,1)}g.globalAlpha=1}
+    if(Math.random()<.08*pw+.14*hi)emit(x+rnd(-14,14),y-rnd(10,30),1,['#fff3a0','#ffffff'],{sx:0,sy:0,vx:.2,vy:0,up:-.15,life:900,star:1})}}
 // how far the body follows the weapon hand, how the cape streams behind it, and the knees giving on a landing
 function bodyLean(P){const A=P.anim,dt=Math.min(50,T-(P.lnT||T)),k=1-Math.exp(-dt/45),tx=Math.max(-2.4,Math.min(2.4,(A.rh[0]-10)/3));P.lnT=T;
   if(P.hx0==null)P.hx0=A.rh[0];P.ln=(P.ln||0)+(tx-(P.ln||0))*k;const v=dt>0?(A.rh[0]-P.hx0)/dt*28:0;P.hx0=A.rh[0];P.hv=(P.hv||0)+(Math.max(-2.4,Math.min(2.4,-v))-(P.hv||0))*(1-Math.exp(-dt/70));
@@ -2846,7 +2906,7 @@ const SHED={
     await peel('up','#ffffff',760,(x,y)=>{bit(x+rnd(-6,6),y,rnd(-.15,.15),rnd(-1.4,-.6),HOLY,900,{star:1});if(Math.random()<.35)bit(x+rnd(-22,22),y-4,rnd(-.4,.4),rnd(-.7,-.2),['#ffffff','#f0e8d0'],1300,{fe:1,ph:Math.random()*6})});
     arp([1568,1319,1047],.07,{type:'triangle',vol:.03,len:.6})}
 };
-async function shed(E,to){const P=V.pl,q=proj(P.u,P.d),v=V.wcard?V.wcard.v:0,ew=endT(E),done=()=>{P.peel=null;V.wcard=to;E.w=to?to.v:0;E.wc=to||RUSTY;Object.assign(P,{levK:1,wingK:1,haloK:1,pwing:0})};
+async function shed(E,to){const P=V.pl,q=proj(P.u,P.d),v=V.wcard?V.wcard.v:0,ew=endT(E),done=()=>{P.peel=null;V.wcard=to;E.w=to?to.v:0;E.wc=to||STAFF;Object.assign(P,{levK:1,wingK:1,haloK:1,pwing:0})};
   if(E.skip||V.wcard===to)return done();
   if(!SHED[v]){P.turnT=T;SFX.swish();done();emit(q.x,q.y-12,8,['#ffffff','#ffe8a0'],{sx:12,sy:16,vy:.5,life:500,star:1});return} // a plain blade: he simply turns it in for his old one
   const peel=(dir,col,ms,f)=>{const W=P.peel={k:0,dir,col,to};return ew(ms,p=>{W.k=p;if(!E.skip&&p<1)f(...peelAt(q,W))})};
@@ -2872,7 +2932,7 @@ function drawHero(pp){
   const body=()=>{const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img;if(tq<1){const w=Math.max(6,Math.round(im.width*(.45+.55*tq)/2)*2);return g.drawImage(im,Math.round(x-w/2),oy,w,im.height)}if(!bL&&!bC)return g.drawImage(im,ox,oy);const w=im.width,h=im.height;
     g.drawImage(im,0,18,w,h-18,ox,oy+18,w,h-18);g.drawImage(im,0,11,w,11,ox+bM,oy+11+bC,w,11);g.drawImage(im,0,0,w,11,ox+bL,oy+bC,w,11)};
   if(flat){body();P.tip=null;return}
-  const fwp=P.front&&P.fw,wc=(!P.front||fwp)&&!P.item&&P.pose!=='raise'&&P.pose!=='drink'?(P.rusty||!V.wcard?RUSTY:V.wcard):null;
+  const fwp=P.front&&P.fw,wc=(!P.front||fwp)&&!P.item&&P.pose!=='raise'&&P.pose!=='drink'?(P.stf||!V.wcard?STAFF:V.wcard):null;
   let Rg=P.anim||defRig(P,f,b,wc);if(P.osc&&P.anim){const t=T-P.osc.t;if(t<300)Rg={...Rg,a:Rg.a+P.osc.amp*Math.exp(-t/80)*Math.sin(t/26)}}
   if(wc&&wc.v===10&&!P.anim&&!P.front&&P.pose!=='hurt'&&P.pose!=='kneel'){const w=Math.sin(T/420-.9);Rg={...Rg,rh:[Rg.rh[0]+.4*w,Rg.rh[1]+w],lh:[Rg.lh[0]-.4*w,Rg.lh[1]+w],a:Rg.a+.04*Math.sin(T/640)}}
   Rg=aim(Rg,P);const rk=Rg.k??1;
@@ -2883,8 +2943,17 @@ function drawHero(pp){
   if(wc&&!Rg.none){const a=Rg.a||0,[gx,gy]=GRIP[wc.v-2],dx=Math.sin(a),dy=-Math.cos(a);P.tip={x:hx+dx*gy*rk,y:hy+dy*gy*rk};if(Rg.two){lx=hx+dx*Rg.two;ly=hy+dy*Rg.two}}
   const kat=wc&&wc.v===7&&!Rg.none,SA=fwp?-1.3:1.3,spx=ox+(fwp?12:5),spy=oy+16+b;
   if(kat&&Rg.sh){hx=spx+Math.sin(SA)*6;hy=spy-Math.cos(SA)*6;lx=spx-Math.sin(SA);ly=spy+Math.cos(SA);P.tip={x:spx+Math.sin(SA)*9,y:spy-Math.cos(SA)*9}}
-  const saya=()=>{if(!kat)return;g.save();g.translate(spx,spy);g.rotate(SA);g.drawImage(SAYA[Rg.sh?1:0],-3,-9);g.restore()};
-  const weapon=()=>{if(!wc||Rg.none||Rg.sh)return;const W=spr(wc,Math.floor(T/170)%4),[gx,gy]=GRIP[wc.v-2],hv=Rg.hov?1:0;g.save();g.translate(Math.round(hx+hv*4),Math.round(hy-hv*(5+1.6*Math.sin(T/380))));g.rotate(Rg.a||0);if(rk!==1)g.scale(1,rk);g.drawImage(W,-gx,-gy+(Rg.gs||0));g.restore()};
+  const saya=()=>{if(!kat)return;g.save();g.translate(spx,spy);g.rotate(SA);if(PW>.02&&Rg.sh){const O=tint(SAYA[1],WPC[7]);g.globalAlpha=PW*(.86+.14*Math.sin(T/300));g.drawImage(O,-4,-9);g.drawImage(O,-2,-9);g.drawImage(O,-3,-10);g.drawImage(O,-3,-8);g.globalAlpha=1}g.drawImage(SAYA[Rg.sh?1:0],-3,-9);if(wc===V.wcard&&(V.pow??1)<.6){g.globalAlpha=Math.min(1,(.6-V.pow)/.5);g.drawImage(worn(SAYA[Rg.sh?1:0],'d',0),-3,-9);g.globalAlpha=1}g.restore()};
+  const PW=wc&&wc!==STAFF&&wc===V.wcard?powNow()*(P.basic?.25:1):0;
+  const weapon=()=>{if(!wc||Rg.none||Rg.sh)return;const W=spr(wc,Math.floor(T/170)%4),[gx,gy]=GRIP[wc.v-2],hv=Rg.hov?1:0;g.save();g.translate(Math.round(hx+hv*4),Math.round(hy-hv*(5+1.6*Math.sin(T/380))));g.rotate(Rg.a||0);if(rk!==1)g.scale(1,rk);if(Rg.fl){const f=1-2*Rg.fl;g.scale(Math.abs(f)<.25?(f<0?-.25:.25):f,1)}
+    const y0=-gy+(Rg.gs||0),mine=wc!==STAFF&&wc===V.wcard,raw=mine?V.pow??1:0,sp=wc.v>=7,pu=.92+.08*Math.sin(T/260);
+    if(mine&&sp&&PW>.02){g.globalCompositeOperation='lighter';const c=WPC[wc.v],n=wc.v===8?1:3;for(let k=0;k<n;k++){const yy=n===1?-gy*.82:-gy*(.3+.3*k),R0=wc.v===8?19:12,G0=g.createRadialGradient(0,yy,1,0,yy,R0);G0.addColorStop(0,rgba(c,.5*PW*PW*pu));G0.addColorStop(1,rgba(c,0));g.fillStyle=G0;g.fillRect(-R0,yy-R0,2*R0,2*R0)}g.globalCompositeOperation='source-over'}
+    if(PW>.02){const O=tint(W,WPC[wc.v]);g.globalAlpha=Math.min(1,(sp?1:.45+.05*wc.v)*PW*pu);g.drawImage(O,-gx-1,y0);g.drawImage(O,-gx+1,y0);g.drawImage(O,-gx,y0-1);g.drawImage(O,-gx,y0+1);
+      if(sp&&PW>.35){g.globalAlpha=Math.min(1,.6*(PW-.35)/.65*pu);g.drawImage(O,-gx-2,y0);g.drawImage(O,-gx+2,y0);g.drawImage(O,-gx,y0-2);g.drawImage(O,-gx-1,y0-1);g.drawImage(O,-gx+1,y0-1)}g.globalAlpha=1}
+    if(mine&&!sp&&raw<.32)g.drawImage(worn(W,'r',raw<.1?3:raw<.2?2:1),-gx,y0);else g.drawImage(W,-gx,y0);
+    if(mine&&sp&&raw<.6){g.globalAlpha=Math.min(1,(.6-raw)/.5);g.drawImage(worn(W,'d',0),-gx,y0);g.globalAlpha=1}
+    if(mine&&!P.basic&&raw>.3){const per=(sp?3400:1900)+3200*(1-raw),q=(T%per)/480;if(q<1){g.globalAlpha=.55+.45*raw;gleam(W,-gx,y0,gy,q);g.globalAlpha=1}else if(raw>.6&&q<1.7)P.twk=(q-1)/.7}
+    g.restore()};
   const arms=()=>{if(tq<1)return;arm(ox+2+bM,oy+11+b+bC,lx,ly,fist0,-1);arm(ox+14+bM,oy+11+b+bC,hx,hy,fist0,1)};
   const fist0=!!(P.anim&&P.bare);
 if(tier===10&&P.front&&!flat){P._wb=1;auraFront(10,0,x,y,ox,oy,b,P);P._wb=0}
@@ -2896,15 +2965,18 @@ if(tier===10&&P.front&&!flat){P._wb=1;auraFront(10,0,x,y,ox,oy,b,P);P._wb=0}
   if(P.gbl>0&&P.tip){const a=Rg.a||0,dx=Math.sin(a),dy=-Math.cos(a),L=100*P.gbl,x0=P.tip.x-dx*4,y0=P.tip.y-dy*4,x1=x0+dx*L,y1=y0+dy*L;
     g.globalCompositeOperation='lighter';g.globalAlpha=.3;pline(x0,y0,x1,y1,13,'#ffd040');g.globalAlpha=.55;pline(x0,y0,x1,y1,7,'#fff3a0');g.globalAlpha=.9;pline(x0,y0,x1-dx*4,y1-dy*4,3,'#ffffff');
     g.globalAlpha=1;g.globalCompositeOperation='source-over';if(Math.random()<.9){const t=Math.random();emit(lerp(x0,x1,t),lerp(y0,y1,t),1,['#fff3a0','#ffffff','#ffd040'],{sx:6,sy:6,vx:.5,vy:.5,life:350,star:1})}}
+  if(P.twk&&P.tip&&!P.anim&&!(kat&&Rg.sh))twinkle(P.tip.x,P.tip.y,P.twk);P.twk=0;
   if(P.trailOn&&!P.coiling&&P.tip&&wc)P.trail.push({x:hx,y:hy,a:Rg.a||0,r:GRIP[wc.v-2][1]*rk,t:T});P.trail=P.trail.filter(q=>T-q.t<170);
   {const m=g.getTransform();g.setTransform(P.M0);smear(P);g.setTransform(m)}g.globalAlpha=1;
   if(P.fire&&P.tip)emit(P.tip.x,P.tip.y,2,PFIRE,{sx:4,sy:4,vy:.7,life:380});
   if(P.spark&&P.tip&&Math.random()<.6)emit(P.tip.x,P.tip.y,1,['#ffffff','#c0e8ff','#4a9aff'],{sx:5,sy:5,vx:1.6,vy:1,life:220,star:1});
   if(wc&&!Rg.none&&P.tip&&!P.anim){const q=Math.random(),ex=lerp(hx,P.tip.x,.3+q*.7),ey=lerp(hy,P.tip.y,.3+q*.7);
-    if(wc.v===9){const q2=Math.random()*.3,bx2=lerp(hx,P.tip.x,.7+q2),by2=lerp(hy,P.tip.y,.7+q2);if(Math.random()<.45)emit(bx2,by2,1,PFIRE,{sx:2,sy:2,vx:.2,vy:.6,up:.2,life:500})}
-    if(wc.v===5&&Math.random()<.05)emit(ex,ey,1,['#ffe080','#e8a030'],{sx:2,sy:2,vx:.2,vy:.2,up:.1,life:500,star:1});
-    if(wc.v===6&&Math.random()<.03)emit(P.tip.x,P.tip.y,1,['#ffffff','#e8f4ff'],{sx:1,sy:2,vx:.1,vy:.1,life:350,star:1});
-    if(wc.v===8&&Math.random()<.07)emit(ex,ey,2,['#ffffff','#c0e8ff','#4a9aff'],{sx:2,sy:2,vx:1.2,vy:.8,life:180,star:1})}
+    if(wc.v===9){const q2=Math.random()*.3,bx2=lerp(hx,P.tip.x,.7+q2),by2=lerp(hy,P.tip.y,.7+q2);if(Math.random()<.45*PW+.45*Math.max(0,PW-.5)*2)emit(bx2,by2,1,PFIRE,{sx:2,sy:2,vx:.2,vy:.6,up:.2,life:500})}
+    if(wc.v===8&&PW>.55&&Math.random()<.35*(PW-.5)*2){let px=P.tip.x+rnd(-9,9),py=P.tip.y+rnd(-2,10);for(let k=0;k<3;k++){const nx=px+rnd(-6,6),ny=py+rnd(-6,6);pline(px,py,nx,ny,1,k%2?'#ffffff':'#9ad8ff');px=nx;py=ny}}
+    if(wc.v===10&&Math.random()<.35*Math.max(0,PW-.4))emit(ex+rnd(-3,3),ey,1,['#ffffff','#fff3a0'],{sx:1,sy:1,vx:.1,vy:.1,up:.35,life:700,star:1});
+    if(wc.v===5&&Math.random()<.05*PW)emit(ex,ey,1,['#ffe080','#e8a030'],{sx:2,sy:2,vx:.2,vy:.2,up:.1,life:500,star:1});
+    if(wc.v===6&&Math.random()<.03*PW)emit(P.tip.x,P.tip.y,1,['#ffffff','#e8f4ff'],{sx:1,sy:2,vx:.1,vy:.1,life:350,star:1});
+    if(wc.v===8&&Math.random()<.07*PW+.16*Math.max(0,PW-.5))emit(ex,ey,2,['#ffffff','#c0e8ff','#4a9aff'],{sx:2,sy:2,vx:1.2,vy:.8,life:180,star:1})}
   if(P.glow&&P.tip){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(P.tip.x,P.tip.y,1,P.tip.x,P.tip.y,10);gl.addColorStop(0,'rgba(255,255,255,.9)');gl.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gl;g.fillRect(P.tip.x-10,P.tip.y-10,20,20);g.globalCompositeOperation='source-over'}
   if(tq<1);else if(fwp){arm(ox+13,oy+11+b,lx,ly,0,Rg.el?1:0);arm(ox+4,oy+11+b,hx,hy,0,Rg.er?-1:0)}else if(!fwd)arms();
   if(P.item){const IT=P.itemCard&&kind(P.itemCard)==='p'?spr(P.itemCard,Math.floor(T/170)%4):P.item,ix=P.pose==='drink'?ox+10-Math.round(IT.width/2):Math.round(x-IT.width/2),iy=P.pose==='drink'?oy+2-Math.round(IT.height/2):oy-IT.height+1;
@@ -2921,7 +2993,7 @@ function frame(now){if(STOP>0){const h=Math.min(STOP,Math.max(0,now-LASTF));STOP
 function renderUI(){
   const hp=V.hp;$('hpv').textContent=hp;$('hpb').style.width=hp/20*100+'%';$('hpbar').classList.toggle('low',hp<=5);
   $('deck').textContent=G.deck.length;$('roomno').textContent=G.roomNo;const b=store.get('scoundrel.best');$('best').textContent=b===null?'–':b;
-  const k=lastKill();$('wline').textContent=!G.weapon?'Rusty sword: blocks nothing, monsters hit for full value.':`${name(G.weapon)} (${G.weapon.v})`+(k?` · hits monsters ${G.eq?'up to':'below'} ${RANK(k.v)}`:' · fresh, hits anything');
+  $('wline').innerHTML=!G.weapon?'Wooden staff: basic attacks only.':`${name(G.weapon)} (${G.weapon.v}) · ${powTxt()}${powBar()}`;
   const rl=$('rlist');
   if(!G.room.some(Boolean))rl.innerHTML='<div class="empty">Empty</div>';
   else rl.innerHTML=G.room.map((c,i)=>{if(!c)return'';const[e]=effect(c),cls=kind(c)==='m'?'m':kind(c)==='w'?'w':(labS().potionUsed?'x':'p');
@@ -2933,16 +3005,19 @@ function renderUI(){
 }
 let modal=null;
 function open(html,bind){close();modal=document.createElement('div');modal.className='veil';modal.innerHTML=`<div class="win" role="dialog" aria-modal="true">${html}</div>`;
-  modal.addEventListener('click',e=>{if(e.target===modal)close()});document.body.append(modal);bind(modal);modal.querySelector('.opt')?.focus({preventScroll:true})}
+  modal.addEventListener('click',e=>{if(e.target===modal)close()});document.body.append(modal);bind(modal);modal.querySelector('.opt:not([disabled])')?.focus({preventScroll:true})}
 function close(){if(modal){modal.remove();modal=null}}
+// thirteen pips, one for each rank from 2 to the Ace: lit ones are monsters his power can still overcome
+const powTxt=()=>{const k=lastKill();return!k?'full power':k.v<=2&&!G.eq?'power spent':`beats ${G.eq?'up to':'below'} ${RANK(k.v)}`};
+function powBar(m){const c=G.weapon?WPC[G.weapon.v]:'';let s='';for(let v=2;v<=14;v++)s+=`<i class="${G.weapon&&canUse({v})?'on':''}${m&&m.v===v?' at':''}"></i>`;return`<span class="pow" style="--pc:${c}" aria-hidden="true">${s}</span>`}
 function pick(i){
   if(busy||modal||G.over||AUTO.on)return;const c=G.room[i];if(!c)return;SFX.ok();
-  if(kind(c)==='m'&&canUse(c)){const w=G.weapon,d=Math.max(0,c.v-w.v);
-    open(`<h3>${name(c)} · ${RANK(c.v)}</h3><p>Fight with your ${name(w)}? Afterwards it will only hit monsters ${G.eq?'up to':'below'} ${RANK(c.v)}.</p>
-      <div class="list"><button class="opt" id="dw"><span class="nm">${name(w)}</span><span class="ef m">-${d}</span></button>
-      <button class="opt" id="dh"><span class="nm">Rusty sword</span><span class="ef m">-${c.v}</span></button>
+  if(kind(c)==='m'){const w=G.weapon,ok=canUse(c),k=lastKill();
+    open(`<h3>${name(c)} · ${RANK(c.v)}</h3>${w?`<p class="pw">${name(w)}: ${powTxt()}${powBar(c)}</p>`:'<p>Wooden staff: no special attack</p>'}
+      <div class="list">${w?`<button class="opt two" id="dw"${ok?'':' disabled'}><span class="nm">${special(w,c)}<small>${ok?`Special · blocks ${Math.min(w.v,c.v)} · then ${G.eq?'up to':'below'} ${RANK(c.v)}`:`Special · needs a monster ${G.eq?'up to':'below'} ${RANK(k.v)}`}</small></span><span class="ef m">${ok?'-'+Math.max(0,c.v-w.v):'–'}</span></button>`:''}
+      <button class="opt two" id="dh"><span class="nm">Basic attack<small>${w?'Blocks nothing · keeps your power':'Blocks nothing'}</small></span><span class="ef m">-${c.v}</span></button>
       <button class="opt" id="dc"><span class="nm">Cancel</span></button></div>`,m=>{
-      m.querySelector('#dw').onclick=()=>{close();play(i,true)};m.querySelector('#dh').onclick=()=>{close();play(i,false)};m.querySelector('#dc').onclick=close});
+      const d=m.querySelector('#dw');if(d)d.onclick=()=>{close();play(i,true)};m.querySelector('#dh').onclick=()=>{close();play(i,false)};m.querySelector('#dc').onclick=close});
     return}
   play(i,false);
 }
@@ -2951,7 +3026,7 @@ function pick(i){
 const ECOL={0:['#ffb070','#ffffff'],2:['#dfe8f4','#ffffff'],3:['#dfe8f4','#ffffff'],4:['#dfe8f4','#ffffff'],5:['#ffe080','#e8a030'],6:['#e8f4ff','#b8d0e8'],7:['#9af0c8','#e8fff4'],8:['#9ad8ff','#ffffff'],9:['#ffc040','#ff7020'],10:['#fff3a0','#ffffff']};
 const fadeIn=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
 function endSkip(){const E=V.end;if(!E||(E.menu&&!E.going))return;if(E.done&&!E.menu&&!E.going)return leaveEnd();if(E.done&&!E.going)return;E.skip=1;for(const t of tweens)t.t0-=1e5}
-async function endScene(now){const E=V.end={won:G.over.won,t0:T,w:V.wcard?V.wcard.v:0,wc:V.wcard||RUSTY,k:0,ti:0,skip:now?1:0,c:G.over.by,i:G.over.at??-1,dk:0,gl:0,gr:0,so:-1};
+async function endScene(now){const E=V.end={won:G.over.won,t0:T,w:V.wcard?V.wcard.v:0,wc:V.wcard||STAFF,k:0,ti:0,skip:now?1:0,c:G.over.by,i:G.over.at??-1,dk:0,gl:0,gr:0,so:-1};
   try{await(E.won?winScene(E):loseScene(E,now))}catch(e){console.error(e)}
   if(V.end!==E)return;E.done=1;showOver()}
 const endT=E=>(ms,f=()=>{})=>tween(E.skip?1:ms,f);
@@ -3114,8 +3189,8 @@ function loseLight(pp){const E=V.end;if(!E.c||!V.slots[E.i])return;const col=E.c
   if(k>0)pglow(p.x,p.y-im.height*.45,col,.4*k,Math.max(24,im.height));
   const d=V.pl.gone?0:E.dk/.66;g.globalCompositeOperation='lighter';for(let j=-8;j<=8;j++){const W=Math.round(28*Math.sqrt(1-(j/8.5)**2));g.fillStyle=`rgba(150,170,220,${.22*d*(1-Math.abs(j)/11)})`;g.fillRect(Math.round(pp.x-W),Math.round(pp.y-2+j),W*2,1)}g.globalCompositeOperation='source-over';
   if(E.gl>0&&Math.random()<.25)emit(p.x+rnd(-16,16),p.y+4,1,E.c.s==='S'?['#ff5020','#ffb040']:['#8cff40','#b050e0'],{sx:2,sy:1,vx:.2,vy:.5,up:.2,life:1100})}
-function drawGrave(pp){const E=V.end,q=E.gr;if(!q||!E.wc)return;const wc=E.wc,[gx,gy]=GRIP[wc.v-2],W=spr(wc,Math.floor(T/170)%4),X=pp.x+(E.sd||1)*17,Y=pp.y+3,sink=wc.v===8?0:4,wob=E.land&&T-E.land<500?Math.sin((T-E.land)/28)*.12*(1-(T-E.land)/500):0;
-  const a=q<1?lerp(Math.PI*-3,Math.PI+.12,q):Math.PI+.12+wob,x=lerp(pp.x,X,q),y=lerp(pp.y-12,Y-gy+sink,q)-Math.sin(Math.PI*q)*(q<1?34:0);
+function drawGrave(pp){const E=V.end,q=E.gr;if(!q||!E.wc)return;const wc=E.wc,[gx,gy]=GRIP[wc.v-2],W=spr(wc,Math.floor(T/170)%4),X=pp.x+(E.sd||1)*17,Y=pp.y+3,st=wc.v===1,sink=wc.v===8?0:4,wob=E.land&&T-E.land<500?Math.sin((T-E.land)/28)*.12*(1-(T-E.land)/500):0;
+  const a1=st?.09:Math.PI+.12,a=q<1?lerp(a1-Math.PI*4,a1,q):a1+wob,x=lerp(pp.x,X,q),y=lerp(pp.y-12,Y-(st?23:gy)+sink,q)-Math.sin(Math.PI*q)*(q<1?34:0);
   if(q>=1){shadow(X,Y,7);g.save();g.beginPath();g.rect(0,0,LW,Math.round(Y)+1);g.clip()}else g.save();g.translate(Math.round(x),Math.round(y));g.rotate(a);g.drawImage(W,-gx,-gy);g.restore();
   if(q>=1&&sink){g.fillStyle='#1a0a10';g.fillRect(Math.round(X-3),Math.round(Y),7,1);g.fillStyle='#8a5a48';g.fillRect(Math.round(X-4),Math.round(Y)-1,2,1);g.fillRect(Math.round(X+3),Math.round(Y)-1,2,1)}}
 // the omen: while the lost run is swept away the room itself goes wrong. k darkens it, v spreads burning veins from the pit, tor puts the torches out,
