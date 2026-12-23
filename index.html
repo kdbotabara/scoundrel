@@ -155,8 +155,10 @@ const volOf=(k,d)=>{const v=store.get(k);return typeof v==='number'&&v>0&&v<=100
 const musGain=()=>.5*(VOL.mus/60)**1.5,sfxGain=()=>.68*(VOL.sfx/70)**1.5;
 // catches the peaks when many effects land at once, so they never distort
 function limiter(C){const l=C.createDynamicsCompressor();l.threshold.value=-9;l.knee.value=4;l.ratio.value=14;l.attack.value=.002;l.release.value=.12;return l}
-function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=sfxGain();MG.connect(limiter(AC)).connect(AC.destination);
-  NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){return null}}
+// both channels are built while the menu opens and only switched on by the first press, so that press never waits for them
+function fxBuild(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=sfxGain();MG.connect(limiter(AC)).connect(AC.destination);
+  NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);NB.getChannelData(0).set(HISS.subarray(0,AC.sampleRate))}catch(e){return null}return AC}
+function ac(){if(!fxBuild())return null;
   if(AC.state==='suspended')AC.resume().catch(()=>{});if(MUS.on)musStart();if(MC&&MC.state!=='running')MC.resume().catch(()=>{});return AC}
 for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>ac(),true);
 function tone(f,dur,o={}){if(muted||!AC||AC.state!=='running')return;const t=AC.currentTime+(o.at||0),os=AC.createOscillator(),gn=AC.createGain();
@@ -243,6 +245,8 @@ const choirs={};function choir(i){if(choirs[i])return choirs[i];const inp=AC.cre
 const pulse=d=>{const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++){re[k]=2/(k*Math.PI)*Math.sin(2*Math.PI*k*d);im[k]=2/(k*Math.PI)*(1-Math.cos(2*Math.PI*k*d))}return AC.createPeriodicWave(re,im)};
 const ranks=a=>AC.createPeriodicWave(new Float32Array(a.length),new Float32Array(a));
 const W={p25:pulse(.25),p12:pulse(.125),pipes:ranks([0,.55,1,.22,.5,0,.16,0,.2]),full:ranks([0,.5,1,.4,.8,.12,.45,0,.55,0,.2,0,.3,0,0,0,.25]),flute:AC.createPeriodicWave(new Float32Array([0,0,0,0,0]),new Float32Array([0,1,.18,.07,.02]))};
+// notes placed at the same spot between left and right share one panner: it sounds the same, and leaves the browser far less to throw away
+const SPOT=new WeakMap();function spot(to,pan){let m=SPOT.get(to);if(!m)SPOT.set(to,m=new Map());const k=Math.round(pan*200);let p=m.get(k);if(!p){p=AC.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,k/200));p.connect(to);m.set(k,p)}return p}
 // ---- one voice
 let bend=null; // moves every note of a passage by one rule
 function v(i,m,t,dur,wave,vol,o={}){if(bend&&m===Math.round(m)){const k=bend(m)-m;m+=k;if(o.from||o.to)o={...o,from:o.from&&o.from+k,to:o.to&&o.to+k}}const os=AC.createOscillator(),g=AC.createGain(),f=hz(m);g.gain.value=0;if(W[wave])os.setPeriodicWave(W[wave]);else os.type=wave;
@@ -251,8 +255,8 @@ function v(i,m,t,dur,wave,vol,o={}){if(bend&&m===Math.round(m)){const k=bend(m)-
   const a=o.a??.004,r=o.r??.05;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);
   if(o.pluck){g.gain.setTargetAtTime(0,t+a,o.pluck)}else{if(o.s!=null)g.gain.setTargetAtTime(vol*o.s,t+a,o.d||.08);g.gain.setTargetAtTime(0,Math.max(t+a,t+dur-r),r/3)}
   let n=os.connect(g);if(o.lp){const b=AC.createBiquadFilter();b.type='lowpass';b.Q.value=o.q||.8;b.frequency.automationRate='k-rate';if(o.lpa){b.frequency.setValueAtTime(o.lpa,t);b.frequency.linearRampToValueAtTime(o.lp,t+(o.lpt||.06))}else b.frequency.setValueAtTime(o.lp,t);if(o.lpd)b.frequency.setTargetAtTime(o.lpd,t+(o.lpa?o.lpt||.06:.005),o.lpk||.12);n=n.connect(b)}
-  if(o.pan&&(!lite||Math.abs(o.pan)>.35)){const p=AC.createStereoPanner();p.pan.value=o.pan;n=n.connect(p)}n.connect(o.in||L[i].f);const end=t+(o.pluck?Math.min(dur,o.pluck*7):dur)+.12;os.start(t);os.stop(end)}
-function nz(i,t,dur,f,vol,type='highpass',q=.8,pan=0){if(lite){if(vol<.012)return;if(Math.abs(pan)<.35)pan=0}const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;g.gain.value=0;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);let n=s.connect(b).connect(g);if(pan){const p=AC.createStereoPanner();p.pan.value=pan;n=n.connect(p)}n.connect(L[i].f);s.start(t,dice()*1.5);s.stop(t+dur+.02)}
+  n.connect(o.pan&&(!lite||Math.abs(o.pan)>.35)?spot(o.in||L[i].f,o.pan):o.in||L[i].f);const end=t+(o.pluck?Math.min(dur,o.pluck*7):dur)+.12;os.start(t);os.stop(end)}
+function nz(i,t,dur,f,vol,type='highpass',q=.8,pan=0){if(lite){if(vol<.012)return;if(Math.abs(pan)<.35)pan=0}const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;g.gain.value=0;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);let n=s.connect(b).connect(g);n.connect(pan?spot(L[i].f,pan):L[i].f);s.start(t,dice()*1.5);s.stop(t+dur+.02)}
 // ---- the band
 const few=()=>lite&&S.scene==='room'&&S.lvl>=5; // phones, King and Ace: the band is at its fullest, so doubled voices play single
 const B={
@@ -511,10 +515,11 @@ function musTick(){if(!MC||MC.state!=='running')return;const now=MC.currentTime,
 // how long until the music is ready for the first card: at least min milliseconds, and always on a beat
 function musCue(min){const M=MUS.m;if(!M||!MC||MC.state!=='running')return min;musUpdate();return M.S.scene==='start'?M.cue(MUS.step,MUS.next,min/1000)*1000:min}
 function musBus(){if(!MUS.bus)return;const t=MC.currentTime,v=MUS.on&&!document.hidden?musGain():0;MUS.bus.gain.cancelScheduledValues(t);MUS.bus.gain.setValueAtTime(MUS.bus.gain.value,t);MUS.bus.gain.setTargetAtTime(v,t,v?.3:.25)}
-function musStart(){if(MUS.timer)return;try{MC=new(window.AudioContext||window.webkitAudioContext)(onPhone()?{latencyHint:'playback'}:{})}catch(e){return}
-  MUS.bus=MC.createGain();MUS.bus.gain.value=0;MUS.bus.connect(MC.destination);MUS.m=makeMusic(MC,MUS.bus,onPhone());MUS.next=MC.currentTime+.12;MUS.step=0;MUS.key='';if(G||V.end)musUpdate(true);MUS.timer=setInterval(musTick,25);musTick();musBus()}
+function musBuild(){if(!MC)try{MC=new(window.AudioContext||window.webkitAudioContext)(onPhone()?{latencyHint:'playback'}:{});
+  MUS.bus=MC.createGain();MUS.bus.gain.value=0;MUS.bus.connect(MC.destination);MUS.m=makeMusic(MC,MUS.bus,onPhone())}catch(e){return null}return MUS.m}
+function musStart(){if(MUS.timer||!musBuild())return;MUS.next=MC.currentTime+.12;MUS.step=0;MUS.key='';if(G||V.end)musUpdate(true);MUS.timer=setInterval(musTick,25);musTick();musBus()}
 document.addEventListener('visibilitychange',musBus);
-const onPhone=()=>matchMedia('(pointer:coarse)').matches;setTimeout(()=>stoneHall(onPhone()),60);
+const onPhone=()=>matchMedia('(pointer:coarse)').matches;setTimeout(()=>{stoneHall(onPhone());setTimeout(()=>{fxBuild();setTimeout(()=>{if(MUS.on)musBuild()},30)},30)},60);
 
 /* ================= pixel sprite builder ================= */
 class Px{
@@ -2849,10 +2854,15 @@ function drawCard(tex,u,d,lift=0,fw=1,hw=.12,hd=.1){if(tex.near){ // every card 
     if(d<.36){const n=tex.near;if(lift<8)drawCard(shadowTex,u+.012,d-.006,Math.max(0,lift-1),fw);const r=drawCard1(n,u,d,lift,fw,hw,hd);return r}
     if(lift<1)drawCard(shadowTex,u+.012,d-.006,0,fw)}
   return drawCard1(tex,u,d,lift,fw,hw,hd)}
+const LAID=new WeakMap(),LAIDc=mk(LW,LH),LAIDx=LAIDc.getContext('2d'); // baked in its true place, so every pixel falls as it would on the table
+function laid(g,tex,u,d,lift,fw,hw,hd,y0,y1){for(let y=y0;y<y1;y++){const s=(y+.5-HZ)/SPAN,dd=(1/s-1)/DEP,v=(d+hd-dd)/(2*hd),row=Math.min(tex.height-1,Math.max(0,Math.floor(v*tex.height)));
+    const X0=Math.round(128+(u-hw*fw)*HALF*s),X1=Math.round(128+(u+hw*fw)*HALF*s);if(X1>X0)g.drawImage(tex,0,row,tex.width,1,X0,Math.round(y-lift),X1-X0,1)}}
 function drawCard1(tex,u,d,lift,fw,hw,hd){
   const far=proj(u,d+hd),near=proj(u,d-hd),y0=Math.round(far.y),y1=Math.round(near.y);
-  for(let y=y0;y<y1;y++){const s=(y+.5-HZ)/SPAN,dd=(1/s-1)/DEP,v=(d+hd-dd)/(2*hd),row=Math.min(tex.height-1,Math.max(0,Math.floor(v*tex.height)));
-    const X0=Math.round(128+(u-hw*fw)*HALF*s),X1=Math.round(128+(u+hw*fw)*HALF*s);if(X1>X0)g.drawImage(tex,0,row,tex.width,1,X0,Math.round(y-lift),X1-X0,1)}
+  // a card is laid down row by row; one that has not moved for a few frames is kept as a finished picture
+  let M=LAID.get(tex);if(!M)LAID.set(tex,M={a:new Map(),b:new Map()});const key=u+','+d+','+lift+','+fw+','+hw+','+hd;let e=M.a.get(key);if(!e){e=M.b.get(key)||{n:0};if(M.a.size>31){M.b=M.a;M.a=new Map()}M.a.set(key,e)}
+  if(!e.c&&++e.n>3&&y1>y0){const s0=(y0+.5-HZ)/SPAN,s1=(y1-.5-HZ)/SPAN,l=(u-hw*fw)*HALF,q=(u+hw*fw)*HALF,x0=Math.floor(128+Math.min(l*s0,l*s1))-1,x1=Math.ceil(128+Math.max(q*s0,q*s1))+1,ys=Math.round(y0-lift);if(x1-x0>2){LAIDx.imageSmoothingEnabled=false;LAIDx.clearRect(0,0,LW,LH);laid(LAIDx,tex,u,d,lift,fw,hw,hd,y0,y1);e.c=mk(x1-x0,y1-y0+1);e.x=x0;e.y=ys;e.c.getContext('2d').drawImage(LAIDc,-x0,-ys)}}
+  if(e.c)g.drawImage(e.c,e.x,e.y);else laid(g,tex,u,d,lift,fw,hw,hd,y0,y1);
   return{x:near.x,y:near.y-lift,top:far.y-lift}}
 function sprite(img,x,y,a=1){g.globalAlpha=a;g.drawImage(img,Math.round(x-img.width/2),Math.round(y-img.height));g.globalAlpha=1}
 function shadow(x,y,w){g.fillStyle='rgba(0,0,0,.4)';const r=Math.max(3,w/2);for(let j=-1;j<=1;j++){const ww=Math.round(r*(j?0.75:1));g.fillRect(Math.round(x-ww),Math.round(y+j),ww*2,1)}}
@@ -2888,6 +2898,19 @@ const ENVG=(()=>{let sd=11;const R=()=>(sd=sd*16807%2147483647)/2147483647;
   const veins=[];for(let k=0;k<14;k++){const b=blobs[(k*5)%32];let u=b.u,d=b.d,a=Math.atan2(.5-d,-u)+(R()-.5)*.8;const pts=[[u,d]];for(let j=0;j<9;j++){a+=(R()-.5)*1.1;u+=Math.cos(a)*.055;d+=Math.sin(a)*.065;pts.push([u,d])}veins.push(pts)}
   const eyes=[];for(const [x0,x1,y0,y1,n] of[[34,110,8,44,4],[146,222,8,44,4],[3,15,60,112,2],[241,253,60,112,2]])for(let k=0;k<n;k++)eyes.push({x:Math.round(x0+(x1-x0)*(k+R()*.6)/n),y:Math.round(y0+R()*(y1-y0)),ph:R()*20,per:3+R()*5});
   return{fis,blobs,veins,eyes}})();
+// what an Ace burns into the table never moves, only its brightness does, so it is painted once. Where dots overlap, each further one goes on
+// a layer of its own: the layers together look exactly like the dots did
+const HAZE=mk(LW,54),HAZEx=HAZE.getContext('2d'),ENVL={};
+function layers(k,f){if(ENVL[k])return ENVL[k];const n=new Uint8Array(LW*LH),L=[];f((x,y,col,a=1)=>{if(x<0||y<0||x>=LW||y>=LH)return;const j=n[y*LW+x]++;let l=L[j];if(!l){const c=mk(LW,LH);l=L[j]={c,q:c.getContext('2d'),a:LW,b:LH,A:0,B:0}}l.q.globalAlpha=a;l.q.fillStyle=col;l.q.fillRect(x,y,1,1);l.a=Math.min(l.a,x);l.b=Math.min(l.b,y);l.A=Math.max(l.A,x+1);l.B=Math.max(l.B,y+1)});
+  return ENVL[k]=L.map(l=>{const c=mk(l.A-l.a,l.B-l.b);c.getContext('2d').drawImage(l.c,-l.a,-l.b);return{c,x:l.a,y:l.b}})}
+const layDown=L=>{for(const l of L)g.drawImage(l.c,l.x,l.y)};
+const dots=(x0,y0,x1,y1,w,f)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++){const x=Math.round(x0+(x1-x0)*i/n-w/2),y=Math.round(y0+(y1-y0)*i/n-w/2);for(let a=0;a<w;a++)for(let b=0;b<w;b++)f(x+a,y+b)}};
+const onRing=(r,a)=>proj(r*Math.cos(a),.5+r*.83*Math.sin(a));
+const eachVein=f=>{for(const pts of ENVG.veins)for(let j=1;j<pts.length;j++){const[u0,d0]=pts[j-1],[u1,d1]=pts[j];if(!inTable(u1,d1))break;f(proj(u0,d0),proj(u1,d1),1-j/pts.length*.6)}};
+const eachCrack=f=>ENVG.fis.forEach((pts,i)=>{for(let j=1;j<pts.length;j++){const[r0,a0]=pts[j-1],[r1,a1]=pts[j],u=r1*Math.cos(a1),d=.5+r1*.83*Math.sin(a1);if(!inTable(u,d))break;f(proj(r0*Math.cos(a0),.5+r0*.83*Math.sin(a0)),proj(u,d),j,i)}});
+const envRing=()=>layers('ring',put=>{for(const r of[.55,.47]){const n=Math.round(r*420);for(let k=0;k<n;k++){const p=onRing(r,k/n*Math.PI*2);put(Math.round(p.x),Math.round(p.y),k%9?'#ff3010':'#ffb070')}}}),
+  envCrack=()=>layers('crack',put=>eachCrack((a,b)=>dots(a.x,a.y+1,b.x,b.y+1,2,(x,y)=>put(x,y,'#1a0604')))),
+  envVein=()=>layers('vein',put=>eachVein((a,b,k)=>dots(a.x,a.y,b.x,b.y,1,(x,y)=>put(x,y,ACID,k))));
 const inTable=(u,d)=>Math.abs(u)<.93&&d>.05&&d<.95;
 function envStep(){const tg={S:0,C:0};for(const sl of V.slots||[])if(sl&&sl.card&&sl.card.v===14&&kind(sl.card)==='m'&&!sl.hid&&!['die','gone','poof'].includes(sl.st))tg[sl.card.s]=1;
   const dt=Math.max(0,Math.min(100,T-(ENVS.t||T)));ENVS.t=T;if(V.end&&V.end.claim)tg[V.end.c.s]=1;for(const k of['S','C']){if(ENVO[k]!=null){ENVS[k]=ENVO[k];continue}const d=tg[k]-ENVS[k];ENVS[k]+=Math.sign(d)*Math.min(Math.abs(d),dt/(tg[k]?1600:1200))}}
@@ -2897,20 +2920,21 @@ function pellipse(x,y,rx,ry,col){g.fillStyle=col;const R=Math.max(1,Math.round(r
 // drawn over the wall and table, under the cards
 function envUnder(){const S=ENVS.S,C=ENVS.C;if(S<.01&&C<.01)return;
   if(S>.01){// heat haze on the back wall
-    for(let y=0;y<54;y+=2){const dx=Math.round(Math.sin(T/240+y*.5)*1.3*S);if(dx)g.drawImage(g.canvas,0,y,LW,2,dx,y,LW,2)}
+    HAZEx.globalCompositeOperation='copy';HAZEx.drawImage(g.canvas,0,0);for(let y=0;y<54;y+=2){const dx=Math.round(Math.sin(T/240+y*.5)*1.3*S);if(dx)g.drawImage(HAZE,0,y,LW,2,dx,y,LW,2)}
     g.globalCompositeOperation='lighter';const wg=g.createLinearGradient(0,56,0,6);wg.addColorStop(0,`rgba(255,60,10,${.22*S})`);wg.addColorStop(1,'rgba(255,60,10,0)');g.fillStyle=wg;g.fillRect(0,6,LW,50);
-    const pulse=.7+.3*Math.sin(T/650),cu=(r,a)=>proj(r*Math.cos(a),.5+r*.83*Math.sin(a));
-    g.globalAlpha=S*.55*pulse;for(const r of[.55,.47]){const n=Math.round(r*420);for(let k=0;k<n;k++){const p=cu(r,k/n*Math.PI*2);hpx(p.x,p.y,1,k%9?'#ff3010':'#ffb070')}}
+    const pulse=.7+.3*Math.sin(T/650),cu=onRing;
+    g.globalAlpha=S*.55*pulse;layDown(envRing());
     const rot=T/9000,P7=[];for(let k=0;k<7;k++)P7.push(cu(.47,rot+k/7*Math.PI*2-Math.PI/2));g.globalAlpha=S*.4*pulse;for(let k=0;k<7;k++){const a=P7[k],b=P7[(k+3)%7];pline(a.x,a.y,b.x,b.y,1,'#ff4a18')}
     g.globalAlpha=S*.6*pulse;for(let k=0;k<14;k++){const p=cu(.51,-rot*2+k/14*Math.PI*2),gl=k%3;g.fillStyle='#ffb070';g.fillRect(Math.round(p.x)-1,Math.round(p.y),gl?3:1,1);if(gl!==1)g.fillRect(Math.round(p.x),Math.round(p.y)-1,1,gl?1:3)}
-    ENVG.fis.forEach((pts,f)=>{for(let j=1;j<pts.length;j++){const [r0,a0]=pts[j-1],[r1,a1]=pts[j],u0=r0*Math.cos(a0),d0=.5+r0*.83*Math.sin(a0),u1=r1*Math.cos(a1),d1=.5+r1*.83*Math.sin(a1);if(!inTable(u1,d1))break;
-      const glow=Math.max(0,Math.sin(T/380-j*.7+f)),a=proj(u0,d0),b=proj(u1,d1);g.globalCompositeOperation='source-over';g.globalAlpha=S*.7;pline(a.x,a.y+1,b.x,b.y+1,2,'#1a0604');g.globalCompositeOperation='lighter';g.globalAlpha=S*(.45+.55*glow);pline(a.x,a.y,b.x,b.y,1,glow>.7?'#ffd070':'#ff5010')}});
+    g.globalCompositeOperation='source-over';g.globalAlpha=S*.7;layDown(envCrack());g.globalCompositeOperation='lighter';
+    eachCrack((a,b,j,f)=>{const glow=Math.max(0,Math.sin(T/380-j*.7+f));g.globalAlpha=S*(.45+.55*glow);pline(a.x,a.y,b.x,b.y,1,glow>.7?'#ffd070':'#ff5010')});
     g.globalAlpha=1;g.globalCompositeOperation='source-over'}
   if(C>.01){// rot creeping in from the rim, veins beating
     for(const b of ENVG.blobs){const p=proj(b.u,b.d),r=b.r*(1+.15*Math.sin(T/900+b.ph))*C,rx=r*HALF*p.s,ry=rx*.42;
       g.globalAlpha=.4*C;pellipse(p.x,p.y,rx*1.25,ry*1.25,PURP);g.globalAlpha=.75*C;pellipse(p.x,p.y,rx,ry,'#08020e')}
     const t=T%1500,beat=Math.max(Math.exp(-t/140),Math.exp(-Math.abs(t-260)/110));g.globalCompositeOperation='lighter';
-    for(const pts of ENVG.veins){const n=Math.max(1,Math.round(pts.length*Math.min(1,C*1.4)));for(let j=1;j<n;j++){const [u0,d0]=pts[j-1],[u1,d1]=pts[j];if(!inTable(u1,d1))break;const a=proj(u0,d0),b=proj(u1,d1);g.globalAlpha=C*(.18+.5*beat)*(1-j/pts.length*.6);pline(a.x,a.y,b.x,b.y,1,ACID)}}
+    if(C*1.4>=1){g.globalAlpha=C*(.18+.5*beat);layDown(envVein())}
+    else for(const pts of ENVG.veins){const n=Math.max(1,Math.round(pts.length*Math.min(1,C*1.4)));for(let j=1;j<n;j++){const [u0,d0]=pts[j-1],[u1,d1]=pts[j];if(!inTable(u1,d1))break;const a=proj(u0,d0),b=proj(u1,d1);g.globalAlpha=C*(.18+.5*beat)*(1-j/pts.length*.6);pline(a.x,a.y,b.x,b.y,1,ACID)}}
     g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 }
 // drawn over everything on the table, under the effects of attacks and the interface
@@ -3087,7 +3111,9 @@ function drawMon(sl,img,x,y){
   g.restore();
 }
 let ARMC='#2a6a9a';const SKIN='#e8a07a',OUTC='#140c1c';
-function pline(x0,y0,x1,y1,w,col){g.fillStyle=col;const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;g.fillRect(Math.round(x-w/2),Math.round(y-w/2),w,w)}}
+function pline(x0,y0,x1,y1,w,col){g.fillStyle=col;const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);
+  if(w===1){let a=0,b=0,Y=null;for(let i=0;i<=n;i++){const x=Math.round(x0+(x1-x0)*i/n-.5),y=Math.round(y0+(y1-y0)*i/n-.5);if(y===Y&&x===b+1)b=x;else if(y===Y&&x===a-1)a=x;else{if(Y!==null)g.fillRect(a,Y,b-a+1,1);a=b=x;Y=y}}if(Y!==null)g.fillRect(a,Y,b-a+1,1);return}
+  for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;g.fillRect(Math.round(x-w/2),Math.round(y-w/2),w,w)}}
 function arm(sx,sy,hx,hy,fist,sd){const d=Math.hypot(hx-sx,hy-sy),L=6.2;let ex=(sx+hx)/2,ey=(sy+hy)/2;if(sd&&d<L*2){const b=Math.sqrt(L*L-d*d/4)*.62;ex+=sd*b*.95;ey+=b*.4} // the elbow points out and down
   for(const[w,c]of[[4,OUTC],[2,ARMC]]){pline(sx,sy,ex,ey,w,c);pline(ex,ey,hx,hy,w,c)}const s=fist?3:2;g.fillStyle=OUTC;g.fillRect(Math.round(hx-s/2)-1,Math.round(hy-s/2)-1,s+2,s+2);g.fillStyle=SKIN;g.fillRect(Math.round(hx-s/2),Math.round(hy-s/2),s,s)}
 // seen from the front the weapon hand is on the other side; the great sword rests on his shoulder
@@ -3671,13 +3697,18 @@ function toggleAuto(){if(modal)return;if(AUTO.on)return setAuto(false);
   setAuto(true)}
 
 /* ================= boot ================= */
+// every card, monster and torch glow is painted ahead in small bites while nothing is going on, so none has to be painted in the middle of a fight
+function warmUp(){const jobs=[()=>plate('wood',...FLEE),()=>plate('dull',...FLEE),()=>plate('iron',174,3,78,22),()=>plate('paper',4,3,166,22),envRing,envCrack,envVein,()=>cardTex(null)];
+  for(const col of['255,150,60','255,40,20','140,255,80'])for(const tx of TORX)for(let k=0;k<3;k++)jobs.push(()=>torchLight(tx,col,k));
+  for(const c of newDeck()){jobs.push(()=>cardTex(c));for(let f=0;f<4;f++)jobs.push(()=>spr(c,f))}
+  let i=0;const go=()=>{if(!busy||V.end&&V.end.menu){const t=performance.now();do{try{jobs[i]()}catch(e){console.error(e)}i++}while(i<jobs.length&&performance.now()-t<2)}if(i<jobs.length)setTimeout(go,24)};setTimeout(go,700)}
 function start(d){
   const s=(d&&d.G)?d:store.get('scoundrel.game');
   if(s&&s.G&&Array.isArray(s.G.deck)&&s.G.room){G=s.G;hist=s.hist||[];if(d&&d.G||G.over){resetView();if(G.over)setTimeout(()=>{if(G.over)endScene(1)},400)}else openMenu(1)}
   else openMenu(0);
   window.claude?.hot?.snapshot?.(()=>({G,hist:hist.slice(-20)}));
 }
-resize();requestAnimationFrame(frame);
+resize();requestAnimationFrame(frame);warmUp();
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
