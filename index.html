@@ -322,7 +322,7 @@ const DARK=[[[0,57,8],[8,60,8]],[[0,60,8],[8,57,8]],[[0,55,8],[8,59,4],[12,57,4]
 function pipe(i,m,t,d,vol,o={}){for(const q of few()?[0]:[-4,5])v(i,m-12,t,d,o.full?'full':'pipes',q?vol:vol*1.5,{det:q,a:o.a??.03,r:o.r??.12,vib:o.vib||0,vr:5.6,pan:(o.pan||0)+q*.05});if(d>.3&&!few())nz(i,t,.03,1800,vol*.25,'bandpass',1.5,o.pan||0)}
 // low strings, bowed: dark, close and a little rough
 function bow(i,m,t,d,vol,o={}){for(const q of few()?[0]:[-7,6])v(i,m,t,d,'sawtooth',q?vol:vol*1.4,{det:q,a:o.a??.07,s:o.s,d:.12,r:o.r??.14,vib:o.vib||0,vr:5.1,lpa:o.lpa||500,lp:o.lp||1500,lpt:o.lpt||.12,lpd:o.lpd||1000,lpk:.3,pan:(o.pan||0)+q*.03})}
-const organ=i=>S.ab==='organ'||(S.ab==='blend'&&(i===13||i===23));
+const organ=i=>S.ab==='organ'||(S.ab==='blend'&&(i===13||i===23))||(S.ab==='grow'&&i!==22);
 function abyss(on,bar,st,b8,t,ch,bass,mel){const root=ct(bass,33),fi=fifth(ch,root),mid=ch.map(n=>ct(n,52)).sort((a,b)=>a-b),fill=b8===7&&st>=10;
   if(on(13)&&st===0){ // chords from the deep, over a held pedal
     v(13,root,t,STEP*15.6,'sine',.1,{a:.08,r:.2});if(organ(13)){pipe(13,root+12,t,STEP*15.4,.05,{a:.05});mid.forEach((n,k)=>pipe(13,n,t,STEP*15.4,.034,{a:.05,vib:5,pan:(k-1)*.35}))}
@@ -332,7 +332,7 @@ function abyss(on,bar,st,b8,t,ch,bass,mel){const root=ct(bass,33),fi=fifth(ch,ro
     const k={0:0,3:1,6:2,8:3,11:2,14:1}[st],N=[root+12,fi+12,root+24,ct(ch[1],root+24)];if(k!=null){const n=k===3?nearest(ch,N[3]):N[k],q=st===0||st===8?1:.78;
       if(organ(21))pipe(21,n,t,STEP*1.9,.06*q,{a:.008,r:.06,pan:k%2?.3:-.2});else bow(21,n,t,STEP*1.7,.082*q,{a:.012,r:.07,s:.45,lpa:2200,lp:1900,lpt:.02,lpd:650,pan:k%2?.3:-.2})}}
   if(on(22))for(const[a,m,len]of DARK[bar])if(a===st){const d=STEP*len*.97,big=S.tiers.C>=5; // its own melody, under the theme
-    if(organ(22)){pipe(22,m+12,t,d,.05,{a:.03,vib:9,full:1,pan:-.15});pipe(22,m,t,d,.04,{a:.03,pan:-.15})}else{bow(22,m,t,d,.07,{a:.06,vib:len>=8?16:8,lp:2300,lpd:1500,pan:-.15});if(big)bow(22,m+12,t,d,.03,{a:.1,vib:12,lp:2600,lpd:1900,pan:.25})}}
+    const duo=S.ab==='grow'&&big,z=duo?.98:1;if(organ(22)||duo){pipe(22,m+12,t,d,.05*z,{a:.03,vib:9,full:1,pan:duo?.25:-.15});pipe(22,m,t,d,.04*z,{a:.03,pan:duo?.25:-.15})}if(!organ(22)){bow(22,m,t,d,.07*z,{a:.06,vib:len>=8?16:8,lp:2300,lpd:1500,pan:-.15});if(big&&!duo)bow(22,m+12,t,d,.03,{a:.1,vib:12,lp:2600,lpd:1900,pan:.25})}}
   if(on(23)){ // the cathedral opens: everything at once, with a choir in the vault
     if(st===0){for(const n of[root+12,fi+12,...(few()?[]:mid.slice(-2).map(n=>n+12))])B.sing(23,n,t,STEP*14.5,n<60?.03:.02);v(23,root,t,1.6,'sine',.16,{from:root+7,gl:.08,pluck:.3})}
     if(st===0||st===6||st===8||st===14){const d=STEP*(st===0?5.4:st===8?5.4:1.7),X=(few()?[root+12,...mid.slice(1)]:[root+12,...mid,mid[0]+12]).filter(n=>!mel.some(e=>e[2]>2&&e[0]<st+4&&e[0]+e[2]>st&&[1,11].includes(((n-e[1])%12+12)%12)));if(organ(23))X.forEach((n,k)=>pipe(23,n,t,d,.026,{full:1,a:.012,r:.1,pan:(k-2)*.25}));else X.forEach((n,k)=>bow(23,n,t,d,.03,{a:.02,s:.7,lpa:2600,lp:2600,lpd:1500,pan:(k-2)*.25}))}
@@ -372,7 +372,7 @@ return{sched,set,table,S,STEP}}
 // which layers the monsters on the table ask for. The strongest one sets the shared layers; each suit plays its own sounds at the level of its
 // own strongest monster. An Ace silences the other suit, unless both Aces are out
 function musicTable(cards){const T=m=>m===0?0:m<=4?1:m<=7?2:m<=10?3:m<=12?4:m===13?5:6,top=k=>cards.reduce((m,c)=>c.s===k?Math.max(m,c.v):m,0),a=top('S'),b=top('C'),one=(a===14)!==(b===14);return{lvl:T(Math.max(a,b)),tiers:{S:one&&b===14?0:T(a),C:one&&a===14?0:T(b)}}}
-const MUSIC_OPTS=[{key:'ab',name:'Abyss played by',opts:{blend:'Organ and strings',organ:'Organ only',strings:'Strings only'}}];
+const MUSIC_OPTS=[{key:'ab',name:'Abyss played by',opts:{blend:'Organ and strings',organ:'Organ only',strings:'Strings only',grow:'Organ joins at King'}}];
 // the layers by name, for the debug tools and the music tester
 const MUSIC_LAYERS={Trunk:[[0,'Strings'],[1,'Harp'],[2,'Bass'],[25,'Beat'],[4,'Melody']],Legion:[[12,'March'],[5,'The hunt'],[18,'Horns and iron'],[3,'War drums'],[19,'The host']],Abyss:[[13,'Dark chords'],[20,'Heartbeat'],[21,'Undertow'],[22,'Dark melody'],[23,'Cathedral']],Other:[[24,'Together'],[6,'Ace'],[11,'Breather'],[14,'Menu'],[15,'Victory'],[16,'Defeat'],[17,'Card cyclone']]};
 const MUS={on:store.get('scoundrel.music')!==false,m:null,bus:null,timer:null,step:0,next:0,key:''};
