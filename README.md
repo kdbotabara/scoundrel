@@ -44,6 +44,7 @@ node tests/combat.js         # special and basic attacks: menu, damage, weapon i
 node tests/start.js 0 4       # from the menu into the fight, one quarter of the runs (0 to 3)
 node debug/build.js          # build debug/test-copy.html (game + debug panel)
 node tests/debug.js          # every debug control, and Reset
+node tests/hitch.js aces 4   # what every slow frame was doing, at a quarter of the speed (start, deal, fight, boss, aces, ends, auto)
 node debug/music/build.js out [build]  # build the music tester; [build] is a version to compare with the game's music
 node tests/tester.js [build] # every control of the music tester
 node tests/music.js          # layers, scenes and volume sliders (real time)

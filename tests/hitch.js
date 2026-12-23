@@ -12,8 +12,6 @@ const SC = process.argv[2] || 'start', SLOW = +(process.argv[3] || 4), PAGE = pr
     window.__G = []; let last = 0; (function f() { const t = performance.now(); if (last) __G.push([last, t - last]); last = t; requestAnimationFrame(f) })() });
   await c.send('Emulation.setCPUThrottlingRate', { rate: SLOW }); await c.send('Profiler.start');
   await p.goto('file://' + PAGE); await p.waitForSelector('#go');
-  await p.evaluate(() => { __ev('frame=(f=>now=>{const t=performance.now();f(now);const d=performance.now()-t;__F.push([t,d])})(frame)'.replace('__F', 'window.__F')); }, 0).catch(() => {});
-  await p.evaluate(() => { window.__F = window.__F || [] });
   const mark = n => p.evaluate(n => __m_(n), n), wait = ms => p.waitForTimeout(ms), idle = async (max = 40000) => { await wait(250); await p.waitForFunction(() => !__ev('busy') || __ev('!!modal') || __ev('!!(G&&G.over)'), null, { timeout: max }).catch(() => errs.push('busy too long')) };
   await wait(1500);
   const begin = async () => { await mark('new game'); await p.click('#go'); await idle(); };
