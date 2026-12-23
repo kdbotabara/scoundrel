@@ -273,7 +273,7 @@ const B={
  bell(i,m,t,vol){for(const[d,a,k]of[[0,1,.9],[12.1,.5,.5],[15.2,.35,.35],[19.4,.2,.2],[24.3,.12,.12]])v(i,m+d,t,5,'sine',vol*a,{pluck:k})}
 };
 const near=(ch,m,dir)=>{let b=null;for(const n of ch)for(let k=-2;k<5;k++){const c=n+12*k;if(dir>0?c>=m+3&&(b===null||c<b):c<=m-3&&(b===null||c>b))b=c}return b};
-const S={lvl:0,rest:false,scene:'menu',tiers:{S:0,C:0},from:null,boss:'',duo:'now',bossAt:0,flair:null,form:0,left:0},live=new Array(N).fill(false);
+const S={lvl:0,rest:false,scene:'menu',tiers:{S:0,C:0},from:null,boss:'',down:false,duo:'now',bossAt:0,flair:null,form:0,left:0},live=new Array(N).fill(false);
 // The tree. The trunk is the original theme with its groove, kept light: so every fight is the same song; it grows only a little with the strongest
 // monster. The danger grows in the branches: each suit adds one layer per step of its own strongest monster, up to the King. When both suits
 // are out a last layer ties them together. 7 to 10 are kept for the special weapons, whose music is not written yet
@@ -402,7 +402,7 @@ function aceC(k,t,on){const bar=(k>>4)%16,st=k&15,again=(k>>8)&1,late=bar>7,ch=D
 // which bars of the final boss sink to the lower key of the Legion's Ace. In parts: the march and the terror are low, and the last bar of each climbs
 // back to the song's own key, so the chase and the last stand rise out of them
 const sunk=bar=>S.duo==='all'||(S.duo==='some'&&(bar<8||(bar>15&&bar<24))&&bar%8!==7),level=f=>{const b=bend;bend=null;f();bend=b};
-function aceB(k,t,on){const down=sunk((k>>4)%40);if(down)bend=SUNK;finale(k,t,on,down);bend=null}
+function aceB(k,t,on){const down=sunk((k>>4)%40);S.down=down&&!S.flair;if(down)bend=SUNK;finale(k,t,on,down);bend=null}
 function finale(k,t,on,down){const bar=(k>>4)%40,st=k&15,b8=bar&7,part=Math.min(3,bar>>3),R=part===3?bar-24+(bar<32?8:16):0,ch=part===0?ENDC[b8]:part===1?cA[b8]:part===2?DEEPC[8+b8]:CH[R],bass=part===3?BR[R]:part===2?DEEPB[8+b8]:0,root=ct(part===3?bass:ch[0],down?38:33),fi=fifth(ch,root),blast=part!==2;
   if(on(31)){if(blast){level(()=>war(31,b8,st,t,part===0||b8>3));
       if(part===0){if(st%2===0){const third=ct(ch[1],root),two=ch===E_?1:2,n=root+12+[fi-root,fi-root,5,third-root,two,third-root,0,0][st>>1];for(const d of few()?[0]:[-6,6])v(31,n,t,STEP*1.5,'sawtooth',d?.05:.07,{det:d,a:.005,r:.03,lp:2100,lpd:600,lpk:.09,pan:d/12});v(31,n,t,STEP*1.6,'triangle',.1,{r:.03})}} // the first bar of the theme, turned into the engine of the piece
@@ -466,7 +466,7 @@ function land(s,t){if(S.scene!=='room'||!want)return;if(S.flair){if(s>=S.flair.e
   else if(!w.calm){calmAt=null;if(S.rest)o.rest=false}
   else{calmAt??=t;if(!S.rest&&t-calmAt>=.5-STEP*4)o.rest=true}
   if(Object.keys(o).length)set(o,t)}
-function sched(s,t){land(s,t);for(let i=0;i<N;i++)live[i]=onNow(i)||cur(i,t)>.004;if(S.scene!=='room'&&S.from==null){S.from=s}if(!S.boss)room((s+S.form)%512,t);if(S.scene==='room'){const on=i=>live[i],k=s-S.bossAt;if(live[27]||live[28]||S.boss==='S')aceS(k,t,on);if(live[29]||live[30])aceC(k,t,on);if(live[31]||live[32]||live[33]||live[34])aceB(k,t,on);if(S.flair)flairs(S.flair,s,t)}const k=S.from==null?0:s-S.from;if(live[14])menu(S.scene==='menu'?k:s,t);if(live[15]&&S.scene==='win')win(k,t);if(live[16]&&S.scene==='lose')lose(k,t);if(live[17]&&S.scene==='storm')storm(k,t)}
+function sched(s,t){land(s,t);for(let i=0;i<N;i++)live[i]=onNow(i)||cur(i,t)>.004;if(S.scene!=='room'&&S.from==null){S.from=s}if(!S.boss)room((s+S.form)%512,t);if(S.scene==='room'){const on=i=>live[i],k=s-S.bossAt;S.down=S.boss==='S'&&!S.flair;if(live[27]||live[28]||S.boss==='S')aceS(k,t,on);if(live[29]||live[30])aceC(k,t,on);if(live[31]||live[32]||live[33]||live[34])aceB(k,t,on);if(S.flair)flairs(S.flair,s,t)}const k=S.from==null?0:s-S.from;if(live[14])menu(S.scene==='menu'?k:s,t);if(live[15]&&S.scene==='win')win(k,t);if(live[16]&&S.scene==='lose')lose(k,t);if(live[17]&&S.scene==='storm')storm(k,t)}
 return{sched,set,table,S,STEP}}
 
 // which layers the monsters on the table ask for. The strongest one sets the shared layers; each suit plays its own sounds at the level of its
