@@ -273,7 +273,7 @@ const B={
  bell(i,m,t,vol){for(const[d,a,k]of[[0,1,.9],[12.1,.5,.5],[15.2,.35,.35],[19.4,.2,.2],[24.3,.12,.12]])v(i,m+d,t,5,'sine',vol*a,{pluck:k})}
 };
 const near=(ch,m,dir)=>{let b=null;for(const n of ch)for(let k=-2;k<5;k++){const c=n+12*k;if(dir>0?c>=m+3&&(b===null||c<b):c<=m-3&&(b===null||c>b))b=c}return b};
-const S={lvl:0,rest:false,scene:'menu',tiers:{S:0,C:0},from:null,boss:'',down:false,duo:'now',bossAt:0,flair:null,form:0,left:0},live=new Array(N).fill(false);
+const S={lvl:0,rest:false,scene:'menu',tiers:{S:0,C:0},from:null,boss:'',down:false,lowFirst:0,duo:'now',bossAt:0,flair:null,form:0,left:0},live=new Array(N).fill(false);
 // The tree. The trunk is the original theme with its groove, kept light: so every fight is the same song; it grows only a little with the strongest
 // monster. The danger grows in the branches: each suit adds one layer per step of its own strongest monster, up to the King. When both suits
 // are out a last layer ties them together. 7 to 10 are kept for the special weapons, whose music is not written yet
@@ -401,8 +401,9 @@ function aceC(k,t,on){const bar=(k>>4)%16,st=k&15,again=(k>>8)&1,late=bar>7,ch=D
   if(on(30))for(const[a,m,len]of DEEPM[bar])if(a===st){deepLead(30,m,t,STEP*len*.97,.06);if(again)B.box(30,m+12,t,.03,.3)}}
 // which bars of the final boss sink to the lower key of the Legion's Ace. In parts: the march and the terror are low, and the last bar of each climbs
 // back to the song's own key, so the chase and the last stand rise out of them
-const sunk=bar=>S.duo==='all'||(S.duo==='some'&&(bar<8||(bar>15&&bar<24))&&bar%8!==7),level=f=>{const b=bend;bend=null;f();bend=b};
-function aceB(k,t,on){const down=sunk((k>>4)%40);S.down=down&&!S.flair;if(down)bend=SUNK;finale(k,t,on,down);bend=null}
+// back and forth: each time round the piece takes the other version. It starts low when the Legion's Ace was already out, as that is the key it plays in
+const sunk=(bar,round)=>S.duo==='all'||((S.duo==='some'||(S.duo==='turns'&&(round+S.lowFirst)%2===1))&&(bar<8||(bar>15&&bar<24))&&bar%8!==7),level=f=>{const b=bend;bend=null;f();bend=b};
+function aceB(k,t,on){const down=sunk((k>>4)%40,Math.floor(k/640));S.down=down&&!S.flair;if(down)bend=SUNK;finale(k,t,on,down);bend=null}
 function finale(k,t,on,down){const bar=(k>>4)%40,st=k&15,b8=bar&7,part=Math.min(3,bar>>3),R=part===3?bar-24+(bar<32?8:16):0,ch=part===0?ENDC[b8]:part===1?cA[b8]:part===2?DEEPC[8+b8]:CH[R],bass=part===3?BR[R]:part===2?DEEPB[8+b8]:0,root=ct(part===3?bass:ch[0],down?38:33),fi=fifth(ch,root),blast=part!==2;
   if(on(31)){if(blast){level(()=>war(31,b8,st,t,part===0||b8>3));
       if(part===0){if(st%2===0){const third=ct(ch[1],root),two=ch===E_?1:2,n=root+12+[fi-root,fi-root,5,third-root,two,third-root,0,0][st>>1];for(const d of few()?[0]:[-6,6])v(31,n,t,STEP*1.5,'sawtooth',d?.05:.07,{det:d,a:.005,r:.03,lp:2100,lpd:600,lpk:.09,pan:d/12});v(31,n,t,STEP*1.6,'triangle',.1,{r:.03})}} // the first bar of the theme, turned into the engine of the piece
@@ -458,7 +459,7 @@ function table(o){want=o}
 // an Ace comes or goes: the band stops on the next beat, the flair plays to a bar line, and the next music lands there
 function turn(s,t){const w=want,to=w.boss||'',had=[...S.boss],inn=[...to].filter(k=>!had.includes(k)),out=had.filter(k=>!to.includes(k)).map(k=>({k,dead:!!w.dead&&w.dead.includes(k)}));if(!S.boss)S.left=(s+S.form)%512;
   set({flair:{at:s,end:Math.ceil((s+(out.length?16:8))/16)*16,inn,out,to}},t,false,true)}
-function arrive(s,t){const f=S.flair,w=want,o={flair:null,boss:f.to,lvl:w.lvl,tiers:w.tiers,rest:!w.lvl&&!!w.calm};
+function arrive(s,t){const f=S.flair,w=want,o={flair:null,lowFirst:+(S.boss==='S'),boss:f.to,lvl:w.lvl,tiers:w.tiers,rest:!w.lvl&&!!w.calm};
   if(f.to)o.bossAt=f.end-(f.out.length&&!f.inn.length?128:0);else o.form=(((S.left>>7)+1)*128-f.end%512+512)%512; // an Ace left alone goes straight to its second half; the song goes on with its next phrase
   set(o,t,false,true);if((w.boss||'')!==f.to)turn(s,t)}
 function land(s,t){if(S.scene!=='room'||!want)return;if(S.flair){if(s>=S.flair.end)arrive(s,t);return}if(s%4)return;if((want.boss||'')!==S.boss){turn(s,t);return}if(S.boss)return;const o={},w=want;if(w.lvl!==S.lvl)o.lvl=w.lvl;
@@ -472,7 +473,7 @@ return{sched,set,table,S,STEP}}
 // which layers the monsters on the table ask for. The strongest one sets the shared layers; each suit plays its own sounds at the level of its
 // own strongest monster. An Ace silences the other suit, unless both Aces are out
 function musicTable(cards){const T=m=>m===0?0:m<=4?1:m<=7?2:m<=10?3:m<=12?4:m===13?5:6,top=k=>cards.reduce((m,c)=>c.s===k?Math.max(m,c.v):m,0),a=top('S'),b=top('C'),one=(a===14)!==(b===14);return{lvl:T(Math.max(a,b)),boss:(a===14?'S':'')+(b===14?'C':''),tiers:{S:one&&b===14?0:T(a),C:one&&a===14?0:T(b)}}}
-const MUSIC_OPTS=[{key:'duo',name:'Both Aces',opts:{now:'As it is now',some:'Lower key in parts',all:'Lower key throughout'}}];
+const MUSIC_OPTS=[{key:'duo',name:'Both Aces',opts:{now:'As it is now',turns:'Both, taking turns',some:'Lower key in parts',all:'Lower key throughout'}}];
 // the layers by name, for the debug tools and the music tester
 const MUSIC_LAYERS={Trunk:[[0,'Strings'],[1,'Harp'],[2,'Bass'],[25,'Beat'],[4,'Melody']],Legion:[[12,'March'],[5,'The hunt'],[18,'Horns and iron'],[3,'War drums'],[26,'War horns'],[19,'The host']],Abyss:[[13,'Dark chords'],[20,'Heartbeat'],[21,'Undertow'],[22,'Dark melody'],[23,'Cathedral']],'Ace of the Legion':[[27,'War band'],[28,'War march'],[36,'Hell choir']],'Ace of the Abyss':[[29,'The deep'],[30,'Slow theme']],'Both Aces':[[31,'Final band'],[32,'Final horns'],[33,'Final organ'],[34,'Your theme']],Other:[[35,'Ace flairs'],[24,'Together'],[11,'Breather'],[14,'Menu'],[15,'Victory'],[16,'Defeat'],[17,'Card cyclone']]};
 const MUS={on:store.get('scoundrel.music')!==false,m:null,bus:null,timer:null,step:0,next:0,key:''};
