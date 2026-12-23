@@ -17,6 +17,7 @@ const view=()=>{resetView();save()};
 const wep=v=>v?card('D'+v):null;
 function equip(v){if(v)take('D'+v);G.weapon=wep(v);G.stack=[]}
 const ui={weapon:0};
+const music=()=>{ac();return MUS.m},ABN={mirror:'Dark mirror',organ:'Drowned church',hunt:'The hunt',same:'Same as the Legion'},hasAb=()=>!!(MUS.m&&MUS.m.S.ab);
 const act={
   weapon:async v=>{ui.weapon=v;if(V.end&&V.end.menu){store.set('sdtest.champ',v);const c=!!(store.get('sdtest.game'));wipe();openMenu(c)}else{need();equip(v);view()}},
   power:async v=>{need();if(!G.weapon)return note('The staff has no power. Pick a weapon first.');G.stack=v?[take('S'+v)[0]]:[];view()},
@@ -27,6 +28,7 @@ const act={
   fight:async(id,sp)=>{need();if(sp&&!G.weapon)return note('The staff has no special attack. Pick a weapon first.');if(G.deck.length<4)await act.left(12);
     if(G.room[1]?.id!==id)await act.slot(1,id);const hp=G.hp,st=[...G.stack],g=G;if(sp&&!canUse(G.room[1])){G.stack=[];note('That special needed more power, so it was filled for this fight.')}
     if(G.hp<=G.room[1].v){G.hp=20}view();play(1,!!sp).then(()=>{if(G===g&&!G.over&&!V.end&&!busy){G.hp=hp;G.stack=st;view()}})},
+  table:async v=>{need();const m=v?v.split(' '):[];const keep=['H2','H3','D2','D3'];const ids=[...m,...keep].slice(0,4);if(G.deck.length<8)await act.left(12);for(let i=0;i<4;i++)await act.slot(i,ids[i])},
   menu:async()=>{store.set('sdtest.champ',ui.weapon);store.set('sdtest.game',null);wipe();hist=[];openMenu(0)},
   newgame:async()=>{await act.menu();await settle();menuGo(0)},
   cont:async v=>{setRun();equip(v);view();store.set('sdtest.champ',ui.weapon);wipe();openMenu(1);await settle();menuGo(1)},
@@ -38,7 +40,7 @@ let lock=0,box,msgT=0;
 const $q=s=>box.querySelector(s);
 function note(t){const n=$q('.dbn');n.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{n.textContent=''},5000)}
 async function run(f){if(lock)return;lock=1;box.classList.add('wait');try{if(AUTO.on)setAuto(false);if(V.end||!modal||!busy)V.end||close();await settle();snap();await f()}catch(e){console.error(e);note('That did not work. Press Reset.')}finally{lock=0;box.classList.remove('wait');sync()}}
-async function reset(){if(lock)return;lock=1;box.classList.add('wait');try{D.rate=1;D.god=0;D.step=0;if(AUTO.on)setAuto(false);V.end||close();await settle();const s=store.get(SKEY);ui.weapon=0;
+async function reset(){if(lock)return;lock=1;box.classList.add('wait');try{D.rate=1;D.god=0;D.step=0;if(MUS.m)MUS.m.set({solo:null,...(D.ab0?{ab:D.ab0}:{})});$q('#dbT').value='';if(AUTO.on)setAuto(false);V.end||close();await settle();const s=store.get(SKEY);ui.weapon=0;
   if(s){KEYS.forEach((k,i)=>store.set(k,s.keys[i]));store.set(SKEY,null);wipe();const g=s.keys[0];
     if(s.run){G=JSON.parse(s.run);hist=s.hist||[];resetView();if(G.over)endScene(1)}else if(g&&g.G){G=g.G;hist=g.hist||[];if(G.over){resetView();endScene(1)}else openMenu(1)}else{hist=[];openMenu(0)}}
   for(const[k,v]of Object.entries(DEF))$q('#'+k).value=v;note('Everything is back to normal.')}catch(e){console.error(e)}finally{lock=0;box.classList.remove('wait');sync()}}
@@ -62,6 +64,9 @@ function build(){box=document.createElement('div');box.id='dbg';box.innerHTML=`<
 <h3>Try an attack</h3><label><span>Monster</span><select id="dbM">${MON}</select></label><div class="dbb"><button data-f="1">Special</button><button data-f="0">Basic</button></div>
 <h3>Room</h3>${[0,1,2,3].map(i=>`<label><span>Card ${i+1}</span><select data-s="${i}">${ALL}</select></label>`).join('')}
 <label><span>Deck <i id="dbDv"></i></span><input type="range" id="dbD" min="0" max="40"></label><div class="dbb"><button data-a="deal">Replay the deal</button></div>
+<h3>Music</h3><label><span>Monsters</span><select id="dbT"><option value="">Choose...</option><optgroup label="Legion">${[['S3','2 to 4'],['S6','5 to 7'],['S9','8 to 10'],['S12','Queen'],['S13','King'],['S14','Ace']].map(([k,n])=>`<option value="${k}">Legion, ${n}</option>`).join('')}</optgroup><optgroup label="Abyss">${[['C3','2 to 4'],['C6','5 to 7'],['C9','8 to 10'],['C12','Queen'],['C13','King'],['C14','Ace']].map(([k,n])=>`<option value="${k}">Abyss, ${n}</option>`).join('')}</optgroup><optgroup label="Both suits"><option value="S6 C6">Both, 6 and 6</option><option value="S13 C9">Legion King, Abyss 9</option><option value="C13 S9">Abyss King, Legion 9</option><option value="S13 C13">Both Kings</option></optgroup></select></label>
+<label id="dbAl"><span>Abyss music</span><select id="dbA">${Object.entries(ABN).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
+<label><span>Solo layer</span><select id="dbO"><option value="">Full band</option>${[[0,'Strings'],[1,'Harp'],[2,'Bass'],[3,'Drums'],[4,'Theme'],[5,'Boss drive'],[6,'Ace'],[12,'Legion'],[13,'Abyss']].map(([i,n])=>`<option value="${i}">${n} only</option>`).join('')}</select></label>
 <h3>Time</h3><div class="dbb" id="dbS">${[[.1,'1/10'],[.25,'1/4'],[.5,'1/2'],[1,'Normal'],[2,'2x']].map(([r,t])=>`<button data-r="${r}">${t}</button>`).join('')}</div><div class="dbb"><button id="dbZ">Pause</button><button id="dbF">Next frame</button></div>
 </div>`;document.body.append(box);
   for(const e of['keydown','keyup','pointerdown','click'])box.addEventListener(e,x=>x.stopPropagation());
@@ -69,6 +74,7 @@ function build(){box=document.createElement('div');box.id='dbg';box.innerHTML=`<
   $q('.dbt').onclick=()=>show(1);$q('.dbx').onclick=()=>{show(0);$q('.dbt').focus()};$q('.dbr').onclick=reset;
   const on=(id,f,ev='onchange')=>$q(id)[ev]=e=>run(()=>f(e.target.value));
   on('#dbW',v=>act.weapon(+v));on('#dbP',v=>act.power(+v));on('#dbH',v=>act.hp(+v));on('#dbD',v=>act.left(+v));$q('#dbH').oninput=e=>$q('#dbHv').textContent=e.target.value;$q('#dbD').oninput=e=>$q('#dbDv').textContent=e.target.value;
+  on('#dbT',v=>act.table(v));$q('#dbA').onchange=e=>{const m=music();if(m)m.set({ab:e.target.value});sync()};$q('#dbO').onchange=e=>{const m=music();if(m)m.set({solo:e.target.value===''?null:+e.target.value});sync()};
   $q('#dbG').onchange=e=>{D.god=e.target.checked?1:0};for(const[k,v]of Object.entries(DEF))$q('#'+k).value=v;
   box.querySelectorAll('[data-s]').forEach(s=>s.onchange=()=>run(()=>act.slot(+s.dataset.s,s.value)));
   box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>run(()=>act[b.dataset.a](b.dataset.a==='cont'?+$q('#dbC').value:$q('#dbL').value)));
@@ -76,10 +82,11 @@ function build(){box=document.createElement('div');box.id='dbg';box.innerHTML=`<
   let was=1;box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{D.rate=was=+b.dataset.r;sync()});
   $q('#dbZ').onclick=()=>{if(D.rate){was=D.rate;D.rate=0}else D.rate=was;sync()};$q('#dbF').onclick=()=>{if(D.rate)was=D.rate;D.rate=0;D.step=33;sync()};
   setInterval(()=>{if(!$q('.dbp').hidden&&!lock)sync()},400);sync()}
-function sync(){const f=document.activeElement,set=(q,v)=>{const e=typeof q==='string'?$q(q):q;if(e!==f&&e.value!==String(v))e.value=v},r=!V.end&&G,k=r&&lastKill();
+function sync(){if(hasAb()&&!D.ab0)D.ab0=MUS.m.S.ab;$q('#dbAl').hidden=!!MUS.m&&!hasAb();const f=document.activeElement,set=(q,v)=>{const e=typeof q==='string'?$q(q):q;if(e!==f&&e.value!==String(v))e.value=v},r=!V.end&&G,k=r&&lastKill();
   if(r&&!G.over)ui.weapon=G.weapon?G.weapon.v:0;else if(V.end&&V.end.menu&&!V.end.going)ui.weapon=V.wcard?V.wcard.v:0;set('#dbW',ui.weapon);set('#dbP',k?k.v:0);
   const hp=r?Math.max(1,G.hp):20,dn=r?Math.min(40,G.deck.length):40;set('#dbH',hp);set('#dbD',dn);if(f!==$q('#dbH'))$q('#dbHv').textContent=hp;if(f!==$q('#dbD'))$q('#dbDv').textContent=dn;
   box.querySelectorAll('[data-s]').forEach((s,i)=>set(s,r&&G.room[i]?G.room[i].id:''));$q('#dbG').checked=!!D.god;
   box.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',D.rate===+b.dataset.r));$q('#dbZ').textContent=D.rate?'Pause':'Play';$q('#dbZ').setAttribute('aria-pressed',!D.rate);
-  const on=snapped()||D.rate!==1||!!D.god;$q('.dbr').classList.toggle('on',on);$q('.dbt').classList.toggle('on',on)}
+  if(MUS.m){set('#dbO',MUS.m.S.solo??'');if(hasAb())set('#dbA',MUS.m.S.ab)}
+  const on=snapped()||D.rate!==1||!!D.god||!!(MUS.m&&(MUS.m.S.solo!=null||(D.ab0&&MUS.m.S.ab!==D.ab0)));$q('.dbr').classList.toggle('on',on);$q('.dbt').classList.toggle('on',on)}
 build();return{act,run,reset,settle,snapped,calm}})();
