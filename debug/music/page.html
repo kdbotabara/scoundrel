@@ -19,6 +19,7 @@ p{margin:0;max-width:60ch}.do p{color:var(--soft);margin-top:8px}
 button{font:inherit;color:var(--ink);background:#6b1a2f;border:2px solid var(--line);border-radius:0;min-height:44px;padding:6px 12px;cursor:pointer}
 button:hover{background:#852540}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button[aria-pressed=true]{background:var(--gold);border-color:#fff0a8;color:#2a0a12}
+#opts button.low{background:#ff2d1f;border-color:#ffd0c4;color:#fff;box-shadow:0 0 0 3px #ff2d1f66}#opts p{min-height:1.35em}#opts p.low{color:#ff8a7a}
 button:disabled{opacity:.4;cursor:default}button:disabled:hover{background:#6b1a2f}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .ab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.ab button{min-height:60px;font:400 14px/1.4 "Press Start 2P",monospace}
@@ -63,7 +64,9 @@ let Q=first();try{const w=JSON.parse(localStorage.getItem(KEY));if(w){for(const 
 let AC=null,out,M={},G={},on=false,step=0,next=0,after=0,look='';
 const row=(id,L,f)=>{$(id).innerHTML=L.map((l,i)=>`<button id="${id}-${i}">${l[0]}</button>`).join('');L.forEach((l,i)=>$(id+'-'+i).onclick=()=>{f(l);act()})},press=(id,L,f)=>L.forEach((l,i)=>$(id+'-'+i).setAttribute('aria-pressed',!!f(l)));
 const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
-$('opts').innerHTML=opts.map(o=>`<h2>${o.name}</h2><div class="row" id="o-${o.key}"></div>`).join('');
+$('opts').innerHTML=opts.map(o=>`<h2>${o.name}</h2><div class="row" id="o-${o.key}"></div>`).join('')+(opts.length?'<p id="key"></p>':'');
+// which bars are in the lower key: noted as they are written, shown when they are heard
+let keys=[],low=null;function keyLight(){const t=AC?AC.currentTime-(AC.outputLatency||0):0;let v=low;while(keys.length&&keys[0][0]<=t)v=keys.shift()[1];if(!on||Q.scene!=='room'||Q.ver!=='next')v=false;low=v;const e=$('key');if(!e)return;const s=v?'Playing now: the lower key':on?'Playing now: the normal key':'';if(e.textContent!==s)e.textContent=s;e.className=v?'low':'';for(const b of document.querySelectorAll('#opts button'))b.classList.toggle('low',!!v&&Q.S===14&&Q.C===14&&b.getAttribute('aria-pressed')==='true')}
 for(const o of opts)row('o-'+o.key,Object.entries(o.opts).map(([k,n])=>[n,k]),l=>Q.o[o.key]=l[1]);
 for(const k of['S','C'])row(k,LV,l=>{dead=[];hop=null;Q[k]=l[1];Q.scene='room'});
 row('pair',PAIR,l=>{Q.S=l[1];Q.C=l[2];Q.scene='room'});row('ear',EAR,l=>{Q.ear=l[0];Q.off=mute(l[0])});
@@ -89,12 +92,12 @@ function show(){build();$('ver').hidden=!two;$('opts').hidden=Q.ver!=='next';$('
 function lamps(){const m=M[Q.ver],w=ALL(Q.ver).map(([i])=>[i,m&&on&&m.weight(i)>0?'on':'',Q.off.includes(i)?'off':'']),k=w.join();if(k===look)return;look=k;for(const[i,a,b]of w){const e=$('l-'+i);e.className=a+' '+b;e.setAttribute('aria-label',e.textContent+(b?', muted':a?', playing':', not playing'))}}
 function act(){try{localStorage.setItem(KEY,JSON.stringify(Q))}catch(e){}if(on){for(const v in ENG)tell(v);draft();const t=AC.currentTime;for(const v in ENG)G[v].gain.setTargetAtTime(v===Q.ver?1:0,t,.05)}show();if(!on)play()}
 function tick(){if(!on||AC.state!=='running')return;const n=AC.currentTime,ahead=phone?.45:.2,m=M[Q.ver];if(next<n-.05){const k=Math.ceil((n+.05-next)/m.STEP);next+=k*m.STEP;step+=k}
- while(next<n+ahead){if(Q.scene==='storm'&&step>=after){Q.scene='menu';for(const v in ENG)M[v].set({scene:'menu'},next);setTimeout(show,0)}if(hop!==null&&m.S.boss==='SC'&&!m.S.flair&&step%16===0){m.S.bossAt=step-hop*16;hop=null}m.sched(step,next);if(M.draft&&Q.scene==='room')M.draft.sched(step,next);next+=m.STEP;step++}lamps()}
+ while(next<n+ahead){if(Q.scene==='storm'&&step>=after){Q.scene='menu';for(const v in ENG)M[v].set({scene:'menu'},next);setTimeout(show,0)}if(hop!==null&&m.S.boss==='SC'&&!m.S.flair&&step%16===0){m.S.bossAt=step-hop*16;hop=null}m.sched(step,next);if(Q.ver==='next'&&(!keys.length||keys[keys.length-1][1]!==!!m.S.down))keys.push([next,!!m.S.down]);if(M.draft&&Q.scene==='room')M.draft.sched(step,next);next+=m.STEP;step++}lamps();keyLight()}
 function play(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)(phone?{latencyHint:'playback'}:{});out=AC.createGain();out.gain.value=0;out.connect(AC.destination);for(const v in ENG){G[v]=AC.createGain();G[v].gain.value=v===Q.ver?1:0;G[v].connect(out);M[v]=ENG[v].makeMusic(AC,G[v],phone);tell(v,true)}next=AC.currentTime+.12;after=step+68;setInterval(tick,25)}
  AC.resume().catch(()=>{});on=true;draft();vol();$('go').textContent='Pause';show()}
 function vol(){if(out)out.gain.setTargetAtTime(on?($('vol').value/100)**1.6*1.1:0,AC.currentTime,.04)}
-$('go').onclick=()=>{if(on){on=false;vol();$('go').textContent='Resume the music';lamps()}else{play();act()}};
+$('go').onclick=()=>{if(on){on=false;vol();$('go').textContent='Resume the music';lamps();keyLight()}else{play();act()}};
 for(const v of['game','next'])$('v'+v).onclick=()=>{Q.ver=v;Q.off=mute(Q.ear);act()};$('vol').oninput=vol;$('reset').onclick=()=>{Q=first();$('vol').value=80;vol();if(on)act();else{try{localStorage.removeItem(KEY)}catch(e){}show()}};
 document.addEventListener('visibilitychange',()=>{if(AC&&on)document.hidden?AC.suspend():AC.resume()});
-window.__m=()=>({M,G,Q,AC,out,step});show()}
+window.__m=()=>({M,G,Q,AC,out,step,next});show()}
 </script></body></html>
