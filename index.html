@@ -1075,7 +1075,7 @@ const slotPos=i=>proj(LANE[i],SD);
 function resetView(){V.end=null;if(modal&&modal.classList.contains('end'))close();
   V.slots=G.room.map(c=>c?{card:c,st:'idle',t0:T-2000}:null);
   V.wcard=G.weapon;V.wstack=[...G.stack];V.deckN=G.deck.length;V.deckLift=0;V.underN=0;V.disc=G.disc||null;V.flyers=[];V.fx=[];V.nums=[];V.parts=[];
-  Object.assign(V.pl,{front:0,fw:0,turnT:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.ov=null;V.banner=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
+  Object.assign(V.pl,{gone:0,front:0,fw:0,turnT:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.ov=null;V.banner=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
   if(G.msg)say(G.msg);renderUI();
 }
 
@@ -2368,18 +2368,47 @@ async function toMenu(E){if(!E||E.menu)return;const P=V.pl;close();SFX.ok();E.me
   E.hold=0;E.bs=null;const A=P.anim,to=frontRig(STANCE[V.wcard?V.wcard.v:1],V.wcard||RUSTY,0);if(A){const g0=A.gs||0,k0=A.k??1,turn=Math.PI*2,na=to.a+Math.round((A.a-to.a)/turn)*turn;A.el=A.er=0;
     if(!A.sh)await Promise.all([wmv(tween,{rh:to.rh,lh:to.two?[to.rh[0]+Math.sin(to.a)*to.two,to.rh[1]-Math.cos(to.a)*to.two]:to.lh,a:na},420),tween(420,p=>{A.gs=g0*(1-p);A.k=lerp(k0,1,p)})])}
   if(V.end!==E)return;P.anim=null;P.fw=1;P.front=1;P.turnT=0;E.w=V.wcard?V.wcard.v:0;busy=true;menuPanel()}
-// a run lost: the cards tear loose until the hall is one dark blur, and when they settle the table is clean and someone new walks in
+/* a run lost, swept away in plain sight: the table swallows the fallen, the wind takes everything else, and the cards become the storm.
+   When they have settled into their slow orbit, someone new walks in. */
+// how each thing still on the table goes; o is its place in the row, so neighbours do not move as one
+async function sweepOut(sl,i){const c=sl.card,k=kind(c),M=mPos(i,c),sd=LANE[i]<0?-1:1,leg=c.s==='S',hv=def(c).hover||0;clr(sl);sl.st='idle';sl.cust=1;
+  if(k==='m'&&c.v>=11){ // the great ones simply leave, all together
+    sl.flash=T;if(leg){SFX.flame();fx('cpillar',{x:M.x,y:M.feet,col:HF,w:c.v===14?26:18,h:c.v===14?120:80,dur:900});emit(M.x,M.feet-6,14,FIRE,{sx:20,sy:8,vx:.6,vy:1.2,up:.5,life:700})}
+    else{SFX.hiss();fx('rift',{x:M.x,y:M.feet,w:c.v===14?52:30,h:7,col:ACID,dur:1000});sl.jit=1}
+    await wait(140);sl.rm=leg?null:'up';await tw(520,p=>{const e=inQ(p);if(leg){sl.sil=Math.min(1,p*2);sl.oy=-60*e;sl.sx=1-.55*e;sl.a=1-Math.max(0,p*2-1)}else{sl.rev=1-e;sl.sx=1-.25*e}});return}
+  if(k==='m'){ // the rest have seen enough
+    await wait(hsh(i,c.v,5)*260);sl.flash=T;await tw(150,p=>sl.oy=-7*Math.sin(Math.PI*p));
+    if(hv){SFX.swish();await tw(900,p=>{const e=inQ(p);sl.ox=sd*(20*p+150*e);sl.oy=-24*Math.sin(p*2)-95*e;sl.rot=sd*.35*Math.min(1,p*2)})}
+    else{const L=175-Math.abs(M.x-128)*.6;let st=-1;puffs(M.x,M.feet,3);await tw(1000,p=>{const e=lerp(p,p*p,.6),n=Math.floor(p*9);sl.ox=sd*L*e;sl.oy=-Math.abs(Math.sin(p*9*Math.PI))*(leg?3:5);sl.rot=sd*(leg?.1:.16+.1*Math.sin(p*28));if(n!==st){st=n;SFX.step();if(n%2)puffs(M.x+sl.ox,M.feet,1)}})}return}
+  if(k==='p'){const C=PCOL[c.v]; // glass was never going to last
+    await wait(i*50);await tw(300,p=>{sl.rot=Math.sin(p*20)*.22*p;sl.oy=-9*p});await tw(120,p=>{sl.oy=-9*(1-p*p);sl.rot=sd*1.1*p});sl.hid=1;SFX.shatter();shards(M.x,M.feet-4,16,3,C);emit(M.x,M.feet-3,12,C,{sx:8,sy:4,vx:1.5,vy:1,up:.3,life:700,gr:.08});fx('stain',{x:M.x,y:M.feet,r:11,col:C[1],core:C[0],a:.8,dur:1100});return}
+  await wait(80+i*60);SFX.clang();await tw(260,p=>{sl.jit=.8;sl.rot=sd*.25*p;sl.oy=-4*p});sl.jit=0;SFX.swish(); // steel rattles, lifts, and is gone end over end
+  await tw(760,p=>{const e=inQ(p);sl.ox=sd*(30*p+165*e);sl.oy=-4-60*p+10*Math.sin(p*5);sl.rot=sd*(.25+p*13)})}
 async function sweep(E){const P=V.pl;close();E.going=1;E.done=0;E.skip=0;busy=true;SFX.ok();store.set('scoundrel.champ',0);store.set('scoundrel.game',null);document.body.classList.add('menu');
-  let ew=endT(E);const s0=E.ti;tw(350,p=>E.ti=s0*(1-p));
-  E.fq=.4;E.fl=T;E.sp=2;noise(3.2,{f:220,to:1500,q:.9,vol:.1});for(let k=0;k<16;k++)wait(120+1500*Math.sqrt(k/16)).then(()=>{if(!E.skip)SFX.deal()});
-  await ew(1500,p=>{E.sp=2+46*p*p;E.ch=ease(p);E.mb=.62*p});
-  await ew(520,p=>{E.dark=p;E.sp=48+16*p});await ew(160);if(V.end!==E)return;
-  // nothing can be seen: clear away the last run
-  G=null;hist=[];const N=menuTable(0,null);Object.assign(N,{going:1,done:0,skip:E.skip,k:0,ft:-37000,fT:T,sp:64,ch:1,mb:.62,dark:1});ENVS.S=ENVS.C=0;Object.assign(P,{u:0,d:-.14,front:0,fw:0,pose:'idle',anim:null});ew=endT(N);
-  await ew(300);tw(N.skip?1:900,p=>N.k=.85*p);await ew(620,p=>{N.dark=1-p;N.sp=64-22*p});
-  const calm=ew(1700,p=>{const q=1-p;N.sp=1+41*q*q;N.ch=1-ease(p);N.mb=.62*q*q});
-  await ew(1000);if(!N.skip){await walkTo(0,.25);await ew(160)}Object.assign(P,{u:0,d:.25});if(N.skip)P.front=1;else await turnHero(1);P.fw=1;await calm;
-  if(V.end!==N)return;N.sp=1;N.ch=0;N.mb=0;N.dark=0;N.going=0;N.done=1;bkick(1.2);if(!N.skip)tone(660,.35,{type:'triangle',vol:.05});tw(500,p=>N.ti=p);menuPanel()}
+  let ew=endT(E);const s0=E.ti,dk0=E.dk,gl0=E.gl,tm0=V.tm??1,go=()=>V.end===E,pp=proj(P.u,P.d),pt=pitAt(pp);tw(350,p=>E.ti=s0*(1-p));
+  // the ground opens
+  SFX.rumble&&SFX.rumble(1.5);fx('crack',{x:pt.x,y:pt.y,col:E.c&&E.c.s==='C'?'#a0ff40':'#ff6020',n:9,len:44,dur:1500});shake(1.6,700);
+  await ew(260);if(!E.skip)SFX.stomp();ew(380,p=>E.pit=outB(p));await ew(240);
+  tw(E.skip?1:900,p=>{const e=ease(p);E.dk=dk0*(1-e);E.gl=gl0*(1-e);V.tm=lerp(tm0,1,e)});
+  const fall=ew(560,p=>E.sink=Math.max(.001,inQ(p)));
+  await fall;if(!go())return;P.gone=1;if(!E.skip)SFX.thud(1);await ew(170,p=>E.pit=1-inQ(p));E.pit=0;E.sink=0;if(!E.skip)shake(1.5,150);puffs(pt.x,pt.y+2,8);
+  // the wind: every pile on the table comes up into it
+  const N0=V.deckN,ls=V.slots.map((sl,i)=>sl&&sl.st!=='gone'?{sl,i}:null).filter(Boolean),ex=[...ls.map(({sl,i})=>({c:sl.card,src:{u:LANE[i],d:SD},dl:1050+i*70})),...(V.wcard?[V.wcard,...V.wstack]:[]).map((c,k)=>({c,src:WEPP,dl:760+k*50})),...(V.disc?[{c:V.disc,src:DISC,dl:420}]:[]),...Array.from({length:14},(_,k)=>({c:FLT[k].c,src:DISC,dl:440+k*50}))];
+  const W=twister(E,ex);E.fl=T-1e5;E.ft=4e4;E.sp=1;if(!E.skip)noise(4.6,{f:200,to:1300,q:.8,vol:.11});for(let k=0;k<18;k++)wait(80+2300*Math.sqrt(k/18)).then(()=>{if(!E.skip)SFX.deal()});
+  const spin=(S,v0,v1,ms,f)=>{let l=T;return S(ms,p=>{const d=Math.min(60,T-l);l=T;W.ct+=lerp(v0,v1,p)*d/1000;f&&f(p)})};
+  const rise=spin(ew,1.5,7.5,1900,p=>{E.mb=.3*p;if(go())V.deckN=Math.round(N0*Math.max(0,1-p*1.45))});
+  wait(420).then(()=>{if(go())V.disc=null});wait(760).then(()=>{if(go()){V.wcard=null;V.wstack=[]}});
+  E.claim=0;const out=ls.map(({sl,i})=>sweepOut(sl,i).catch(e=>console.error(e)).then(()=>{sl.st='gone';if(V.slots[i]===sl)V.slots[i]=null}));
+  await Promise.all([rise,...out]);if(!go())return;
+  // the table is bare: from here on this is the menu, with the storm still standing on it
+  const pa=V.parts,fxs=V.fx;G=null;hist=[];const N=menuTable(0,null);Object.assign(N,{going:1,done:0,skip:E.skip,k:0,ft:E.ft,fT:T,mb:E.mb,tw:W});V.parts=pa;V.fx=fxs;Object.assign(P,{u:0,d:-.14,front:0,fw:0,pose:'idle',anim:null,gone:1});ew=endT(N);
+  tw(N.skip?1:2200,p=>N.k=.85*ease(p));await spin(ew,7.5,7.5,600);
+  // it loses its strength from the foot up, and the cards drift out to where they belong
+  await spin(ew,7.5,.5,2300,p=>{W.out=p;N.mb=.3*(1-p)});if(V.end!==N)return;N.mb=0;N.yo=W.L.slice(0,20).map(f=>W.ct*f.tr);N.tw=null;
+  await ew(1000);if(V.end!==N)return;P.gone=0;
+  if(!N.skip){let st=-1;P.pose='walk';P.w0=T;P.wk=1.1;await ew(2100,p=>{P.d=lerp(-.14,.25,p);const k=Math.floor((T-P.w0)/462);if(k!==st){st=k;SFX.step();bkick(-.6)}});P.wk=0;P.pose='idle';bkick(-1);await ew(260)}
+  Object.assign(P,{u:0,d:.25,pose:'idle',wk:0});if(N.skip)P.front=1;else await turnHero(1);P.fw=1;
+  if(V.end!==N)return;N.going=0;N.done=1;bkick(1.2);if(!N.skip)tone(660,.35,{type:'triangle',vol:.05});tw(500,p=>N.ti=p);menuPanel()}
 // the cards whirl, close up into one deck above him, and spring across into place
 async function menuGo(cont){const E=V.end,P=V.pl;if(!E||!E.menu||E.going)return;E.going=1;E.done=0;E.skip=0;busy=true;close();SFX.ok();const ew=endT(E),q=proj(P.u,P.d);
   if(cont){}else{hist=[];G=freshGame();fill();G.msg='You descend into the dungeon...';save()}
@@ -2547,16 +2576,15 @@ function draw(){
   // figures + player sorted by depth
   const items=[];
   V.slots.forEach((sl,i)=>{if(sl&&sl.st!=='gone')items.push({y:slotPos(i).y,i,f:()=>drawFig(sl,i)})});
-  const pp=proj(V.pl.u,V.pl.d);items.push({y:pp.y+.1,f:()=>drawPlayer(pp)});
+  const pp=proj(V.pl.u,V.pl.d);items.push({y:pp.y+.1,f:()=>V.end&&!V.end.won&&V.end.sink?pitClip(pp,()=>drawPlayer(pp)):drawPlayer(pp)});
   if(V.end&&V.end.won){winLight(V.end.menu?proj(0,.25):pp);if(V.end.sil)items[items.length-1].f=()=>silHero(pp)}
-  if(V.end&&!V.end.won){const E=V.end;items.push({y:pp.y+2,f:()=>drawGrave(pp)});items.sort((a,b)=>a.y-b.y);items.filter(o=>o.i!==undefined&&o.i!==E.i).forEach(o=>o.f());
-    if(E.dk>0){g.fillStyle=`rgba(5,2,12,${E.dk})`;g.fillRect(0,0,LW,LH)}loseLight(pp);items.filter(o=>o.i===undefined||o.i===E.i).forEach(o=>o.f());drawSoul(pp);if(E.fl){const c=proj(0,.25);floatCards(c,0);floatCards(c,1)}}
+  if(V.end&&!V.end.won){const E=V.end,P0=V.pl;items.push({y:pp.y+2,f:()=>P0.gone||pitClip(pp,()=>drawGrave(pp))});items.sort((a,b)=>a.y-b.y);items.filter(o=>o.i!==undefined&&o.i!==E.i).forEach(o=>o.f());
+    if(E.dk>0){g.fillStyle=`rgba(5,2,12,${E.dk})`;g.fillRect(0,0,LW,LH)}loseLight(pp);drawPit(pp);items.filter(o=>o.i===undefined||o.i===E.i).forEach(o=>o.f());if(!P0.gone)drawSoul(pp);if(E.fl){const c=proj(0,.25);floatCards(c,0);floatCards(c,1)}}
   else items.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
   if(V.end&&V.end.won){poseFx(pp,1);floatCards(V.end.menu?proj(0,.25):pp,1)}
   // flyers
   for(const f of V.flyers)if(!f.under)drawFlyer(f);
   envOver();
-  if(V.end&&V.end.dark>0)drawGale(V.end.dark);
   // fx over
   V.fx=V.fx.filter(f=>T-f.t0<f.dur);
   for(const f of V.fx){const p=(T-f.t0)/f.dur;
@@ -2729,7 +2757,7 @@ function smear(P){const L=170,q=P.trail,col=P.trailCol||'#ffffff',dk=rgba(col,.5
   for(let k=1;k<q.length;k++){const a=q[k-1],c=q[k],age=(T-c.t)/L;if(age>=1||Math.abs(c.a-a.a)>2.4)continue;const n=Math.max(1,Math.ceil(1.5*Math.max(Math.hypot(c.x-a.x,c.y-a.y),Math.abs(c.a-a.a)*c.r))),wd=Math.max(1,Math.min(9,c.r*.36)*(1-age));
     for(let i=0;i<n;i++){const t=i/n,X=lerp(a.x,c.x,t),Y=lerp(a.y,c.y,t),A=lerp(a.a,c.a,t),r=lerp(a.r,c.r,t),s=Math.sin(A),o=-Math.cos(A);
       for(let e=0;e<wd;e++){const x=Math.round(X+s*(r-e)),y=Math.round(Y+o*(r-e));if((age>.45||e>wd*.65)&&(x+y)&1)continue;g.fillStyle=e<1&&age<.5?'#ffffff':e<wd*.55?col:dk;g.fillRect(x,y,1,1)}}}}
-function drawPlayer(pp){const P=V.pl;if(P.pose!=='idle'||P.anim||P.front||!P.idT)P.idT=T;bphys(P);P.M0=g.getTransform();g.save();try{drawHero(pp)}finally{g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
+function drawPlayer(pp){const P=V.pl;if(P.gone)return;if(P.pose!=='idle'||P.anim||P.front||!P.idT)P.idT=T;bphys(P);P.M0=g.getTransform();g.save();try{drawHero(pp)}finally{g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
 function drawHero(pp){
   const P=V.pl,dead=P.pose==='dead',flat=dead||P.pose==='down',kn=P.pose==='kneel',tier=P.form!=null?P.form:(V.wcard&&V.wcard.v>=7?V.wcard.v:0),vr=P.formPal!=null?P.formPal:(tier||(V.wcard&&(V.wcard.v===5||V.wcard.v===6)?V.wcard.v:0)),
     lev=tier===10&&!flat?(P.levK??1)*(7+Math.sin(T/420)*1.5):0,
@@ -2951,24 +2979,25 @@ async function loseScene(E,now){const P=V.pl,ew=endT(E),c=E.c;P.pose='dead';
 // gravity lets go of the deck: cards rise off their piles and drift around him, turning over as they go
 const FLT=[['S',14],['C',13],['D',9],['H',10],['S',12],['C',11],['S',7],['H',7],['C',14],['D',10],['S',13],['C',9],['H',8],['C',12],['D',7],['S',11],['C',6],['H',9],['D',8],['S',9]].map(([s,v],i)=>{const h=k=>hsh(i,k,91);
   return{c:{s,v,id:s+v},a0:i*2.39996,r:[1,.8,.62][i%3]+(h(1)-.5)*.1,sp:1/(9500+h(2)*2500),hi:12+h(3)*30,yw:h(4)*6.28,ys:(h(5)>.5?1:-1)/(1500+h(6)*1100),ps:1/(2100+h(7)*1500),rs:1/(2600+h(8)*1800),ph:h(9)*6.28,from:Math.cos(i*2.39996)>0?1:i%2?0:2,del:i*65}});
-const GALE=FLT.concat(FLT).map((f,i)=>({...f,x:1,a0:f.a0+1.1+i*.37,r:.35+(i%7)*.13,sp:(i%3?1:-1)*f.sp*1.15,ph:f.ph+i,del:0}));
-// the cards fly so thick and fast that they put out the light
-function drawGale(k){const e=ease(k);g.fillStyle=`rgba(7,3,12,${.97*e})`;g.fillRect(0,0,LW,LH);const n=Math.round(230*k);
-  for(let i=0;i<n;i++){const h=j=>hsh(i,j,57),r=.12+h(1)*1.1,a=h(2)*6.283+T*(h(3)>.2?1:-.7)/(150+r*130),len=.25+h(4)*.5,cy=98+(h(5)-.5)*74,c=h(6);let px=null,py;g.globalAlpha=k*(c>.9?.5:.85);
-    const col=c>.96?'#a8905c':c>.92?'#5a1420':c>.88?'#24306a':['#000000','#120a18','#1c1024','#271630'][i%4];
-    for(let j=0;j<=5;j++){const b=a+len*j/5,x=128+Math.cos(b)*150*r,y=cy+Math.sin(b)*52*r;if(px!==null)pline(px,py,x,y,c>.88?1:j<4&&i%3?3:2,col);px=x;py=y}}
-  g.globalAlpha=1}
+/* the cyclone is made of cards: a funnel standing on the middle of the table, tight and quick at the foot, wide and slow at the top.
+   The first twenty are the menu's own floating cards, which later settle into their orbits; the rest are flung out of the hall. */
+function twister(E,extra){const n=150,L=FLT.map(f=>({...f}));for(let i=20;i<n;i++)L.push({...FLT[i%20],x:1,c:i-20<extra.length?extra[i-20].c:FLT[(i*7)%20].c});
+  L.forEach((f,i)=>{const h=k=>hsh(i,k,137);f.hh=((i*.61803)%1)**.8;f.ca=(i%3)*2.094-f.hh*3.2+(h(6)-.5)*(i%4?1.7:6.28);f.rr=h(1);f.tr=(h(2)>.5?1:-1)*(.5+h(3)*.8);const e=i>=20&&extra[i-20];f.src=e?e.src:DECK;f.dl=e?e.dl:150+h(4)*1200});
+  return E.tw={L,t0:T,ct:0,cs:0,out:0}}
+function twistAt(W,f,hx,hy,hz){const tb=T-W.t0-f.dl*SP;if(tb<0)return null;const q=ease(Math.min(1,tb/(800*SP))),k=Math.max(0,Math.min(1,W.out*1.5-f.hh*.5)),o=f.x?k*k:ease(k),A=f.ca+W.ct*(1.3-.3*f.hh),
+    Rd=((12+f.hh**1.35*84)*(.8+.4*f.rr))*(.35+.65*q)+(f.x?o*250:0),ax=128+Math.sin(T/480+f.hh*2.8)*10*f.hh,sz=Math.sin(A),p=proj(f.src.u,f.src.d);
+  if(f.x&&k>=1)return null;let X=ax+Math.cos(A)*Rd,Y=160-f.hh*134+sz*Rd*.3-(f.x?o*30:0),z=sz;X=lerp(p.x,X,q);Y=lerp(p.y,Y,q)-Math.sin(Math.PI*q)*8;
+  if(!f.x&&o>0){X=lerp(X,hx,o);Y=lerp(Y,hy,o);z=lerp(z,hz,o)}return{X,Y,z,q,o,lo:(1-o)*(f.hh>.22||q<.9?1:0),tb:W.ct*f.tr}}
 const FTX={};function floatTex(c,w,h){const k=(c?c.id:'back')+w;return FTX[k]||(FTX[k]=paint(c,w,h))}
-function floatCards(pp,front){const E=V.end;if(!E.fl)return;if(!front){const dt=Math.min(60,T-(E.fT||T));E.fT=T;E.ft=(E.ft??4e4)+dt*(E.sp||1)}if(E.pk){if(front)drawPacket(E.pk);return}const out=[],ga=E.ga||0,ch=E.ch||0;let n=0;
-  for(const f of ch>0?FLT.concat(GALE):FLT){const t=T-E.fl-f.del*SP*(E.fq||1);if(t<0)continue;const q=ease(Math.min(1,t/(1900*SP*(E.fq||1)))),a=f.a0+E.ft*f.sp+ch*2.4*Math.sin(E.ft*f.ps*.5+f.ph),z=Math.sin(a),u=ga?ease(Math.max(0,Math.min(1,ga*1.7-(n++)*.035))):0;
+function floatCards(pp,front){const E=V.end;if(!E.fl)return;if(!front){const dt=Math.min(60,T-(E.fT||T));E.fT=T;E.ft=(E.ft??4e4)+dt*(E.sp||1)}if(E.pk){if(front)drawPacket(E.pk);return}const out=[],ga=E.ga||0,W=E.tw;let n=0;
+  for(const f of W?W.L:FLT){const t=W?1e6:T-E.fl-f.del*SP;if(t<0)continue;const q=ease(Math.min(1,t/(1900*SP))),a=f.a0+E.ft*f.sp,z=Math.sin(a),u=ga?ease(Math.max(0,Math.min(1,ga*1.7-(n++)*.035))):0;
     const src=[DISC,WEPP,DECK][f.from],o=proj(src.u,src.d),nr=(z+1)/2,gx=128+Math.cos(a)*112*f.r,gy=pp.y+2+(z<0?z*44*f.r:z*(16+14*f.r)),
       X=lerp(o.x,gx,q),G0=lerp(o.y,gy,q),lift=(lerp(f.hi+8,6,nr**1.5)+Math.sin(T/900+f.ph)*2.5)*q+Math.sin(Math.PI*q)*12;
-    const cx=ch*62*Math.sin(E.ft*f.ps*1.7+f.ph*3)+(f.x?(1-ch)*(f.a0%2<1?-190:190):0),cy=ch*46*Math.sin(E.ft*f.rs*1.9+f.ph*5);
-    if(ch){out.push({f,u:0,z,X:X+cx*q,Y:G0-lift*(1+ch*.5)+cy*q,G0,q,nr,lift:lift+70*ch});continue}
+    if(W){const c=twistAt(W,f,X,G0-lift,z);if(c)out.push({f,u:0,z:c.z,X:c.X,Y:c.Y,G0:lerp(c.Y+10,G0,c.o),q:1,nr:(c.z+1)/2,lift:lift*c.o,ns:c.lo>.5,tb:c.tb});continue}
     out.push(u?{f,u,z:lerp(z,1,Math.min(1,u*2)),X:lerp(X,128,u),Y:lerp(G0-lift,PKY,u)-Math.sin(Math.PI*u)*10,G0,q,nr:lerp(nr,1.3,u),lift}:{f,u:0,z:q<.5&&f.from!==0?1:z,X,Y:G0-lift,G0,q,nr,lift})}
   out.sort((a,b)=>a.z-b.z);
-  for(const c of out){if((c.z>=0)!==!!front||c.u>.2)continue;shadow(c.X,c.G0+4,9-c.lift*.1)}
-  for(const c of out){if((c.z>=0)!==!!front)continue;const f=c.f,w=Math.round(lerp(14,19,c.nr)),h=Math.round(w*1.4),y0=f.yw*c.q+E.ft*f.ys*c.q,yaw=c.u?lerp(y0,(Math.round((y0/Math.PI-1)/2)*2+1)*Math.PI,c.u):y0,pt=lerp(1,Math.sin(T*f.ps+f.ph)*.55,c.q)*(1-c.u),rl=Math.sin(T*f.rs+f.ph*2)*.4*c.q*(1-c.u);
+  for(const c of out){if((c.z>=0)!==!!front||c.u>.2||c.ns)continue;shadow(c.X,c.G0+4,9-c.lift*.1)}
+  for(const c of out){if((c.z>=0)!==!!front)continue;const f=c.f,w=Math.round(lerp(14,19,c.nr)),h=Math.round(w*1.4),y0=f.yw*c.q+E.ft*f.ys*c.q+(W?c.tb:E.yo?E.yo[FLT.indexOf(f)]:0),yaw=c.u?lerp(y0,(Math.round((y0/Math.PI-1)/2)*2+1)*Math.PI,c.u):y0,pt=lerp(1,Math.sin(T*f.ps+f.ph)*.55,c.q)*(1-c.u),rl=Math.sin(T*f.rs+f.ph*2)*.4*c.q*(1-c.u);
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pt),sp=Math.sin(pt),cr=Math.cos(rl),sr=Math.sin(rl);let ax=cy,ay=0,bx=sp*sy,by=cp;const nz=cp*cy,face=nz>0;if(!face)ax=-ax;
     const A=ax*cr-ay*sr,B=ax*sr+ay*cr,C=bx*cr-by*sr,D=bx*sr+by*cr;
     if(Math.abs(nz)<.1){pline(c.X-C*h/2,c.Y-D*h/2,c.X+C*h/2,c.Y+D*h/2,2,'#1a0c14');pline(c.X-C*h/2,c.Y-D*h/2,c.X+C*h/2,c.Y+D*h/2,1,'#f0e0b8');continue} // seen edge on
@@ -2986,15 +3015,22 @@ function winLight(pp){const E=V.end,k=E.k,C=ECOL[E.w];
   poseFx(pp,0);
   const A=V.pl.anim;if(E.hold&&A){const b=Math.sin((T-E.hold)/420)*.5;if(!E.bs)E.bs=[A.rh[1],A.lh[1]];if(E.w<4||E.w===7||E.w===10){A.rh[1]=E.bs[0]+b;A.lh[1]=E.bs[1]+b*(E.w>=8?1:.6)}
     const tp=V.pl.tip,q=(T-E.hold)%2600/420;if(tp&&q<1&&E.w<4)E.gn=[tp.x,tp.y,q]}}
-function loseLight(pp){const E=V.end;if(!E.c)return;const col=E.c.s==='S'?'#ff3818':'#8cff40',p=slotPos(E.i),k=E.gl*(.85+.15*Math.sin(T/260)),im=figImg(V.slots[E.i]);
+function loseLight(pp){const E=V.end;if(!E.c||!V.slots[E.i])return;const col=E.c.s==='S'?'#ff3818':'#8cff40',p=slotPos(E.i),k=E.gl*(.85+.15*Math.sin(T/260)),im=figImg(V.slots[E.i]);
   g.globalCompositeOperation='lighter';for(let j=-9;j<=9;j++){const W=Math.round(30*Math.sqrt(1-(j/9.5)**2));g.fillStyle=rgba(col,.3*k*(1-Math.abs(j)/12));g.fillRect(Math.round(p.x-W),Math.round(p.y+6+j),W*2,1)}g.globalCompositeOperation='source-over';
   if(k>0)pglow(p.x,p.y-im.height*.45,col,.4*k,Math.max(24,im.height));
-  const d=E.dk/.66;g.globalCompositeOperation='lighter';for(let j=-8;j<=8;j++){const W=Math.round(28*Math.sqrt(1-(j/8.5)**2));g.fillStyle=`rgba(150,170,220,${.22*d*(1-Math.abs(j)/11)})`;g.fillRect(Math.round(pp.x-W),Math.round(pp.y-2+j),W*2,1)}g.globalCompositeOperation='source-over';
+  const d=V.pl.gone?0:E.dk/.66;g.globalCompositeOperation='lighter';for(let j=-8;j<=8;j++){const W=Math.round(28*Math.sqrt(1-(j/8.5)**2));g.fillStyle=`rgba(150,170,220,${.22*d*(1-Math.abs(j)/11)})`;g.fillRect(Math.round(pp.x-W),Math.round(pp.y-2+j),W*2,1)}g.globalCompositeOperation='source-over';
   if(E.gl>0&&Math.random()<.25)emit(p.x+rnd(-16,16),p.y+4,1,E.c.s==='S'?['#ff5020','#ffb040']:['#8cff40','#b050e0'],{sx:2,sy:1,vx:.2,vy:.5,up:.2,life:1100})}
 function drawGrave(pp){const E=V.end,q=E.gr;if(!q||!E.wc)return;const wc=E.wc,[gx,gy]=GRIP[wc.v-2],W=spr(wc,Math.floor(T/170)%4),X=pp.x+(E.sd||1)*17,Y=pp.y+3,sink=wc.v===8?0:4,wob=E.land&&T-E.land<500?Math.sin((T-E.land)/28)*.12*(1-(T-E.land)/500):0;
   const a=q<1?lerp(Math.PI*-3,Math.PI+.12,q):Math.PI+.12+wob,x=lerp(pp.x,X,q),y=lerp(pp.y-12,Y-gy+sink,q)-Math.sin(Math.PI*q)*(q<1?34:0);
   if(q>=1){shadow(X,Y,7);g.save();g.beginPath();g.rect(0,0,LW,Math.round(Y)+1);g.clip()}else g.save();g.translate(Math.round(x),Math.round(y));g.rotate(a);g.drawImage(W,-gx,-gy);g.restore();
   if(q>=1&&sink){g.fillStyle='#1a0a10';g.fillRect(Math.round(X-3),Math.round(Y),7,1);g.fillStyle='#8a5a48';g.fillRect(Math.round(X-4),Math.round(Y)-1,2,1);g.fillRect(Math.round(X+3),Math.round(Y)-1,2,1)}}
+// the table opens under the fallen and takes him and his weapon
+function pitAt(pp){const E=V.end;return{x:pp.x+(E.sd||1)*7,y:pp.y}}
+function drawPit(pp){const E=V.end,o=E.pit||0;if(o<=0)return;const c=pitAt(pp),rx=33*Math.min(1,o*1.5),ry=11*o,col=E.c&&E.c.s==='C'?'#78e030':'#ff5018';
+  const row=(j,R,r,cl)=>{const jag=((Math.round(c.y+j)*7)%5)-2,w=r*Math.sqrt(Math.max(0,1-(j/R)**2));if(w<1)return;g.fillStyle=cl;g.fillRect(Math.round(c.x-w-(jag>0?1:0)),Math.round(c.y+j),Math.round(w*2+(jag<0?2:1)),1)};
+  const N=Math.max(1,Math.round(ry));for(let j=-N-1;j<=N+1;j++)row(j,N+1.6,rx+3,j<0?'#1a0a10':'#a06a50');for(let j=-N;j<=N;j++)row(j,N+.6,rx,j<-N*.35?'#2c121a':j<N*.1?'#16070e':'#070206');
+  if(o>.4)pglow(c.x,c.y+2,col,.5*(o-.4)/.6,20)}
+function pitClip(pp,f){const E=V.end;if(!E.sink){f();return}const c=pitAt(pp);g.save();g.beginPath();g.rect(0,0,LW,Math.round(c.y));g.ellipse(c.x,Math.round(c.y),32,Math.max(1,10*(E.pit||0)),0,0,7);g.clip();g.translate(0,Math.round(E.sink*44));g.translate(pp.x,pp.y);g.rotate(-(E.sd||1)*.7*E.sink);g.translate(-pp.x,-pp.y);f();g.restore()}
 // what is left of him drifts up out of the dark
 function drawSoul(pp){const q=V.end.so;if(q<0||q>=1)return;const a=Math.min(1,q*6)*(1-q),y=pp.y-6-q*74,x=pp.x+Math.sin(T/420)*4*(.4+q);pglow(x,y,'#a8d0ff',.55*a,15);
   g.globalAlpha=Math.min(1,a*1.4);for(let k=7;k>=0;k--){const X=Math.round(x+Math.sin(T/420-k*.38)*k*.55),w=k<2?3:k<5?2:1;g.fillStyle=k<2?'#ffffff':k<5?'#d0e6ff':'#88b0e8';g.fillRect(X-(w>>1),Math.round(y+k*1.6),w,2)}g.globalAlpha=1}
