@@ -236,7 +236,7 @@ const hallHP=AC.createBiquadFilter();hallHP.type='highpass';hallHP.frequency.val
 const eIn=AC.createGain(),dl=AC.createDelay(1),dr=AC.createDelay(1),fb=AC.createGain(),eF=AC.createBiquadFilter(),pl=AC.createStereoPanner(),pr=AC.createStereoPanner();dl.delayTime.value=STEP*3;dr.delayTime.value=STEP*3;fb.gain.value=.34;eF.type='lowpass';eF.frequency.value=2600;pl.pan.value=-.7;pr.pan.value=.7;
 eIn.connect(eF).connect(dl);dl.connect(pl).connect(master);dl.connect(dr);dr.connect(pr).connect(master);dr.connect(fb).connect(dl);
 const SEND=[.3,.32,.05,.16,.24,.12,.42,.25,.38,.3,.55,.5,.2,.5,.6,.42,.7,.5,.3,.42,.22,.26,.45,.55,.45,.16,.3,.2,.3,.42,.5,.22,.3,.42,.26,.45],ECHO=[0,.16,0,0,.2,0,0,0,.12,0,.14,.16,0,0,.2,.1,.14,0,0,0,0,0,.1,0,.1,0,.08,0,.06,.1,.12,0,.05,.06,.12,.06];
-const FAD=[0.95,3.9,0.82,0.9,2.4,2.65,1,2,1.15,1.9,1.9,1.6,2.85,0.55,1.55,1.5,1.35,1.15,3.9,1.3,1.2,2.5,1.5,1.02,2.5,0.75,4.4,2.2,4.7,1.8,1.95,2.2,4.9,1.9,3.1,2.5];
+const FAD=[0.95,3.9,0.82,0.9,2.4,2.65,1,2,1.15,1.9,1.9,1.6,2.85,0.55,1.55,1.5,1.35,1.15,3.9,1.3,1.2,2.5,1.5,1.02,2.5,0.75,4.4,2.7,4.7,1.8,1.95,2.2,4.9,1.9,3.1,2.5];
 const L=[];for(let i=0;i<N;i++){if(i>5&&i<11){L.push(null);continue}const f=AC.createGain(),F=AC.createGain();f.gain.value=0;F.gain.value=FAD[i];f.connect(F);F.connect(master);const s=AC.createGain();s.gain.value=SEND[i];F.connect(s).connect(hall);if(ECHO[i]){const e=AC.createGain();e.gain.value=ECHO[i];F.connect(e).connect(eIn)}L.push({f})}
 // a choir is saws sung through two vowels
 const choirs={};function choir(i){if(choirs[i])return choirs[i];const inp=AC.createGain();for(const[f,q,a]of[[640,4,1],[1080,6,.6],[2600,7,.22]]){const b=AC.createBiquadFilter(),k=AC.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;k.gain.value=a*2.1;inp.connect(b).connect(k).connect(L[i].f)}const body=AC.createBiquadFilter(),bg=AC.createGain();body.type='lowpass';body.frequency.value=420;bg.gain.value=.5;inp.connect(body).connect(bg).connect(L[i].f);return choirs[i]=inp}
@@ -351,7 +351,12 @@ function rest(b8,st,t,ch,bass,mel){if(st%2===0){const Q=[ch[0],ch[2],ch[0]+12,ch
 const chop=mel=>mel.flatMap(([a,m,l])=>l<4?[[a,m,l]]:l===4?[[a,m,2],[a+2,m,1],[a+3,m,1]]:l===6?[[a,m,4],[a+4,m,1],[a+5,m,1]]:[[a,m,4],[a+4,m,2],[a+6,m,1],[a+7,m,1]]);
 const stretch=mel=>[0,1].map(h=>mel.filter(e=>e[0]>>3===h).map(([a,m,l])=>[a*2-h*16,m,l*2]));
 const Am=cA[0],F_=cA[1],Dm=cA[6],E_=cA[3],Bb=cB[6];
-const WARC=[...cA.slice(0,5),Bb,Dm,E_,...cB],WARM=[mA[0],mA[1],mA[2],[[0,76,4],[4,77,1],[5,76,1],[6,68,2],[8,71,4],[12,76,4]],mA[4],[[0,77,4],[4,74,2],[6,72,2],[8,70,4],[12,74,4]],mA[6],[[0,71,4],[4,68,2],[6,71,2],[8,76,4],[12,77,2],[14,76,2]],...mB].map(chop);
+const minor=n=>[n,n+3,n+7],up=(L,d)=>L.map(([a,m,l])=>[a,m+d,l]),STAMP=[[0,64,2],[2,64,1],[3,64,1],[4,62,2],[6,60,2],[8,59,2],[10,60,1],[11,60,1],[12,57,4]],REPLY=[[0,57,2],[2,57,1],[3,57,1],[4,60,4],[8,64,6],[14,65,2]]; // the first bar of the theme, stamped out low
+// the Legion's march has no bright chord in it, and its second half climbs a step at a time: they are getting closer
+const WARC=[Am,minor(53),Am,E_,Am,minor(53),minor(58),E_,Am,Am,minor(58),minor(58),minor(59),minor(60),E_,E_];
+const WARM=[STAMP,[[0,56,2],[2,60,2],[4,65,4],[8,64,2],[10,65,1],[11,65,1],[12,60,4]],[[0,64,2],[2,64,1],[3,64,1],[4,69,4],[8,68,2],[10,69,1],[11,69,1],[12,64,4]],[[0,64,4],[4,65,1],[5,64,1],[6,56,2],[8,59,4],[12,64,2],[14,65,2]],
+ [[0,69,2],[2,69,1],[3,69,1],[4,68,2],[6,64,2],[8,60,4],[12,64,2],[14,69,2]],[[0,65,2],[2,65,1],[3,65,1],[4,64,2],[6,60,2],[8,56,4],[12,60,4]],[[0,58,2],[2,61,2],[4,65,4],[8,66,2],[10,65,2],[12,61,2],[14,58,2]],[[0,59,4],[4,56,4],[8,64,6],[14,65,1],[15,64,1]],
+ STAMP,REPLY,up(STAMP,1),up(REPLY,1),up(STAMP,2),up(STAMP,3),[[0,68,4],[4,68,2],[6,64,2],[8,59,4],[12,64,4]],[[0,71,4],[4,65,2],[6,65,2],[8,64,8]]];
 const DEEPC=[Am,Dm,F_,[56,60,64],cA[2],[55,58,62],E_,E_,Am,[54,57,60,64],F_,[57,60,63],Dm,[55,58,62],E_,E_],DEEPB=[45,38,41,44,43,46,40,40,45,42,41,39,38,43,40,40],DEEPM=mA.flatMap(stretch);
 const ENDC=[Am,Am,Bb,Am,F_,Dm,Bb,E_],ENDH=[[64,69,72],[64,72,76],[65,70,74],[64,69,76],[65,69,72],[65,69,74],[65,70,74],[64,68,71]];
 const CHASE=[[[0,76,8],[8,74,4],[12,72,4]],[[0,72,8],[8,69,8]],[[0,71,4],[4,74,4],[8,79,8]],[[0,76,8],[8,71,8]],[[0,76,8],[8,72,4],[12,69,4]],[[0,72,4],[4,77,4],[8,76,4],[12,72,4]],[[0,77,12],[12,69,4]],[[0,71,8],[8,76,8]]]; // the theme at half speed, fitted to the chords of the theme at full speed
@@ -362,11 +367,19 @@ function war(i,b8,st,t,stomp){const g=st%4,fill=b8===7&&st>=8; // drums at a gal
   if(fill&&!g)B.tom(i,t,[47,38][(st-8)>>2],.2);else if([6,14].includes(st))B.tom(i,t,st===6?43:38,.13,st<8?-.35:.35);if(st%2===0&&!lite)B.hat(i,t,g?.045:.03,0,-.3);if(st===0&&b8%4===0)B.crash(i,t,b8?.035:.06,b8?1.4:2.4)}
 function gallop(i,root,push,st,t){const g=st%4;if(g===1)return;const n=root+(push&&st>=14?1:0),q=g?.72:1;for(const d of few()?[0]:[-6,6])v(i,n+(g?0:12),t,STEP*(g?.8:1.5),'sawtooth',(d?.04:.056)*q,{det:d,a:.005,r:.03,lp:1700,lpd:480,lpk:.07,pan:d/14});v(i,n<36?n+12:n,t,STEP*(g?.8:1.6),'triangle',.13*q,{r:.03})}
 function hammer(i,ch,st,t,vol){if(lite&&st%2)return;const N=ch.map(n=>ct(n,57)).sort((a,b)=>a-b),n=N[[0,0,1,0,2,0,1,0][st%8]%N.length]+(st>=8&&st%4===0?12:0);v(i,n,t,STEP*.85,'sawtooth',vol*(st%4?.6:1),{a:.004,r:.03,lp:3000,lpd:900,lpk:.05,pan:st%2?.5:-.5})}
-function aceS(k,t,on){const bar=(k>>4)%16,st=k&15,b8=bar&7,again=(k>>8)&1,ch=WARC[bar],root=ct(ch[0],33),fi=fifth(ch,root);
-  if(on(27)){war(27,b8,st,t,b8>3);gallop(27,root,ch===Am||ch===E_,st,t);hammer(27,ch,st,t,.046);
-    if(st===0||st===8){for(const n of[root+12,fi+12,root+24])B.brass(27,n,t,STEP*3,.026,-.3);if(b8>3||again)for(const n of[root+12,fi+12,root+24])chant(27,n,t,STEP*2.6,.045)}
-    if(st===0){B.timp(27,t,root<36?root+12:root,.26)}if((st===4||st===12)&&bar>7)B.anvil(27,t,.02);if(b8===7&&st===8)B.swell(27,t,STEP*8,.08)}
-  if(on(28))for(const[a,m,len]of WARM[bar])if(a===st){const d=STEP*len*(len<2?.7:.88),q=len<2?.78:1;B.brass(28,m-12,t,d,.036*q,-.15);B.brass(28,m,t,d,.015*q,.2);v(28,m,t,d,'p25',.02*q,{a:.006,s:.65,r:.05,lp:3800,lpd:2200});if(len>1&&(again||bar>7))B.brass(28,near(ch,m-12,-1),t,d,.024*q,.35)}}
+function bellow(i,t,m,len,vol){for(const d of few()?[0]:[-11,0,12])v(i,m,t,STEP*len,'sawtooth',d?vol*.7:vol,{det:d,from:m-7,gl:.5,a:.12,s:.85,r:.4,lpa:260,lp:1500,lpt:.7,lpd:600,lpk:.5,vib:14,vr:4,pan:d/16})} // a horn the size of a gate
+function growl(i,m,t,d,vol,pan){for(const q of few()?[0]:[-8,8])v(i,m,t,d,'sawtooth',q?vol:vol*1.4,{det:q,a:.012,s:.8,r:.05,lpa:700,lp:2300,lpt:.05,lpd:1300,vib:d>.5?10:0,pan:pan+q/30});v(i,m-12,t,d,'p25',vol*.9,{a:.008,s:.75,r:.05,lp:1500,lpd:800})}
+function aceS(k,t,on){const bar=(k>>4)%16,st=k&15,b8=bar&7,g=st%4,near_=bar>7,ch=WARC[bar],root=ct(ch[0],33),low=root<36?root+12:root,fi=low+7,roll=b8===7&&st>=8;
+  if(on(27)){
+    if(!g){const q=st%8?.8:1;nz(27,t,.13,240,.42*q,'lowpass',.9);nz(27,t+.018,.07,1300,.07*q,'bandpass',.8,.2);v(27,45,t,.4,'sine',.3*q,{to:31,pluck:.09})} // ten thousand boots, one step
+    if(roll)B.snare(27,t,.05+(st-8)*.014,(st-11.5)*.1);else if([2,3,6,7,10,11,14,15].includes(st))B.snare(27,t,near_?.06:.04,.3);if(!g&&near_)B.snare(27,t,.07,-.1);
+    if(st===4||st===12)B.anvil(27,t,st===4?.03:.045);if(near_&&g>1)B.tom(27,t,g===2?40:38,.12,g===2?-.4:.4);
+    if(g!==1)for(const d of few()?[0]:[-6,6])v(27,low+(st===14?1:0),t,STEP*(g?.8:1.6),'sawtooth',(d?.05:.07)*(g?.75:1),{det:d,a:.004,r:.03,lp:g?900:1500,lpd:340,lpk:.07,pan:d/12}); // low strings grinding under it all
+    if(st===0||st===6||st===8){const d=STEP*(st===6?1.4:st?5:4.6);for(const n of[low,fi,ct(ch[1],low+12)])B.brass(27,n,t,d,st===6?.02:.03,(n-52)/16)}
+    if(st===0||st===8||(near_&&!g))for(const n of[low,fi,low+12])chant(27,n,t,STEP*(near_?1.7:2.4),st%8?.04:.055);
+    if(st===0)B.timp(27,t,low,.34);if(b8===0&&st===0)B.crash(27,t,.05,2.6);if(roll&&st===8)B.swell(27,t,STEP*8,.1);
+    if((bar===3||bar===7||bar===11)&&st===8)bellow(27,t,ch[0]>58?46:40,7,.05);if(bar===14&&st===0)bellow(27,t,40,30,.055)}
+  if(on(28))for(const[a,m,len]of WARM[bar])if(a===st){const d=STEP*len*(len<2?.72:.9),q=len<2?.8:1;growl(28,m-12,t,d,.05*q,-.15);B.brass(28,m,t,d,.026*q,.2);if((k>>8)&1||near_)chant(28,m,t,d,.03*q);if(near_&&len>1)B.brass(28,near(ch,m,-1),t,d,.02*q,-.35)}}
 function deepChord(i,ch,bass,t,len,vol){pipe(i,bass,t,len,vol*1.5,{a:.03,r:.25});v(i,bass-12<33?bass:bass-12,t,len,'sine',.12,{a:.04,r:.2});ch.map(n=>ct(n,52)).forEach((n,k)=>pipe(i,n,t,len,vol,{a:.03,r:.25,vib:5,full:1,pan:(k-1)*.35}))}
 function deepLead(i,m,t,d,vol){pipe(i,m,t,d,vol,{a:.02,vib:d>.6?8:0,full:1,r:.16});pipe(i,m+12,t,d,vol*.55,{a:.03,vib:d>.6?10:0,full:1,r:.16,pan:.2})}
 function aceC(k,t,on){const bar=(k>>4)%16,st=k&15,again=(k>>8)&1,late=bar>7,ch=DEEPC[bar],bass=DEEPB[bar];
@@ -405,7 +418,7 @@ function flairs(f,s,t){const left=f.end-s,k=s-f.at,gone=f.out.length,kin=s-(gone
   if(gone&&!f.to&&left<=6&&left>0)B.harp(X,[57,60,64,69,72,76][6-left],t,.05,(3-left)*.2); // the harp leads back into the song
   if(gone&&f.to&&!f.inn.length&&left<=8)B.tom(X,t,38,.08+(8-left)*.02,(left-4)*.1); // the other Ace is still here
   if(!f.inn.length||kin<0)return;const L_=f.inn.includes('S'),D_=f.inn.includes('C'),q=1-left/(f.end-(gone?f.end-8:f.at));
-  if(kin===0){B.timp(X,t,40,.45);B.crash(X,t,.07,1.8);if(L_||both)for(const m of[40,52,64])B.brass(X,m,t,STEP*3.4,.04,(m-50)/20);if(D_||both){v(X,64,t,STEP*7,'sine',.16,{to:33,a:.01,r:.2});heart(X,t,1)}B.swell(X,t,STEP*left,D_?.16:.1)}
+  if(kin===0){B.timp(X,t,40,.45);B.crash(X,t,.07,1.8);if(L_||both)for(const m of[40,52,64])B.brass(X,m,t,STEP*3.4,.04,(m-50)/20);if(L_&&!both)bellow(X,t,40,left,.06);if(D_||both){v(X,64,t,STEP*7,'sine',.16,{to:33,a:.01,r:.2});heart(X,t,1)}B.swell(X,t,STEP*left,D_?.16:.1)}
   if(L_||both){if(left<=8||q>0)B.snare(X,t,.03+.13*q*q,(s%4-1.5)*.15);if(s%2===0)B.tom(X,t,38,.06+.14*q);if([4,3,2].includes(left))B.brass(X,64,t,STEP*(left===2?1.8:.75),.05,.2);if(left===2)B.brass(X,59,t,STEP*1.8,.04,-.2)}
   if(D_){if(kin===3)heart(X,t,.62);if(left===8){heart(X,t,.9);for(const m of[40,52])pipe(X,m,t,STEP*7.6,.04,{a:STEP*6,r:.05})}if(left===5)heart(X,t,.55);if(!L_&&left<=4)pipe(X,[71,68,64,59][4-left],t,STEP*.95,.05,{full:1,a:.006,r:.05})}}
 // ---- scenes: menu, victory, defeat and the storm have their own music, counted from the moment they begin
