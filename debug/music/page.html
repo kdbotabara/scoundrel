@@ -19,6 +19,7 @@ p{margin:0;max-width:60ch}.do p{color:var(--soft);margin-top:8px}
 button{font:inherit;color:var(--ink);background:#6b1a2f;border:2px solid var(--line);border-radius:0;min-height:44px;padding:6px 12px;cursor:pointer}
 button:hover{background:#852540}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button[aria-pressed=true]{background:var(--gold);border-color:#fff0a8;color:#2a0a12}
+button:disabled{opacity:.4;cursor:default}button:disabled:hover{background:#6b1a2f}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .ab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.ab button{min-height:60px;font:400 14px/1.4 "Press Start 2P",monospace}
 #go{width:100%;min-height:60px;font:400 15px/1.4 "Press Start 2P",monospace}
@@ -40,6 +41,7 @@ label{display:flex;align-items:center;gap:12px;margin-top:20px}input{flex:1;min-
 <h2>Legion's strongest monster</h2><div class="row" id="S"></div>
 <h2>Abyss' strongest monster</h2><div class="row" id="C"></div>
 <h2>Both suits together</h2><div class="row" id="pair"></div>
+<div id="ace"><h2>When an Ace leaves</h2><div class="row" id="bye"></div><p id="byes"></p><h2>Both Aces: jump to a part</h2><div class="row" id="part"></div></div>
 <h2>Listen to</h2><div class="row" id="ear"></div>
 <h2>Moments</h2><div class="row" id="sc"></div>
 <h2>Weapon drafts, on hold</h2><div class="row" id="he"></div><p>Early ideas, not in the game. They play over whichever music you choose.</p>
@@ -53,8 +55,8 @@ const SU={S:'Legion',C:'Abyss'},LV=[['None',0],['2 to 4',3],['5 to 7',6],['8 to 
 const PAIR=[['Two weak',3,3],['Legion King, Abyss 5 to 7',13,6],['Legion 5 to 7, Abyss King',6,13],['Two 8 to 10s',9,9],['Two Kings',13,13],['Two Aces',14,14]];
 // each version lists its own layers; a version from before the tree gets this list
 const OLD={Trunk:[[0,'Strings'],[1,'Harp'],[2,'Bass'],[3,'Drums'],[4,'Theme'],[5,'Boss drive'],[6,'Ace']],Legion:[[12,'Legion']],Abyss:[[13,'Abyss']],Other:[[11,'Breather'],[14,'Menu'],[15,'Victory'],[16,'Defeat'],[17,'Card cyclone']]},GR=v=>ENG[v].layers||OLD,ALL=v=>Object.values(GR(v)).flat();
-const EAR=[['Everything'],['Trunk only',['Trunk']],['Both branches',['Legion','Abyss']],['Legion only',['Legion']],['Abyss only',['Abyss']],['Melodies only',[4,22,26]]],FREE=[11,14,15,16,17]; // the breather and the scenes always play alone
-const mute=n=>{const k=EAR.find(e=>e[0]===n)[1];if(!k)return[];const g=GR(Q.ver),keep=k.flatMap(x=>g[x]?.map(l=>l[0])??x);if(k.length===2)keep.push(24);return ALL(Q.ver).map(l=>l[0]).filter(i=>!keep.includes(i)&&!FREE.includes(i))};
+const EAR=[['Everything'],['Trunk only',['Trunk']],['Both branches',['Legion','Abyss']],['Legion only',['Legion']],['Abyss only',['Abyss']],['Melodies only',[4,22,26,28,30,32,33,34]]],FREE=[11,14,15,16,17,35]; // the breather and the scenes always play alone
+const mute=n=>{const k=EAR.find(e=>e[0]===n)[1];if(!k)return[];const g=GR(Q.ver),keep=[...k.includes('Legion')?[27,28]:[],...k.includes('Abyss')?[29,30]:[],...k.length===2?[31,32,33,34]:[]].concat(k.flatMap(x=>g[x]?.map(l=>l[0])??x));if(k.length===2)keep.push(24);return ALL(Q.ver).map(l=>l[0]).filter(i=>!keep.includes(i)&&!FREE.includes(i))};
 const SC=[['Main menu','menu'],['Victory','win'],['Defeat','lose'],['Card cyclone','storm']],HE=[['None',0],['Wind katana',1],['Storm hammer',2],['Phoenix glaive',3],['Holy sword',4]];
 const opts=two?ENG.next.opts:[],first=()=>({ver:two?'next':'game',S:13,C:0,scene:'room',off:[],ear:'Everything',hero:0,o:Object.fromEntries(opts.map(o=>[o.key,Object.keys(o.opts)[0]]))});
 let Q=first();try{const w=JSON.parse(localStorage.getItem(KEY));if(w){for(const k of['S','C'])if(LV.some(l=>l[1]===w[k]))Q[k]=w[k];if(two&&w.ver==='game')Q.ver='game';for(const o of opts)if(o.opts[w.o?.[o.key]])Q.o[o.key]=w.o[o.key]}}catch(e){}
@@ -63,26 +65,31 @@ const row=(id,L,f)=>{$(id).innerHTML=L.map((l,i)=>`<button id="${id}-${i}">${l[0
 const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 $('opts').innerHTML=opts.map(o=>`<h2>${o.name}</h2><div class="row" id="o-${o.key}"></div>`).join('');
 for(const o of opts)row('o-'+o.key,Object.entries(o.opts).map(([k,n])=>[n,k]),l=>Q.o[o.key]=l[1]);
-for(const k of['S','C'])row(k,LV,l=>{Q[k]=l[1];Q.scene='room'});
+for(const k of['S','C'])row(k,LV,l=>{dead=[];hop=null;Q[k]=l[1];Q.scene='room'});
 row('pair',PAIR,l=>{Q.S=l[1];Q.C=l[2];Q.scene='room'});row('ear',EAR,l=>{Q.ear=l[0];Q.off=mute(l[0])});
+// the Aces: how one leaves, and the parts of the final boss. Only for a version whose music has them
+const BYE=[['Kill the Legion Ace','S',1],['Flee the Legion Ace','S',0],['Kill the Abyss Ace','C',1],['Flee the Abyss Ace','C',0]],PART=[['1. The march',0],['2. The chase',8],['3. The terror',16],['4. The last stand',24]],boss=v=>!!GR(v)['Both Aces'];let dead=[],hop=null; // hop: the part of the final boss to jump to
+row('bye',BYE,l=>{if(Q[l[1]]!==14||Q.scene!=='room')return;dead=l[2]?[l[1]]:[];Q[l[1]]=0});
+row('part',PART,l=>{const here=M[Q.ver]?.S.boss==='SC'&&!M[Q.ver].S.flair;Q.S=Q.C=14;Q.scene='room';hop=here||l[1]?l[1]:null});
 row('sc',SC,l=>{Q.scene=l[1];after=step+68;if(M[Q.ver]&&l[1]==='storm')M[Q.ver].S.scene='room'});row('he',HE,l=>{Q.hero=l[1];if(l[1])Q.scene='room'});
 let built='';function build(){if(built===Q.ver)return;built=Q.ver;look='';$('mix').innerHTML=Object.entries(GR(Q.ver)).map(([g,L])=>`<h2>${g}</h2><div class="lay">${L.map(([i,n])=>`<button id="l-${i}">${n}</button>`).join('')}</div>`).join('');for(const[i]of ALL(Q.ver))$('l-'+i).onclick=()=>{Q.off=Q.off.includes(i)?Q.off.filter(x=>x!==i):[...Q.off,i];act()}}
 const cards=()=>['S','C'].filter(k=>Q[k]).map(k=>({s:k,v:Q[k]}));
 function words(){if(Q.scene!=='room')return`${SC.find(s=>s[1]===Q.scene)[0]} music.`+(two?' It is the same in both versions.':'');const a=Q.S,b=Q.C;if(!a&&!b)return'No monsters, so the breather plays.';
- const t=v=>v>10?`a${v===14?'n':''} ${say(v).replace(', ',' or ')}`:say(v);if(!a||!b)return`Only the ${a?'Legion':'Abyss'} is on the table, at ${t(a||b)}.`+(Math.max(a,b)===14?' The Ace music is on top of the King level.':'');
- if(a===14&&b===14)return'Both Aces are out, so both suits play in full.';if(a===14||b===14)return`The ${a===14?'Legion':'Abyss'} Ace silences the ${a===14?'Abyss':'Legion'}.`;return`Legion at ${t(a)}, Abyss at ${t(b)}. `+(a===b?'The trunk plays at that level too.':`The trunk follows the ${a>b?'Legion':'Abyss'}, the stronger one.`)}
+ const t=v=>v>10?`a${v===14?'n':''} ${say(v).replace(', ',' or ')}`:say(v);if(!a||!b)return`Only the ${a?'Legion':'Abyss'} is on the table, at ${t(a||b)}.`+(Math.max(a,b)!==14?'':boss(Q.ver)?' It has its own music, made from your theme.':' The Ace music is on top of the King level.');
+ if(a===14&&b===14)return boss(Q.ver)?'Both Aces are out: the final boss, in four parts.':'Both Aces are out, so both suits play in full.';if(a===14||b===14)return`The ${a===14?'Legion':'Abyss'} Ace silences the ${a===14?'Abyss':'Legion'}.`;return`Legion at ${t(a)}, Abyss at ${t(b)}. `+(a===b?'The trunk plays at that level too.':`The trunk follows the ${a>b?'Legion':'Abyss'}, the stronger one.`)}
 // tell the music what is on the table, in the same way the game does
-function tell(ver,now){const m=M[ver],r=ENG[ver].musicTable(cards()),t=now?0:undefined,room=Q.scene==='room';m.set({off:Q.off,fast:1,...(ver==='next'?Q.o:{})},t,now);m.S.fast=0;m.table({...r,calm:room&&!r.lvl});
+function tell(ver,now){const m=M[ver],r=ENG[ver].musicTable(cards()),t=now?0:undefined,room=Q.scene==='room';m.set({off:Q.off,fast:1,...(ver==='next'?Q.o:{})},t,now);m.S.fast=0;m.table({...r,calm:room&&!r.lvl,dead});
  if(!room){if(m.S.scene!==Q.scene)m.set({scene:Q.scene},t,now)}else if(now||m.S.scene!=='room')m.set({scene:'room',lvl:now?r.lvl:0,rest:!!now&&!r.lvl,tiers:now?r.tiers:{S:0,C:0}},t,now)}
 function draft(){const r=ENG[Q.ver].musicTable(cards()),o={lvl:r.lvl,hero:Q.hero,force:1,amb:true,deep:false,roles:{S:'',C:''},tiers:r.tiers,rest:!r.lvl};if(!M.draft){if(!Q.hero)return;G.draft=AC.createGain();G.draft.connect(out);M.draft=makeMusic2(AC,G.draft);M.draft.set({scene:'room',...o},0,true)}
  if(Q.scene!=='room')M.draft.set({hero:0});else M.draft.set({scene:'room',...o})}
 function show(){build();$('ver').hidden=!two;$('opts').hidden=Q.ver!=='next';$('vgame').setAttribute('aria-pressed',Q.ver==='game');$('vnext').setAttribute('aria-pressed',Q.ver==='next');const room=Q.scene==='room';
- for(const k of['S','C'])press(k,LV,l=>room&&Q[k]===l[1]);press('pair',PAIR,l=>room&&Q.S===l[1]&&Q.C===l[2]);press('ear',EAR,l=>same(Q.off,mute(l[0])));press('sc',SC,l=>Q.scene===l[1]);press('he',HE,l=>Q.hero===l[1]);
+ for(const k of['S','C'])press(k,LV,l=>room&&Q[k]===l[1]);press('pair',PAIR,l=>room&&Q.S===l[1]&&Q.C===l[2]);press('ear',EAR,l=>same(Q.off,mute(l[0])));press('sc',SC,l=>Q.scene===l[1]);$('ace').hidden=!boss(Q.ver);if(boss(Q.ver)){const n=['S','C'].filter(k=>room&&Q[k]===14);BYE.forEach((l,i)=>$('bye-'+i).disabled=!n.includes(l[1]));$('byes').textContent=n.length?'The Ace goes, and whatever else is on the table stays.':'Put an Ace on the table first.'}
+ press('he',HE,l=>Q.hero===l[1]);
  for(const o of opts)press('o-'+o.key,Object.keys(o.opts).map(k=>[0,k]),l=>Q.o[o.key]===l[1]);const T=v=>!v?0:v<11?1:v<14?2:3;$('pic').src=(room?`r${T(Q.S)}${T(Q.C)}`:Q.scene)+'.webp';$('now').textContent=words();lamps()}
 function lamps(){const m=M[Q.ver],w=ALL(Q.ver).map(([i])=>[i,m&&on&&m.weight(i)>0?'on':'',Q.off.includes(i)?'off':'']),k=w.join();if(k===look)return;look=k;for(const[i,a,b]of w){const e=$('l-'+i);e.className=a+' '+b;e.setAttribute('aria-label',e.textContent+(b?', muted':a?', playing':', not playing'))}}
 function act(){try{localStorage.setItem(KEY,JSON.stringify(Q))}catch(e){}if(on){for(const v in ENG)tell(v);draft();const t=AC.currentTime;for(const v in ENG)G[v].gain.setTargetAtTime(v===Q.ver?1:0,t,.05)}show();if(!on)play()}
 function tick(){if(!on||AC.state!=='running')return;const n=AC.currentTime,ahead=phone?.45:.2,m=M[Q.ver];if(next<n-.05){const k=Math.ceil((n+.05-next)/m.STEP);next+=k*m.STEP;step+=k}
- while(next<n+ahead){if(Q.scene==='storm'&&step>=after){Q.scene='menu';for(const v in ENG)M[v].set({scene:'menu'},next);setTimeout(show,0)}m.sched(step,next);if(M.draft&&Q.scene==='room')M.draft.sched(step,next);next+=m.STEP;step++}lamps()}
+ while(next<n+ahead){if(Q.scene==='storm'&&step>=after){Q.scene='menu';for(const v in ENG)M[v].set({scene:'menu'},next);setTimeout(show,0)}if(hop!==null&&m.S.boss==='SC'&&!m.S.flair&&step%16===0){m.S.bossAt=step-hop*16;hop=null}m.sched(step,next);if(M.draft&&Q.scene==='room')M.draft.sched(step,next);next+=m.STEP;step++}lamps()}
 function play(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)(phone?{latencyHint:'playback'}:{});out=AC.createGain();out.gain.value=0;out.connect(AC.destination);for(const v in ENG){G[v]=AC.createGain();G[v].gain.value=v===Q.ver?1:0;G[v].connect(out);M[v]=ENG[v].makeMusic(AC,G[v],phone);tell(v,true)}next=AC.currentTime+.12;after=step+68;setInterval(tick,25)}
  AC.resume().catch(()=>{});on=true;draft();vol();$('go').textContent='Pause';show()}
 function vol(){if(out)out.gain.setTargetAtTime(on?($('vol').value/100)**1.6*1.1:0,AC.currentTime,.04)}

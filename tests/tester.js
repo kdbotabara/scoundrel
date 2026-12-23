@@ -32,6 +32,15 @@ require('child_process').execFileSync('node', [__dirname + '/../debug/music/buil
     await p.waitForFunction(() => __m().Q.scene === 'menu', null, { timeout: 15000 }).then(() => ok('cyclone ends in the menu', true), () => ok('cyclone ends in the menu', false));
     await btn(p, 'S', '5 to 7'); await btn(p, 'C', 'None'); ok('back to the table', await until(p, () => { const m = __m(), S = m.M[m.Q.ver].S; return S.scene === 'room' && S.tiers.S === 2; }), await st(p));
     await p.reload(); ok('remembers the table', await p.getAttribute('#S-2', 'aria-pressed') === 'true');
+  })(), (async () => { // the Aces: in, out, dead, and the parts of the final boss
+    const p = await open(); await p.click('#go'); await p.waitForTimeout(400); if (!await p.isVisible('#ace')) { await p.evaluate(() => console.log('no Ace pieces')); return; }
+    const boss = (w, rest) => until(p, ([w, rest]) => { const m = __m(), S = m.M[m.Q.ver].S; return S.boss === w && !S.flair && (rest === undefined || S.rest === rest); }, [w, rest]), flair = f => until(p, f), at = () => p.evaluate(() => { const m = __m(); return { ...m.M[m.Q.ver].S }; });
+    ok('nothing to kill yet', await p.isDisabled('#bye-0')); await btn(p, 'C', '8 to 10'); await btn(p, 'S', 'Ace'); ok('legion ace flair', await flair(() => { const m = __m(), f = m.M[m.Q.ver].S.flair; return f && f.to === 'S' && f.inn.join() === 'S'; }), await at()); ok('legion ace', await boss('S') && await loud(p) > .01, await at());
+    await btn(p, 'C', 'Ace'); ok('second ace', await boss('SC') && await loud(p) > .01, await at()); await btn(p, 'part', '4. The last stand'); ok('jump to a part', await until(p, () => { const m = __m(), b = Math.floor((m.step - m.M[m.Q.ver].S.bossAt) / 16); return b >= 24 && b < 28; }), await at());
+    await btn(p, 'bye', 'Kill the Abyss Ace'); ok('it dies', await flair(() => { const m = __m(), f = m.M[m.Q.ver].S.flair; return f && f.out[0].k === 'C' && f.out[0].dead; }), await at()); ok('the other fights on', await boss('S'), await at());
+    await btn(p, 'bye', 'Flee the Legion Ace'); ok('fled', await flair(() => { const m = __m(), f = m.M[m.Q.ver].S.flair; return f && f.out[0].k === 'S' && !f.out[0].dead; }), await at()); ok('then the breather', await boss('', true) && await loud(p) > .003, await at());
+    await btn(p, 'part', '3. The terror'); ok('straight to a part', await until(p, () => { const m = __m(), S = m.M[m.Q.ver].S; return S.boss === 'SC' && !S.flair && Math.floor((m.step - S.bossAt) / 16) === 16; }), await at());
+    await btn(p, 'sc', 'Defeat'); await p.waitForTimeout(400); ok('defeat ends it', !(await at()).boss); await btn(p, 'C', 'Ace'); await btn(p, 'S', 'None'); ok('back to an ace', await boss('C'), await at());
   })(), (async () => { // phone, and a picture for every table
     const p = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); ok('phone fits', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await p.tap('#go'); await p.waitForTimeout(600); ok('phone plays', await loud(p) > .01); let miss = 0;
