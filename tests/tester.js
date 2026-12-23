@@ -19,6 +19,7 @@ require('child_process').execFileSync('node', [__dirname + '/../debug/music/buil
     await btn(p, 'ear', 'Abyss only'); await p.waitForTimeout(400); ok('abyss only', await loud(p) > .001 && await lit(p) === await names(p, 'Abyss'), await lit(p));
     for (const n of (await names(p, 'Abyss')).split(',')) await p.locator('.lay button', { hasText: new RegExp('^' + n + '$') }).click(); await p.waitForTimeout(3500); const q = await loud(p); ok('all muted is silent', q < .0005, q);
     await btn(p, 'ear', 'Trunk only'); await p.waitForTimeout(400); ok('trunk only', await loud(p) > .01 && (await names(p, 'Trunk')).startsWith(await lit(p)), await lit(p));
+    await btn(p, 'ear', 'Melodies only'); await p.waitForTimeout(400); ok('melodies only', await loud(p) > .001 && ['Melody,War horns,Dark melody', 'Theme'].includes(await lit(p)), await lit(p));
     await btn(p, 'S', 'None'); await btn(p, 'C', 'None'); ok('breather', await until(p, () => { const m = __m(); return m.M[m.Q.ver].S.rest; }), await st(p));
     await p.click('#reset'); ok('reset', await p.evaluate(() => { const Q = __m().Q; return Q.S === 13 && Q.C === 0 && !Q.off.length && !Q.hero; })); await p.click('#go'); await p.waitForTimeout(400); ok('pause', await loud(p) < .0005 || await loud(p) < .0005);
   })(), (async () => { // versions, scenes, weapons, reload

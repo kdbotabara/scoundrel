@@ -53,8 +53,8 @@ const SU={S:'Legion',C:'Abyss'},LV=[['None',0],['2 to 4',3],['5 to 7',6],['8 to 
 const PAIR=[['Two weak',3,3],['Legion King, Abyss 5 to 7',13,6],['Legion 5 to 7, Abyss King',6,13],['Two 8 to 10s',9,9],['Two Kings',13,13],['Two Aces',14,14]];
 // each version lists its own layers; a version from before the tree gets this list
 const OLD={Trunk:[[0,'Strings'],[1,'Harp'],[2,'Bass'],[3,'Drums'],[4,'Theme'],[5,'Boss drive'],[6,'Ace']],Legion:[[12,'Legion']],Abyss:[[13,'Abyss']],Other:[[11,'Breather'],[14,'Menu'],[15,'Victory'],[16,'Defeat'],[17,'Card cyclone']]},GR=v=>ENG[v].layers||OLD,ALL=v=>Object.values(GR(v)).flat();
-const EAR=[['Everything'],['Trunk only',['Trunk']],['Both branches',['Legion','Abyss']],['Legion only',['Legion']],['Abyss only',['Abyss']]],FREE=[11,14,15,16,17]; // the breather and the scenes always play alone
-const mute=n=>{const k=EAR.find(e=>e[0]===n)[1];if(!k)return[];const g=GR(Q.ver),keep=k.flatMap(x=>g[x].map(l=>l[0]));if(k.length>1)keep.push(24);return ALL(Q.ver).map(l=>l[0]).filter(i=>!keep.includes(i)&&!FREE.includes(i))};
+const EAR=[['Everything'],['Trunk only',['Trunk']],['Both branches',['Legion','Abyss']],['Legion only',['Legion']],['Abyss only',['Abyss']],['Melodies only',[4,22,26]]],FREE=[11,14,15,16,17]; // the breather and the scenes always play alone
+const mute=n=>{const k=EAR.find(e=>e[0]===n)[1];if(!k)return[];const g=GR(Q.ver),keep=k.flatMap(x=>g[x]?.map(l=>l[0])??x);if(k.length===2)keep.push(24);return ALL(Q.ver).map(l=>l[0]).filter(i=>!keep.includes(i)&&!FREE.includes(i))};
 const SC=[['Main menu','menu'],['Victory','win'],['Defeat','lose'],['Card cyclone','storm']],HE=[['None',0],['Wind katana',1],['Storm hammer',2],['Phoenix glaive',3],['Holy sword',4]];
 const opts=two?ENG.next.opts:[],first=()=>({ver:two?'next':'game',S:13,C:0,scene:'room',off:[],ear:'Everything',hero:0,o:Object.fromEntries(opts.map(o=>[o.key,Object.keys(o.opts)[0]]))});
 let Q=first();try{const w=JSON.parse(localStorage.getItem(KEY));if(w){for(const k of['S','C'])if(LV.some(l=>l[1]===w[k]))Q[k]=w[k];if(two&&w.ver==='game')Q.ver='game';for(const o of opts)if(o.opts[w.o?.[o.key]])Q.o[o.key]=w.o[o.key]}}catch(e){}
