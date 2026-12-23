@@ -24,6 +24,8 @@ adaptive music, and an **auto mode** AI that plays honestly (it never sees the d
 1. Every change goes to the **test copy** first: `node debug/build.js` adds the debug panel and gives it a save of its own.
 2. Once it is approved, the same `index.html` goes to the **main game**, without debug tools.
 
+The **music tester** (`debug/music/`) is a separate listening page that plays the music code straight from the game file.
+
 The debug panel must keep working in every test copy, and its Reset button must undo everything the panel can change.
 
 ## Common commands
@@ -41,6 +43,8 @@ node tests/h2.js             # manual-play smoke test
 node tests/combat.js         # special and basic attacks: menu, damage, weapon in hand
 node debug/build.js          # build debug/test-copy.html (game + debug panel)
 node tests/debug.js          # every debug control, and Reset
+node debug/music/build.js out [build]  # build the music tester; [build] is a version to compare with the game's music
+node tests/tester.js [build] # every control of the music tester
 node tests/music.js          # layers, scenes and volume sliders (real time)
 node tests/brbench.js        # move time at 10 cards in Chromium
 node tests/egbench.js 10 20  # endgame solver speed (cards, positions)

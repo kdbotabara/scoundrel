@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scoundrel music tester</title>
+<meta name="claude:search" content="A listening page for the adaptive music of a pixel-art dungeon card game. Set how strong the Legion and the Abyss are on the table, compare the music in the game with a new version, and mute or solo any instrument layer while it plays live in the browser. Also has the menu, victory and defeat music and weapon music drafts. Dark wine-red and gold pixel look with a game scene. A soundtrack mixer and before and after comparison.">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#4d0f22;--deep:#240812;--ink:#f8ecd2;--gold:#ffd23a;--soft:#d9b9ae;--line:#8a3a48}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--felt);color:var(--ink);font:21px/1.35 VT323,ui-monospace,monospace;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh;background:linear-gradient(90deg,var(--deep) 50%,var(--felt) 50%)}
+.see{background:var(--deep);padding:20px clamp(16px,3vw,36px) 32px;display:flex;flex-direction:column;gap:12px;align-self:start;position:sticky;top:0}
+.mix{display:flex;flex-direction:column;gap:10px}
+.do{padding:20px clamp(16px,3vw,36px) 32px}
+h1{font:400 clamp(16px,2.4vw,24px)/1.3 "Press Start 2P",monospace;margin:0}
+h2{font:400 13px/1.4 "Press Start 2P",monospace;color:var(--gold);margin:22px 0 9px}.see h2{margin:4px 0 -4px}
+p{margin:0;max-width:60ch}.do p{color:var(--soft);margin-top:8px}
+#pic{display:block;width:100%;aspect-ratio:256/208;max-height:42vh;object-fit:cover;image-rendering:pixelated;border:3px solid var(--line)}
+#now{min-height:2.7em}.do>:first-child{margin-top:0}
+button{font:inherit;color:var(--ink);background:#6b1a2f;border:2px solid var(--line);border-radius:0;min-height:44px;padding:6px 12px;cursor:pointer}
+button:hover{background:#852540}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-pressed=true]{background:var(--gold);border-color:#fff0a8;color:#2a0a12}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.ab button{min-height:60px;font:400 14px/1.4 "Press Start 2P",monospace}
+#go{width:100%;min-height:60px;font:400 15px/1.4 "Press Start 2P",monospace}
+.lay{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:6px}
+.lay button{text-align:left;background:#3a0d1c;color:#c08d95;border-color:#5d2433;padding:4px 10px}
+.lay button::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;background:#6b2a3a}
+.lay button.on{color:var(--ink);border-color:var(--line)}.lay button.on::before{background:var(--gold)}
+.lay button.off{text-decoration:line-through}
+label{display:flex;align-items:center;gap:12px;margin-top:20px}input{flex:1;min-height:44px;accent-color:var(--gold)}
+#reset{width:100%;margin-top:12px}[hidden]{display:none!important}
+@media(max-width:760px){main{display:flex;flex-direction:column;background:var(--felt)}.see{display:contents}.see>*{margin-inline:16px;width:auto}.see h1{margin-top:20px}#pic,#go{width:calc(100% - 32px)}#go{margin-top:12px}h1+#pic{margin-top:12px}#now{margin-top:10px}.do{order:1;padding-top:12px}.mix{order:2;margin:0;padding:20px 16px 32px;background:var(--deep)}}
+</style></head><body>
+<main>
+<section class="see"><h1>Scoundrel music tester</h1><img id="pic" src="menu.webp" alt="The game scene that matches the music"><button id="go">Start the music</button><p id="now" aria-live="polite"></p>
+<div class="mix"><h2>Trunk</h2><div class="lay" id="trunk"></div><h2>Branches and other music</h2><div class="lay" id="rest"></div><p>Lit layers are playing. Press a layer to mute it.</p></div></section>
+<section class="do">
+<div class="ab" id="ver"><button id="vgame">In the game</button><button id="vnext">New</button></div>
+<div id="opts"></div>
+<h2>Legion's strongest monster</h2><div class="row" id="S"></div>
+<h2>Abyss' strongest monster</h2><div class="row" id="C"></div>
+<h2>Both suits together</h2><div class="row" id="pair"></div>
+<h2>Listen to</h2><div class="row" id="ear"></div>
+<h2>Moments</h2><div class="row" id="sc"></div>
+<h2>Weapon drafts, on hold</h2><div class="row" id="he"></div><p>Early ideas, not in the game. They play over whichever music you choose.</p>
+<label for="vol">Volume <input id="vol" type="range" min="0" max="100" value="80"></label>
+<button id="reset">Reset everything to normal</button>
+</section></main>
+<script src="game.js"></script><script src="next.js"></script><script src="drafts.js"></script>
+<script>
+{const $=i=>document.getElementById(i),two=!!ENG.next,phone=matchMedia('(pointer:coarse)').matches,KEY='scoundrel.tester';
+const SU={S:'Legion',C:'Abyss'},LV=[['None',0],['2 to 4',3],['5 to 7',6],['8 to 10',9],['Jack, Queen',12],['King',13],['Ace',14]],say=v=>LV.find(l=>l[1]===v)[0];
+const PAIR=[['Two weak',3,3],['Legion King, Abyss 5 to 7',13,6],['Legion 5 to 7, Abyss King',6,13],['Two 8 to 10s',9,9],['Two Kings',13,13],['Two Aces',14,14]];
+const NAME={0:'Strings',1:'Harp',2:'Bass',3:'Drums',4:'Theme',5:'Boss drive',6:'Ace',12:'Legion',13:'Abyss',11:'Breather',14:'Menu',15:'Victory',16:'Defeat',17:'Card cyclone'},TR=[0,1,2,3,4,5,6],RE=[12,13,11,14,15,16,17];
+const EAR=[['Everything',[]],['Trunk only',[12,13]],['Both branches',TR],['Legion only',[...TR,13]],['Abyss only',[...TR,12]]];
+const SC=[['Main menu','menu'],['Victory','win'],['Defeat','lose'],['Card cyclone','storm']],HE=[['None',0],['Wind katana',1],['Storm hammer',2],['Phoenix glaive',3],['Holy sword',4]];
+const opts=two?ENG.next.opts:[],first=()=>({ver:two?'next':'game',S:13,C:0,scene:'room',off:[],hero:0,o:Object.fromEntries(opts.map(o=>[o.key,Object.keys(o.opts)[0]]))});
+let Q=first();try{const w=JSON.parse(localStorage.getItem(KEY));if(w){for(const k of['S','C'])if(LV.some(l=>l[1]===w[k]))Q[k]=w[k];if(two&&w.ver==='game')Q.ver='game';for(const o of opts)if(o.opts[w.o?.[o.key]])Q.o[o.key]=w.o[o.key]}}catch(e){}
+let AC=null,out,M={},G={},on=false,step=0,next=0,after=0,look='';
+const row=(id,L,f)=>{$(id).innerHTML=L.map((l,i)=>`<button id="${id}-${i}">${l[0]}</button>`).join('');L.forEach((l,i)=>$(id+'-'+i).onclick=()=>{f(l);act()})},press=(id,L,f)=>L.forEach((l,i)=>$(id+'-'+i).setAttribute('aria-pressed',!!f(l)));
+const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+$('opts').innerHTML=opts.map(o=>`<h2>${o.name}</h2><div class="row" id="o-${o.key}"></div>`).join('');
+for(const o of opts)row('o-'+o.key,Object.entries(o.opts).map(([k,n])=>[n,k]),l=>Q.o[o.key]=l[1]);
+for(const k of['S','C'])row(k,LV,l=>{Q[k]=l[1];Q.scene='room'});
+row('pair',PAIR,l=>{Q.S=l[1];Q.C=l[2];Q.scene='room'});row('ear',EAR,l=>Q.off=[...l[1]]);
+row('sc',SC,l=>{Q.scene=l[1];after=step+68;if(M[Q.ver]&&l[1]==='storm')M[Q.ver].S.scene='room'});row('he',HE,l=>{Q.hero=l[1];if(l[1])Q.scene='room'});
+for(const[id,L]of[['trunk',TR],['rest',RE]]){$(id).innerHTML=L.map(i=>`<button id="l-${i}">${NAME[i]}</button>`).join('');for(const i of L)$('l-'+i).onclick=()=>{Q.off=Q.off.includes(i)?Q.off.filter(x=>x!==i):[...Q.off,i];act()}}
+const cards=()=>['S','C'].filter(k=>Q[k]).map(k=>({s:k,v:Q[k]}));
+function words(){if(Q.scene!=='room')return`${SC.find(s=>s[1]===Q.scene)[0]} music.`+(two?' It is the same in both versions.':'');const a=Q.S,b=Q.C;if(!a&&!b)return'No monsters, so the breather plays.';
+ const t=v=>v>10?`a${v===14?'n':''} ${say(v).replace(', ',' or ')}`:say(v);if(!a||!b)return`Only the ${a?'Legion':'Abyss'} is on the table, at ${t(a||b)}.`+(Math.max(a,b)===14?' The Ace music is on top of the King level.':'');
+ if(a===14&&b===14)return'Both Aces are out, so both suits play in full.';if(a===14||b===14)return`The ${a===14?'Legion':'Abyss'} Ace silences the ${a===14?'Abyss':'Legion'}.`;return`Legion at ${t(a)}, Abyss at ${t(b)}. `+(a===b?'The trunk plays at that level too.':`The trunk follows the ${a>b?'Legion':'Abyss'}, the stronger one.`)}
+// tell the music what is on the table, in the same way the game does
+function tell(ver,now){const m=M[ver],r=ENG[ver].musicTable(cards()),t=now?0:undefined,room=Q.scene==='room';m.set({off:Q.off,fast:1,...(ver==='next'?Q.o:{})},t,now);m.S.fast=0;m.table({...r,calm:room&&!r.lvl});
+ if(!room){if(m.S.scene!==Q.scene)m.set({scene:Q.scene},t,now)}else if(now||m.S.scene!=='room')m.set({scene:'room',lvl:now?r.lvl:0,rest:!!now&&!r.lvl,tiers:now?r.tiers:{S:0,C:0}},t,now)}
+function draft(){const r=ENG[Q.ver].musicTable(cards()),o={lvl:r.lvl,hero:Q.hero,force:1,amb:true,deep:false,roles:{S:'',C:''},tiers:r.tiers,rest:!r.lvl};if(!M.draft){if(!Q.hero)return;G.draft=AC.createGain();G.draft.connect(out);M.draft=makeMusic2(AC,G.draft);M.draft.set({scene:'room',...o},0,true)}
+ if(Q.scene!=='room')M.draft.set({hero:0});else M.draft.set({scene:'room',...o})}
+function show(){$('ver').hidden=!two;$('opts').hidden=Q.ver!=='next';$('vgame').setAttribute('aria-pressed',Q.ver==='game');$('vnext').setAttribute('aria-pressed',Q.ver==='next');const room=Q.scene==='room';
+ for(const k of['S','C'])press(k,LV,l=>room&&Q[k]===l[1]);press('pair',PAIR,l=>room&&Q.S===l[1]&&Q.C===l[2]);press('ear',EAR,l=>same(Q.off,l[1]));press('sc',SC,l=>Q.scene===l[1]);press('he',HE,l=>Q.hero===l[1]);
+ for(const o of opts)press('o-'+o.key,Object.keys(o.opts).map(k=>[0,k]),l=>Q.o[o.key]===l[1]);const T=v=>!v?0:v<11?1:v<14?2:3;$('pic').src=(room?`r${T(Q.S)}${T(Q.C)}`:Q.scene)+'.webp';$('now').textContent=words();lamps()}
+function lamps(){const m=M[Q.ver],w=[...TR,...RE].map(i=>[i,m&&on&&m.weight(i)>0?'on':'',Q.off.includes(i)?'off':'']),k=w.join();if(k===look)return;look=k;for(const[i,a,b]of w){const e=$('l-'+i);e.className=a+' '+b;e.setAttribute('aria-label',NAME[i]+(b?', muted':a?', playing':', not playing'))}}
+function act(){try{localStorage.setItem(KEY,JSON.stringify(Q))}catch(e){}if(on){for(const v in ENG)tell(v);draft();const t=AC.currentTime;for(const v in ENG)G[v].gain.setTargetAtTime(v===Q.ver?1:0,t,.05)}show();if(!on)play()}
+function tick(){if(!on||AC.state!=='running')return;const n=AC.currentTime,ahead=phone?.45:.2,m=M[Q.ver];if(next<n-.05){const k=Math.ceil((n+.05-next)/m.STEP);next+=k*m.STEP;step+=k}
+ while(next<n+ahead){if(Q.scene==='storm'&&step>=after){Q.scene='menu';for(const v in ENG)M[v].set({scene:'menu'},next);setTimeout(show,0)}m.sched(step,next);if(M.draft&&Q.scene==='room')M.draft.sched(step,next);next+=m.STEP;step++}lamps()}
+function play(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)(phone?{latencyHint:'playback'}:{});out=AC.createGain();out.gain.value=0;out.connect(AC.destination);for(const v in ENG){G[v]=AC.createGain();G[v].gain.value=v===Q.ver?1:0;G[v].connect(out);M[v]=ENG[v].makeMusic(AC,G[v],phone);tell(v,true)}next=AC.currentTime+.12;after=step+68;setInterval(tick,25)}
+ AC.resume().catch(()=>{});on=true;draft();vol();$('go').textContent='Pause';show()}
+function vol(){if(out)out.gain.setTargetAtTime(on?($('vol').value/100)**1.6*1.1:0,AC.currentTime,.04)}
+$('go').onclick=()=>{if(on){on=false;vol();$('go').textContent='Resume the music';lamps()}else{play();act()}};
+$('vgame').onclick=()=>{Q.ver='game';act()};$('vnext').onclick=()=>{Q.ver='next';act()};$('vol').oninput=vol;$('reset').onclick=()=>{Q=first();$('vol').value=80;vol();if(on)act();else{try{localStorage.removeItem(KEY)}catch(e){}show()}};
+document.addEventListener('visibilitychange',()=>{if(AC&&on)document.hidden?AC.suspend():AC.resume()});
+window.__m=()=>({M,G,Q,AC,out,step});show()}
+</script></body></html>
