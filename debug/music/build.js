@@ -10,7 +10,8 @@ function engine(file, name) {
   if (a < 0 || b < a) throw Error('music code not found in ' + file);
   let s = h.slice(a, b); const own = s;
   s = swap(s, 'const weight=i=>', MUTE);                              // any layer can be muted
-  s = swap(s, 'w?(sc?.06:.4):(sc?.35:1)', 'S.fast?.05:w?(sc?.06:.4):(sc?.35:1)', 2); // and muting is quick
+  // and muting is quick
+  s = s.includes('const pace=(') ? swap(s, 'const pace=(w,sc,cut)=>', 'const pace=(w,sc,cut)=>S.fast?.05:') : swap(s, 'w?(sc?.06:.4):(sc?.35:1)', 'S.fast?.05:w?(sc?.06:.4):(sc?.35:1)', 2);
   s = swap(s, 'return{sched,set,', 'return{weight,sched,set,');
   return { own, js: `// taken from the game by debug/music/build.js\n(window.ENG??={}).${name}=(()=>{\n${s}\nreturn{makeMusic,musicTable,opts:typeof MUSIC_OPTS==='undefined'?[]:MUSIC_OPTS,layers:typeof MUSIC_LAYERS==='undefined'?null:MUSIC_LAYERS}})();\n` };
 }
