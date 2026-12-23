@@ -272,7 +272,7 @@ const B={
  bell(i,m,t,vol){for(const[d,a,k]of[[0,1,.9],[12.1,.5,.5],[15.2,.35,.35],[19.4,.2,.2],[24.3,.12,.12]])v(i,m+d,t,5,'sine',vol*a,{pluck:k})}
 };
 const near=(ch,m,dir)=>{let b=null;for(const n of ch)for(let k=-2;k<5;k++){const c=n+12*k;if(dir>0?c>=m+3&&(b===null||c<b):c<=m-3&&(b===null||c>b))b=c}return b};
-const S={lvl:0,rest:false,scene:'menu',tiers:{S:0,C:0},from:null,boss:'',bossAt:0,flair:null,form:0,left:0},live=new Array(N).fill(false);
+const S={lvl:0,rest:false,scene:'menu',tiers:{S:0,C:0},from:null,boss:'',la:'machine',bossAt:0,flair:null,form:0,left:0},live=new Array(N).fill(false);
 // The tree. The trunk is the original theme with its groove, kept light: so every fight is the same song; it grows only a little with the strongest
 // monster. The danger grows in the branches: each suit adds one layer per step of its own strongest monster, up to the King. When both suits
 // are out a last layer ties them together. 7 to 10 are kept for the special weapons, whose music is not written yet
@@ -369,7 +369,28 @@ function gallop(i,root,push,st,t){const g=st%4;if(g===1)return;const n=root+(pus
 function hammer(i,ch,st,t,vol){if(lite&&st%2)return;const N=ch.map(n=>ct(n,57)).sort((a,b)=>a-b),n=N[[0,0,1,0,2,0,1,0][st%8]%N.length]+(st>=8&&st%4===0?12:0);v(i,n,t,STEP*.85,'sawtooth',vol*(st%4?.6:1),{a:.004,r:.03,lp:3000,lpd:900,lpk:.05,pan:st%2?.5:-.5})}
 function bellow(i,t,m,len,vol){for(const d of few()?[0]:[-11,0,12])v(i,m,t,STEP*len,'sawtooth',d?vol*.7:vol,{det:d,from:m-7,gl:.5,a:.12,s:.85,r:.4,lpa:260,lp:1500,lpt:.7,lpd:600,lpk:.5,vib:14,vr:4,pan:d/16})} // a horn the size of a gate
 function growl(i,m,t,d,vol,pan){for(const q of few()?[0]:[-8,8])v(i,m,t,d,'sawtooth',q?vol:vol*1.4,{det:q,a:.012,s:.8,r:.05,lpa:700,lp:2300,lpt:.05,lpd:1300,vib:d>.5?10:0,pan:pan+q/30});v(i,m-12,t,d,'p25',vol*.9,{a:.008,s:.75,r:.05,lp:1500,lpd:800})}
-function aceS(k,t,on){const bar=(k>>4)%16,st=k&15,b8=bar&7,g=st%4,near_=bar>7,ch=WARC[bar],root=ct(ch[0],33),low=root<36?root+12:root,fi=low+7,roll=b8===7&&st>=8;
+function boots(t,st,q){if(st%4)return;const p=st%8?.8*q:q;nz(27,t,.13,240,.42*p,'lowpass',.9);if(p>.3)nz(27,t+.018,.07,1300,.07*p,'bandpass',.8,.2);v(27,45,t,.4,'sine',.3*p,{to:31,pluck:.09})}
+// the machine: no chords at all. The six notes that open the theme, in a lopsided step, over and over, with a new rank joining every eight bars;
+// at the end the same six notes stand over it, one to a bar
+const GEAR=[[0,52,3],[3,50,3],[6,48,2],[8,47,2],[10,48,2],[12,45,4]],GEAR2=[[0,53,3],[3,52,3],[6,50,2],[8,48,2],[10,47,2],[12,44,4]],TOWER=[64,62,60,59,60,57,56,59];
+function machine(k,t,on){const bar=(k>>4)%24,st=k&15,b8=bar&7,part=bar>>3,turn=b8===3||b8>5,u=[1.9,1.5,1][part],R=turn?GEAR2:GEAR,halt=b8===7&&st>=8&&part<2,low=b8>5?40:45;
+  if(on(27)){boots(t,st,halt?1.25:part?1:.8);
+    if(halt){if(st%4===0)for(const n of[45,52,57])chant(27,n,t,STEP*1.6,.075);if(st===8)B.swell(27,t,STEP*8,.12)} // everything stops but the boots and the shout
+    else{if(part){if([2,3,6,7,10,11,14,15].includes(st))B.snare(27,t,part>1?.07:.045,.3);if(st===4||st===12)B.anvil(27,t,.045)}else if(b8>3&&st===12)B.anvil(27,t,.035);
+      if(part>1&&st%4!==1)B.kick(27,t,st%4?.1:.2);v(27,low-12<33?low:low-12,t,STEP*.9,'triangle',st%4?.07:.12,{r:.02})}
+    if(st===0&&b8===0){B.crash(27,t,.06,2.6);B.timp(27,t,45,.36)}if(b8===3&&st===8)bellow(27,t,40,8,.05);if(part>1&&b8===7&&st===8)B.swell(27,t,STEP*8,.1)}
+  if(on(28)&&!halt)for(const[a,m,len]of R)if(a===st){const d=STEP*len*.8;for(const q of few()?[0]:[-7,7])v(28,m-12,t,d,'sawtooth',(q?.045:.063)*(part?1:1.3),{det:q,a:.004,s:.7,r:.03,lp:2600,lpd:800,lpk:.09,pan:q/20});v(28,m,t,d,'p25',.03*u,{a:.004,s:.6,r:.03,lp:3000,lpd:1400});
+      if(part){B.brass(28,m,t,d,.03*u,.25);chant(28,m+(part>1?12:0),t,d,.026*u)}}
+  if(on(28)&&part>1&&st===0){const m=TOWER[b8],d=STEP*14.6;growl(28,m-12,t,d,.036,-.2);B.brass(28,m,t,d,.035,.2);chant(28,m,t,d,.036);chant(28,m+12,t,d,.02)}}
+// the hunted: the theme starts out alone and small, and the Legion cuts it off. Every time it gets less far
+const REACH=[16,8,14,0,12,6,10,0,8,4,8,0,6,2,0,0];
+function hunted(k,t,on){const bar=(k>>4)%16,st=k&15,b8=bar&7,ch=cA[b8],cut=REACH[bar],hunt=st>=cut,j=st-cut,root=ct(ch[0],33),low=root<36?root+12:root,fi=low+7,far=.25+.5*bar/15,mel=bar>7?mA2[b8]:mA[b8];
+  if(on(27)){boots(t,st,hunt?1.2:far);if(!hunt){if(st%4===2)B.snare(27,t,.03*(1+bar/8),.4);if(st===0)B.strings(27,low,t,STEP*Math.max(3,cut),.03,{lp:700,a:.1})}
+    else{if(j===0){B.crash(27,t,.075,1.6);B.timp(27,t,low,.42)}if(j%4!==1)B.kick(27,t,j%4?.13:.24);if(j%4>1)B.snare(27,t,.09,.25);if(st===4||st===12)B.anvil(27,t,.045);if(j%4!==1)v(27,low,t,STEP*(j%4?.8:1.6),'sawtooth',.08,{a:.004,r:.03,lp:1400,lpd:380,lpk:.07})}
+    if(bar===14&&st===0)bellow(27,t,40,28,.06);if(cut&&st===cut-4&&cut<16)B.swell(27,t,STEP*4,.06);if(bar===15&&st===8)B.swell(27,t,STEP*8,.12)}
+  if(on(28)){if(hunt){const len=j%4===0?1.8:j%4>1?.7:0;if(len){const n=low+(j%16>=12?1:0)*(j%4?1:0);growl(28,n,t,STEP*len,j%4?.04:.053,-.2);for(const x of[n,n+7,n+12])B.brass(28,x,t,STEP*len,j%4?.02:.032,(x-50)/16);if(j%4===0)for(const x of[low,fi,low+12])chant(28,x,t,STEP*2.4,.05)}}
+    else for(const[a,m,len]of mel)if(a===st){const d=STEP*Math.min(len,cut-st)*.94;v(28,m,t,d,'p25',.032,{s:.7,d:.12,r:.05,vib:len>=4?22:0,vr:6.2,lp:3400,lpd:2000});v(28,m-12,t,d,'triangle',.035,{r:.05})}}} // the only voice in the open
+function aceS(k,t,on){if(S.la!=='march')return(S.la==='hunted'?hunted:machine)(k,t,on);const bar=(k>>4)%16,st=k&15,b8=bar&7,g=st%4,near_=bar>7,ch=WARC[bar],root=ct(ch[0],33),low=root<36?root+12:root,fi=low+7,roll=b8===7&&st>=8;
   if(on(27)){
     if(!g){const q=st%8?.8:1;nz(27,t,.13,240,.42*q,'lowpass',.9);nz(27,t+.018,.07,1300,.07*q,'bandpass',.8,.2);v(27,45,t,.4,'sine',.3*q,{to:31,pluck:.09})} // ten thousand boots, one step
     if(roll)B.snare(27,t,.05+(st-8)*.014,(st-11.5)*.1);else if([2,3,6,7,10,11,14,15].includes(st))B.snare(27,t,near_?.06:.04,.3);if(!g&&near_)B.snare(27,t,.07,-.1);
@@ -459,6 +480,7 @@ return{sched,set,table,S,STEP}}
 // which layers the monsters on the table ask for. The strongest one sets the shared layers; each suit plays its own sounds at the level of its
 // own strongest monster. An Ace silences the other suit, unless both Aces are out
 function musicTable(cards){const T=m=>m===0?0:m<=4?1:m<=7?2:m<=10?3:m<=12?4:m===13?5:6,top=k=>cards.reduce((m,c)=>c.s===k?Math.max(m,c.v):m,0),a=top('S'),b=top('C'),one=(a===14)!==(b===14);return{lvl:T(Math.max(a,b)),boss:(a===14?'S':'')+(b===14?'C':''),tiers:{S:one&&b===14?0:T(a),C:one&&a===14?0:T(b)}}}
+const MUSIC_OPTS=[{key:'la',name:'Ace of the Legion',opts:{machine:'The machine',hunted:'The hunted',march:'The march (last one)'}}];
 // the layers by name, for the debug tools and the music tester
 const MUSIC_LAYERS={Trunk:[[0,'Strings'],[1,'Harp'],[2,'Bass'],[25,'Beat'],[4,'Melody']],Legion:[[12,'March'],[5,'The hunt'],[18,'Horns and iron'],[3,'War drums'],[26,'War horns'],[19,'The host']],Abyss:[[13,'Dark chords'],[20,'Heartbeat'],[21,'Undertow'],[22,'Dark melody'],[23,'Cathedral']],'Ace of the Legion':[[27,'War band'],[28,'War march']],'Ace of the Abyss':[[29,'The deep'],[30,'Slow theme']],'Both Aces':[[31,'Final band'],[32,'Final horns'],[33,'Final organ'],[34,'Your theme']],Other:[[35,'Ace flairs'],[24,'Together'],[11,'Breather'],[14,'Menu'],[15,'Victory'],[16,'Defeat'],[17,'Card cyclone']]};
 const MUS={on:store.get('scoundrel.music')!==false,m:null,bus:null,timer:null,step:0,next:0,key:''};
