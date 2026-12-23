@@ -2353,7 +2353,7 @@ const WASTE={
 };
 
 // a little hop-turn: he spins around at the top of the hop
-async function turnHero(front){const P=V.pl;P.fw=0;if(!!P.front===!!front)return;SFX.swish();await liftH(4,90,outQ);P.front=front?1:0;await liftH(0,110,inQ)}
+async function turnHero(front,keep){const P=V.pl;P.fw=keep?1:0;if(!!P.front===!!front)return;SFX.swish();await liftH(4,90,outQ);P.front=front?1:0;await liftH(0,110,inQ)}
 async function potionSeq(i,c,o){
   const sl=V.slots[i],P=V.pl,pp=proj(P.u,P.d),v=c.v;
   await turnHero(1); // face us, so we see him drink
@@ -2482,8 +2482,8 @@ function settings(){SFX.ok();open('',m=>{m.classList.add('sheet');const w=m.quer
 async function toMenu(E){if(!E||E.menu)return;const P=V.pl;close();SFX.ok();E.menu=1;E.done=1;E.vf=1;V.slots=[null,null,null,null];V.disc=null;V.wstack=[];V.deckN=0;store.set('scoundrel.champ',V.wcard?V.wcard.v:0);store.set('scoundrel.game',null);document.body.classList.add('menu');
   tw(260,p=>{E.ti=p;E.vf=1-p;E.k=1-.15*p});tw(500,p=>{P.pwing=lerp(P.pwing||0,0,p);P.levK=lerp(P.levK,1,p);P.wingK=lerp(P.wingK,1,p)});
   if(E.w===6){P.pose='idle';bkick(1.6)}if(E.stk){const q=proj(P.u,P.d);E.stk=0;puffs(q.x-24,q.y+1,6);SFX.thud(.6);wrig({rh:[-3,13],lh:[2,14],a:-2.55})}
-  E.hold=0;E.bs=null;const A=P.anim,to=frontRig(STANCE[V.wcard?V.wcard.v:1],V.wcard||STAFF,0);if(A){const g0=A.gs||0,k0=A.k??1,turn=Math.PI*2,na=to.a+Math.round((A.a-to.a)/turn)*turn;A.el=A.er=0;
-    if(!A.sh)await Promise.all([wmv(tween,{rh:to.rh,lh:to.two?[to.rh[0]+Math.sin(to.a)*to.two,to.rh[1]-Math.cos(to.a)*to.two]:to.lh,a:na},420),tween(420,p=>{A.gs=g0*(1-p);A.k=lerp(k0,1,p)})])}
+  E.hold=0;E.bs=null;const A=P.anim,to=V.wcard?frontRig(STANCE[V.wcard.v],V.wcard,0):plantRig();if(A){const g0=A.gs||0,k0=A.k??1,turn=Math.PI*2,na=to.a+Math.round((A.a-to.a)/turn)*turn;A.er=0;A.el=V.wcard?0:1;
+    if(!A.sh)await Promise.all([wmv(tween,{rh:to.rh,lh:to.two?[to.rh[0]+Math.sin(to.a)*to.two,to.rh[1]-Math.cos(to.a)*to.two]:to.lh,a:na},420),tween(420,p=>{A.gs=lerp(g0,to.gs||0,p);A.k=lerp(k0,1,p)})])}
   if(V.end!==E)return;P.anim=null;P.fw=1;P.front=1;P.turnT=0;E.w=V.wcard?V.wcard.v:0;busy=true;menuPanel()}
 /* a run lost, swept away in plain sight: the table swallows the fallen, the wind takes everything else, and the cards become the storm.
    When they have settled into their slow orbit, someone new walks in. */
@@ -2526,8 +2526,8 @@ async function sweep(E){const P=V.pl;close();E.going=1;E.done=0;E.skip=0;busy=tr
   // and the room breathes out with it: the veins draw back, the eyes close, and the torches catch again
   let lit=0;await spin(ew,7.5,.5,2300,p=>{W.out=p;N.mb=.3*(1-p);const e=Math.max(0,(p-.15)/.75);OM.v=1.05*(1-ease(Math.min(1,e*1.1)));OM.k=1-ease(Math.min(1,e));OM.tor=Math.max(0,1-Math.max(0,p-.4)*2.2);if(!lit&&p>.55){lit=1;if(!N.skip)SFX.ignite()}});OM.k=OM.v=OM.tor=0;if(V.end!==N)return;N.mb=0;N.yo=W.L.slice(0,20).map(f=>W.ct*f.tr);N.tw=null;
   await ew(350);if(V.end!==N)return;P.gone=0;
-  if(!N.skip){let st=-1;P.pose='walk';P.w0=T;P.wk=1.1;await ew(2100,p=>{P.d=lerp(-.14,.25,p);const k=Math.floor((T-P.w0)/462);if(k!==st){st=k;SFX.step();bkick(-.6)}});P.wk=0;P.pose='idle';bkick(-1);await ew(260)}
-  Object.assign(P,{u:0,d:.25,pose:'idle',wk:0});if(N.skip)P.front=1;else await turnHero(1);P.fw=1;
+  if(!N.skip){let st=-1;P.stick={};P.pose='walk';P.w0=T;P.wk=1.1;await ew(2100,p=>{P.d=lerp(-.14,.25,p);const k=Math.floor((T-P.w0)/462);if(k!==st){st=k;SFX.step();bkick(-.6)}});P.wk=0;P.pose='idle';bkick(-1);await ew(260)}
+  Object.assign(P,{u:0,d:.25,pose:'idle',wk:0});if(N.skip)P.front=1;else await turnHero(1,1);P.fw=1;P.stick=null;
   if(V.end!==N)return;N.going=0;N.done=1;bkick(1.2);if(!N.skip)tone(660,.35,{type:'triangle',vol:.05});tw(500,p=>N.ti=p);menuPanel()}
 // the cards whirl, close up into one deck above him, and spring across into place
 async function menuGo(cont){const E=V.end,P=V.pl;if(!E||!E.menu||E.going)return;E.going=1;E.done=0;E.skip=0;busy=true;close();SFX.ok();const ew=endT(E),q=proj(P.u,P.d);
@@ -2535,7 +2535,7 @@ async function menuGo(cont){const E=V.end,P=V.pl;if(!E||!E.menu||E.going)return;
   const total=G.deck.length+(cont?0:4);tw(260,p=>E.ti=1-p);
   if(!E.skip)noise(1.5,{f:500,to:2600,q:1.4,vol:.07});
   const whirl=ew(1050,p=>{E.sp=1+34*p*p;E.k=.85+.15*p;E.mb=.5*p});
-  const turned=ew(120).then(()=>shed(E,cont?G.weapon:null));
+  const to=cont?G.weapon:null,turned=ew(120).then(()=>shed(E,to)),held=turned.then(()=>catchIt(E,to));
   await turned;await whirl;if(!E.skip)for(let k=0;k<9;k++)wait(k*55).then(()=>SFX.deal());
   await ew(720,p=>{E.ga=p;E.sp=35-30*p;E.mb=.5*(1-p)});
   // one deck, hanging in the air
@@ -2547,8 +2547,9 @@ async function menuGo(cont){const E=V.end,P=V.pl;if(!E||!E.menu||E.going)return;
   await ew(1350,p=>{B.p=p;E.pk.n=Math.max(0,Math.ceil(8*(1-p/.62)));const in_=Math.max(0,Math.min(N,Math.floor((p-.38)/gap)+1)),dn=p<.38?0:Math.round(total*in_/N);if(dn!==V.deckN){V.deckN=dn;if(!E.skip&&in_-got>=2){got=in_;noise(.035,{f:2600+in_*40,q:1.2,vol:.06})}}});
   E.spr=null;E.pk={n:0,x:0,y:0,r:0,s:1};V.deckN=total;if(!E.skip){SFX.thud(.9);shake(1.2,120);puffs(D.x,D.y+4,5)}tw(200,p=>V.deckLift=5*Math.sin(Math.PI*p));
   await ew(260);
+  await held;await onGuard(E);
   // he turns to the table and the dungeon opens
-  tw(500,p=>E.k=1-p);letterTo(0,500);document.body.classList.remove('menu');if(E.skip)P.front=0;else await turnHero(0);P.fw=1;V.end=null;V.hp=G.hp;V.disc=G.disc||null;V.wstack=[...G.stack];renderUI();
+  tw(500,p=>E.k=1-p);letterTo(0,500);document.body.classList.remove('menu');if(E.skip)P.front=0;else await turnHero(0,1);P.fw=1;V.end=null;V.hp=G.hp;V.disc=G.disc||null;V.wstack=[...G.stack];renderUI();
   await walkTo(HOME.u,HOME.d);V.slots=[null,null,null,null];P.fw=0;say(G.msg);if(cont)V.deckN=total;await dealNew();V.deckN=G.deck.length;busy=false;renderUI()}
 function floatCardAt(x,y,yaw,pt,rl,w,c){const h=Math.round(w*1.4),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pt),sp=Math.sin(pt),cr=Math.cos(rl),sr=Math.sin(rl),nz=cp*cy,face=nz>0,ax=face?cy:-cy,bx=sp*sy,C=bx*cr-cp*sr,D=bx*sr+cp*cr;
   if(Math.abs(nz)<.12){pline(x-C*h/2,y-D*h/2,x+C*h/2,y+D*h/2,2,'#1a0c14');pline(x-C*h/2,y-D*h/2,x+C*h/2,y+D*h/2,1,'#f0e0b8');return}
@@ -2818,6 +2819,18 @@ function arm(sx,sy,hx,hy,fist,sd){const d=Math.hypot(hx-sx,hy-sy),L=6.2;let ex=(
   for(const[w,c]of[[4,OUTC],[2,ARMC]]){pline(sx,sy,ex,ey,w,c);pline(ex,ey,hx,hy,w,c)}const s=fist?3:2;g.fillStyle=OUTC;g.fillRect(Math.round(hx-s/2)-1,Math.round(hy-s/2)-1,s+2,s+2);g.fillStyle=SKIN;g.fillRect(Math.round(hx-s/2),Math.round(hy-s/2),s,s)}
 // seen from the front the weapon hand is on the other side; the great sword rests on his shoulder
 function frontRig(st,wc,s){if(!wc)return{rh:[1,17+s],lh:[15,17-s],a:0,none:1};const v=wc.v,big=v===4;return{rh:big?[2,13+s]:[16-st.rh[0],st.rh[1]+s],lh:[15,17-s],a:big?-.4:-st.a,two:big||v===10?0:st.two||0,sh:st.sh||0,none:0}}
+// at rest on the menu the staff stands on its foot at his side, held at arm's length, the other fist on his hip.
+// Now and then he picks it up, turns it over twice and sets it down again
+const GY=27,plantRig=(y=10,a=-.09)=>({rh:[-4,y],lh:[15,18],a,two:0,el:1,raw:1,gs:(GY-y)/Math.cos(a)-22});
+function plantIdle(P,b){const t=(T-P.plT)/SP%7000-3200,R=plantRig(10+b*.5);if(t<0||t>1050){P.plD=t>1050;return R}const q=t/1050,up=Math.sin(Math.PI*Math.min(1,q<.3?q/.6:q>.75?.5+(q-.75)*2:.5));
+  R.rh=[lerp(R.rh[0],-3,up),lerp(R.rh[1],4,up)];R.gs=lerp(R.gs,-4,up);R.a+=Math.PI*4*ease(Math.max(0,Math.min(1,(q-.12)/.72)));if(q>.96&&!P.plD){P.plD=1;const p=proj(P.u,P.d);puffs(p.x-12,p.y+1,2);bkick(-.6)}else if(q<.5)P.plD=0;return R}
+// walking with it: the foot of the staff is set down ahead and stays where it is while he goes past it, then swings forward again
+function stickRig(P,ox,oy,b,R){const S=P.stick,y=oy+GY,dt=T-(S.t0??T),X=ox+20;let fx_,fy;
+  if(P.pose==='walk'){const c=924,ph=(T-P.w0)%c/c,n=Math.floor((T-P.w0)/c);if(S.n!==n){S.n=n;S.x=X;S.y=y-8;S.r=0;SFX.wood(.35);puffs(X,S.y+1,1)}
+    if(ph<.45){fx_=S.x;fy=S.y;S.l=fy-y}else{const k=ease((ph-.45)/.55);fx_=X;fy=y+lerp(S.l,-8,k)-4*Math.sin(Math.PI*k)}S.f=fy-y;S.t0=T}
+  else{const k=ease(Math.min(1,dt/220));fx_=X;fy=y+lerp(S.f??0,0,k)}
+  const q=Math.max(0,Math.min(1,(fy-y+8)/16)),hy=lerp(7,11,q)+b*.4,hx=18-q,dx=fx_-(ox+hx),dy=fy-(oy+hy),d=Math.hypot(dx,dy),k=Math.max(.8,Math.min(1.05,d/20));
+  return{...R,rh:[hx,hy],a:Math.atan2(-dx,dy),two:0,raw:1,k,gs:d/k-22}}
 function defRig(P,f,b,wc){
   const st=wc?STANCE[wc.v]:{rh:[15,18],lh:[2,18],a:0,none:1};
   if(P.pose==='raise')return{rh:[14,1],lh:[2,1],a:0,none:1};
@@ -2881,36 +2894,87 @@ function smear(P){const L=170,q=P.trail,col=P.trailCol||'#ffffff',dk=rgba(col,.5
 function peelEdge(pp,k,dir,pad=0){const X=Math.round(pp.x),Y=Math.round(pp.y);g.beginPath();
   if(dir==='x'){const e=lerp(X-30,X+32,k);for(let y=Y-120;y<Y+40;y++){const j=Math.floor(hsh(y>>1,5,7)*7)-3;pad?g.rect(e+j-pad,y,pad,1):g.rect(X-130,y,e+j-X+130,1)}}
   else{const up=dir==='up',e=up?lerp(Y+5,Y-46,k):lerp(Y-46,Y+5,k);for(let x=X-70;x<X+70;x++){const j=Math.floor(hsh(x>>1,5,7)*5)-2;if(pad)g.rect(x,e+j-(up?0:pad),1,pad);else up?g.rect(x,e+j,1,Y+60-e):g.rect(x,Y-150,1,e+j-Y+150)}}}
-function drawPeel(pp){const P=V.pl,W=P.peel,was=V.wcard,keep={form:P.form,levK:P.levK,wingK:P.wingK,haloK:P.haloK,pwing:P.pwing};
+function drawPeel(pp){const P=V.pl,W=P.peel,was=V.wcard,keep={anim:P.anim,form:P.form,levK:P.levK,wingK:P.wingK,haloK:P.haloK,pwing:P.pwing};
   // everything the edge has not reached yet: clip to the far side by cutting the near side out
   g.save();peelEdge(pp,W.k,W.dir);g.rect(-400,-400,1200,1200);g.clip('evenodd');drawHero(pp);g.restore();
-  g.save();peelEdge(pp,W.k,W.dir);g.clip();V.wcard=W.to;Object.assign(P,{form:null,pwing:0,levK:1,wingK:1,haloK:1});try{drawHero(pp)}finally{V.wcard=was;Object.assign(P,keep)}g.restore();
+  g.save();peelEdge(pp,W.k,W.dir);g.clip();V.wcard=W.to;Object.assign(P,{form:null,pwing:0,levK:1,wingK:1,haloK:1});P.anim=W.em?EMPTY():null;try{drawHero(pp)}finally{V.wcard=was;Object.assign(P,keep)}g.restore();
   const im=hero('front',0,was&&was.v>4?was.v:0);g.save();peelEdge(pp,W.k,W.dir,2);g.clip();g.drawImage(tint(im,W.col),Math.round(pp.x-im.width/2),Math.round(pp.y-im.height));g.restore()}
 // where the edge is now, for the sparks, leaves and embers that come off it
 const peelAt=(q,W)=>W.dir==='x'?[lerp(q.x-30,q.x+32,W.k),q.y-rnd(1,27)]:[q.x+rnd(-9,9),W.dir==='up'?lerp(q.y+5,q.y-46,W.k):lerp(q.y-46,q.y+5,W.k)];
 const bit=(x,y,vx,vy,cols,max,o)=>V.parts.push({x,y,vx,vy,life:0,max:max*(.6+Math.random()*.6),col:cols[(Math.random()*cols.length)|0],...o});
 const SHED={
-  // the four winds take back what they lent: it all blows off him as leaves
-  7:async(P,q,ew,peel)=>{SFX.gust();fx('gale',{x:q.x,y:q.y,h:44,r:20,n:6,dur:1000,spin:1.4});ew(850,()=>cyclone(q.x,q.y,40,18,1));await ew(200);SFX.swish();
-    await peel('x','#e8fff4',620,(x,y)=>{for(let k=0;k<2;k++)bit(x+rnd(-2,2),y+rnd(-2,2),rnd(1.2,3),rnd(-.9,.2),Math.random()<.7?LEAF:WIND,1000,{gr:.008})});fx('ring',{x:q.x,y:q.y,r:22,col:'#9af0c8',dur:380})},
-  // the storm lets go: two bolts leap from the hammer back up to the clouds, and the last of the charge runs down him into the ground
-  8:async(P,q,ew,peel)=>{const tip=()=>P.tip||{x:q.x-8,y:q.y-26};for(let k=0;k<2;k++){const t=tip();SFX.thunder();fx('bolt',{x:t.x,y:t.y,col:'#6ab8ff',dur:300});sflash('#c0e8ff',.16,150);emit(t.x,t.y,10,STORM,{sx:6,sy:6,vx:2,vy:1.4,life:350,star:1});await ew(190)}
-    await peel('down','#ffffff',480,(x,y)=>{bit(x,y,rnd(-1.6,1.6),rnd(-.6,.8),STORM,260,{star:1});if(Math.random()<.5)bit(x,y,rnd(-.6,.6),rnd(.5,1.4),STORM,300,{star:1})});
-    SFX.thud(1);noise(.7,{f:200,to:60,q:1,vol:.16});fx('crack',{x:q.x,y:q.y,col:'#6ab8ff',n:8,len:34,dur:900});fx('ring',{x:q.x,y:q.y,r:30,col:'#9ad0ff',dur:420});shake(1.6,200)},
-  // the fire burns away from the feet up, and the phoenix leaves him
-  9:async(P,q,ew,peel)=>{SFX.ignite();fx('pool',{x:q.x,y:q.y,r:18,col:'#ffb030',dur:1100});ew(300,p=>P.pwing=.5+1.1*p);await ew(180);SFX.flame();
-    await peel('up','#fff3c0',660,(x,y)=>{for(let k=0;k<2;k++)bit(x+rnd(-3,3),y+rnd(-1,3),rnd(-.4,.4),rnd(-1.5,-.5),PFIRE,520);if(Math.random()<.25)bit(x,y,rnd(-.3,.3),rnd(-.5,-.1),['#4a3a3a','#6a5a58'],900)});
-    SFX.phx();fx('phoenix',{x0:q.x,y0:q.y-26,x1:q.x+74,y1:-18,arc:-10,s:1.2,dur:720});pfeath(q.x,q.y-24,9,{sx:20,sy:10,vx:1,vy:.7})},
-  // heaven sets him down, folds the wings, and the light goes back up without him
-  10:async(P,q,ew,peel)=>{tone(1047,1,{type:'triangle',vol:.04});ew(360,p=>{const e=ease(p);P.levK=1-e;P.wingK=1+.3*Math.sin(p*Math.PI)});await ew(380);P.levK=0;SFX.holy();for(let k=0;k<3;k++)wait(k*230).then(()=>{let y0=q.y-2;fx('ring',{x:q.x,y:y0-k*13,r:20-k*3,col:k%2?'#ffffff':'#fff3a0',fy:.35,dur:520})});
-    await peel('up','#ffffff',760,(x,y)=>{bit(x+rnd(-6,6),y,rnd(-.15,.15),rnd(-1.4,-.6),HOLY,900,{star:1});if(Math.random()<.35)bit(x+rnd(-22,22),y-4,rnd(-.4,.4),rnd(-.7,-.2),['#ffffff','#f0e8d0'],1300,{fe:1,ph:Math.random()*6})});
-    arp([1568,1319,1047],.07,{type:'triangle',vol:.03,len:.6})}
+  // wind: drawn in one sweep and let go; the gale carries the blade up round and round, and strips the green off him as leaves
+  7:async(P,q,ew,peel,E)=>{const A=hold({sh:0,rh:[6,14],lh:[12,16],a:1.84-Math.PI*2,bk:1});SFX.gust();await ew(90);SFX.swish();trail(1,'#e8fff4');await wmv(ew,{rh:[-3,5],a:.1-Math.PI*2},170,outQ);trail(0);A.bk=0;bkick(-1.4);await ew(110);
+    const F=loose(E,ew);if(!F)return;fx('gale',{x:q.x,y:q.y,h:80,r:22,n:7,dur:1000,spin:1.5});SFX.swish();
+    const up=ew(720,p=>{const e=ease(p),t=-1.9+p*Math.PI*4.2,r=20*Math.sin(Math.PI*Math.min(1,p*.9+.1));F.x=lerp(F.x0,128,Math.min(1,p*1.3))+Math.cos(t)*r*Math.min(1,p*5);F.y=lerp(F.y0,PKY,e)+Math.sin(t)*r*.3*Math.min(1,p*5);F.a=F.a0+Math.PI*7*e;F.s=1-.25*p;F.gs=F.mid*Math.min(1,p*3);cyclone(q.x,q.y,lerp(30,84,p),16,1);if(!E.skip)bit(F.x,F.y,rnd(-1,1),rnd(-.4,.4),Math.random()<.6?LEAF:WIND,700,{gr:.01})}).then(()=>toCard(E,F.wc,F.col));
+    await ew(130);await Promise.all([up,peel('x','#e8fff4',560,(x,y)=>{for(let k=0;k<2;k++)bit(x+rnd(-2,2),y+rnd(-2,2),rnd(1.2,3),rnd(-.9,.2),Math.random()<.7?LEAF:WIND,1000,{gr:.008})})])},
+  // storm: whirled round by the end of its handle and hurled at the clouds, which strike it out of the air
+  8:async(P,q,ew,peel,E)=>{const A=hold();bkick(1.6);await wmv(ew,{rh:[-1,17],lh:[3,19],a:-1.5},160);trail(1,'#9ad8ff');P.spark=1;for(let k=0;k<2;k++)wait(k*190).then(()=>{if(!E.skip)SFX.swish()});await wmv(ew,{rh:[0,0],lh:[4,3],a:.25-Math.PI*4},430,p=>p*p);trail(0);P.spark=0;bkick(-3);if(!E.skip){puffs(q.x,q.y+1,5);shake(1.4,140)}
+    const F=loose(E,ew);if(!F)return;const up=ew(400,p=>{const e=outQ(p);F.x=lerp(F.x0,128,e);F.y=lerp(F.y0,PKY,e);F.a=F.a0+Math.PI*4*p;F.s=1-.25*p;F.gs=F.mid*Math.min(1,p*2);if(!E.skip&&Math.random()<.6)bit(F.x,F.y,rnd(-1.4,1.4),rnd(-1,1),STORM,260,{star:1})}).then(()=>{if(!E.skip){for(const d of[-5,4])fx('bolt',{x:128+d,y:PKY,col:'#6ab8ff',dur:320});SFX.thunder();sflash('#c0e8ff',.2,170);shake(2,200);emit(128,PKY,16,STORM,{sx:8,sy:8,vx:2.4,vy:1.8,life:420,star:1})}toCard(E,F.wc,F.col)});
+    await up;await ew(60);await peel('down','#ffffff',420,(x,y)=>{bit(x,y,rnd(-1.6,1.6),rnd(-.6,.8),STORM,260,{star:1});if(Math.random()<.5)bit(x,y,rnd(-.6,.6),rnd(.5,1.4),STORM,300,{star:1})});
+    if(E.skip)return;SFX.thud(1);noise(.7,{f:200,to:60,q:1,vol:.16});fx('crack',{x:q.x,y:q.y,col:'#6ab8ff',n:8,len:34,dur:900});fx('ring',{x:q.x,y:q.y,r:30,col:'#9ad0ff',dur:420});shake(1.6,200)},
+  // fire: thrown up burning, it opens its wings; the phoenix wheels once round him and burns down to a card, and his own fire goes out from the feet up
+  9:async(P,q,ew,peel,E)=>{const A=hold();SFX.ignite();fx('pool',{x:q.x,y:q.y,r:18,col:'#ffb030',dur:1100});ew(300,p=>P.pwing=.5+1.1*p);bkick(1.6);await wmv(ew,{rh:[-2,18],lh:[3,17],a:-.7},230);P.fire=1;await wmv(ew,{rh:[-2,-1],lh:[14,17],a:.1},100,inQ);P.fire=0;bkick(-2.6);SFX.flame();
+    const F=loose(E,ew);if(!F)return;const up=(async()=>{await ew(190,p=>{F.y=F.y0-20*outQ(p);F.a=F.a0+.3*p;F.gs=F.mid*p;if(!E.skip)bit(F.x+rnd(-3,3),F.y+rnd(-12,12),rnd(-.4,.4),rnd(-.8,.2),PFIRE,420)});if(E.skip)return;
+      SFX.phx();fx('ring',{x:F.x,y:F.y,r:16,col:'#ffb030',fy:1,dur:260});F.bird=1;F.h=[];const x0=F.x,y0=F.y;const at=p=>[lerp(x0,128,p)+44*Math.sin(p*Math.PI*2),lerp(y0,PKY,p)-9*Math.sin(p*Math.PI)];await ew(760,p=>{const u=at(p),w=at(p+.02);F.x=u[0];F.y=u[1];F.hd=Math.atan2(w[1]-u[1],w[0]-u[0]);F.s=1.15-.35*p*p;if(!E.skip)bit(F.x+rnd(-5,5),F.y+rnd(-3,5),rnd(-.4,.4),rnd(-.1,.7),PFIRE,520)})})().then(()=>{if(!E.skip){SFX.flame();pfeath(128,PKY,7,{sx:16,sy:10,vx:1,vy:.6});emit(128,PKY+4,16,PFIRE,{sx:14,sy:10,vx:.6,vy:.9,up:.4,life:600})}toCard(E,F.wc,F.col)});
+    await ew(160);await Promise.all([up,peel('up','#fff3c0',620,(x,y)=>{for(let k=0;k<2;k++)bit(x+rnd(-3,3),y+rnd(-1,3),rnd(-.4,.4),rnd(-1.5,-.5),PFIRE,520);if(Math.random()<.25)bit(x,y,rnd(-.3,.3),rnd(-.5,-.1),['#4a3a3a','#6a5a58'],900)})])},
+  // light: lifted in thanks, not thrown. It rises out of his open hand up the beam it came by, and his wings go after it
+  10:async(P,q,ew,peel,E)=>{const A=hold();tone(1047,1,{type:'triangle',vol:.04});ew(380,p=>{P.levK=1-ease(p);P.wingK=1+.3*Math.sin(p*Math.PI)});await wmv(ew,{rh:[-3,3],a:-.04},380);P.levK=0;
+    const F=loose(E,ew);if(!F)return;SFX.holy();F.bm=0;F.by=Math.round(q.y);
+    const up=ew(760,p=>{const e=p*p*(3-2*p);F.x=lerp(F.x0,128,ease(Math.min(1,p*1.5)));F.y=lerp(F.y0,PKY,e);F.a=F.a0*(1-p);F.sx=Math.cos(p*Math.PI*4);F.bm=Math.min(1,p*5,(1-p)*6);F.s=1-.2*p;F.gs=F.mid*Math.min(1,p*2);if(!E.skip)bit(F.x+rnd(-4,4),F.y+rnd(0,16),0,rnd(.1,.6),HOLY,700,{star:1})}).then(()=>{if(!E.skip){fx('rays',{x:128,y:PKY,dur:620,col:'#fff3a0'});arp([1047,1319,1568],.07,{type:'triangle',vol:.03,len:.6})}toCard(E,F.wc,F.col)});
+    for(let k=0;k<3;k++)wait(k*200).then(()=>{if(!E.skip)fx('ring',{x:q.x,y:q.y-2-k*13,r:20-k*3,col:k%2?'#ffffff':'#fff3a0',fy:.35,dur:520})});
+    await ew(120);await Promise.all([up,peel('up','#ffffff',680,(x,y)=>{bit(x+rnd(-6,6),y,rnd(-.15,.15),rnd(-1.4,-.6),HOLY,900,{star:1});if(Math.random()<.35)bit(x+rnd(-22,22),y-4,rnd(-.4,.4),rnd(-.7,-.2),['#ffffff','#f0e8d0'],1300,{fe:1,ph:Math.random()*6})})])}
 };
-async function shed(E,to){const P=V.pl,q=proj(P.u,P.d),v=V.wcard?V.wcard.v:0,ew=endT(E),done=()=>{P.peel=null;V.wcard=to;E.w=to?to.v:0;E.wc=to||STAFF;Object.assign(P,{levK:1,wingK:1,haloK:1,pwing:0})};
-  if(E.skip||V.wcard===to)return done();
-  if(!SHED[v]){P.turnT=T;SFX.swish();done();emit(q.x,q.y-12,8,['#ffffff','#ffe8a0'],{sx:12,sy:16,vy:.5,life:500,star:1});return} // a plain blade: he simply turns it in for his old one
-  const peel=(dir,col,ms,f)=>{const W=P.peel={k:0,dir,col,to};return ew(ms,p=>{W.k=p;if(!E.skip&&p<1)f(...peelAt(q,W))})};
-  try{await SHED[v](P,q,ew,peel)}catch(e){console.error(e)}done()}
+const EMPTY=()=>({rh:[1,17],lh:[15,17],a:0,two:0,none:1,raw:1,k:1});
+const handAt=(P,r)=>{const q=proj(P.u,P.d);return[Math.round(q.x-9)+r[0],Math.round(q.y-GY)+r[1]]};
+function drawFly(F){const W=spr(F.wc,Math.floor(T/170)%4),[gx,gy]=GRIP[F.wc.v-2],v=F.wc.v,X=Math.round(F.x),Y=Math.round(F.y);if(F.h.length>5)F.h.shift();F.h.push([F.x,F.y,F.a,F.s]);
+  if(F.bird){const dx=Math.cos(F.hd||0)*9,dy=Math.sin(F.hd||0)*9;pglow(X,Y,'#ff9a30',.5,30);g.save();(OFX.phoenix||GFX.phoenix)({x0:F.x-dx,y0:F.y-dy,x1:F.x+dx,y1:F.y+dy,arc:0,s:F.s*1.1},.5);g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over';return}
+  if(F.bm){g.globalCompositeOperation='lighter';g.fillStyle='#ffe8a0';for(const[w,a]of[[34,.07],[24,.09],[14,.12]]){g.globalAlpha=a*F.bm;g.fillRect(X-w/2,0,w,F.by)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+  if(v>=7)pglow(X,Y,F.col,.4,24);
+  F.h.forEach(([x,y,a,s],i)=>{const l=i===F.h.length-1;if(!l&&i%2)return;g.save();g.globalAlpha=l?1:.12+.06*i;g.translate(Math.round(x),Math.round(y));g.rotate(a);g.scale(s*(l&&F.sx!=null?(Math.abs(F.sx)<.2?.2:F.sx):1),s);
+    if(l&&v>1){const O=tint(W,F.col);g.globalAlpha=v>=7?.9:.45+.05*v;for(const[p,q]of[[-1,0],[1,0],[0,-1],[0,1]])g.drawImage(O,-gx+p,-gy+F.gs+q);g.globalAlpha=1}
+    g.drawImage(l?W:tint(W,F.col),-gx,-gy+F.gs);g.restore()});g.globalAlpha=1}
+// how each plain weapon is thrown: d gathers it, u lets it go, sp turns in the air, fm time to the top. Light ones are flicked, heavy ones heaved
+const TOSS={1:{d:{rh:[-2,15],a:-.6},dm:150,u:{rh:[-2,1],a:.2},um:90,sp:2,fm:360},
+  2:{d:{rh:[-2,18],a:-1},dm:150,u:{rh:[-1,0],a:.4},um:80,sp:4,fm:400},
+  3:{d:{rh:[-1,18],lh:[3,19],a:-1.3},dm:210,u:{rh:[0,0],lh:[4,2],a:.2},um:100,sp:2,fm:430},
+  4:{d:{rh:[1,18],lh:[5,19],a:-.4-Math.PI*2},dm:400,u:{rh:[2,-1],lh:[6,1],a:.3-Math.PI*2},um:120,sp:2,fm:480,hv:1},
+  5:{d:{rh:[2,20],lh:[7,21],a:-1.7},dm:320,u:{rh:[3,-1],lh:[7,1],a:.1},um:130,sp:1,fm:500,hv:1},
+  6:{d:{rh:[-2,17],lh:[10,9],a:.12},dm:270,u:{rh:[0,-2],lh:[14,17],a:.12},um:80,sp:0,fm:260}};
+// at the top it is a card again, and the storm takes it
+function toCard(E,wc,col){E.fly=null;if(E.skip)return;SFX.deal();
+  if(wc.v>1){const C=E.flc={c:wc,x:128,y:PKY,yaw:0,rl:0,w:24,g:1,col};endT(E)(620,p=>{const q=Math.max(0,(p-.35)/.65),e=q*q;C.w=lerp(24,17,p);C.g=1-p;C.yaw=e*Math.PI*3;C.rl=.35*Math.sin(p*5)*q;const t=e*4.6;C.x=128+Math.sin(t)*62*Math.sin(Math.PI*Math.min(1,q*.55+.0001));C.y=PKY-3*Math.sin(p*6)+(1-Math.cos(t))*13*q}).then(()=>{if(E.flc===C)E.flc=null})}
+  fx('burst',{x:128,y:PKY,col,dur:300});fx('ring',{x:128,y:PKY,r:24,col,fy:1,dur:420});emit(128,PKY,14,['#ffffff',col],{sx:14,sy:16,vx:1,vy:.7,life:600,star:1})}
+// the great weapons: taken into the hand for the throw, then let go. The sheath stays on his hip until the form goes
+function hold(o){const P=V.pl,v=V.wcard.v,r=frontRig(STANCE[v],V.wcard,0);return P.anim={...r,raw:1,k:1,er:0,el:0,gs:0,lh:r.two?[r.rh[0]+Math.sin(r.a)*r.two,r.rh[1]-Math.cos(r.a)*r.two]:[...r.lh],two:0,...o}}
+function loose(E,ew){const P=V.pl,A=P.anim,wc=V.wcard,v=wc.v,[x,y]=handAt(P,A.rh);if(E.skip){A.none=1;return null}A.gone=1;wmv(ew,{rh:[1,17],lh:[15,17]},420);const l=v===10?(P.levK??1)*(7+Math.sin(T/420)*1.5):0;
+  return E.fly={wc,x,y:y-l,x0:x,y0:y-l,a:A.a,a0:A.a,s:1,gs:0,col:WPC[v],h:[],mid:GRIP[v-2][1]-WEP_H(wc)/2}}
+async function toss(E,wc){const P=V.pl,v=wc.v,K=TOSS[v],r=v===1?plantRig():frontRig(STANCE[v],wc,0),ew=endT(E),col=v===1?'#d8b888':WPC[v];
+  const A=P.anim={...r,raw:1,k:1,er:0,el:0,gs:r.gs||0,lh:r.two?[r.rh[0]+Math.sin(r.a)*r.two,r.rh[1]-Math.cos(r.a)*r.two]:[...r.lh],two:0},g0=A.gs;
+  if(!E.skip)SFX.swish();await Promise.all([wmv(ew,K.d,K.dm),ew(K.dm,p=>A.gs=g0*(1-p))]);bkick(K.hv?3:1.6);if(!E.skip){SFX.swish();if(K.hv)SFX.jump()}await wmv(ew,K.u,K.um,inQ);bkick(K.hv?-3:-2);if(K.hv&&!E.skip){const q=proj(P.u,P.d);puffs(q.x,q.y+1,4);shake(1,120)}
+  if(E.skip){A.none=1;return}
+  const[x,y]=handAt(P,A.rh),a=A.a,F=E.fly={wc,x,y,a,s:1,gs:0,col,h:[]};A.none=1;const gy=GRIP[v-2][1],mid=gy-WEP_H(wc)/2;
+  wmv(ew,{rh:[1,17],lh:[15,17]},420);if(v===6)emit(x,y,10,['#ffffff','#c8d8e8'],{sx:3,sy:10,vx:.3,vy:.6,life:500,star:1});
+  await ew(K.fm,p=>{const e=v===6?p*p*.4+p*.6:outQ(p);F.x=lerp(x,128,e);F.y=lerp(y,PKY,e);F.a=a+K.sp*Math.PI*2*p*(1-.15*p)/.85;F.s=1-.3*p;F.gs=mid*Math.min(1,p*2)});
+  toCard(E,wc,col)}
+const WEP_H=wc=>spr(wc,0).height;
+async function shed(E,to){const P=V.pl,q=proj(P.u,P.d),v=V.wcard?V.wcard.v:0,ew=endT(E),big=to&&to.v>=7,done=()=>{P.peel=null;V.wcard=to;E.w=to?to.v:0;E.wc=to||STAFF;Object.assign(P,{levK:1,wingK:1,haloK:1,pwing:0})};
+  if(E.skip||V.wcard===to||(to&&to.v===v))return done();
+  const peel=(dir,col,ms,f)=>{const W=P.peel={k:0,dir,col,to,em:!big};return ew(ms,p=>{W.k=p;if(!E.skip&&p<1)f(...peelAt(q,W))})};
+  try{if(SHED[v])await SHED[v](P,q,ew,peel,E);else{await toss(E,V.wcard||STAFF);if(v>4)await peel('down',WPC[v],380,(x,y)=>bit(x,y,rnd(-.5,.5),rnd(-.3,.5),['#ffffff',WPC[v]],420,{star:1}))}}catch(e){console.error(e)}
+  done();if(big){P.anim=null;P.turnT=T;SFX.swish();emit(q.x,q.y-12,8,['#ffffff','#ffe8a0'],{sx:12,sy:16,vy:.5,life:500,star:1})}else P.anim=EMPTY()}
+// what he carries next drops out of the storm: he reaches up, catches it turning, lets it turn on, and sets it down
+async function catchIt(E,to){const P=V.pl,A=P.anim,wc=to||STAFF,ew=endT(E);if(!A||!A.none)return;const end=to?frontRig(STANCE[to.v],to,0):plantRig(),lh=end.two?[end.rh[0]+Math.sin(end.a)*end.two,end.rh[1]-Math.cos(end.a)*end.two]:end.lh;
+  if(E.skip){P.anim=null;return}
+  const up=[-2,1],[x,y]=handAt(P,up),a0=-1.1,gs=to?0:-3.5,F=E.fly={wc,x:128,y:PKY,a:0,s:.2,gs,col:to?WPC[to.v]:'#d8b888',h:[]};SFX.swish();fx('burst',{x:128,y:PKY,col:'#ffe8a0',dur:260});
+  ew(120).then(()=>wmv(ew,{rh:up,lh:[15,16]},220,outQ));await ew(430,p=>{const e=p*p*.75+p*.25;F.x=lerp(128,x,p)+12*Math.sin(Math.PI*p)*(x<128?-1:1);F.y=lerp(PKY,y,e)-14*Math.sin(Math.PI*p);F.a=a0-Math.PI*5*(1-p);F.s=Math.min(1,.2+p*2)});
+  E.fly=null;Object.assign(A,{none:0,a:a0,gs,rh:[...up]});if(!E.skip){to?SFX.clang():SFX.wood(.8);bkick(-2.2);emit(x,y,6,['#ffffff',F.col],{sx:4,sy:4,vx:1,vy:.8,life:300,star:1})}
+  if(!to)A.el=1;if(!E.skip)SFX.swish();await Promise.all([wmv(ew,{rh:[to?end.rh[0]:-3,4],lh,a:end.a+Math.PI*2},330,lin),ew(330,p=>P.h=4*Math.sin(Math.PI*p))]);P.h=0;
+  await Promise.all([wmv(ew,{rh:end.rh},110,inQ),ew(110,p=>A.gs=lerp(gs,end.gs||0,p))]);bkick(-2);if(!to&&!E.skip){const q=proj(P.u,P.d);SFX.wood(1);SFX.thud(.5);shake(.9,110);puffs(q.x-12,q.y+1,4);fx('ring',{x:q.x-12,y:q.y,r:13,col:'#d8b888',dur:300})}
+  P.anim=null}
+// the run is about to begin: the staff comes up off the floor, over once, and into both hands
+async function onGuard(E){const P=V.pl,ew=endT(E);if(V.wcard||E.skip){E.gd=1;return}const s=plantRig(),t=frontRig(STANCE[1],STAFF,0),A=P.anim={...s,k:1};E.gd=1;SFX.swish();
+  await Promise.all([wmv(ew,{rh:t.rh,lh:[t.rh[0]+Math.sin(t.a)*t.two,t.rh[1]-Math.cos(t.a)*t.two],a:t.a-Math.PI*2},400),ew(400,p=>{A.gs=lerp(s.gs,0,p);if(p>.5)A.el=0;P.h=4*Math.sin(Math.PI*p)})]);P.h=0;if(!E.skip)SFX.wood(.4);bkick(-1.4);P.anim=null}
 function drawPlayer(pp){const P=V.pl;if(P.gone)return;if(P.pose!=='idle'||P.anim||P.front||!P.idT)P.idT=T;bphys(P);P.M0=g.getTransform();g.save();try{P.peel?drawPeel(pp):drawHero(pp)}finally{g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
 function drawHero(pp){
   const P=V.pl,dead=P.pose==='dead',flat=dead||P.pose==='down',kn=P.pose==='kneel',tier=P.form!=null?P.form:(V.wcard&&V.wcard.v>=7?V.wcard.v:0),vr=P.formPal!=null?P.formPal:(tier||(V.wcard&&(V.wcard.v===5||V.wcard.v===6)?V.wcard.v:0)),
@@ -2935,6 +2999,7 @@ function drawHero(pp){
   const fwp=P.front&&P.fw,wc=(!P.front||fwp)&&!P.item&&P.pose!=='raise'&&P.pose!=='drink'?(P.stf||!V.wcard?STAFF:V.wcard):null;
   let Rg=P.anim||defRig(P,f,b,wc);if(P.osc&&P.anim){const t=T-P.osc.t;if(t<300)Rg={...Rg,a:Rg.a+P.osc.amp*Math.exp(-t/80)*Math.sin(t/26)}}
   if(wc&&wc.v===10&&!P.anim&&!P.front&&P.pose!=='hurt'&&P.pose!=='kneel'){const w=Math.sin(T/420-.9);Rg={...Rg,rh:[Rg.rh[0]+.4*w,Rg.rh[1]+w],lh:[Rg.lh[0]-.4*w,Rg.lh[1]+w],a:Rg.a+.04*Math.sin(T/640)}}
+  if(wc===STAFF&&!P.anim){if(fwp&&P.pose==='idle'&&V.end&&V.end.menu&&!V.end.gd){P.plT??=T;Rg=plantIdle(P,b)}else{P.plT=null;if(P.stick&&!P.front)Rg=stickRig(P,ox,oy,b,Rg)}}
   Rg=aim(Rg,P);const rk=Rg.k??1;
   let hx=ox+Rg.rh[0],hy=oy+Rg.rh[1];let lx=ox+(Rg.lh?Rg.lh[0]:2),ly=oy+(Rg.lh?Rg.lh[1]:17);
   P.tip=null;
@@ -2945,7 +3010,7 @@ function drawHero(pp){
   if(kat&&Rg.sh){hx=spx+Math.sin(SA)*6;hy=spy-Math.cos(SA)*6;lx=spx-Math.sin(SA);ly=spy+Math.cos(SA);P.tip={x:spx+Math.sin(SA)*9,y:spy-Math.cos(SA)*9}}
   const saya=()=>{if(!kat)return;g.save();g.translate(spx,spy);g.rotate(SA);if(PW>.02&&Rg.sh){const O=tint(SAYA[1],WPC[7]);g.globalAlpha=PW*(.86+.14*Math.sin(T/300));g.drawImage(O,-4,-9);g.drawImage(O,-2,-9);g.drawImage(O,-3,-10);g.drawImage(O,-3,-8);g.globalAlpha=1}g.drawImage(SAYA[Rg.sh?1:0],-3,-9);if(wc===V.wcard&&(V.pow??1)<.6){g.globalAlpha=Math.min(1,(.6-V.pow)/.5);g.drawImage(worn(SAYA[Rg.sh?1:0],'d',0),-3,-9);g.globalAlpha=1}g.restore()};
   const PW=wc&&wc!==STAFF&&wc===V.wcard?powNow()*(P.basic?.25:1):0;
-  const weapon=()=>{if(!wc||Rg.none||Rg.sh)return;const W=spr(wc,Math.floor(T/170)%4),[gx,gy]=GRIP[wc.v-2],hv=Rg.hov?1:0;g.save();g.translate(Math.round(hx+hv*4),Math.round(hy-hv*(5+1.6*Math.sin(T/380))));g.rotate(Rg.a||0);if(rk!==1)g.scale(1,rk);if(Rg.fl){const f=1-2*Rg.fl;g.scale(Math.abs(f)<.25?(f<0?-.25:.25):f,1)}
+  const weapon=()=>{if(!wc||Rg.none||Rg.sh||Rg.gone)return;const W=spr(wc,Math.floor(T/170)%4),[gx,gy]=GRIP[wc.v-2],hv=Rg.hov?1:0;g.save();g.translate(Math.round(hx+hv*4),Math.round(hy-hv*(5+1.6*Math.sin(T/380))));g.rotate(Rg.a||0);if(rk!==1)g.scale(1,rk);if(Rg.fl){const f=1-2*Rg.fl;g.scale(Math.abs(f)<.25?(f<0?-.25:.25):f,1)}
     const y0=-gy+(Rg.gs||0),mine=wc!==STAFF&&wc===V.wcard,raw=mine?V.pow??1:0,sp=wc.v>=7,pu=.92+.08*Math.sin(T/260);
     if(mine&&sp&&PW>.02){g.globalCompositeOperation='lighter';const c=WPC[wc.v],n=wc.v===8?1:3;for(let k=0;k<n;k++){const yy=n===1?-gy*.82:-gy*(.3+.3*k),R0=wc.v===8?19:12,G0=g.createRadialGradient(0,yy,1,0,yy,R0);G0.addColorStop(0,rgba(c,.5*PW*PW*pu));G0.addColorStop(1,rgba(c,0));g.fillStyle=G0;g.fillRect(-R0,yy-R0,2*R0,2*R0)}g.globalCompositeOperation='source-over'}
     if(PW>.02){const O=tint(W,WPC[wc.v]);g.globalAlpha=Math.min(1,(sp?1:.45+.05*wc.v)*PW*pu);g.drawImage(O,-gx-1,y0);g.drawImage(O,-gx+1,y0);g.drawImage(O,-gx,y0-1);g.drawImage(O,-gx,y0+1);
@@ -3158,7 +3223,7 @@ function twistAt(W,f,hx,hy,hz){const tb=T-W.t0-f.dl*SP;if(tb<0)return null;const
   if(f.x&&k>=1)return null;let X=ax+Math.cos(A)*Rd,Y=160-f.hh*134+sz*Rd*.3-(f.x?o*30:0),z=sz;X=lerp(p.x,X,q);Y=lerp(p.y,Y,q)-Math.sin(Math.PI*q)*8;
   if(!f.x&&o>0){X=lerp(X,hx,o);Y=lerp(Y,hy,o);z=lerp(z,hz,o)}return{X,Y,z,q,o,lo:(1-o)*(f.hh>.22||q<.9?1:0),tb:W.ct*f.tr}}
 const FTX={};function floatTex(c,w,h){const k=(c?c.id:'back')+w;return FTX[k]||(FTX[k]=paint(c,w,h))}
-function floatCards(pp,front){const E=V.end;if(!E.fl)return;if(!front){const dt=Math.min(60,T-(E.fT||T));E.fT=T;E.ft=(E.ft??4e4)+dt*(E.sp||1)}if(E.pk){if(front)drawPacket(E.pk);return}const out=[],ga=E.ga||0,W=E.tw;let n=0;
+function floatCards(pp,front){const E=V.end;if(front&&E.fly)drawFly(E.fly);if(front&&E.flc){const C=E.flc;pglow(C.x,C.y,C.col,.5*C.g,26);{const k=ease(E.ga||0);floatCardAt(lerp(C.x,128,k),lerp(C.y,PKY,k),C.yaw,.12,C.rl*(1-k),C.w,C.c)}}if(!E.fl)return;if(!front){const dt=Math.min(60,T-(E.fT||T));E.fT=T;E.ft=(E.ft??4e4)+dt*(E.sp||1)}if(E.pk){if(front)drawPacket(E.pk);return}const out=[],ga=E.ga||0,W=E.tw;let n=0;
   for(const f of W?W.L:FLT){const t=W?1e6:T-E.fl-f.del*SP;if(t<0)continue;const q=ease(Math.min(1,t/(1900*SP))),a=f.a0+E.ft*f.sp,z=Math.sin(a),u=ga?ease(Math.max(0,Math.min(1,ga*1.7-(n++)*.035))):0;
     const src=[DISC,WEPP,DECK][f.from],o=proj(src.u,src.d),nr=(z+1)/2,gx=128+Math.cos(a)*112*f.r,gy=pp.y+2+(z<0?z*44*f.r:z*(16+14*f.r)),
       X=lerp(o.x,gx,q),G0=lerp(o.y,gy,q),lift=(lerp(f.hi+8,6,nr**1.5)+Math.sin(T/900+f.ph)*2.5)*q+Math.sin(Math.PI*q)*12;

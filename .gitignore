@@ -2,3 +2,5 @@ tests/auto.html
 tests/*.png
 node_modules/
 *.png
+debug/test-copy.html
+tests/debug.html

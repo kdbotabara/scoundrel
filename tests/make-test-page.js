@@ -50,7 +50,8 @@ window.__cfg = AI_CFG; window.__fac = aiFactory;
 window.__ev = s => eval(s);
 window.__a = { AUTO, get G() { return G; }, setAuto, showOver };
 `;
-const h = fs.readFileSync(__dirname + '/../index.html', 'utf8');
+// optional arguments: another page to hook, and where to write the result
+const h = fs.readFileSync(process.argv[2] || __dirname + '/../index.html', 'utf8'), OUT = process.argv[3] || __dirname + '/auto.html';
 if (h.split(M).length !== 2) throw Error('boot marker missing');
-fs.writeFileSync(__dirname + '/auto.html', h.replace(M, HOOKS + M));
+fs.writeFileSync(OUT, h.replace(M, () => HOOKS + M));
 console.log('tests/auto.html written');
