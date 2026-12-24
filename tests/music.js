@@ -14,8 +14,8 @@ await Promise.all([
   await room(p,['H3',null,null,null]);await p.waitForTimeout(1500);s=await S(p);if(!/^room 0 .* false$/.test(s))bad.push('a new room is coming: '+s);
   await room(p,['H3',null,null,null],0);await p.waitForTimeout(1500);s=await S(p);if(!/^room 0 .* true$/.test(s))bad.push('last card of the deck: '+s);
   await inG(p,()=>toggleMusic());await p.waitForTimeout(1600);const v=await inG(p,()=>MUS.bus.gain.value);if(v>.02)bad.push('music off still at '+v);
-  await inG(p,()=>settings());const vol=()=>inG(p,()=>[VOL.mus,MUS.on,VOL.sfx,!muted,...[...document.querySelectorAll('.vol .rk')].map(x=>x.textContent)].join(' '));ok('sliders with music off',await vol(),'60 false 70 true Off 70');
-  await p.fill('#s2','90');await p.fill('#s3','0');ok('music up, effects to 0',await vol(),'90 true 70 false 90 Off');await p.fill('#s3','30');ok('effects back',await vol(),'90 true 30 true 90 30');
+  await inG(p,()=>settings());const vol=()=>inG(p,()=>[VOL.mus,MUS.on,VOL.sfx,!muted,...[...document.querySelectorAll('.vol .rk')].map(x=>x.textContent)].join(' '));ok('sliders with music off',await vol(),'60 false 70 true Off 70 60');
+  await p.fill('#s2','90');await p.fill('#s3','0');ok('music up, effects to 0',await vol(),'90 true 70 false 90 Off 60');await p.fill('#s3','30');ok('effects back',await vol(),'90 true 30 true 90 30 60');
   ok('saved',await inG(p,()=>[store.get('scoundrel.musvol'),store.get('scoundrel.sfxvol'),store.get('scoundrel.music'),store.get('scoundrel.mute')].join(' ')),'90 30 true false');await p.close()})(),
  (async()=>{ // the Aces: their own music, and a different way out when one is killed, fled, or leaves the other behind
   const boss=(p,w)=>p.waitForFunction(w=>__ev('MUS.m.S.boss+(MUS.m.S.flair?"~":"")')===w,w,{timeout:15000}).then(()=>1,()=>bad.push('expected the music of "'+w+'"')),way=(p,n,w)=>until(p,()=>MUS.m.S.flair&&MUS.m.S.flair.out.length,15000).then(async()=>ok(n,await inG(p,()=>MUS.m.S.flair.out.map(o=>o.k+o.dead).join()),w),()=>bad.push(n+': no way out played'));
