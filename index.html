@@ -3702,19 +3702,32 @@ function toggleAuto(){if(modal)return;if(AUTO.on)return setAuto(false);
    power is spent, holds back while something is happening, and shrinks to a circle around the hero while an Ace rules the room.
    Nothing here touches the rules of the game. */
 const AMBW={7:1,8:1,9:1,10:1};
-const AMB={w:0,k:0,s:0,t:0,q:1,a:0,R:300,x:128,y:160,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,sw:[],pulse:[],blade:null,warm:0,glow:0};
-const ambHush=()=>busy||!!modal; // something is happening: no new events, and the steady part draws back
-function ambClear(){Object.assign(AMB,{k:0,s:0,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,sw:[],pulse:[],blade:null,warm:0,glow:0})}
+const AMB={w:0,k:0,s:0,t:0,q:1,a:0,R:300,x:128,y:160,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,sw:[],pulse:[],blade:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,ans:null,big:0,vol:[],who:[]};
+const ambHush=()=>(busy||!!modal)&&T>AMB.loud; // something is happening: no new events, and the steady part draws back
+function ambClear(){Object.assign(AMB,{k:0,s:0,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,sw:[],pulse:[],blade:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,ans:null,big:0,vol:[],who:[]})}
 // how much of a spot is still ours: everything, or only the circle around the hero while an Ace is out
 const ambAt=(x,y)=>AMB.a<.02?1:Math.max(0,Math.min(1,(AMB.R-Math.hypot(x-AMB.x,(y-AMB.y+9)*1.35))/9));
 function ambStep(){const A=AMB,dt=Math.max(0,Math.min(60,T-(A.t||T)));A.t=T;A.dt=dt;const w=!V.end&&V.wcard&&AMBW[V.wcard.v]?V.wcard.v:0,snd=ambSnd();
-  if(w!==A.w){if(A.w&&A.k>0){A.k=Math.max(0,A.k-dt/900);if(A.k<=0&&snd)snd.off(A.w)}else{ambClear();A.w=w;if(w){A.at=T+500;if(snd)snd.on(w)}}}
+  if(w!==A.w){if(A.w&&A.k>0){A.k=Math.max(0,A.k-dt/900);if(A.k<=0&&snd)snd.off(A.w)}else{ambClear();A.w=w;if(w){A.at=T+500;if(w!==10&&!V.wstack.length){A.pk=6000;A.big=1}if(snd)snd.on(w)}}}
   else if(w)A.k=Math.min(1,A.k+dt/1500);
   if(!A.w)return;const pw=Math.max(.0,Math.min(1,V.pow??1)),pp=proj(V.pl.u,V.pl.d);A.x+=(pp.x-A.x)*Math.min(1,dt/120);A.y+=(pp.y-A.y)*Math.min(1,dt/120);
-  A.a=Math.max(ENVS.S,ENVS.C);A.R=lerp(230,40,ease(Math.min(1,A.a*1.05)));A.q+=((ambHush()?.4:1)-A.q)*Math.min(1,dt/350);A.s=A.k*(.16+.84*pw);
+  A.a=Math.max(ENVS.S,ENVS.C);A.R=lerp(230,40,ease(Math.min(1,A.a*1.05)));A.q+=((ambHush()?.4:1)-A.q)*Math.min(1,dt/350);ambPower(dt,pw);A.s=A.k*(.16+.84*(A.w===10?pw:A.pe));
   if(snd)snd.level(A.s*(ambHush()?.6:1),A.a);
   if(A.at&&T>A.at&&w===A.w&&(!busy||T>A.at+2600)){A.at=0;ambArrive()}
   AMBK[A.w][0](dt,A)}
+// Power fades gently at first and steeply at the end. Two things lift it for a while: the first six calm seconds after the weapon is picked up,
+// and a kill, which the room answers with the power the weapon had before the blow.
+const powCurve=p=>1-(1-p)**1.7;
+function ambPower(dt,pw){const A=AMB,S=V.wstack,n=S.length;
+  if(V.wcard===A.wc&&n===A.wn+1&&A.w===(V.wcard&&V.wcard.v)&&A.w!==10&&!A.at){const i=A.who.indexOf(S[n-1]),b=S[n-2];if(i>=0&&!G.over)A.ans={t:T+150,k:powCurve(b?Math.max(0,(b.v-2)/13):1),i}}
+  A.wc=V.wcard;A.wn=n;V.slots.forEach((x,i)=>{if(x)A.who[i]=x.card}); // who stood where: the slot is empty by the time the kill counts
+  if(A.ans&&T>A.ans.t){const q=A.ans,ace=G.room.some(c=>c&&c.v===14&&kind(c)==='m');if(V.end||T>q.t+5000)A.ans=null;else if(ace||A.a<.1){A.ans=null;A.big=0;A.kv=Math.max(.3,q.k);A.kl=T+2600;A.loud=T+2600;if(ace){if(A.w===7)startGust(1.4,2600);else if(A.w===8)for(let j=0;j<7;j++)newArc(A)}else ambBig(q.k,q.i)}}
+  if(A.pk>0&&!A.at&&!busy&&!modal){A.pk-=dt;if(A.big&&A.pk<3800&&A.a<.1){A.big=0;ambBig(1)}}
+  const up=Math.max(A.pk>0?1:0,T<A.kl?A.kv:0);A.sv=up>A.sv?Math.min(up,A.sv+dt/250):Math.max(up,A.sv-dt/1600);A.pe=Math.max(powCurve(pw),A.sv)}
+// the big moment, k strong; i is the lane where the monster fell
+function ambBig(k,i){const A=AMB;if(A.w===7){startGust(1.15+.65*k,3600);A.n.g=T+7000}
+  else if(A.w===8){const n=2+(k>.55?1:0)+(Math.random()<.5*k?1:0);let t=T;A.vol=[];for(let j=0;j<n;j++){A.vol.push({t,i:j?undefined:i,k:j?rnd(.55,.6+.4*k):.65+.35*k});t+=rnd(170,300)+320*-Math.log(1-Math.random()*.9)}A.n.b=t+1200}
+  else if(A.w===9){flyBird(i);A.n.r=T+6000}}
 function ambArrive(){const A=AMB;if(A.w===7)startGust(1.7,3000);else if(A.w===9){fireRing();flameGust(1.2)}else if(A.w===10)openLight();else{A.dimT=T;A.n.b=T+1800;const P=V.pl,sd=P.u>.1?-1:1;A.bolts.push({u:P.u+sd*.2,d:P.d+.07,t0:T+250,big:1,k:1,sd:Math.random()*1e4|0})}}
 function ambRare(){const A=AMB;if(A.w===8)strike();else if(A.w===9)flyBird();else if(A.w===10)greatBlade()}
 // true about once every `mean` seconds, with no memory: sometimes twice in a row, sometimes not for a long while (a Poisson process)
@@ -3775,13 +3788,13 @@ function newArc(A){const r=Math.random(),h=proj(V.pl.u,V.pl.d);let a,b,am=3,src=
   else if(r<.5){const tx=TORX[Math.random()*2|0];a={x:tx,y:TORY+rnd(2,10)};b={x:tx+rnd(8,24)*(tx<128?1:-1),y:TORY+rnd(4,20)};am=4}
   else{const q=(Math.random()<.55?[0,1,2,3][Math.random()*4|0]+rnd(-.12,.12)+4:rnd(0,4)+4)%4,L=[.17,.12,.17,.1][Math.floor(q)%4]*rnd(.6,1.7);a=rimPt(q);b=rimPt((q+L+4)%4);if(Math.hypot(a.x-b.x,a.y-b.y)>70)b=rimPt((q+.06)%4);am=3}
   A.arc.push({a,b,am,t0:T,dur:rnd(110,240),sd:Math.random()*1e4|0,k:rnd(.65,1)});for(let i=0;i<3;i++)ambPar({x:b.x,y:b.y,vx:rnd(-.7,.7),vy:-rnd(.1,.9),gr:.05,max:rnd(180,380),col:i?'#8ac0ff':'#ffffff'});const s=ambSnd();if(s)s.spark((a.x-128)/140,.5+.5*Math.random())}
-// seconds between strikes on average: 4 at full power, about 10 at half, about a minute when it is spent
-const strikeEvery=p=>4/(.06+.94*Math.max(0,Math.min(1,p))**1.5);
-function strike(){const q=freeSpot(),A=AMB;if(q&&A.bolts.length<4)A.bolts.push({...q,t0:T,k:rnd(.55,1),sd:Math.random()*1e4|0})}
-function stormStep(dt,A){const hush=ambHush();
+// seconds between strikes on average, from the faded power: 4 at full, 5 after a typical first kill, about a minute when it is spent
+const strikeEvery=p=>4/(.06+.94*p);
+function strike(k=rnd(.55,1),i){const A=AMB,q=i===undefined?freeSpot():{u:LANE[i],d:SD-.03};if(q&&A.bolts.length<4)A.bolts.push({...q,t0:T,k,sd:Math.random()*1e4|0})}
+function stormStep(dt,A){const hush=ambHush();if(A.vol.length&&T>A.vol[0].t){const q=A.vol.shift();if(!V.end)strike(q.k,q.i)}
   if(T>(A.n.a||0)){if(A.n.a&&A.k>.5&&(!hush||Math.random()<.3)){newArc(A);if(Math.random()<.3)A.n.a2=T+rnd(60,150)}A.n.a=T+rnd(350,1500)/(.35+.65*A.s)/(1+A.a*1.6)}if(A.n.a2&&T>A.n.a2){A.n.a2=0;newArc(A)}
   if(!A.n.f)A.n.f=T+rnd(3000,6000);if(T>A.n.f){A.n.f=T+rnd(6000,13000)/(.4+.6*A.s);if(A.a<.5){const x=rnd(20,236);for(let i=0;i<2+Math.random()*2;i++)A.fl.push({x:x+rnd(-22,22),t0:T+i*rnd(110,190),dur:rnd(90,190),k:rnd(.5,1)});const s=ambSnd();if(s&&Math.random()<.75)s.far(rnd(.5,1),(x-128)/160,rnd(.7,1.8))}}
-  if(!hush&&A.a<.1&&A.k>.9&&!A.at&&T>(A.n.b||0)&&chance(strikeEvery(V.pow??1)-.3,dt)){A.n.b=T+300;strike()}
+  if(!hush&&A.a<.1&&A.k>.9&&!A.at&&T>(A.n.b||0)&&chance(strikeEvery(A.pe)-.3,dt)){A.n.b=T+300;strike()}
   if(A.dimT){const q=T-A.dimT;A.dim=q<450?q/450*.75:q<1000?.75:Math.max(0,.75-(q-1000)/1400);if(q>2200){A.dimT=0;A.dim=0}}
   for(const B of A.bolts)if(T-B.t0>420&&!B.hit){B.hit=1;B.f=T-(A.n.last||-1e9)<1300?.4:1;A.n.last=T;const q=proj(B.u,B.d),k=B.k;A.scorch.push({x:Math.round(q.x),y:Math.round(q.y),s:q.s,t0:T,sd:B.sd,r:(B.big?11:9)*q.s});if(A.scorch.length>5)A.scorch.shift();
     for(let i=0;i<16;i++){const a=rnd(0,6.3);ambPar({x:q.x,y:q.y-1,vx:Math.cos(a)*rnd(.4,1.7),vy:-rnd(.2,1.8),gr:.07,max:rnd(300,750),col:['#ffffff','#b8d8ff','#6a98ff'][i%3]})}for(let i=0;i<7;i++)ambPar({x:q.x+rnd(-4,4),y:q.y-rnd(0,3),vx:rnd(-.12,.12),vy:-rnd(.12,.34),max:rnd(900,1900),col:i%2?'#5a5870':'#8684a0',a:.5,w:2,h:2});
@@ -3821,7 +3834,7 @@ function drawFire(back){const F=AMB.fire,H=['#ffa62c','#ff8418','#ee5c10','#a83a
 function flameGust(k=1){const l=Math.random()<.5?1:-1,ms=rnd(1000,1600),n=Math.random()<.35?2:1;for(let i=0;i<n;i++)AMB.fg.push({t0:T+i*rnd(200,420),dur:ms,l,d:rnd(.08,.92),bd:rnd(-.18,.18),ph:rnd(0,6.3),k:k*(i?.7:1)});const s=ambSnd();if(s)s.flame(k,ms/1000,l)}
 function fireRing(){const A=AMB,p=V.pl;A.ring={t0:T,u:p.u,d:p.d};A.warm=1;const s=ambSnd();if(s)s.ring()}
 // the great bird is never seen, only the shadow it throws: in from one side, out at the other, faster than its own sound
-function flyBird(){const A=AMB;if(A.bird)return;const l=Math.random()<.5?1:-1,at=(x)=>{const d=rnd(.05,.95),q=proj(0,d);return{x,y:q.y,s:q.s}};const a=at(l>0?-70:LW+70),b=at(l>0?LW+70:-70);A.bird={t0:T,dur:330,l,a,b};A.wake={t0:T,a,b,l,dur:330,c:0};const s=ambSnd();if(s)s.boom(l)}
+function flyBird(i){const A=AMB;if(A.bird)return;const l=Math.random()<.5?1:-1,at=(x)=>{const d=rnd(.05,.95),q=proj(0,d);return{x,y:q.y,s:q.s}};const a=at(l>0?-70:LW+70),b=at(l>0?LW+70:-70);if(i!==undefined){const m=proj(LANE[i],SD),t=(m.x-a.x)/(b.x-a.x);b.y=Math.max(proj(0,.98).y,Math.min(proj(0,.03).y,a.y+(m.y-a.y)/t));b.s=(b.y-HZ)/SPAN}A.bird={t0:T,dur:330,l,a,b};A.wake={t0:T,a,b,l,dur:330,c:0};const s=ambSnd();if(s)s.boom(l)}
 const birdAt=(B,p)=>({x:lerp(B.a.x,B.b.x,p),y:lerp(B.a.y,B.b.y,p),s:lerp(B.a.s,B.b.s,p)});
 const BIRD=(()=>{let c=null;return()=>c||(c=(()=>{const t=mk(132,96),x=t.getContext('2d');for(const m of[1,-1]){x.setTransform(1,0,0,m,0,48);let P=new Path2D();P.moveTo(104,0);P.quadraticCurveTo(98,-5,88,-6);P.quadraticCurveTo(80,-22,62,-34);P.quadraticCurveTo(48,-43,26,-47);P.lineTo(39,-39);P.lineTo(22,-39);P.lineTo(39,-32);P.lineTo(25,-30);P.lineTo(44,-25);P.lineTo(33,-22);P.lineTo(52,-17);P.quadraticCurveTo(56,-9,50,-5);P.quadraticCurveTo(30,-7,2,-15);P.quadraticCurveTo(22,-5,34,-2.5);P.lineTo(0,-3);P.lineTo(30,0);P.closePath();x.fill(P);P=new Path2D();P.moveTo(92,0);P.lineTo(94,-5);P.quadraticCurveTo(104,-7,109,-3);P.lineTo(122,0);P.closePath();x.fill(P);P=new Path2D();P.moveTo(101,-4);P.lineTo(86,-11);P.lineTo(95,-3);P.closePath();x.fill(P)}
   x.setTransform(1,0,0,1,0,0);const im=x.getImageData(0,0,132,96),d=im.data;for(let i=0;i<d.length;i+=4){d[i]=8;d[i+1]=3;d[i+2]=12;d[i+3]=d[i+3]>110?255:0}x.putImageData(im,0,0);return t})())})();

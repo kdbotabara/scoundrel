@@ -1,3 +1,5 @@
+# Builds the ambience preview page from the draft game:  python3 page.py out.html
+import sys
 h=open('/home/user/scoundrel-repo/index.html').read()
 def r(a,b,n=1):
     global h
@@ -6,34 +8,42 @@ h=h.replace("'scoundrel.","'aview.");assert 'scoundrel.game' not in h
 h=h.replace(h[h.index('<title>'):h.index('</title>')],'<title>Scoundrel weapon ambience preview',1)
 r('</style>','''#pv{position:relative;z-index:6;max-width:1240px;margin:0 auto;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;font:20px/1.2 "VT323",ui-monospace,monospace;color:var(--ink);border-bottom:2px solid #4a4454;background:#17141e}
 #pv .l,#pv label{color:var(--gold);padding:0;display:block}
-#pv .r{display:flex;flex-wrap:wrap;gap:6px}#pv button{font:inherit;color:var(--ink);background:#2b2636;border:2px solid #6d6578;border-radius:3px;min-height:44px;padding:4px 11px;cursor:pointer}
-#pv button[aria-pressed=true]{background:var(--gold);color:#1a1016;border-color:#fff0c0}#pv button:disabled{opacity:.45;cursor:default}#pv :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pv .r{display:flex;flex-wrap:wrap;gap:6px}#pv button,#pv select{font:inherit;color:var(--ink);background:#2b2636;border:2px solid #6d6578;border-radius:3px;min-height:44px;padding:4px 11px;cursor:pointer}
+#pv select{width:172px;padding:4px 6px}#pv option,#pv optgroup{background:#2b2636;color:var(--ink)}
+#pv button[aria-pressed=true]{background:var(--gold);color:#1a1016;border-color:#fff0c0}#pv button:disabled,#pv select:disabled{opacity:.45;cursor:default}#pv :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #pv .v{width:128px}#pv input{width:100%;height:44px;margin:0;accent-color:var(--gold)}#pv p{margin:0;flex:1 0 100%;color:var(--dim)}
 #cv{width:min(100%,calc((100dvh - 230px) * 256 / 208))!important}
 body>:not(#pv) h1,body>:not(#pv) h1+*{display:none}
-@media(max-width:700px){#pv{gap:5px;padding:7px 10px}#pv button{padding:2px 8px;min-height:40px}#pv .f{display:grid;grid-template-columns:70px 1fr;align-items:center;width:100%}#pv .r{gap:5px}#pv .v{display:grid;grid-template-columns:70px 1fr;align-items:center;width:calc(50% - 3px)}#pv .v+.v{grid-template-columns:44px 1fr}#pv input{height:36px}#pv p{font-size:17px;line-height:1.1;min-height:19px}}
+@media(max-width:700px){#pv{gap:5px;padding:7px 10px}#pv button,#pv select{padding:2px 5px;min-height:40px}#pv .f{display:grid;grid-template-columns:70px 1fr;align-items:center;width:100%}#pv .r{gap:4px}#pv .cards .r{display:grid;grid-template-columns:1fr 1fr}#pv select{width:100%;min-width:0}#pv .v{display:grid;grid-template-columns:70px 1fr;align-items:center;width:calc(50% - 3px)}#pv .v+.v{grid-template-columns:44px 1fr}#pv input{height:36px}#pv p{font-size:17px;line-height:1.1;min-height:19px}}
 </style>''')
 boot='/* ================= boot ================= */'
-r(boot,'''const PV=(()=>{const card=id=>({s:id[0],v:+id.slice(1),id}),box=document.createElement('section');box.id='pv';box.setAttribute('aria-label','Preview controls');let W=7,PW='',AC_='';
+r(boot,'''const PV=(()=>{const card=id=>({s:id[0],v:+id.slice(1),id}),SY={S:'\\u2660',C:'\\u2663',D:'\\u2666',H:'\\u2665'},box=document.createElement('section');box.id='pv';box.setAttribute('aria-label','Preview controls');
 const set=(n,k,a)=>`<div class="f" role="group" aria-label="${n}"><span class="l">${n}</span><div class="r">${a.map(([v,t])=>`<button data-${k}="${v}">${t}</button>`).join('')}</div></div>`;
-box.innerHTML=set('Weapon','w',[[7,'Wind katana'],[8,'Storm hammer'],[9,'Phoenix glaive'],[10,'Holy sword'],[0,'None']])+set('Power','p',[['','Full'],['8','Half'],['2','Spent']])+set('Ace','a',[['','None'],['S14','Legion'],['C14','Abyss']])+set('Moments','m',[['small',''],['rare',''],['arrive','Pick up']])+`<div class="v"><label for="pvA">Ambience</label><input type="range" id="pvA" min="0" max="100" step="10"></div><div class="v"><label for="pvM">Music</label><input type="range" id="pvM" min="0" max="100" step="10"></div><p id="pvN" role="status">Tap any button to turn the sound on.</p>`;
-document.body.prepend(box);const q=s=>box.querySelector(s),all=s=>box.querySelectorAll(s);for(const e of['keydown','keyup'])box.addEventListener(e,x=>x.stopPropagation());
-const put=fresh=>{close();for(const t of tweens)t.res&&0;tweens.length=0;V.fx=[];V.parts=[];V.nums=[];V.flyers=[];V.banner=null;V.end=null;V.letter=0;V.dim=0;V.tcol=null;V.tm=1;V.hud=1;OM.k=OM.v=OM.tor=0;document.body.classList.remove('menu');busy=false;if(AUTO.on)setAuto(false);
-  const used=['H3','C8','D4',AC_||'S5','D'+W,PW?'S'+PW:''];G=freshGame();hist=[];G.room=[AC_||'S5','H3','C8','D4'].map(card);G.deck=newDeck().filter(c=>!used.includes(c.id)&&c.v!==14);for(let i=G.deck.length;i-->1;){const j=Math.random()*(i+1)|0;[G.deck[i],G.deck[j]]=[G.deck[j],G.deck[i]]}
-  G.weapon=W?card('D'+W):null;G.stack=W&&PW?[card('S'+PW)]:[];G.hp=20;G.roomNo=3;G.msg='';resetView();renderUI()};
-const sync=()=>{all('[data-w]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===W));all('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===PW));all('[data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===AC_));
-  const nm={7:['Gust',''],8:['Far thunder','Lightning'],9:['Flame gust','Great bird'],10:['Pulse','Great blade']}[W]||['Gust',''];q('[data-m=rare]').hidden=!nm[1];q('[data-m=small]').textContent=nm[0];q('[data-m=rare]').textContent=nm[1];all('[data-m]').forEach(b=>b.disabled=!W||(!!AC_&&b.dataset.m!=='arrive'));q('#pvA').value=VOL.amb;q('#pvM').value=MUS.on?VOL.mus:0};
-const note=t=>q('#pvN').textContent=t;
-all('[data-w]').forEach(b=>b.onclick=()=>{ac();W=+b.dataset.w;if(!W)PW='';put();sync();note(W===7?'Gusts every few seconds.':W===8?'Lightning every 4 seconds on average, at random.':W===9?'Gusts of flame, a shadow faster than sound.':W===10?'A guard of light, a slow pulse, a great blade.':'No special weapon: the room is quiet.')});
-all('[data-p]').forEach(b=>b.onclick=()=>{ac();PW=b.dataset.p;const k=AMB.k,n=AMB.n;put();sync();note(PW==='2'?'The power is spent: only a trace is left.':PW?'Half the power is left.':'Full power.')});
-all('[data-a]').forEach(b=>b.onclick=()=>{ac();AC_=b.dataset.a;put();sync();note(AC_?'The weather shrinks to a circle around the hero.':'The weather spreads out again.')});
-all('[data-m]').forEach(b=>b.onclick=()=>{ac();const m=b.dataset.m;if(V.end||!V.wcard||V.wcard.v!==W){put();sync()}if(m==='arrive')ambArrive();else if(m==='rare')ambRare();else if(W===7)startGust(1,3600);else if(W===8)AMB.n.f=1;else if(W===9)flameGust(1);else ambPulse(1)});
+const grp=(n,s,hi)=>`<optgroup label="${n}">${Array.from({length:hi-1},(_,j)=>j+2).map(v=>`<option value="${s+v}">${RANK(v)}${SY[s]} ${name(card(s+v))}</option>`).join('')}</optgroup>`,opts='<option value="">Empty</option>'+grp('Infernal Legion','S',14)+grp('Abyss','C',14)+grp('Weapons','D',10)+grp('Potions','H',10);
+box.innerHTML=set('Holding','w',[[7,'Katana'],[8,'Hammer'],[9,'Glaive'],[10,'Holy'],[0,'None']])+set('Power','p',[['','Full'],['8','Half'],['2','Spent']])+`<div class="f cards" role="group" aria-label="Cards on the table"><span class="l">Cards</span><div class="r">${[0,1,2,3].map(i=>`<select data-c="${i}" aria-label="Card ${i+1}">${opts}</select>`).join('')}</div></div>`+set('Moments','m',[['small',''],['rare',''],['heal','Heal to 20']])+`<div class="v"><label for="pvA">Ambience</label><input type="range" id="pvA" min="0" max="100" step="10"></div><div class="v"><label for="pvM">Music</label><input type="range" id="pvM" min="0" max="100" step="10"></div><p id="pvN" role="status">Pick the cards, then play them on the table as usual.</p>`;
+document.body.prepend(box);const q=s=>box.querySelector(s),all=s=>[...box.querySelectorAll(s)];for(const e of['keydown','keyup'])box.addEventListener(e,x=>x.stopPropagation());
+const note=t=>q('#pvN').textContent=t,draw1=()=>G.deck.splice(Math.random()*G.deck.length|0,1)[0]||null;
+// a clean table: used at the start, and when a control is pressed after a run has ended
+const put=(w=7)=>{close();tweens.length=0;for(const k of['fx','parts','nums','flyers'])V[k]=[];V.banner=null;V.end=null;V.letter=0;V.dim=0;V.tm=1;V.hud=1;OM.k=OM.v=OM.tor=0;document.body.classList.remove('menu');busy=false;if(AUTO.on)setAuto(false);
+  const room=['S9','H3','C8','D8'],used=[...room,'D'+w];G=freshGame();hist=[];G.room=room.map(card);G.deck=newDeck().filter(c=>!used.includes(c.id));G.weapon=w?card('D'+w):null;G.stack=[];G.hp=20;G.roomNo=3;G.msg='';resetView();sync()};
+const ready=()=>{ac();if(!G||G.over||V.end){put();return true}if(busy)return false;close();if(AUTO.on)setAuto(false);return true};
+const show=()=>{hist=[];G.msg='';resetView();save();sync()};
+const back=c=>{if(c)G.deck.splice(Math.random()*(G.deck.length+1)|0,0,c)},take=id=>{const i=G.deck.findIndex(c=>c.id===id);if(i>=0)G.deck.splice(i,1)};
+const hold=w=>{if(G.weapon&&G.weapon.v===w){G.deck.push(...G.stack);G.stack=[];return}back(G.weapon);G.stack.forEach(back);G.stack=[];G.weapon=null;if(w){const id='D'+w,i=G.room.findIndex(c=>c&&c.id===id);take(id);if(i>=0)G.room[i]=draw1();if(G.disc&&G.disc.id===id)G.disc=null;G.weapon=card(id)}};
+const setCard=(i,id)=>{back(G.room[i]);G.room[i]=null;if(id){take(id);if(G.disc&&G.disc.id===id)G.disc=null;G.room[i]=card(id)}if(!left())fill();G.taken=4-left();if(!G.taken)G.potionUsed=false;G.lastAvoided=false};
+let sig='';function sync(){if(!G)return;const over=!!(G.over||V.end),w=G.weapon&&G.weapon.v>6?G.weapon.v:0,ace=G.room.some(c=>c&&c.v===14),lk=lastKill(),s=[busy,over,G.weapon&&G.weapon.id,G.stack.map(c=>c.id),G.room.map(c=>c&&c.id),VOL.amb,VOL.mus,MUS.on,ace].join('|');if(s===sig)return;sig=s;const off=busy&&!over;
+  all('[data-w]').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.w===w&&!(b.dataset.w==='0'&&G.weapon));b.disabled=off});all('[data-p]').forEach(b=>{b.setAttribute('aria-pressed',!!G.weapon&&b.dataset.p===(lk?''+lk.v:''));b.disabled=off||!G.weapon});
+  const held=[G.weapon,...G.stack].filter(Boolean).map(c=>c.id),ids=G.room.map(c=>c?c.id:'');all('[data-c]').forEach((e,i)=>{e.value=ids[i];e.disabled=off;for(const o of e.options)o.disabled=!!o.value&&o.value!==ids[i]&&(ids.includes(o.value)||held.includes(o.value))});
+  const nm={7:['Gust','Big gust'],8:['Far thunder','Volley'],9:['Flame gust','Great bird'],10:['Pulse','Great blade']}[w]||['Gust','Big gust'];q('[data-m=small]').textContent=nm[0];q('[data-m=rare]').textContent=nm[1];all('[data-m]').forEach(b=>b.disabled=off||(b.dataset.m!=='heal'&&(!w||ace)));q('#pvA').value=VOL.amb;q('#pvM').value=MUS.on?VOL.mus:0}
+setInterval(sync,150);
+all('[data-w]').forEach(b=>b.onclick=()=>{if(!ready())return;const w=+b.dataset.w;hold(w);show();note(w?'In your hands at full power. Now fight something.':'No weapon. Pick one up from a card.')});
+all('[data-p]').forEach(b=>b.onclick=()=>{if(!ready()||!G.weapon)return;const v=b.dataset.p;G.stack.forEach(back);G.stack=[];if(v){const id=['S','C'].map(s=>s+v).find(id=>G.deck.some(c=>c.id===id))||'S'+v;take(id);G.stack=[card(id)]}show();note(v?'As if its last kill was '+(v==='2'?'a 2: nothing left to beat.':'an 8: it beats 2 to 7.'):'Full power.')});
+all('[data-c]').forEach(e=>e.onchange=()=>{const id=e.value;if(!ready())return;setCard(+e.dataset.c,id);show();note(id?name(card(id))+' is on the table. Tap the card to play it.':'That spot is empty now.')});
+all('[data-m]').forEach(b=>b.onclick=()=>{if(!ready())return;const m=b.dataset.m,w=V.wcard?V.wcard.v:0;if(m==='heal'){G.hp=20;show();note('Healed.');return}if(m==='rare'){if(w===10)ambRare();else{AMB.loud=T+2600;ambBig(powCurve(V.pow??1))}}else if(w===7)startGust(1,3600);else if(w===8)AMB.n.f=1;else if(w===9)flameGust(1);else if(w===10)ambPulse(1)});
 q('#pvA').oninput=e=>{ac();setVol('amb',+e.target.value)};q('#pvM').oninput=e=>{ac();setVol('mus',+e.target.value)};
 return{put,sync}})();
 '''+boot)
-# straight into a room
 i=h.index('resize();requestAnimationFrame(frame);warmUp();');j=h.index('</script>',i)
-h=h[:i]+'resize();G=freshGame();fill();requestAnimationFrame(frame);warmUp();PV.put();PV.sync();\n}\n'+h[j:]
-import sys;open(sys.argv[1],'w').write(h)
-
-h=h.replace('const AMBW={7:1,8:1,9:1,10:1};','const AMBW={};',1);assert 'const AMBW={};' in h;open('AMBOFF.html','w').write(h)
+h=h[:i]+'resize();G=freshGame();fill();requestAnimationFrame(frame);warmUp();PV.put();\n}\n'+h[j:]
+if len(sys.argv)>2:h=h.replace('</body>','<script>window.__pv=1</script></body>',1)
+open(sys.argv[1],'w').write(h)
