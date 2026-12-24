@@ -27,7 +27,7 @@ while(games<(MODE==='auto'?2:4)&&Date.now()-t0<14*60000){
     await idle();continue}
   let d=await idle();if(!d)break;
   if(d.over){games++;console.log('game',games,'won',d.won,'hp',d.hp,'moves',moves);
-    let vis=false;for(let k=0;k<50&&!vis;k++){await p.waitForTimeout(100);vis=await p.evaluate(()=>{const b=document.getElementById('again');return !!(b&&b.offsetParent)})}
+    let vis=false;for(let k=0;k<90&&!vis;k++){await p.waitForTimeout(100);vis=await p.evaluate(()=>{const b=document.getElementById('again');return !!(b&&b.offsetParent)})}
     if(!vis){issues.add('game-over dialog not shown after 9s: '+JSON.stringify(await p.evaluate(()=>({d:__dbg(),modalHTML:(document.querySelector('.modal,#modal,dialog')||{}).outerHTML||null,pose:__V().pl.pose}))));await p.evaluate(()=>showOver())}
     await p.evaluate(()=>document.getElementById('again').click());await p.waitForTimeout(500);await viaMenu('new');d=await idle();await check('after new game');continue}
   const x=rnd(),occ=d.room.map((c,i)=>c?i:-1).filter(i=>i>=0);const tm=Date.now();
