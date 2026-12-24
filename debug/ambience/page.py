@@ -16,18 +16,18 @@ body>:not(#pv) h1,body>:not(#pv) h1+*{display:none}
 boot='/* ================= boot ================= */'
 r(boot,'''const PV=(()=>{const card=id=>({s:id[0],v:+id.slice(1),id}),box=document.createElement('section');box.id='pv';box.setAttribute('aria-label','Preview controls');let W=7,PW='',AC_='';
 const set=(n,k,a)=>`<div class="f" role="group" aria-label="${n}"><span class="l">${n}</span><div class="r">${a.map(([v,t])=>`<button data-${k}="${v}">${t}</button>`).join('')}</div></div>`;
-box.innerHTML=set('Weapon','w',[[7,'Wind katana'],[8,'Storm hammer'],[0,'None']])+set('Power','p',[['','Full'],['8','Half'],['2','Spent']])+set('Ace','a',[['','None'],['S14','Legion'],['C14','Abyss']])+set('Moments','m',[['small',''],['rare',''],['arrive','Pick up']])+`<div class="v"><label for="pvA">Ambience</label><input type="range" id="pvA" min="0" max="100" step="10"></div><div class="v"><label for="pvM">Music</label><input type="range" id="pvM" min="0" max="100" step="10"></div><p id="pvN" role="status">Tap any button to turn the sound on.</p>`;
+box.innerHTML=set('Weapon','w',[[7,'Wind katana'],[8,'Storm hammer'],[9,'Phoenix glaive'],[10,'Holy sword'],[0,'None']])+set('Power','p',[['','Full'],['8','Half'],['2','Spent']])+set('Ace','a',[['','None'],['S14','Legion'],['C14','Abyss']])+set('Moments','m',[['small',''],['rare',''],['arrive','Pick up']])+`<div class="v"><label for="pvA">Ambience</label><input type="range" id="pvA" min="0" max="100" step="10"></div><div class="v"><label for="pvM">Music</label><input type="range" id="pvM" min="0" max="100" step="10"></div><p id="pvN" role="status">Tap any button to turn the sound on.</p>`;
 document.body.prepend(box);const q=s=>box.querySelector(s),all=s=>box.querySelectorAll(s);for(const e of['keydown','keyup'])box.addEventListener(e,x=>x.stopPropagation());
 const put=fresh=>{close();for(const t of tweens)t.res&&0;tweens.length=0;V.fx=[];V.parts=[];V.nums=[];V.flyers=[];V.banner=null;V.end=null;V.letter=0;V.dim=0;V.tcol=null;V.tm=1;V.hud=1;OM.k=OM.v=OM.tor=0;document.body.classList.remove('menu');busy=false;if(AUTO.on)setAuto(false);
   const used=['H3','C8','D4',AC_||'S5','D'+W,PW?'S'+PW:''];G=freshGame();hist=[];G.room=[AC_||'S5','H3','C8','D4'].map(card);G.deck=newDeck().filter(c=>!used.includes(c.id)&&c.v!==14);for(let i=G.deck.length;i-->1;){const j=Math.random()*(i+1)|0;[G.deck[i],G.deck[j]]=[G.deck[j],G.deck[i]]}
   G.weapon=W?card('D'+W):null;G.stack=W&&PW?[card('S'+PW)]:[];G.hp=20;G.roomNo=3;G.msg='';resetView();renderUI()};
 const sync=()=>{all('[data-w]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===W));all('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===PW));all('[data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===AC_));
-  q('[data-m=small]').textContent=W===8?'Far thunder':'Gust';q('[data-m=rare]').textContent=W===8?'Lightning':'Whirlwind';all('[data-m]').forEach(b=>b.disabled=!W||(!!AC_&&b.dataset.m!=='arrive'));q('#pvA').value=VOL.amb;q('#pvM').value=MUS.on?VOL.mus:0};
+  const nm={7:['Gust','Whirlwind'],8:['Far thunder','Lightning'],9:['Wingbeats','Great bird'],10:['Shimmer','Bell']}[W]||['Gust','Whirlwind'];q('[data-m=small]').textContent=nm[0];q('[data-m=rare]').textContent=nm[1];all('[data-m]').forEach(b=>b.disabled=!W||(!!AC_&&b.dataset.m!=='arrive'));q('#pvA').value=VOL.amb;q('#pvM').value=MUS.on?VOL.mus:0};
 const note=t=>q('#pvN').textContent=t;
-all('[data-w]').forEach(b=>b.onclick=()=>{ac();W=+b.dataset.w;if(!W)PW='';put();sync();note(W===7?'Gusts every few seconds, a whirlwind now and then.':W===8?'Sparks, far thunder, lightning now and then.':'No special weapon: the room is quiet.')});
+all('[data-w]').forEach(b=>b.onclick=()=>{ac();W=+b.dataset.w;if(!W)PW='';put();sync();note(W===7?'Gusts every few seconds, a whirlwind now and then.':W===8?'Sparks, far thunder, lightning now and then.':W===9?'Embers, burning feathers, a great shadow now and then.':W===10?'Sunbeams, colored glass, a far bell now and then.':'No special weapon: the room is quiet.')});
 all('[data-p]').forEach(b=>b.onclick=()=>{ac();PW=b.dataset.p;const k=AMB.k,n=AMB.n;put();sync();note(PW==='2'?'The power is spent: only a trace is left.':PW?'Half the power is left.':'Full power.')});
 all('[data-a]').forEach(b=>b.onclick=()=>{ac();AC_=b.dataset.a;put();sync();note(AC_?'The weather shrinks to a circle around the hero.':'The weather spreads out again.')});
-all('[data-m]').forEach(b=>b.onclick=()=>{ac();const m=b.dataset.m;if(V.end||!V.wcard||V.wcard.v!==W){put();sync()}if(m==='arrive')ambArrive();else if(m==='rare')ambRare();else if(W===7)startGust(1,3600);else AMB.n.f=1});
+all('[data-m]').forEach(b=>b.onclick=()=>{ac();const m=b.dataset.m;if(V.end||!V.wcard||V.wcard.v!==W){put();sync()}if(m==='arrive')ambArrive();else if(m==='rare')ambRare();else if(W===7)startGust(1,3600);else if(W===8)AMB.n.f=1;else if(W===9)AMB.n.o=1;else AMB.n.g=1});
 q('#pvA').oninput=e=>{ac();setVol('amb',+e.target.value)};q('#pvM').oninput=e=>{ac();setVol('mus',+e.target.value)};
 return{put,sync}})();
 '''+boot)
@@ -35,3 +35,5 @@ return{put,sync}})();
 i=h.index('resize();requestAnimationFrame(frame);warmUp();');j=h.index('</script>',i)
 h=h[:i]+'resize();G=freshGame();fill();requestAnimationFrame(frame);warmUp();PV.put();PV.sync();\n}\n'+h[j:]
 import sys;open(sys.argv[1],'w').write(h)
+
+h=h.replace('const AMBW={7:1,8:1,9:1,10:1};','const AMBW={};',1);assert 'const AMBW={};' in h;open('AMBOFF.html','w').write(h)
