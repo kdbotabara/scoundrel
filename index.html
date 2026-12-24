@@ -3702,9 +3702,9 @@ function toggleAuto(){if(modal)return;if(AUTO.on)return setAuto(false);
    power is spent, holds back while something is happening, and shrinks to a circle around the hero while an Ace rules the room.
    Nothing here touches the rules of the game. */
 const AMBW={7:1,8:1,9:1,10:1};
-const AMB={w:0,k:0,s:0,t:0,q:1,a:0,R:300,x:128,y:160,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,sw:[],pulse:[],blade:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,open:0,big:0,vol:[]};
+const AMB={w:0,k:0,s:0,t:0,q:1,a:0,R:300,x:128,y:160,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,sw:[],pulse:[],blade:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,open:0,big:0,vol:[],rush:null};
 const ambHush=()=>(busy||!!modal)&&T>AMB.loud; // something is happening: no new events, and the steady part draws back
-function ambClear(){Object.assign(AMB,{k:0,s:0,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,sw:[],pulse:[],blade:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,open:0,big:0,vol:[]})}
+function ambClear(){Object.assign(AMB,{k:0,s:0,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,sw:[],pulse:[],blade:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,open:0,big:0,vol:[],rush:null})}
 // how much of a spot is still ours: everything, or only the circle around the hero while an Ace is out
 const ambAt=(x,y)=>AMB.a<.02?1:Math.max(0,Math.min(1,(AMB.R-Math.hypot(x-AMB.x,(y-AMB.y+9)*1.35))/9));
 function ambStep(){const A=AMB,dt=Math.max(0,Math.min(60,T-(A.t||T)));A.t=T;A.dt=dt;const w=!V.end&&V.wcard&&AMBW[V.wcard.v]?V.wcard.v:0,snd=ambSnd();
@@ -3726,7 +3726,7 @@ function ambPower(dt,pw){const A=AMB;
   if(A.pk>0&&!A.at&&!busy&&!modal){A.pk-=dt;if(A.big&&A.pk<3800&&A.a<.1){A.big=0;ambBig(1)}}
   const up=Math.max(A.pk>0?1:0,T<A.kl?A.kv:0);A.sv=up>A.sv?Math.min(up,A.sv+dt/250):Math.max(up,A.sv-dt/1600);A.pe=Math.max(powCurve(pw),A.sv)}
 // the big moment, k strong; i is the lane where the monster fell
-function ambBig(k,i){const A=AMB;if(A.w===7){if(i===undefined)startGust(1.15+.65*k,3600);else{startGust(1.3+.7*k,2800,.36);A.wind=Math.max(A.wind,.9+.5*k);for(let j=0;j<7;j++)A.streak.push({t0:T-rnd(0,120),dur:rnd(620,900),d:rnd(.3,.9),am:rnd(.02,.06),ph:rnd(0,6),h:rnd(4,40),c:j%3?9:rnd(.3,.6),r:rnd(4,8),a:rnd(.8,1)});for(let j=0;j<6;j++)A.leaf.push(newLeaf({u:LANE[i]-rnd(.1,.7),d:SD+rnd(-.2,.2),h:rnd(2,24),vu:1.4,vh:rnd(10,40)}))}A.n.g=T+7000}
+function ambBig(k,i){const A=AMB;if(A.w===7){if(i===undefined)startGust(1.15+.65*k,3600);else{startGust(1.3+.7*k,2800,.36);laneRush(i,k)}A.n.g=T+7000}
   else if(A.w===8){const n=2+(k>.55?1:0)+(Math.random()<.5*k?1:0);let t=T;A.vol=[];for(let j=0;j<n;j++){A.vol.push({t,i,k:j?rnd(.55,.6+.4*k):.65+.35*k});t+=i===undefined?rnd(170,300)+320*-Math.log(1-Math.random()*.9):rnd(130,340)}A.n.b=t+1200}
   else if(A.w===9){flyBird(i);A.n.r=T+6000}}
 function ambArrive(){const A=AMB;if(A.w===7)startGust(1.7,3000);else if(A.w===9){fireRing();flameGust(1.2)}else if(A.w===10)openLight();else{A.dimT=T;A.n.b=T+1800;const P=V.pl,sd=P.u>.1?-1:1;A.bolts.push({u:P.u+sd*.2,d:P.d+.07,t0:T+250,big:1,k:1,sd:Math.random()*1e4|0})}}
@@ -3746,7 +3746,7 @@ const lsz=s=>s>.76?0:s>.58?1:2;
 function startGust(k,ms,e=.7){AMB.gust={t0:T,dur:ms,k,e};const s=ambSnd();if(s)s.gust(k,ms/1000*(e<.5?.5:1))}
 const gustNow=()=>{const G=AMB.gust;if(!G)return 0;const p=(T-G.t0)/G.dur;if(p>=1){AMB.gust=null;return 0}return G.k*Math.sin(Math.PI*Math.pow(p,G.e))**1.3};
 function newLeaf(o={}){return{u:-1.3-rnd(0,.5),d:rnd(.04,.96),h:rnd(10,60),vu:.5,vd:0,vh:0,ph:rnd(0,6.3),sp:rnd(5,10),c:Math.random()<.12?3:Math.random()*3|0,rest:0,...o}}
-function windStep(dt,A){const s=dt/1000,hush=ambHush();
+function windStep(dt,A){rushStep(dt);const s=dt/1000,hush=ambHush();
   if(!A.gust&&T>(A.n.g||0)){if(A.n.g&&!hush)startGust(rnd(.6,1),rnd(2800,4400));A.n.g=T+rnd(5200,9000)}
   if(!A.n.c)A.n.c=T+rnd(5000,9000);if(T>A.n.c&&!hush){A.n.c=T+rnd(11000,22000);const q=ambSnd();if(q)q.chime()}
   const gs=gustNow();A.wind+=((.16+gs)*A.s*(.45+.55*A.q)-A.wind)*Math.min(1,dt/160);A.lean+=((A.a<.5?A.wind*2.9:0)-A.lean)*Math.min(1,dt/130);const W=A.wind;
@@ -3765,8 +3765,22 @@ function windStep(dt,A){const s=dt/1000,hush=ambHush();
   A.leaf=A.leaf.filter(l=>!l.gone)}
 const leafAt=l=>{if(l.orb){const a=l.oa,r=16+14*Math.abs(Math.sin(l.ph*7)),e=ease(l.orb),x=AMB.x+Math.cos(a)*r,y=AMB.y+Math.sin(a)*r*.34-6-22*(.5+.5*Math.sin(l.ph*5+T/900)),q=proj(l.u,l.d);return{x:lerp(q.x,x,e),y:lerp(q.y-l.h,y,e),s:.75,back:Math.sin(a)<0}}const q=proj(l.u,l.d);return{x:q.x,y:q.y-l.h,s:q.s,g:q.y}};
 function drawLeaf(x,y,big,f,c,a){const F=LEAFS[big],S=F[(f%F.length+F.length)%F.length],P=LEAFP[c];a*=ambAt(x,y);if(a<.04)return;g.globalAlpha=Math.min(1,a);x=Math.round(x);y=Math.round(y);S.forEach((r,j)=>{for(let i=0;i<r.length;i++){const k='abc'.indexOf(r[i]);if(k<0)continue;g.fillStyle=P[k];g.fillRect(x+i-1,y+j-1,1,1)}})}
+// the blade's own wind: one straight blast up the lane of the fallen, from our side to the far wall and up it
+function laneRush(i,k){const A=AMB,u=LANE[i],L=[],F=[];for(let j=0;j<Math.round(30+22*k);j++)L.push({o:rnd(-.135,.135),h:Math.random()**1.5*38,t:Math.random()**1.4*430,dur:rnd(210,330),len:rnd(.22,.5),w:Math.random()<.4?2:1,a:rnd(.55,1),fr:j%3===0});for(let j=0;j<8+8*k;j++)F.push({o:rnd(-.12,.12),h:rnd(4,34),t:rnd(20,480),dur:rnd(380,560),ph:rnd(0,6.3),c:Math.random()*3|0});
+  const m=proj(u,1.0),y0=proj(u,-.4).y,l1=y0-m.y,l2=m.y+30;A.rush={t0:T,k,u,L,F,m,y0,pm:l1/(l1+l2),c:0};A.streak=A.streak.filter(f=>f.ring);const s=ambSnd();if(s)s.rush(k,LANE[i]*.7)}
+const rushAt=(R,o,h,p)=>{const y=p<R.pm?lerp(R.y0,R.m.y,p/R.pm):lerp(R.m.y,-30,(p-R.pm)/(1-R.pm)),s=(Math.max(y,R.m.y)-HZ)/SPAN;return{x:128+(R.u+o)*HALF*s,y:y-h*s,s}};
+function drawRush(fr){const A=AMB,R=A.rush;if(!R)return;const t=T-R.t0,al=A.k*(.6+.4*R.k);
+  if(!fr){ // the cloth pales where the air presses on it, and the front of the blast runs ahead as a bow
+    const e=Math.min(1,t/60)*Math.max(0,1-(t-380)/420);if(e>0){g.globalCompositeOperation='lighter';g.fillStyle='#b8f0d8';const top=Math.max(R.m.y,lerp(R.y0,R.m.y,Math.min(1,t/170)));for(let y=Math.round(top);y<LH;y+=1){const s=(y-HZ)/SPAN,w=.15*HALF*s,x=128+R.u*HALF*s;g.globalAlpha=(y&1?.17:.1)*e*al;g.fillRect(Math.round(x-w),y,Math.round(2*w),1)}g.globalCompositeOperation='source-over'}
+    for(let b=0;b<3;b++){const p=(t-b*105)/270;if(p<=0||p>=1)continue;let l=null;for(let i=-8;i<=8;i++){const f=i/8,q=rushAt(R,f*.17,2,Math.max(0,p-.075*f*f)),x=Math.round(q.x),y=Math.round(q.y);g.globalAlpha=al*(1-.55*Math.abs(f))*Math.min(1,(1-p)*4);if(l){pline(l[0]+.5,l[1]+.5,x+.5,y+.5,b?1:2,'#ffffff');pline(l[0]+.5,l[1]+2.5,x+.5,y+2.5,1,'#8ae0c0')}l=[x,y]}}}
+  for(const f of R.L){if(f.fr!==fr)continue;const p=(t-f.t)/f.dur;if(p<=0||p>=1+f.len)continue;const N=6;let l=null;for(let i=0;i<=N;i++){const b=i/N,v=p-b*f.len;if(v<0||v>1){l=null;continue}const q=rushAt(R,f.o,f.h,v),x=Math.round(q.x),y=Math.round(q.y);if(l){g.globalAlpha=al*f.a*(1-b*.85);pline(l[0]+.5,l[1]+.5,x+.5,y+.5,b<.5&&q.s>.6?f.w:1,b<.4?'#ffffff':'#c4f8e0')}l=[x,y]}}
+  if(fr)for(const f of R.F){const p=(t-f.t)/f.dur;if(p<=0||p>=1)continue;const q=rushAt(R,f.o+.03*Math.sin(f.ph+p*9),f.h,p);drawLeaf(q.x,q.y,lsz(q.s),Math.floor(T/55+f.ph),f.c,al*Math.min(1,(1-p)*4))}
+  g.globalAlpha=1}
+function rushStep(dt){const R=AMB.rush;if(!R)return;const t=T-R.t0;if(t>1150){AMB.rush=null;return}
+  for(;R.c<30&&t>R.c*11;R.c++){const q=rushAt(R,0,0,Math.min(R.pm,R.c/30*R.pm*1.02));for(const m of[-1,1])if(Math.random()<.85)ambPar({x:q.x+m*.13*HALF*q.s,y:q.y-rnd(0,3),vx:m*rnd(.4,1.7)*q.s,vy:-rnd(.5,1.8)*q.s,gr:.03,max:rnd(350,800),col:['#e8d8b0','#c0a884','#d8f0e0'][Math.random()*3|0],a:.85,w:Math.random()<.6?2:1})}
+  if(t<520&&Math.random()<.8*dt/16.7){const q=proj(R.u+rnd(-.12,.12),rnd(-.05,.95));ambPar({x:q.x,y:q.y-rnd(0,6),vx:rnd(-.2,.2),vy:-rnd(3,6)*q.s,max:rnd(160,320),col:'#f0fff8',a:.8,h:3})}}
 function windUnder(){const A=AMB;for(const l of A.leaf){l.p=leafAt(l);const al=Math.min(1,A.k*2)*(l.life>12?Math.max(0,(14-l.life)/2):1);if(l.rest)drawLeaf(l.p.x,l.p.y,lsz(l.p.s),Math.floor(l.ph*3),l.c,al);else if(!l.orb&&inTable(l.u,l.d)&&l.h<50){g.globalAlpha=.3*(1-l.h/50)*al;g.fillStyle='#000000';g.fillRect(Math.round(l.p.x)-1,Math.round(l.p.g),3,1)}else if(l.orb&&l.p.back)drawLeaf(l.p.x,l.p.y,1,Math.floor(T/110+l.ph*3),l.c,al)}g.globalAlpha=1}
-function windOver(){const A=AMB;A.streak=A.streak.filter(f=>T-f.t0<f.dur);
+function windOver(){const A=AMB;drawRush(true);A.streak=A.streak.filter(f=>T-f.t0<f.dur);
   for(const f of A.streak){const p=(T-f.t0)/f.dur,N=f.ring?26:44,al=f.a*Math.min(1,A.k)*Math.min(1,.45+A.s);g.fillStyle='#e6fff0';let lx=null,ly;
     for(let i=0;i<N;i++){const b=i/N,q=f.ring?p*1.3-b*.3:p*1.34-b*.3;if(q<0||q>1)continue;let x,y;if(f.ring){const a=f.ph+q*5.2;x=A.x+Math.cos(a)*f.r;y=A.y+Math.sin(a)*f.r*.34-f.h*(.4+.6*q)}
       else{let e=q,ox=0,oy=0;if(q>f.c){const t=Math.min(1,(q-f.c)/.2),an=t*Math.PI*2;e=f.c+(q-f.c>.2?q-f.c-.12:(q-f.c)*.4);ox=Math.sin(an)*f.r;oy=-(1-Math.cos(an))*f.r*.8}const w=proj(-1.3+2.75*e,f.d+f.am*Math.sin(f.ph+e*5));x=w.x+ox;y=w.y-f.h-5*Math.sin(f.ph+e*4)+oy}
@@ -3927,7 +3941,7 @@ function holyOver(){const A=AMB,k=A.k*(.22+.78*A.s)*(1-A.a),C=SHAFT();if(A.a>.3)
   const ry=rayK(),h=Math.max(A.a*.5*A.k*(.3+.7*A.s),ry);if(h>.02){const w=(ry?.25+.75*ease(Math.min(1,(T-A.ray.t0-950)/900)):.8)*88;g.globalAlpha=.3*h;g.drawImage(C,Math.round(A.x-w/2),0,Math.round(w),Math.round(A.y+3))}g.globalCompositeOperation='source-over';
   for(const m of A.mote||[]){let b=A.a>.5?.8:.1;if(A.a<=.5)for(let i=0;i<3;i++){const S=SHAFTS[i],q=m.y/S.y;if(q>1)continue;const e=1-Math.abs(m.x-(shaftX(i)-9+.12*m.y))/((10+q*36)*S.s);if(e>0)b=Math.max(b,Math.min(1,e*2)*shaftA(i))}const tw_=.55+.45*Math.sin(T/330+m.ph*4),al=b*tw_*Math.min(1,m.life/700,(m.max-m.life)/900)*A.k*(.3+.7*A.s)*ambAt(m.x,m.y);if(al<.05)continue;g.globalAlpha=Math.min(1,al);g.fillStyle=tw_>.9?'#ffffff':'#ffe08a';g.fillRect(Math.round(m.x),Math.round(m.y),1,1)}
   drawPar();g.globalAlpha=1}
-const AMBK={7:[windStep,windUnder,null,windOver],8:[stormStep,stormUnder,null,stormOver],9:[fireStep,fireUnder,fireMid,fireOver],10:[holyStep,holyUnder,holyMid,holyOver]};
+const AMBK={7:[windStep,windUnder,()=>drawRush(false),windOver],8:[stormStep,stormUnder,null,stormOver],9:[fireStep,fireUnder,fireMid,fireOver],10:[holyStep,holyUnder,holyMid,holyOver]};
 const ambPart=i=>{const f=AMB.w&&AMB.k>0&&AMBK[AMB.w][i];if(f)f()};
 const NUMS=[]; // where numbers stand this frame: the great shadow and the ring of fire pass behind them
 function ambUnder(){NUMS.length=0;ambStep();ambPart(1)}
@@ -3963,6 +3977,9 @@ function ambSound(C,out){const SR=24000,B={},buf=k=>{if(!B[k]){B[k]=C.createBuff
     level(v,a,t=C.currentTime){if(Math.abs(v-(S.v??-1))<.02&&Math.abs(a-(S.a??-1))<.05)return;S.v=v;S.a=a;for(const w in live)if(live[w])at(bus[w].gain,v*(1-.45*a),t,.3);at(veil.frequency,14000*(1-a)**2+1500,t,.4)},
     gust(k,d,t=C.currentTime){const L=live[7];if(!L)return;const up=d*.38,m=t+up;for(const[p,lo,hi]of[[L.low.gain,.1,.1+.34*k],[L.whi.gain,0,.1*k],[L.lv.gain,.02,.02+.3*k]]){p.cancelScheduledValues(t);p.setTargetAtTime(hi,t,up*.45);p.setTargetAtTime(lo,m,d*.24)}
       L.f.forEach((f,i)=>{const p=f.frequency;p.cancelScheduledValues(t);p.setTargetAtTime(330+340*k+i*50,t,up*.5);p.setTargetAtTime(330,m,d*.26)});L.w.forEach((f,i)=>{const p=f.frequency,b=[659.3,880][i];p.cancelScheduledValues(t);p.setTargetAtTime(b*(.98+.05*k),t,up*.4);p.setTargetAtTime(b*.84,m,d*.3)})},
+    // one hard blast that goes away from us
+    rush(k,p,t=C.currentTime){if(!live[7])return;const b=pan(p,bus[7]);for(const[n,f0,f1,f2,v,q]of[['air2',500,2600,520,1.9,.7],['air1',160,420,140,1.5,.5]]){const e=gn(0,b),f=fl('bandpass',f0,q,e),s=src(n,f,{t,loop:1,off:rnd(0,4),rate:1.25}),F=f.frequency;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*(.6+.4*k),t+.05);e.gain.setTargetAtTime(0,t+.16,.17);F.setValueAtTime(f0,t);F.exponentialRampToValueAtTime(f1,t+.09);F.exponentialRampToValueAtTime(f2,t+.7);s.stop(t+1.6)}
+      const o=C.createOscillator(),e=gn(0,b);o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.2);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.22*k,t+.01);e.gain.setTargetAtTime(0,t+.04,.09);o.connect(e);o.start(t);o.stop(t+.8)},
     knock(f,t,v,p){const o=C.createOscillator(),o2=C.createOscillator(),e=gn(0),e2=gn(0),q=pan(p,bus[7]);o.frequency.value=f;o2.frequency.value=f*2.74;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.003);e.gain.setTargetAtTime(0,t+.01,.11);e2.gain.setValueAtTime(0,t);e2.gain.linearRampToValueAtTime(v*.5,t+.002);e2.gain.setTargetAtTime(0,t+.006,.022);o.connect(e).connect(q);o2.connect(e2).connect(q);e.connect(ec);o.start(t);o2.start(t);o.stop(t+.8);o2.stop(t+.25)},
     chime(t=C.currentTime+.03){if(!live[7])return;const N=[440,523.25,587.33,659.26,783.99,880];let k=Math.random()*4|0;for(let i=0,n=2+(Math.random()*3|0);i<n;i++){S.knock(N[k],t,.055*(1-i*.14),rnd(-.5,.5));k=Math.max(0,Math.min(5,k+[-2,-1,1,2][Math.random()*4|0]));t+=.17+Math.random()*.34}},
     spark(p,v,t=C.currentTime){if(!live[8])return;src('zap'+(Math.random()*5|0),fl('bandpass',2600+Math.random()*2400,.7,gn(.34*v,pan(p,bus[8]))),{t,rate:.8+Math.random()*.5})},
