@@ -3703,9 +3703,9 @@ function toggleAuto(){if(modal)return;if(AUTO.on)return setAuto(false);
    power is spent, holds back while something is happening, and shrinks to a circle around the hero while an Ace rules the room.
    Nothing here touches the rules of the game. */
 const AMBW={7:1,8:1,9:1,10:1};
-const AMB={w:0,k:0,s:0,t:0,q:1,a:0,R:300,x:128,y:160,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,pulse:[],ext:0,grow:0,tw:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,open:0,big:0,vol:[],rush:null,pil:null,jud:null,sg:0};
+const AMB={w:0,k:0,s:0,t:0,q:1,a:0,R:300,x:128,y:160,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,pulse:[],ext:0,grow:0,tw:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,open:0,big:0,vol:[],rush:null,pil:null,jud:null,sg:0,off:0,fast:0};
 const ambHush=()=>(busy||!!modal)&&T>AMB.loud; // something is happening: no new events, and the steady part draws back
-function ambClear(){Object.assign(AMB,{k:0,s:0,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,pulse:[],ext:0,grow:0,tw:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,open:0,big:0,vol:[],rush:null,pil:null,jud:null,sg:0})}
+function ambClear(){Object.assign(AMB,{k:0,s:0,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,pulse:[],ext:0,grow:0,tw:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,open:0,big:0,vol:[],rush:null,pil:null,jud:null,sg:0,off:0,fast:0})}
 // how much of a spot is still ours: everything, or only the circle around the hero while an Ace is out
 const ambAt=(x,y)=>AMB.a<.02?1:Math.max(0,Math.min(1,(AMB.R-Math.hypot(x-AMB.x,(y-AMB.y+9)*1.35))/9));
 function ambStep(){const A=AMB,dt=Math.max(0,Math.min(60,T-(A.t||T)));A.t=T;A.dt=dt;const w=!V.end&&V.wcard&&AMBW[V.wcard.v]?V.wcard.v:0,snd=ambSnd();
@@ -3952,18 +3952,28 @@ const SEAL2=(()=>{let c=null;return()=>c||(c=(()=>{const P=new Map(),RN=[],M=(X,
   star(0,1.92,4);for(const m of[-1,1]){star(m*.84,1.93,3);star(m*.86,-.72,4);star(m*.9,1.18,3);both([[.8,-.78],[.93,-.78],[.93,-.5]],.6);both([[.74,2.02],[.92,2.02],[.92,1.78]],.6)}
   // a little light bleeds from every line into the cloth
   const E=[...P.values()],have=new Set(P.keys()),em=getSeal();for(const q of em){const k=q.y*LW+q.x;if(!have.has(k)){have.add(k);E.push(q)}}const H=new Map();for(const q of E)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=q.x+a,y=q.y+b,k=y*LW+x;if(have.has(k)||x<0||x>=LW)continue;const o=H.get(k);if(!o||o.v<q.v)H.set(k,{x,y,r:q.r,v:q.v,rn:q.rn,h:1})}
-  return{E:[...H.values(),...E].filter(q=>q.y>=50&&q.y<LH&&q.r<2.45).map(q=>{const s=(q.y+.5-HZ)/SPAN,X=(q.x+.5-128)/(HALF*s),Y=(dOf(q.y+.5)-SD)/SY;return{...q,i:Math.round(q.r*80),D:LANE.map(u=>Math.min(255,Math.round(Math.hypot(X-u,Y)*50)))}}),RN}})())})();
+  return{E:[...H.values(),...E].filter(q=>q.y>=50&&q.y<LH&&q.r<2.45).map(q=>{const s=(q.y+.5-HZ)/SPAN,X=(q.x+.5-128)/(HALF*s),Y=(dOf(q.y+.5)-SD)/SY;return{...q,X,Y:Y+(SD-SD0)/SY,i:Math.round(q.r*80),D:LANE.map(u=>Math.min(255,Math.round(Math.hypot(X-u,Y)*50)))}}),RN}})())})();
 // the emblem's own pixels, in the same terms
 function getSeal(){const d=SEALC().getContext('2d').getImageData(0,0,LW,LH).data,o=[];for(let y=100;y<LH;y++)for(let x=0;x<LW;x++){const i=(y*LW+x)*4;if(d[i+3]<40)continue;const X=(x+.5-128)/(HALF*(y+.5-HZ)/SPAN),Y=(dOf(y+.5)-SD0)/SY;o.push({x,y,r:Math.hypot(X,Y),v:d[i+3]/255*(d[i+2]>120?1:.8),rn:-1})}return o}
 const SLC=mk(LW,LH-50),SLX=SLC.getContext('2d'),SLI=SLX.createImageData(LW,LH-50),SLP=['#5a2a12','#8e4c18','#c87e28','#f2b444','#ffe08c','#fffbe4'].map(rgb),SLA=[70,130,185,225,250,255];
-const SLB=new Float32Array(200),SJM=new Float32Array(256),SJA=new Float32Array(256),BAY=[0,.5,.125,.625,.75,.25,.875,.375,.1875,.6875,.0625,.5625,.9375,.4375,.8125,.3125];
+const SLB=new Float32Array(200),SJS=new Float32Array(256),SJC=new Float32Array(256),SJN=new Float32Array(256),SJU=new Float32Array(256),SJB=new Float32Array(256),BAY=[0,.5,.125,.625,.75,.25,.875,.375,.1875,.6875,.0625,.5625,.9375,.4375,.8125,.3125];
 // light every pixel: a low steady glow as far as the power reaches, and the pulses running outwards through it
 function paintSeal(){const A=AMB,d=SLI.data,S=SEAL2(),n=S.RN.length,tw=A.tw||(A.tw=[]);d.fill(0);const base=.56+.07*Math.sin(T/900),L=A.pulse.map(P=>({F:(T-P.t0)/1000*P.v,k:P.k,w:P.w}));
   // all that depends only on the distance is worked out once per step of it
   for(let i=0;i<SLB.length;i++){const r=i/80,e=(A.ext-r)/.16;if(e<=0){SLB[i]=0;continue}let b=base*(.75+.25*Math.sin(T/700-r*5));if(A.grow)b+=1.1*Math.exp(-(A.ext-r)/.34);for(const P of L){const z=P.F-r;if(z>0)b+=P.k*((z<.1?.55:0)+.75*Math.exp(-z/P.w))}SLB[i]=b*Math.min(1,e)}
-  const J=A.jud;if(J){const t=(T-J.t0)/J.sp,q=t-JD,G=3.6*(1-Math.min(1,t/(JD*.82))**1.6),F=(q-900)/1000*2.1;for(let i=0;i<256;i++){const D=i/50;if(q<0){const z=G-D;SJM[i]=z>0?1:0;SJA[i]=z>0?1.15*Math.exp(-z/.5):0}else{const z=F-D;SJM[i]=z>0?1:0;SJA[i]=z>0?(z<.12?.7:0)+1.05*Math.exp(-z/.95):0}}}
-  for(const q of S.E){let b=SLB[q.i];if(!b)continue;if(J){const D=q.D[J.i];if(!SJM[D])continue;b+=SJA[D]}if(q.rn>=0){const t=tw[q.rn];b*=1.2;if(t){const z=(T-t)/1100;if(z<1)b+=.8*Math.sin(Math.PI*z)}}
+  for(const q of S.E){let b=SLB[q.i];if(!b)continue;if(q.rn>=0){const t=tw[q.rn];b*=1.2;if(t){const z=(T-t)/1100;if(z<1)b+=.8*Math.sin(Math.PI*z)}}
     b*=q.v;if(q.h)b=b*.62-.16;if(b<=.03)continue;const c=Math.max(0,Math.min(5,Math.floor(b*4.6+BAY[(q.y&3)*4+(q.x&3)]*.7-.1))),p=SLP[c],i=((q.y-50)*LW+q.x)*4;d[i]=p[0];d[i+1]=p[1];d[i+2]=p[2];d[i+3]=q.h?SLA[c]*.6:SLA[c]}
+  SLX.putImageData(SLI,0,0)}
+// the writing comes loose from the cloth, the nearest signs first, winds inward along the floor and is pulled up into the light
+const EATEN=1130;let EAT=null;
+function eatList(){const E=SEAL2().E,n=E.length,f=()=>new Float32Array(n),b=()=>new Uint8Array(n),o={n,x:b(),y:b(),h:b(),i:b(),v:f(),X:f(),Y:f(),D:LANE.map(b)};E.forEach((q,j)=>{o.x[j]=q.x;o.y[j]=q.y;o.h[j]=q.h?1:0;o.i[j]=q.i;o.v[j]=q.v;o.X[j]=q.X;o.Y[j]=q.Y;for(let l=0;l<4;l++)o.D[l][j]=q.D[l]});return o}
+const SLW=SLP.map((p,c)=>[0,1].map(h=>(((h?SLA[c]*.6:SLA[c])&255)<<24|p[2]<<16|p[1]<<8|p[0])>>>0)),SLN=new Uint32Array(SLI.data.buffer);
+function eatSeal(J,t){const A=AMB,d=SLN,S=EAT||(EAT=eatList()),DL=S.D[J.i],cx=LANE[J.i],cy=(SD-SD0)/SY,up=J.hit?64:16;d.fill(0);
+  for(let i=0;i<SLB.length;i++){const e=(A.ext-i/80)/.16;SLB[i]=e<=0?0:Math.min(1,e)}
+  for(let G=1;G>=0;G--){for(let i=0;i<256;i++){const p=(t-G*42-i/50/3.4*500)/560;if(p>=1){SJS[i]=-1;continue}const q=Math.max(0,p),e=q**2.1,a=e*1.9;SJS[i]=p<=0?1:1-e;SJC[i]=Math.cos(a)*(1-e);SJN[i]=Math.sin(a)*(1-e);SJU[i]=(Math.max(0,q-.7)/.3)**2*up;SJB[i]=p<=0?(G?0:.6+.5*Math.exp(p*4)):(G?.42:1)*(1.1+.5*q)}
+    for(let j=0;j<S.n;j++){const D=DL[j],s=SJS[D];if(s<0)continue;const h=S.h[j];let x=S.x[j],y=S.y[j];if(G&&(h||s===1||(x+y)&1)||h&&s<1)continue;let b=SLB[S.i[j]]*SJB[D]*S.v[j];if(h)b=b*.62-.16;if(b<=.05)continue;
+      if(s<1){const X=S.X[j]-cx,Y=S.Y[j]-cy,u=cx+X*SJC[D]-Y*SJN[D],w=SD+(X*SJN[D]+Y*SJC[D])*SY;if(w<-.15||w>1.02||u<-1.02||u>1.02)continue;const z=1/(1+w*DEP);x=Math.round(128+u*HALF*z);y=Math.round(HZ+SPAN*z-SJU[D]);if(x<0||x>=LW||y<50||y>=LH)continue}
+      const c=Math.max(0,Math.min(5,Math.floor(b*4.6+BAY[(y&3)*4+(x&3)]*.7-.1)));d[(y-50)*LW+x]=SLW[c][h]}}
   SLX.putImageData(SLI,0,0)}
 function openLight(){const A=AMB;A.ray={t0:T};A.dimT=T;A.ext=.3;A.grow=0;A.n.p=T+4200;const s=ambSnd();if(s){s.open();if(MUS.bus&&MUS.on){const t=MC.currentTime;MUS.bus.gain.cancelScheduledValues(t);MUS.bus.gain.setTargetAtTime(musGain()*.22,t,.16);setTimeout(musBus,1300)}}}
 function ambPulse(k=1,o={}){const A=AMB;A.pulse.push({t0:T,k,v:1.5,w:.6,last:0,...o});const s=ambSnd();if(s)s.pulse(k)}
@@ -3972,24 +3982,26 @@ function sealBlaze(){const A=AMB;A.warm=1;for(let i=0;i<3;i++)A.pulse.push({t0:T
 // ---- the sword's kill, Judgement: all the light on the table runs to the fallen and locks around it, a breath of silence,
 // and then it stands up out of the ground as a wall, and floods back out over the cloth
 const JD=700; // from the first light running in to the eruption; every time below is counted at normal speed
-function judgement(i,k){const A=AMB,q=slotPos(i),sp=Math.min(1,SP);A.jud={i,k,t0:T,sp,dl:JD*sp,x:q.x,y:q.y,s:q.s,w:.235*HALF*q.s*(.74+.3*k),hit:0,sd:Math.random()*1e4|0};A.pulse=[];A.n.p=T+7000;A.n.r=T+12000;A.loud=T+4200;const s=ambSnd();if(s)s.judge(k,(q.x-128)/140,JD*sp/1000);ambHold(k,JD*sp/1000,.9)}
+function judgement(i,k){const A=AMB,q=slotPos(i),sp=Math.min(1,SP);A.jud={i,k,t0:T,sp,dl:JD*sp,x:q.x,y:q.y,s:q.s,w:.235*HALF*q.s*(.74+.3*k),hit:0,sd:Math.random()*1e4|0};A.jud.pop=A.a>.1;A.ext=Math.max(A.off||A.a>.1?0:A.ext,A.a>.1?lerp(.75,2.35,k):0);A.off=1;A.fast=0;A.pulse=[];A.n.p=T+9000;A.n.r=T+12000;A.loud=T+4200;const s=ambSnd();if(s)s.judge(k,(q.x-128)/140,JD*sp/1000);ambHold(k,JD*sp/1000,.9)}
 const judgeLeft=()=>{const J=AMB.jud;return J?Math.max(0,1200-((T-J.t0)/J.sp-JD))*J.sp/SP:0};
-function judgeStep(A){const J=A.jud;if(!J)return;const t=(T-J.t0)/J.sp,q=t-JD;if(q>2650){A.jud=null;return}A.grow=0;
+// home again: the seal blazes and writes itself back over the cloth, as far as the power now reaches
+function sealBack(A){if(!A.off||A.jud)return;const P=V.pl,home=Math.hypot(P.u-HOME.u,P.d-HOME.d)<.02&&(P.h||0)<1;if(!busy)A.n.w=A.n.w||T;else A.n.w=0;if(!home&&!(A.n.w&&T-A.n.w>1500)||A.a>.5)return;A.off=0;A.ext=.04;A.fast=1;A.loud=Math.max(A.loud,T+2600);A.n.p=T+5600;A.n.r=T+12000;sealBlaze()}
+function judgeStep(A){const J=A.jud;if(!J){if((A.wm||0)<16&&A.k>.3&&!A.off){A.wm=(A.wm||0)+1;eatSeal({i:A.wm&3,hit:A.wm&1},A.wm*62);A.sl=-1}return}const t=(T-J.t0)/J.sp,q=t-JD;if(!J.ch&&t>260){J.ch=1;const s=ambSnd();if(s)s.hosts(J.k,(J.x-128)/140,Math.max(0,-q)*J.sp/1000,J.sp)}if(q>1960){A.jud=null;A.ext=0;return}A.grow=0;
   A.dim=Math.max(A.dim,q<0?Math.max(0,Math.min(1,(t/JD-.35)/.5))*.85:.85*Math.max(0,1-Math.max(0,q-850)/1100));
-  if(q>=0&&!J.hit){J.hit=1;A.warm=.4+.6*J.k;A.ext=Math.max(A.a>.1?0:A.ext,lerp(.75,2.35,J.k));shake(1.6+3.4*J.k,820);
+  if(q>=0&&!J.hit){J.hit=1;A.warm=.4+.6*J.k;shake(1.6+3.4*J.k,820);
     for(let j=0;j<46;j++){const a=rnd(0,6.283),f=rnd(.7,1.1);ambPar({x:J.x+Math.cos(a)*J.w*f,y:J.y+Math.sin(a)*J.w*.36*f,vx:Math.cos(a)*rnd(.1,1.3),vy:-rnd(.8,4.2)*(.6+.4*J.k),gr:j%3?.02:.09,max:rnd(500,1300),col:['#ffffff','#ffe9a8','#ffc850'][j%3],h:j%3?rnd(2,6)|0:2,w:j%3?1:2})}}
   if(J.hit&&q>150&&q<1100&&Math.random()<.7){const a=rnd(0,6.283);ambPar({x:J.x+Math.cos(a)*J.w*1.12,y:J.y+Math.sin(a)*J.w*.4,vx:Math.cos(a)*rnd(.02,.2),vy:-rnd(1,3.4),max:rnd(500,1000),col:Math.random()<.4?'#ffffff':'#ffd878',h:rnd(2,6)|0})}
   if(J.hit&&q>1100&&q<2300&&Math.random()<.5)ambPar({x:J.x+rnd(-J.w,J.w)*1.5,y:rnd(24,J.y-8),vx:rnd(-.12,.12),vy:rnd(.1,.35),max:rnd(700,1500),col:Math.random()<.4?'#ffffff':'#ffd878'})}
 const sign=(G,x,y,col)=>{g.fillStyle=col;const w=G[0].length>>1,h=G.length>>1;G.forEach((row,Y)=>{for(let X=0;X<row.length;X++)if(row[X]==='1')g.fillRect(x-w+X,y-h+Y,1,1)})};
 // a small copy of the seal closes around the card, its signs turning; streaks of light run in along the cloth
-function judgeLock(){const A=AMB,J=A.jud;if(!J)return;const t=(T-J.t0)/J.sp,q=t-JD,dk=q<0?Math.max(0,Math.min(1,(t/JD-.3)/.5)):Math.max(0,1-Math.max(0,q-700)/1100)*.6;g.fillStyle=`rgba(10,4,12,${.62*dk*(.5+.5*J.k)})`;g.fillRect(0,0,LW,LH);
+function judgeLock(){const A=AMB,J=A.jud;if(!J)return;const te=(T-J.t0)/J.sp;const t=(T-J.t0)/J.sp,q=t-JD,dk=q<0?Math.max(0,Math.min(1,(t/JD-.3)/.5)):Math.max(0,1-Math.max(0,q-700)/1100)*.6;g.fillStyle=`rgba(10,4,12,${.62*dk*(.5+.5*J.k)})`;g.fillRect(0,0,LW,LH);
+  if(te<EATEN&&A.ext>.05){const st=Math.floor(T/33);if(A.sl!==st){A.sl=st;eatSeal(J,te)}g.globalAlpha=A.k*(J.pop?Math.min(1,te/140):1);g.drawImage(SLC,0,50);g.globalAlpha=1}
   const u=LANE[J.i],at=(r,a)=>{const U=u+Math.cos(a)*r,d=SD+Math.sin(a)*r*SY;return Math.abs(U)>.985||d<.01||d>.99?null:proj(U,d)};
   if(q<0)for(let j=0;j<34;j++){const p=t/(JD*.86)-hsh(j,J.sd,60)*.28;if(p<=0||p>=1)continue;const a=hsh(j,J.sd,61)*6.283,r0=1.1+1.5*hsh(j,J.sd,62),r=lerp(r0,.26,p*p),b=at(r,a),c=at(Math.min(r0,r+.1+.55*p),a);if(b&&c){g.globalAlpha=Math.min(1,p*3)*A.k;pline(c.x+.5,c.y+.5,b.x+.5,b.y+.5,1,j%3?'#ffd878':'#ffffff')}}
   const cl=Math.min(1,t/(JD*.8))**2,z=lerp(4,1,cl)*(.74+.3*J.k)*(q>0?1+.1*Math.max(0,1-q/160):1),al=(q<0?Math.min(1,t/120):Math.max(0,1-Math.max(0,q-1250)/700))*A.k;if(al<=0)return;
   for(const[r,c,w]of[[.235,'#fffbe4',2],[.34,'#ffe08c',1]]){let l=null;for(let i=0;i<=56;i++){const m=at(r*z,i/56*6.283);if(l&&m){g.globalAlpha=al;pline(l.x+.5,l.y+.5,m.x+.5,m.y+.5,w,c)}l=m}}
   const sp=T/420+(q>0?q/260:0);for(let i=0;i<12;i++){const m=at(.288*z,i/12*6.283+sp);if(m){g.globalAlpha=al;sign(runeOf(i,1),Math.round(m.x),Math.round(m.y),'#ffffff')}}
   g.globalAlpha=1;if(cl>.6)pglow(J.x,J.y,'#ffa040',(cl-.6)*1.3*al,30+14*J.k)}
-function judgeRing(){const J=AMB.jud;if(!J||!J.hit)return;const q=(T-J.t0)/J.sp-JD;for(let b=0;b<2;b++){const F=(q-900-b*190)/1000*2.1,e=F/2.9;if(e<=0||e>=1)continue;let l=null;for(let i=0;i<=84;i++){const a=i/84*6.283,U=LANE[J.i]+Math.cos(a)*F,d=SD+Math.sin(a)*F*SY;if(Math.abs(U)>.99||d<.01||d>.99){l=null;continue}const m=proj(U,d);if(l){g.globalAlpha=(1-e)*(b?.45:1)*(.5+.5*J.k);pline(l.x+.5,l.y+2.5,m.x+.5,m.y+2.5,2,'#c87e28');pline(l.x+.5,l.y+.5,m.x+.5,m.y+.5,b?1:2,b?'#ffd878':'#fffbe4')}l=m}}g.globalAlpha=1}
 // the wall of light is a round one: its far side stands behind the monster, its near side is thin, and signs climb around it
 function drawJudge(front){const A=AMB,J=A.jud;if(!J||!J.hit)return;const q=(T-J.t0)/J.sp-JD;if(q>1720)return;const lf=q<1080?0:((q-1080)/640)**2,R=J.w*(q<160?1.24-.24*q/160:1+.035*Math.sin(q/95))*(1-.35*lf),ry=R*.36,x=Math.round(J.x),top=q<110?lerp(J.y,-6,outQ(q/110)):-6,bot=J.y-lf*(J.y+34),al=1-.4*lf,fr=Math.floor(T/45),n=Math.round(R);
   if(front){const sl=V.slots[J.i],m=q<60?q/60:q<1050?1:Math.max(0,1-(q-1050)/350);if(sl&&sl.st==='die'&&!sl.hid&&m>0){const a=sl.ta,c=sl.tc;sl.ta=.84*m;sl.tc='#38100a';try{drawFig(sl,J.i)}finally{sl.ta=a;sl.tc=c}}}
@@ -3999,6 +4011,7 @@ function drawJudge(front){const A=AMB,J=A.jud;if(!J||!J.hit)return;const q=(T-J.
     else{const st=hsh(X+99,fr,65)<.1,a=(.03+.6*v**8+(st?.3:0))*al;g.globalAlpha=a;g.fillStyle=st?'#fff8dc':'#ffc850';g.fillRect(x+X,yt,1,yb-yt)}}
   if(!front&&lf<.1){g.globalAlpha=al;pellipse(J.x,J.y,R,ry,'#fff0b8')}
   for(let j=0;j<18;j++){const a=j*2.4+T/310,s=Math.sin(a);if((s>0)!==front)continue;const p=(hsh(j,J.sd,66)+q/900)%1,y=Math.round(lerp(bot,top,p));if(y<20||p*900>q+330)continue;g.globalAlpha=al*Math.min(1,(1-p)*3);const X=Math.round(J.x+Math.cos(a)*R*.86),G=runeOf(j);sign(G,X,y,front?'#7a3408':'#d08a2c')}
+  for(let h=0;h<5;h++){const p=(q-40-h*190)/760;if(p<=0||p>=1||lf>.6)continue;const y=lerp(bot,top,p**1.25),a=al*Math.min(1,p*8)*(1-p*.5),n=26;let l=null;for(let i=0;i<=n;i++){const an=(front?0:Math.PI)+i/n*Math.PI,X=J.x+Math.cos(an)*(R+1),Y=y+Math.sin(an)*ry;if(l){g.globalAlpha=a*(front?1:.55);pline(l[0]+.5,l[1]+1.5,X+.5,Y+1.5,1,'#a85a14');pline(l[0]+.5,l[1]+.5,X+.5,Y+.5,h%2?1:2,front?'#ffffff':'#e8a840');if(front&&h%2===0&&i%4===2)pline(X+.5,Y+1.5,X+.5,Y+4.5,1,'#a85a14')}l=[X,Y]}}
   g.globalAlpha=1;if(!front)pglow(J.x,J.y-6,'#ff9a30',.55*al*(1-lf),38+24*J.k)}
 // beside another Ace only the eight signs answer
 function signFlare(){const A=AMB;A.sg=T;for(let i=0;i<8;i++){const an=i/8*6.283+T/5200;for(let j=0;j<3;j++)ambPar({x:A.x+Math.cos(an)*31+rnd(-2,2),y:A.y+Math.sin(an)*12,vx:0,vy:-rnd(.4,1.4),max:rnd(500,1000),col:j?'#ffd878':'#ffffff',h:3+j})}const s=ambSnd();if(s)s.pulse(.6)}
@@ -4006,20 +4019,20 @@ function newMote(A){const near=A.a>.5;return{x:near?A.x+rnd(-26,26):rnd(16,240),
 function holyStep(dt,A){const f=dt/16.7,hush=ambHush(),pw=Math.max(0,Math.min(1,V.pow??1));
   A.dim=0;if(A.dimT){const q=T-A.dimT;A.dim=q<500?q/500*.7:q<1100?.7:Math.max(0,.7-(q-1100)/900);if(q>2100){A.dimT=0;A.dim=0}}A.warm=Math.max(0,A.warm-dt/2200);
   // how far the writing reaches: to every edge at full power, and back towards the emblem as it runs down
-  judgeStep(A);const go=!A.jud&&!A.at&&A.k>.3&&(!A.ray||T>A.ray.t0+950),to=go?lerp(.5,2.35,pw**.8)*(1-A.a)+.02:0;A.ext=A.ext||0;if(!A.jud)A.grow=go&&to-A.ext>.03;if(!A.jud)A.ext=A.grow?Math.min(to,A.ext+dt/1000*1.35):A.ext>to?Math.max(to,A.ext-dt/1000*(A.a>.2?2.6:.7)):A.ext;
+  judgeStep(A);sealBack(A);const go=!A.jud&&!A.off&&!A.at&&A.k>.3&&(!A.ray||T>A.ray.t0+950),to=go?lerp(.5,2.35,pw**.8)*(1-A.a)+.02:0;A.ext=A.ext||0;if(!A.jud)A.grow=go&&to-A.ext>.03;if(!A.grow&&go)A.fast=0;if(!A.jud)A.ext=A.grow?Math.min(to,A.ext+dt/1000*(A.fast?2.4:1.35)):A.ext>to?Math.max(to,A.ext-dt/1000*(A.a>.2?2.6:.7)):A.ext;
   // slow and even, like a great heart: the only thing here that keeps time
-  if(!A.n.p)A.n.p=T+3000;if(T>A.n.p){A.n.p=T+lerp(7200,4300,pw);if(!A.at&&A.k>.5&&A.a<.5)ambPulse(hush?.4:.5+.45*pw)}
+  if(!A.n.p)A.n.p=T+3000;if(T>A.n.p){A.n.p=T+lerp(7200,4300,pw);if(!A.at&&!A.off&&A.k>.5&&A.a<.5)ambPulse(hush?.4:.5+.45*pw)}
   const RN=SEAL2().RN;for(const P of A.pulse){const F=(T-P.t0)/1000*P.v;for(const q of RN)if(q.r>P.last&&q.r<=F&&q.r<A.ext){const n=P.up?3:Math.random()<.45*P.k?1:0;for(let i=0;i<n;i++)ambPar({x:q.x+rnd(-3,3),y:q.y-1,vx:0,vy:-rnd(.35,P.up?1.5:.6),max:rnd(600,P.up?1300:1000),col:i%2?'#ffffff':'#ffd878',h:P.up?3+Math.random()*4|0:1,a:.9})}P.last=Math.max(P.last,F)}A.pulse=A.pulse.filter(P=>T-P.t0<(2.4+P.w*3)/P.v*1000);
   A.tw=A.tw||[];if(!hush&&go&&chance(.45/(.3+.7*pw),dt)){const i=Math.random()*RN.length|0;if(RN[i].r<A.ext){A.tw[i]=T;if(Math.random()<.4){const s=ambSnd();if(s)s.rune((RN[i].x-128)/140,i)}}}
-  if(!hush&&A.a<.1&&A.k>.9&&!A.at&&T>(A.n.r||(A.n.r=T+11000))&&chance(14/(.2+.8*pw),dt)){A.n.r=T+11000;A.n.p=T+5200;ambRare()}
+  if(!hush&&!A.off&&A.a<.1&&A.k>.9&&!A.at&&T>(A.n.r||(A.n.r=T+11000))&&chance(14/(.2+.8*pw),dt)){A.n.r=T+11000;A.n.p=T+5200;ambRare()}
   A.mote=A.mote||[];const want=Math.round((A.a>.5?12:12+26*A.s)*A.k);if(A.mote.length<want&&Math.random()<.4*f)A.mote.push(newMote(A));for(const m of A.mote){m.life+=dt;m.x+=(Math.sin(T/900+m.ph)*.13+.03)*f;m.y+=(m.v+Math.cos(T/700+m.ph*2)*.07)*f}A.mote=A.mote.filter(m=>m.life<m.max);
   if(A.ray&&T-A.ray.t0>4200)A.ray=null}
 const rayK=()=>{const R=AMB.ray;if(!R)return 0;const q=T-R.t0-950;return q<0?0:Math.min(1,q/450)*Math.min(1,(3250-q)/1500)};
 const pwOf=()=>Math.max(0,Math.min(1,V.pow??1));
-function holyUnder(){judgeRing();const A=AMB,k=A.k*(.22+.78*A.s)*(1-A.a);
+function holyUnder(){const A=AMB,k=A.k*(.22+.78*A.s)*(1-A.a);
   if(k>.02){const st=Math.floor(T/160);if(A.rs!==st){A.rs=st;ROX.clearRect(0,0,LW,LH);ROX.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const S=SHAFTS[i];ROX.globalAlpha=.5*shaftA(i)/(1+1.1*A.warm);ROX.drawImage(softGlow('holy',96,34,'#ffe8a0'),Math.round(shaftX(i)+16-48*S.s),Math.round(S.y-17*S.s),Math.round(96*S.s),Math.round(34*S.s))}}
     g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,(.4+.25*A.warm)*k);g.drawImage(ROC,0,0);}
-  if(A.ext>.05&&A.k>.02){const st=Math.floor(T/(A.jud?34:60));if(A.sl!==st){A.sl=st;paintSeal()}g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,A.k*(.55+.45*Math.min(1,pwOf()*1.6)));g.drawImage(SLC,0,50)}
+  if(!A.jud&&!A.off&&A.ext>.05&&A.k>.02){const st=Math.floor(T/60);if(A.sl!==st){A.sl=st;paintSeal()}g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,A.k*(.55+.45*Math.min(1,pwOf()*1.6)));g.drawImage(SLC,0,50)}
   const h=Math.max(A.a*.75*A.k*(.3+.7*A.s),rayK());g.globalCompositeOperation='lighter';if(h>.02){g.globalAlpha=.6*h;g.drawImage(softGlow('holy',96,34,'#ffe8a0'),Math.round(A.x)-42,Math.round(A.y)-15,84,30)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 function holyMid(){const A=AMB;judgeLock();ringOurs(['#ffe9a0','#ffffff','#ffd060'],3400);
   // beside an Ace the writing keeps close: eight signs walk slowly around the hero
@@ -4094,6 +4107,9 @@ function ambSound(C,out){const SR=24000,B={},buf=k=>{if(!B[k]){B[k]=C.createBuff
       S.hit(120,36,.62*v,.32,H,b);S.hit(240,92,.22*v,.12,H,b);src('crack1',fl('lowpass',1500,.5,gn(.3*v,b)),{t:H,rate:.55});src('roll1',fl('lowpass',420,.5,gn(.4*v,b)),{t:H+.04,rate:.6});S.hit(90,34,.2*v,.3,H+.42,b);S.hit(82,32,.13*v,.3,H+.84,b);
       for(const[r,a,d]of[[1,.5,2.2],[2,.62,1.7],[2.4,.3,1.3],[3,.3,1.1],[4.02,.32,.8],[5.4,.14,.5],[8.1,.07,.25]])S.tone(110*r,H,.1*a*v,d,p*.4,bus[10],.004);
       [146.83,220,293.66,369.99,440,587.33].forEach((f,i)=>S.tone(f,H+.05+i*.03,.05*v/(1+i*.2),1.9,(i-2.5)*.28,bus[10],.22));const c=live[10].ch.gain;c.cancelScheduledValues(t);c.setTargetAtTime(.1,t+h*.4,.05);c.setTargetAtTime(1+1.3*k,H+.03,.12);c.setTargetAtTime(.75,H+2.4,1)},
+    hosts(k,p,h,sp=1,t=C.currentTime){if(!live[10])return;const v=.5+.5*k,H=t+h,L=1.15*sp,m=gn(0,bus[10]),e=gn(.4,ec),inn=C.createGain(),vb=C.createOscillator(),vg=gn(0);m.connect(e);for(const[f,q,a]of[[740,4,1],[1160,6,.7],[2700,7,.42],[3500,8,.2]])inn.connect(fl('bandpass',f,q,gn(a*2.4,m)));inn.connect(fl('lowpass',500,.5,gn(.3,m)));
+      m.gain.setValueAtTime(0,H-.02);m.gain.linearRampToValueAtTime(.5*v,H+.09);m.gain.linearRampToValueAtTime(v,H+L);m.gain.setTargetAtTime(0,H+L+.12,.5);vb.frequency.value=5.3;vb.connect(vg);vg.gain.setValueAtTime(3,H);vg.gain.linearRampToValueAtTime(17,H+L);vb.start(H);vb.stop(H+L+3);
+      [[146.83,0,-.2,1],[220,0,.25,1],[293.66,0,-.45,1],[369.99,.13,.45,.95],[440,.13,-.65,.9],[587.33,.3,.6,.85],[739.99,.3,-.3,.72],[880,.52,.35,.62],[1174.66,.52,0,.4]].forEach(([f,d,q,a],i)=>{const o=gn(0,pan(p*.3+q,inn)),s=H+d*sp;o.gain.setValueAtTime(0,s);o.gain.linearRampToValueAtTime(.085*a,s+.16);for(const c of[-9,8]){const w=C.createOscillator();w.type='sawtooth';w.frequency.setValueAtTime(f*(d?.891:1),s);w.frequency.exponentialRampToValueAtTime(f,s+.13);w.detune.value=c+i;vg.connect(w.detune);w.connect(o);w.start(s);w.stop(H+L+3)}})},
     open(t=C.currentTime){if(!live[10])return;[146.83,220,293.66,440,587.33].forEach((f,i)=>S.tone(f,t+.95,.045/(1+i*.3),1.2,(i-2)*.25,bus[10],.4))},
     // the air is drawn in, a held breath, and then everything lands
     pillar(k,p,h,t=C.currentTime){if(!live[8])return;const b=gn(.68,pan(p*.5,bus[8])),e=gn(0,b),f=fl('bandpass',300,1.1,e),s=src('air2',f,{t,loop:1,off:rnd(0,4),rate:1.2}),H=t+h;f.frequency.setValueAtTime(260,t);f.frequency.exponentialRampToValueAtTime(2400,H-.07);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.55*(.5+.5*k),H-.09);e.gain.linearRampToValueAtTime(0,H-.05);s.stop(H+.1);
