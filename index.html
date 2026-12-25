@@ -4067,7 +4067,7 @@ function domClip(f){const r=Math.max(ENVS.S,ENVS.C)>.01?holeR():0;if(r<2)return 
   g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(HOLEC,0,0,w,h,x,y,w,h);g.restore()}
 const overNums=f=>{g.save();g.beginPath();g.rect(0,0,LW,LH);for(const q of NUMS)g.rect(...q);g.clip('evenodd');f();g.restore();g.globalAlpha=1};
 // thinner over the deck and the weapon card, so both stay readable
-const cardF=(x,y)=>x>164&&y>142||x<82&&y>140?.3:1,WINDC=['#e6fff0','#c8f8e0','#9ae8c8','#ffffff'],EMBC=['#ffd860','#ffa62c','#ff8418','#ffb84a'];
+const cardF=(x,y)=>x>164&&y>142||x<82&&y>140?.3:1,WINDC=['#e6fff0','#c8f8e0','#9ae8c8','#ffffff'],DUSTC=['#fff0b8','#ffe08c','#ffd060','#fffbe4'],EMBC=['#ffd860','#ffa62c','#ff8418','#ffb84a'];
 // directions on the sphere as we look at it: x to the right, y up, z towards us
 const nrm=v=>{const l=Math.hypot(...v)||1;return v.map(q=>q/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const roundAxis=n=>{const a=nrm(crs(n,Math.abs(n[1])<.9?[0,1,0]:[1,0,0])),b=crs(n,a);return t=>{const c=Math.cos(t),s=Math.sin(t);return[a[0]*c+b[0]*s,a[1]*c+b[1]*s,a[2]*c+b[2]*s]}};
@@ -4084,22 +4084,26 @@ const SHIM=(()=>{let c;return()=>c||(c=Array.from({length:3200},(_,i)=>{const z=
 const SPIN=[.12,.93,.34];
 function barStep(dt){const A=AMB,B=BARS,f=dt/16.7,R=holeR();B.r=R;B.x=A.x;B.y=A.y-BARY;B.on=Math.max(0,Math.min(1,(A.a-.4)/.45))*Math.min(1,A.k*1.3);const cx=B.x,cy=B.y,pw=.4+.6*A.s;
   // the Ace's own drifting motes stay outside
-  if(R>4)for(const q of V.parts)if(q.max>1500){const dx=q.x-cx,dy=q.y-cy,r=Math.hypot(dx,dy)||1;if(r<R+1){const o=Math.min(R+1-r,3*f);q.x+=dx/r*o;q.y+=dy/r*o}}
+  if(R>4)for(const q of V.parts)if(q.max>1500){const dx=q.x-cx,dy=q.y-cy,r=Math.hypot(dx,dy)||1;if(r<R+1){if(A.w===10)barRip(dx/r,-dy/r);const o=Math.min(R+1-r,3*f);q.x+=dx/r*o;q.y+=dy/r*o}}
   // wind blows in from the side and embers rise from below. Both part at the sphere, slide past and meet again behind it
   const add=(ux,uy,v,max,C,w,tl)=>{const o=(Math.random()+Math.random()-1)*1.5*BARR,d=BARR+rnd(4,26);B.p.push({x:cx-ux*d-uy*o,y:cy-uy*d+ux*o,ux,uy,v,life:0,max,c:C[Math.random()*4|0],w,tl,tr:[]})};
   if(B.on>.05&&B.p.length<120){if(A.w===7){const d=T/5200,ux=Math.cos(d)>0?1:-1;if(Math.random()<.5*f*pw)add(ux*.97,.22*Math.sin(T/1700),rnd(1.5,2.4),rnd(750,1100),WINDC,1,30)}
-    else if(A.w===9&&Math.random()<1.1*f*pw){const a=rnd(-.35,.35);add(Math.sin(a),-Math.cos(a),rnd(.6,1.15),rnd(1300,2100),EMBC,Math.random()<.4?2:1,10)}}
+    else if(A.w===9&&Math.random()<1.1*f*pw){const a=rnd(-.35,.35);add(Math.sin(a),-Math.cos(a),rnd(.6,1.15),rnd(1300,2100),EMBC,Math.random()<.4?2:1,10)}
+    else if(A.w===10&&B.p.length<9&&Math.random()<.02*f){const a=rnd(-.3,.3);add(Math.sin(a),Math.cos(a),rnd(.4,.65),rnd(2600,3600),DUSTC,1,5)}}
   for(const p of B.p){p.life+=dt;let dx=p.x-cx,dy=p.y-cy,r=Math.hypot(dx,dy)||1,nx=dx/r,ny=dy/r;const q=Math.min(1,(R/r)**2),un=p.ux*nx+p.uy*ny;let vx=p.ux*(1+q)-2*q*un*nx,vy=p.uy*(1+q)-2*q*un*ny;const sl=Math.hypot(vx,vy);if(sl<.5){const m=(p.ux*ny-p.uy*nx)>0?1:-1;vx+=ny*m*.5;vy-=nx*m*.5}
-    p.x+=vx*p.v*f;p.y+=vy*p.v*f;dx=p.x-cx;dy=p.y-cy;r=Math.hypot(dx,dy)||1;const lim=R+1.5;if(r<lim){const o=Math.min(lim-r,9*f);p.x+=dx/r*o;p.y+=dy/r*o}
+    p.x+=vx*p.v*f;p.y+=vy*p.v*f;dx=p.x-cx;dy=p.y-cy;r=Math.hypot(dx,dy)||1;const lim=R+1.5;if(r<lim){if(A.w===10&&!p.hit){p.hit=1;barRip(dx/r,-dy/r)}const o=Math.min(lim-r,9*f);p.x+=dx/r*o;p.y+=dy/r*o}
     p.tr.push(p.x,p.y);if(p.tr.length>p.tl)p.tr.splice(0,2)}
   B.p=B.p.filter(p=>p.life<p.max);
   if(A.w===7){if(B.on>.1&&T>(B.n.b||0)&&B.band.length<16){B.n.b=T+rnd(60,170)/pw;barBand()}B.band=B.band.filter(q=>T-q.t0<q.dur)}
   else if(A.w===8){if(B.on>.1&&T>(B.n.a||0)){B.n.a=T+rnd(18,85)/pw;barArc(rnd(0,6.283))}}
   else if(A.w===9&&B.on>.1)for(let n=2.7*f*pw*B.on;n>0;n--)if(Math.random()<n&&B.fl.length<190)B.fl.push({az:rnd(0,6.283),la:rnd(-1.1,.5),v:rnd(.008,.02),r:1.02+.5*Math.random()**1.7,z:(Math.random()<.35?rnd(3,5):rnd(1.2,2.2))*(.6+.4*pw),sp:rnd(.02,.045),life:0,max:rnd(800,1500),ph:rnd(0,6.3)});
-  if(A.w===10&&B.on>.3){if(T>(B.n.s||0)){B.n.s=T+rnd(2300,4200);const a=rnd(0,6.283);B.sh={t0:T,dur:rnd(1100,1500),n:nrm([Math.cos(a),Math.sin(a)*.8,rnd(.1,.5)])}}}
+  // the sword's quiet signs take turns: a shimmer travelling over the sphere, or a reflection that swells twice and goes
+  if(A.w===10&&B.on>.3&&T>(B.n.s||0)&&!(B.rp&&T-B.rp.t0<700)){B.k=!B.k;if(B.k){const a=rnd(0,6.283);B.sh={t0:T,dur:rnd(1100,1500),n:nrm([Math.cos(a),Math.sin(a)*.8,rnd(.1,.5)])}}else B.gl={t0:T,dur:2300};B.n.s=T+(B.k?1500:2300)+rnd(500,1700)}
   B.arc=B.arc.filter(q=>T-q.t0<q.dur);for(const q of B.fl){q.life+=dt;q.la+=q.v*f*(1+q.life/q.max);q.az+=q.sp*f;if(q.la>1.15)q.r+=.022*f;const c=Math.cos(q.la),y0=Math.sin(q.la),z0=c*Math.cos(q.az),v=q.p||(q.p=[0,0,0]);v[0]=c*Math.sin(q.az);v[1]=y0*.94-z0*.34;v[2]=z0*.94+y0*.34;q.ra=Math.min(1,rimA(v)*1.3)}B.fl=B.fl.filter(q=>q.life<q.max)}
 function barBand(an){const n=nrm([SPIN[0]+rnd(-.55,.55),SPIN[1],SPIN[2]+rnd(-.3,.3)]);BARS.band.push({at:roundAxis(n),a:an??rnd(0,6.283),t0:T,dur:rnd(800,1300),w:rnd(3.4,5.6),len:rnd(.8,1.9),r:1.02+.5*Math.random()**1.5,k:rnd(.75,1.1)})}
 function barArc(an,k){const z=rnd(-.45,.45),c=Math.sqrt(1-z*z),v=[Math.cos(an)*c,Math.sin(an)*c,z],n=nrm(crs(v,nrm([rnd(-1,1),rnd(-1,1),rnd(-1,1)]))),b=crs(n,v);BARS.arc.push({v,b,w:rnd(.45,1.25),o:Math.random()<.45?rnd(.15,.55):0,r:1.03+.22*Math.random()**2,t0:T,dur:rnd(170,330),sd:Math.random()*1e4|0,k:k||rnd(.6,1)});if(T>(BARS.n.s||0)){BARS.n.s=T+rnd(160,520);const s=ambSnd();if(s&&!ambHush())s.spark(v[0]*.4,.35+.4*Math.random())}}
+// something touched the sphere there: a small ring of light runs out from the spot
+function barRip(x,y){const B=BARS;if(B.on<.6||T<(B.n.r||0)||B.sh&&T-B.sh.t0<B.sh.dur||B.gl&&T-B.gl.t0<B.gl.dur)return;B.n.r=T+rnd(1500,2800);B.rp={t0:T,dur:850,v:nrm([x,y,rnd(.15,.5)])}}
 function barBack(){const B=BARS;if(B.on<.02&&!B.p.length)return;const{x:cx,y:cy}=B;
   for(const p of B.p){const e=p.life/p.max,n=p.tr.length/2,a=Math.min(1,e*6,(1-e)*3.5)*(p.tl>20?.85:1)*B.on*cardF(p.x,p.y),c=ink(p.c);for(let i=1;i<n;i++)pseg(p.tr[i*2-2],p.tr[i*2-1],p.tr[i*2],p.tr[i*2+1],i>n-4?p.w:1,c,a*(i/n)**1.5)}
   barSurf(false);layInk()}
@@ -4112,9 +4116,11 @@ function barSurf(front){const A=AMB,B=BARS,R=B.r,al=B.on*(.55+.45*A.s);if(al<.03
   else if(A.w===9){const H=['#ffa62c','#ff8418','#ee5c10','#a83a14','#5a2418'],I=['#fff4b8','#ffd860'];for(const q of B.fl){const v=q.p;if(!v||(v[2]>0)!==front)continue;const e=q.life/q.max,a=al*q.ra*(e>.75?(1-e)*4:1)*cardF(X(v,q.r),Y(v,q.r));if(a<.06)continue;const z=q.z*(e<.2?.5+e*2.5:1.15-e),x0=X(v,q.r)+Math.sin(T/80+q.ph),y0=Y(v,q.r);
       for(let m=0;m<(e>.5?1:2);m++){const w=Math.max(1,Math.round(z*(m?.375:.75))),h=Math.max(1,Math.round(z*(m?.675:1.35))),k=ink(m?I[e*4|0]:H[Math.min(4,e*5.4|0)]),o=Math.min(1,a)*(m?1:.985),x=Math.round(x0-w/2),y=Math.round(y0-h/2);for(let b=0;b<h;b++)for(let i=0;i<w;i++)pdot(x+i,y+b,k,o)}}}
   // the sword: hardly anything, then a shimmer that travels over the whole sphere from one side to the other
-  else if(A.w===10&&front){const q=B.sh,p=q?(T-q.t0)/q.dur:2,at=lerp(-1.35,1.35,p),tw=T/420,tf=Math.floor(tw);
+  else if(A.w===10&&front){const q=B.sh,p=q?(T-q.t0)/q.dur:2,at=lerp(-1.35,1.35,p),tw=T/420,u=B.gl?(T-B.gl.t0)/B.gl.dur:2,gl=u<1?Math.sin(u*Math.PI)**.7*(.55+.45*Math.sin(u*12.57-1.57))*al:0,c=B.rp,rp=c?(T-c.t0)/c.dur:2,rf=.08+.85*(1-(1-rp)**2);
     for(const[x,y,z,h,h2]of SHIM()){const r=Math.hypot(x,y),X0=Math.round(cx+x*R*1.16),Y0=Math.round(cy-y*R*1.16);
       if(h>.982){const w=Math.sin((tw+h2*9)%9*.7);if(w>.75&&r>.6)pdot(X0,Y0,ink('#ffe9a0'),(w-.75)*2.2*al*r)}
+      if(gl>.03&&r>.6){const an=Math.atan2(y,x),m=Math.max(0,1-Math.abs(an-2.25)/.62),l=Math.max(0,1-Math.abs(an+.85)/.26),e=Math.max(m*(1-Math.abs(r-.84)/(.03+.07*m)),l*.7*(1-Math.abs(r-.86)/.045));if(e>.06&&(e>.3||h<e*3))pdot(X0,Y0,ink(e>.5?'#fffbe4':'#ffe08c'),Math.min(.9,(.3+.95*e)*gl)*cardF(X0,Y0))}
+      if(rp<1){const e=1-Math.abs(Math.acos(Math.min(1,x*c.v[0]+y*c.v[1]+z*c.v[2]))-rf)/.12;if(e>0&&h<e+.15)pdot(X0,Y0,ink(e>.6?'#fffbe4':'#ffd870'),(1-rp)**1.2*.85*al*(.35+.65*r)*cardF(X0,Y0))}
       if(p<1){const d=x*q.n[0]+y*q.n[1]+z*q.n[2]-at,e=1-Math.abs(d)/(d<0?.5:.14);if(e<=0||h>e*.9)continue;const k=(.45+.55*e)*Math.sin(p*Math.PI)**.4*al*(.3+.8*r*r);pdot(X0,Y0,ink(e>.7?'#fffbe4':h2>.5?'#ffe9a0':'#ffc850'),Math.min(1,k)*.78)}}}
   g.globalAlpha=1}
 const AMBK={7:[windStep,windUnder,()=>drawRush(false),windOver],8:[stormStep,stormUnder,pillarMid,stormOver],9:[fireStep,fireUnder,fireMid,fireOver],10:[holyStep,holyUnder,holyMid,holyOver]};
