@@ -3935,12 +3935,9 @@ const SEAL2=(()=>{let c=null;return()=>c||(c=(()=>{const P=new Map(),RN=[],M=(X,
   const gem=(X,Y,a,b,v=.9)=>line([[X-a,Y],[X,Y+b],[X+a,Y],[X,Y-b],[X-a,Y]],v);
   // tongues of light around the emblem
   for(let i=0;i<32;i++){const a=i/32*360,L=i%2?.565:.62,h=3.6;line([pol(.49,a-h),pol(L,a),pol(.49,a+h)],i%2?.6:.85)}
-  // the wheel of writing, open at the sides for the wings
-  for(const[a,b]of[[47,133],[212,328]]){arc(.715,a,b,.85);arc(.87,a,b,.85);arc(.9,a,b,.45);const n=a<90?9:15;for(let i=0;i<n;i++)rune(...pol(.793,lerp(a+5,b-5,i/(n-1))),i*3+(a<90?1:0),a<90);for(const e of[a,b])line([pol(.715,e),pol(.87,e)],.85)}
-  // wings: a bone, and three rows of feathers falling from it
-  const B=[[.6,.02],[.62,.62],[.93,.7]],bone=t=>quad(...B,40)[Math.round(t*40)];both(quad(...B),1);both(quad([.63,.0],[.655,.54],[.925,.62]),.7);
-  for(let i=0;i<9;i++){const t=.06+i*.112,[x,y]=bone(t),a=(-78+t*62)*D,L=.36+.3*t;both(quad([x,y],[x+Math.cos(a+.6)*L*.5,y+Math.sin(a+.6)*L*.5],[x+Math.cos(a)*L*.62,y+Math.sin(a)*L*1.35],10),.85)}
-  for(let i=0;i<7;i++){const t=.1+i*.14,[x,y]=bone(t),a=(-70+t*50)*D;both(quad([x+.02,y-.02],[x+.05,y-.08],[x+Math.cos(a)*.12,y+Math.sin(a)*.3],6),.55)}
+  // the wheel of writing, unbroken, its signs spaced evenly to the eye
+  arc(.715,0,360,.85,160);arc(.87,0,360,.85,160);arc(.9,0,360,.45,160);
+  {const at=a=>M(...pol(.793,a)),W=[0];for(let a=-90;a<90;a++){const p=at(a),q=at(a+1);W.push(W[W.length-1]+Math.hypot((q.x-p.x)/12.5,(q.y-p.y)/9))}const n=Math.round(W[180]);for(let i=0;i<=n;i++){let k=0;while(k<180&&W[k]<W[180]*i/n-1e-6)k++;const a=k-90,[X,Y]=pol(.793,a),sm=Y>.3;rune(X,Y,i*3+1,sm);if(i&&i<n)rune(-X,Y,i*3+1,sm)}}
   // rays through the gaps between the cards, out to the far edge, and towards us
   for(const[X,Y]of[[.42,.98],[.45,1.04]])both([[X*.9,Y*.9],[X*1.86,Y*1.98]],.75);
   for(const e of[1.12,1.42,1.72])both([[.44*e-.035,e],[.44*e,e+.07],[.44*e+.035,e],[.44*e,e-.07],[.44*e-.035,e]],1);
