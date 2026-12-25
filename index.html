@@ -3725,13 +3725,13 @@ function ambClear(){Object.assign(AMB,{k:0,s:0,at:0,lean:0,dim:0,n:{},wind:0,gus
 // how much of a spot is still ours: everything, or only the circle around the hero while an Ace is out
 const ambAt=(x,y)=>AMB.a<.02?1:Math.max(0,Math.min(1,(AMB.R-Math.hypot(x-AMB.x,(y-AMB.y+9)*1.35))/9));
 function ambStep(){const A=AMB,dt=Math.max(0,Math.min(60,T-(A.t||T)));A.t=T;A.dt=dt;const w=!V.end&&V.wcard&&AMBW[V.wcard.v]?V.wcard.v:0,snd=ambSnd();
-  if(w!==A.w){if(A.w&&A.k>0){A.k=Math.max(0,A.k-dt/900);if(A.k<=0&&snd)snd.off(A.w)}else{ambClear();A.w=w;A.a=Math.max(ENVS.S,ENVS.C);if(w){A.at=T+500;if(w!==10&&!V.wstack.length){A.pk=6000;A.big=1}if(snd)snd.on(w)}}}
+  if(w!==A.w){if(A.w&&A.k>0){A.k=Math.max(0,A.k-dt/900);if(A.k<=0&&snd)snd.off(A.w)}else{ambClear();A.sqz=A.srg=null;A.sn=0;A.w=w;A.a=Math.max(ENVS.S,ENVS.C);if(w){A.at=T+500;if(w!==10&&!V.wstack.length){A.pk=6000;A.big=1}if(snd)snd.on(w)}}}
   else if(w)A.k=Math.min(1,A.k+dt/1500);
   if(!A.w)return;const pw=Math.max(.0,Math.min(1,V.pow??1)),pp=proj(V.pl.u,V.pl.d);A.x+=(pp.x-A.x)*Math.min(1,dt/120);A.y+=(pp.y-A.y)*Math.min(1,dt/120);
   const env=Math.max(ENVS.S,ENVS.C);if(A.open&&T>(A.openT||0)&&!A.jud&&!A.pil&&!A.rush&&!A.bird&&(env<.1||V.slots.some(x=>x&&x.card.v===14&&x.st!=='die'&&x.st!=='gone')))A.open=0;const to=A.open?0:env;A.env=env;A.a=A.a>to?Math.max(to,A.a-dt/(A.open?200:1)):Math.min(to,A.a+dt/1000);A.R=lerp(230,40,ease(Math.min(1,A.a*1.05)));A.q+=((ambHush()?.4:1)-A.q)*Math.min(1,dt/350);ambPower(dt,pw);A.s=A.k*(.16+.84*(A.w===10?pw:A.pe));
   if(snd)snd.level(A.s*(ambHush()?.6:1),A.a);
   if(A.at&&T>A.at&&w===A.w&&(!busy||T>A.at+2600)){A.at=0;ambArrive()}
-  AMBK[A.w][0](dt,A);barStep(dt)}
+  AMBK[A.w][0](dt,A);miniStep(dt,A);barStep(dt)}
 // Power fades gently at first and steeply at the end. Two things lift it for a while: the first six calm seconds after the weapon is picked up,
 // and a kill, which the room answers with the power the weapon had before the blow.
 const powCurve=p=>1-(1-p)**1.7;
@@ -3994,7 +3994,7 @@ function sealBlaze(){const A=AMB;A.warm=1;for(let i=0;i<3;i++)A.pulse.push({t0:T
 // ---- the sword's kill, Judgement: all the light on the table runs to the fallen and locks around it, a breath of silence,
 // and then it stands up out of the ground as a wall, and floods back out over the cloth
 const JD=700; // from the first light running in to the eruption; every time below is counted at normal speed
-function judgement(i,k){const A=AMB,q=slotPos(i),sp=Math.min(1,SP);A.jud={i,k,t0:T,sp,dl:JD*sp,x:q.x,y:q.y,s:q.s,w:.235*HALF*q.s*(.74+.3*k),hit:0,sd:Math.random()*1e4|0};A.jud.pop=A.a>.1;A.ext=Math.max(A.off||A.a>.1?0:A.ext,A.a>.1?lerp(.75,2.35,k):0);A.off=1;A.fast=0;A.pulse=[];A.n.p=T+9000;A.n.r=T+12000;A.loud=T+4200;const s=ambSnd();const hm=A.jud.hm=musFit(JD*sp/1000,1.6*sp);if(s)s.judge(k,(q.x-128)/140,JD*sp/1000,hm);ambHold(k*.3,JD*sp/1000,1.3)}
+function judgement(i,k){const A=AMB,q=slotPos(i),sp=Math.min(1,SP);A.jud={i,k,t0:T,sp,dl:JD*sp,x:q.x,y:q.y,s:q.s,w:.235*HALF*q.s*(.74+.3*k),hit:0,sd:Math.random()*1e4|0};A.jud.pop=A.a>.1;A.sqz=null;A.srg=null;A.ext=Math.max(A.off||A.a>.1?0:A.ext,A.a>.1?lerp(.75,2.35,k):0);A.jud.full=A.jud.pop?A.ext:0;A.off=1;A.fast=0;A.pulse=[];A.n.p=T+9000;A.n.r=T+12000;A.loud=T+4200;const s=ambSnd();const hm=A.jud.hm=musFit(JD*sp/1000,1.6*sp);if(s)s.judge(k,(q.x-128)/140,JD*sp/1000,hm);ambHold(k*.3,JD*sp/1000,1.3)}
 // which notes fit the music h seconds from now, for len seconds
 function musFit(h,len){const M=MUS.m;if(!M||!MUS.on||!MC||MC.state!=='running')return null;musUpdate();return M.fit(MUS.step+(MC.currentTime+h-MUS.next)/M.STEP,len)}
 const judgeLeft=()=>{const J=AMB.jud;return J?Math.max(0,1200-((T-J.t0)/J.sp-JD))*J.sp/SP:0};
@@ -4009,7 +4009,7 @@ function judgeStep(A){const J=A.jud;if(!J){if((A.wm||0)<16&&A.k>.3&&!A.off){A.wm
 const sign=(G,x,y,col)=>{g.fillStyle=col;const w=G[0].length>>1,h=G.length>>1;G.forEach((row,Y)=>{for(let X=0;X<row.length;X++)if(row[X]==='1')g.fillRect(x-w+X,y-h+Y,1,1)})};
 // a small copy of the seal closes around the card, its signs turning; streaks of light run in along the cloth
 function judgeLock(){const A=AMB,J=A.jud;if(!J)return;const te=(T-J.t0)/J.sp;const t=(T-J.t0)/J.sp,q=t-JD,dk=q<0?Math.max(0,Math.min(1,(t/JD-.3)/.5)):Math.max(0,1-Math.max(0,q-700)/1100)*.6;g.fillStyle=`rgba(10,4,12,${.62*dk*(.5+.5*J.k)})`;g.fillRect(0,0,LW,LH);
-  if(te<EATEN&&A.ext>.05){const st=Math.floor(T/33);if(A.sl!==st){A.sl=st;eatSeal(J,te)}g.globalAlpha=A.k*(J.pop?Math.min(1,te/140):1);g.drawImage(SLC,0,50);g.globalAlpha=1}
+  if(te<EATEN&&A.ext>.05){const st=Math.floor(T/33);if(A.sl!==st){A.sl=st;if(J.full)A.ext=lerp(.35,J.full,outQ(Math.min(1,te/260)));eatSeal(J,te)}g.globalAlpha=A.k*(J.pop?Math.min(1,te/140):1);g.drawImage(SLC,0,50);g.globalAlpha=1}
   const u=LANE[J.i],at=(r,a)=>{const U=u+Math.cos(a)*r,d=SD+Math.sin(a)*r*SY;return Math.abs(U)>.985||d<.01||d>.99?null:proj(U,d)};
   if(q<0)for(let j=0;j<34;j++){const p=t/(JD*.86)-hsh(j,J.sd,60)*.28;if(p<=0||p>=1)continue;const a=hsh(j,J.sd,61)*6.283,r0=1.1+1.5*hsh(j,J.sd,62),r=lerp(r0,.26,p*p),b=at(r,a),c=at(Math.min(r0,r+.1+.55*p),a);if(b&&c){g.globalAlpha=Math.min(1,p*3)*A.k;pline(c.x+.5,c.y+.5,b.x+.5,b.y+.5,1,j%3?'#ffd878':'#ffffff')}}
   const cl=Math.min(1,t/(JD*.8))**2,z=lerp(4,1,cl)*(.74+.3*J.k)*(q>0?1+.1*Math.max(0,1-q/160):1),al=(q<0?Math.min(1,t/120):Math.max(0,1-Math.max(0,q-1250)/700))*A.k;if(al<=0)return;
@@ -4045,8 +4045,8 @@ const pwOf=()=>Math.max(0,Math.min(1,V.pow??1));
 function holyUnder(){const A=AMB,k=A.k*(.22+.78*A.s)*(1-A.a);
   if(k>.02){const st=Math.floor(T/160);if(A.rs!==st){A.rs=st;ROX.clearRect(0,0,LW,LH);ROX.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const S=SHAFTS[i];ROX.globalAlpha=.5*shaftA(i)/(1+1.1*A.warm);ROX.drawImage(softGlow('holy',96,34,'#ffe8a0'),Math.round(shaftX(i)+16-48*S.s),Math.round(S.y-17*S.s),Math.round(96*S.s),Math.round(34*S.s))}}
     g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,(.4+.25*A.warm)*k);g.drawImage(ROC,0,0);}
-  if(!A.jud&&!A.off&&A.ext>.05&&A.k>.02){const st=Math.floor(T/60);if(A.sl!==st){A.sl=st;paintSeal()}g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,A.k*(.55+.45*Math.min(1,pwOf()*1.6)));g.drawImage(SLC,0,50)}
-  const h=rayK();g.globalCompositeOperation='lighter';if(h>.02){g.globalAlpha=.6*h;g.drawImage(softGlow('holy',96,34,'#ffe8a0'),Math.round(A.x)-42,Math.round(A.y)-15,84,30)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+  if(!A.jud&&(A.sqz||A.srg||!A.off&&A.ext>.05)&&A.k>.02){const st=Math.floor(T/(A.sqz?33:60));if(A.sl!==st){A.sl=st;A.sqz?squeezeSeal():A.srg?paintSurge():paintSeal()}g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,A.k*(.55+.45*Math.min(1,pwOf()*1.6)));g.drawImage(SLC,0,50)}
+  drawMini();const h=rayK();g.globalCompositeOperation='lighter';if(h>.02){g.globalAlpha=.6*h;g.drawImage(softGlow('holy',96,34,'#ffe8a0'),Math.round(A.x)-42,Math.round(A.y)-15,84,30)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 function holyMid(){const A=AMB;judgeLock();
   g.globalAlpha=1}
 function holyOver(){const A=AMB,J=A.jud,jq=J?(T-J.t0)/J.sp-JD:0;if(J&&J.hit&&jq<260){g.globalCompositeOperation='lighter';g.globalAlpha=(.14+.16*J.k)*(1-jq/260);g.fillStyle='#ffe0a0';g.fillRect(0,0,LW,LH);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
@@ -4061,10 +4061,10 @@ function holyOver(){const A=AMB,J=A.jud,jq=J?(T-J.t0)/J.sp-JD:0;if(J&&J.hit&&jq<
 const BARR=34,BARY=16,BARS={p:[],band:[],arc:[],fl:[],on:0,n:{},r:0,x:128,y:140};
 const holeR=()=>{const A=AMB;return!A.w||A.k<.03?0:lerp(255,BARR,ease(Math.min(1,A.a)))*Math.min(1,A.k*1.15)};
 // draw f, but let it fade away towards the hero. The picture from before is laid back over the middle with a very soft edge, so no circle shows
-const HOLEC=mk(LW,LH),HOLEX=HOLEC.getContext('2d'),HOLEM=(()=>{let c;return()=>{if(c)return c;c=mk(128,128);const x=c.getContext('2d'),q=x.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'#000');q.addColorStop(.42,'#000');q.addColorStop(.62,'rgba(0,0,0,.72)');q.addColorStop(.82,'rgba(0,0,0,.24)');q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,128,128);return c}})();
+const HOLEC=mk(LW,LH),HOLEX=HOLEC.getContext('2d'),HOLES=mk(128,128),HOLESX=HOLES.getContext('2d'),HOLEM=(()=>{let c;return()=>{if(c)return c;c=mk(128,128);const x=c.getContext('2d'),q=x.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'#000');q.addColorStop(.42,'#000');q.addColorStop(.62,'rgba(0,0,0,.72)');q.addColorStop(.82,'rgba(0,0,0,.24)');q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,128,128);return c}})();
 function domClip(f){const r=Math.max(ENVS.S,ENVS.C)>.01?holeR():0;if(r<2)return f();const R=r*1.6,cx=AMB.x,cy=AMB.y-BARY,x=Math.max(0,Math.floor(cx-R)),y=Math.max(0,Math.floor(cy-R)),w=Math.min(LW,Math.ceil(cx+R))-x,h=Math.min(LH,Math.ceil(cy+R))-y;
-  HOLEX.globalCompositeOperation='copy';HOLEX.drawImage(g.canvas,x,y,w,h,0,0,w,h);HOLEX.globalCompositeOperation='destination-in';HOLEX.drawImage(HOLEM(),cx-R-x,cy-R-y,R*2,R*2);f();
-  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(HOLEC,0,0,w,h,x,y,w,h);g.restore()}
+  const S=w<=128&&h<=128,H=S?HOLES:HOLEC,X=S?HOLESX:HOLEX;X.globalCompositeOperation='copy';X.drawImage(g.canvas,x,y,w,h,0,0,w,h);X.globalCompositeOperation='destination-in';X.drawImage(HOLEM(),Math.round(cx-R-x),Math.round(cy-R-y),Math.round(R*2),Math.round(R*2));f();
+  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(H,0,0,w,h,x,y,w,h);g.restore()}
 const overNums=f=>{g.save();g.beginPath();g.rect(0,0,LW,LH);for(const q of NUMS)g.rect(...q);g.clip('evenodd');f();g.restore();g.globalAlpha=1};
 // thinner over the deck and the weapon card, so both stay readable
 const cardF=(x,y)=>x>164&&y>142||x<82&&y>140?.3:1,WINDC=['#e6fff0','#c8f8e0','#9ae8c8','#ffffff'],DUSTC=['#fff0b8','#ffe08c','#ffd060','#fffbe4'],EMBC=['#ffd860','#ffa62c','#ff8418','#ffb84a'];
@@ -4129,6 +4129,49 @@ function barSurf(front){const A=AMB,B=BARS,R=B.r,al=B.on*(.55+.45*A.s);if(al<.03
       if(rp<1){const e=1-Math.abs(Math.acos(Math.min(1,x*c.v[0]+y*c.v[1]+z*c.v[2]))-rf)/.12;if(e>0&&h<e+.15)pdot(X0,Y0,ink(e>.6?'#fffbe4':'#ffd870'),(1-rp)**1.2*.85*c.k*al*(.35+.65*r)*cardF(X0,Y0))}
       if(p<1){const d=x*q.n[0]+y*q.n[1]+z*q.n[2]-at,e=1-Math.abs(d)/(d<0?q.w:.14);if(e<=0||h>e*.9)continue;const k=(.45+.55*e)*Math.sin(p*Math.PI)**.4*al*(.3+.8*r*r);pdot(X0,Y0,ink(e>.7?'#fffbe4':h2>.5?'#ffe9a0':'#ffc850'),Math.min(1,k)*.78*q.k)}}}
   g.globalAlpha=1}
+// ---- the sword's seal while an Ace rules the table. The great pattern is pressed together into one small circle under the hero, inside the sphere.
+// From time to time its light fights to get out: broken pieces of the great pattern flash up on the cloth beyond, strain, and go dark
+const MINR=28,MINA=.37,MINW=MINR*2+5,MINH=Math.ceil(MINR*MINA)*2+5,MINC=mk(MINW,MINH),MINX=MINC.getContext('2d'),MINI=MINX.createImageData(MINW,MINH),MIND=new Uint32Array(MINI.data.buffer);
+const MINT=(()=>{let c;return()=>{if(c)return c;c=[];const cx=MINW>>1,cy=MINH>>1;for(let y=0;y<MINH;y++)for(let x=0;x<MINW;x++){const X=(x-cx)/MINR,Y=(y-cy)/(MINR*MINA),r=Math.hypot(X,Y);if(r<1.09)c.push({i:y*MINW+x,x,y,r,a:Math.atan2(Y,X)/6.2832+1,ed:.5/Math.hypot(X/(r||1)*MINR,Y/(r||1)*MINR*MINA)})}return c}})();
+function paintMini(){const A=AMB,S=A.srg,q=S?(T-S.t0)/S.dur:9,hot=S?(q<S.ch?q/S.ch:Math.max(0,1-(q-S.ch)*2.2))*S.k:0,rot=T/26000,base=.6+.06*Math.sin(T/900);MIND.fill(0);
+  for(const p of MINT()){const{r,ed}=p;let v=0;if(Math.abs(r-.97)<ed*1.05)v=.85;else if(Math.abs(r-.64)<ed*.95)v=.75;else if(r>.71&&r<.9){const k=(p.a+rot)*22,n=Math.floor(k),f=k-n;v=f<.62&&hsh(n%22,Math.floor(f*3.2)+Math.floor((r-.71)*11)*4,97)>.36?.8:0}
+    else if(r<.6){const k=((p.a-rot*.6)*8)%1,d=Math.abs(k-.5)/8*6.2832*r,L=.6;v=d<.1*(1-r/L)+ed*.35?.8:0}
+    if(!v)continue;let b=(base+hot*.75*(1-.35*Math.abs(r-(q<1?q*1.4:0))))*v;const c=Math.max(0,Math.min(5,Math.floor(b*4.6+BAY[(p.y&3)*4+(p.x&3)]*.7-.1)));MIND[p.i]=SLW[c][0]}
+  MINX.putImageData(MINI,0,0)}
+function drawMini(){const A=AMB,J=A.jud,pw=pwOf();let a=Math.max(0,Math.min(1,(A.a-.55)/.4));if(A.sqz)a=Math.max(0,Math.min(1,((T-A.sqz.t0)/A.sqz.dur-.62)/.3));
+  if(J)a=0;
+  a=Math.min(1,a)*A.k*(.45+.55*Math.min(1,pw*1.5));if(a<.03)return;const st=Math.floor(T/66);if(A.ms!==st){A.ms=st;paintMini()}
+  const at=A,w=MINW,h=MINH;g.globalAlpha=a*.92;g.drawImage(MINC,Math.round(at.x-w/2),Math.round(at.y-h/2),w,h);g.globalAlpha=1}
+// an Ace comes: the whole pattern is dragged across the cloth to the hero's feet, the far writing last
+function squeezeSeal(){const A=AMB,Q=A.sqz,S=EAT||(EAT=eatList()),d=SLN,p=(T-Q.t0)/Q.dur,cx=Q.u,cy=(Q.d-SD0)/SY;d.fill(0);for(let i=0;i<SLB.length;i++){const r=i/80,e=(Q.ext-r)/.16;SLB[i]=e<=0?0:Math.min(1,e)}
+  const fade=p<.72?1:Math.max(0,1-(p-.72)/.25);for(let i=0;i<256;i++){const D=i/70,q=Math.max(0,Math.min(1,(p*1.25-D*.09))),e=q*q*(3-2*q),s=1-.86*e,a=e*e*.9;SJS[i]=s;SJC[i]=Math.cos(a)*s;SJN[i]=Math.sin(a)*s;SJB[i]=(.6+.5*Math.sin(q*3.14))*fade}
+  for(let j=0;j<S.n;j++){let b=SLB[S.i[j]];if(!b)continue;const X=S.X[j]-cx,Y=S.Y[j]-cy,D=Math.min(255,Math.hypot(X,Y)*70|0),h=S.h[j];if(h&&SJS[D]<.97)continue;b*=SJB[D]*S.v[j];if(h)b=b*.62-.16;if(b<=.05)continue;let x=S.x[j],y=S.y[j];
+    if(SJS[D]<.999){const u=cx+X*SJC[D]-Y*SJN[D],w=SD0+(cy+X*SJN[D]+Y*SJC[D])*SY,z=1/(1+w*DEP);x=Math.round(128+u*HALF*z);y=Math.round(HZ+SPAN*z);if(x<0||x>=LW||y<50||y>=LH)continue}
+    const c=Math.max(0,Math.min(5,Math.floor(b*4.6+BAY[(y&3)*4+(x&3)]*.7-.1)));d[(y-50)*LW+x]=SLW[c][h]}
+  SLX.putImageData(SLI,0,0)}
+// the great pattern broken into pieces, with cracks between them
+let SHD=null;
+// worked out a little at a time from the moment the sword is picked up
+function shardList(m=1e9){const S=EAT||(EAT=eatList());if(!SHD){const C=[];for(let j=0;j<10;j++)for(let i=0;i<7;i++)C.push([-1.05+(i+hsh(i,j,81)*.95)*.32,-.95+(j+hsh(i,j,82)*.95)*.33]);SHD={C,id:new Uint8Array(S.n),n:0}}
+  const{C,id}=SHD,to=Math.min(S.n,SHD.n+m);for(let k=SHD.n;k<to;k++){let a=9,b=9,w=0;for(let c=0;c<C.length;c++){const d=Math.hypot(S.X[k]-C[c][0],(S.Y[k]-C[c][1])*.9);if(d<a){b=a;a=d;w=c}else if(d<b)b=d}id[k]=b-a<.034?255:w}SHD.n=to;return SHD}
+const srgOk=A=>A.w===10&&A.a>.95&&!A.jud&&!A.sqz&&!A.open&&!ambHush()&&!busy&&A.k>.8;
+function surge(k){const A=AMB,P=V.pl,H=shardList(),cx=P.u,cy=(P.d-SD0)/SY,dir=rnd(.12,3.02),sp=lerp(.7,1.9,k)*rnd(.8,1.2),far=lerp(1.35,2.7,k),ch=rnd(.14,.22),dur=lerp(1700,2900,k)*rnd(.85,1.15);
+  A.srg={t0:T,k,dur,ch,cx,cy,C:H.C.map(([x,y],i)=>{const X=x-cx,Y=y-cy,D=Math.hypot(X,Y),e=1-Math.abs(Math.atan2(Y,X)-dir)/sp;if(e<=0||D>far||D<.5||Math.random()>.62+.6*e)return null;const on=ch+.38*Math.max(0,D-.6)/2+rnd(0,.07);return{on,off:Math.min(.97,on+rnd(.22,.5)*(1.15-D/far*.4)),k:Math.min(1,.7+e*.6)*(1-.25*D/far),ux:X/D,uy:Y/D,j:rnd(1,3.2),tw:rnd(-.05,.05),x,y}})};
+  const s=ambSnd();if(s)s.pulse(.35+.45*k)}
+function paintSurge(){const A=AMB,Q=A.srg,S=EAT,H=SHD,d=SLN,q=(T-Q.t0)/Q.dur,st=Math.floor(T/66);d.fill(0);
+  const L=Q.C.map((c,i)=>{if(!c||q<c.on||q>c.off+.12)return null;const p=(q-c.on)/(c.off-c.on),f=p<1?hsh(i,st,83):0;let b=p<.2?1.7:.95+.25*Math.sin(p*9+i);if(p>.45&&f>.62)b*=.35;if(p>=1)b=.45*(1-(q-c.off)/.12);
+    // pushed outwards, held, and shoved back as it dies
+    const m=p<1?Math.sin(Math.min(1,p*1.25)*2.5)*c.j:-1,hz=1/(1+(SD0+c.y*SY)*DEP);return{b:b*c.k*Q.k**.4,dx:c.ux*m+(f>.8?1:0),dy:-c.uy*m*.5,tw:c.tw*Math.min(1,p*2),x:128+c.x*HALF*hz,y:HZ+SPAN*hz}});
+  for(let j=0;j<S.n;j++){const l=L[H.id[j]];if(!l)continue;const D=Math.hypot(S.X[j]-Q.cx,(S.Y[j]-Q.cy)*.95),h=S.h[j];let b=l.b*S.v[j]*Math.max(0,Math.min(1,(D-.42)/.22));if(h)b=b*.62-.16;if(b<=.05)continue;const X=S.x[j]-l.x,Y=S.y[j]-l.y,x=Math.round(S.x[j]+l.dx-Y*l.tw*2),y=Math.round(S.y[j]+l.dy+X*l.tw*.6);if(x<0||x>=LW||y<50||y>=LH)continue;
+    const c=Math.max(0,Math.min(5,Math.floor(b*4.6+BAY[(y&3)*4+(x&3)]*.7-.1)));d[(y-50)*LW+x]=SLW[c][h]}
+  SLX.putImageData(SLI,0,0)}
+function miniStep(dt,A){if(A.w!==10)return;const P=V.pl;if(EAT&&(!SHD||SHD.n<EAT.n))shardList(120);
+  if(!A.sqz&&!A.jud&&!A.off&&!A.open&&A.a>.04&&A.a>(A.la||0)&&A.ext>.42){A.sqz={t0:T,dur:1150,ext:A.ext,u:P.u,d:P.d};A.pulse=[];const s=ambSnd();if(s)s.pulse(.7)}
+  A.la=A.a;if(A.sqz){A.ext=A.sqz.ext;A.sqz.u=P.u;A.sqz.d=P.d;if(T-A.sqz.t0>=A.sqz.dur||A.jud||A.open){A.sqz=null;if(!A.jud)A.ext=0}}
+  if(A.srg&&(T-A.srg.t0>A.srg.dur||A.a<.9||A.jud))A.srg=null;
+  if(A.srg)for(const c of A.srg.C)if(c&&!c.dn&&(T-A.srg.t0)/A.srg.dur>c.off){c.dn=1;const q=proj(c.x,SD0+c.y*SY);for(let i=0;i<3;i++)ambPar({x:q.x+rnd(-5,5),y:q.y+rnd(-2,2),vx:c.ux*rnd(-.1,.3),vy:-rnd(.05,.5),gr:.012,max:rnd(350,800),col:i?'#f2b444':'#ffe08c',h:1})}
+  const pw=pwOf();if(!srgOk(A)){A.sn=Math.max(A.sn||0,T+1500);return}if(!A.sn||A.sn-T>40000)A.sn=T+rnd(1500,7000);
+  if(T>A.sn&&!A.srg&&pw>.05){surge((Math.random()<.55?rnd(.2,.5):rnd(.6,1))*(.45+.55*pw));A.sn=T+A.srg.dur+rnd(1800,4500)-Math.log(1-Math.random()*.96)*5200/(.5+.5*pw)}}
 const AMBK={7:[windStep,windUnder,()=>drawRush(false),windOver],8:[stormStep,stormUnder,pillarMid,stormOver],9:[fireStep,fireUnder,fireMid,fireOver],10:[holyStep,holyUnder,holyMid,holyOver]};
 const ambPart=i=>{const f=AMB.w&&AMB.k>0&&AMBK[AMB.w][i];if(f)f()};
 const NUMS=[]; // where numbers stand this frame: the great shadow and the ring of fire pass behind them
