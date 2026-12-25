@@ -1,10 +1,10 @@
 // Browser playtest: plays whole games through the real UI and checks the view against the game state.
-// Usage: node tests/make-test-page.js; node tests/playtest.js <human|auto> <seed> [fast]
+// Usage: node tests/make-test-page.js; node tests/playtest.js <human|auto> <seed> [fast]   (PHONE=1 in front: on an upright phone)
 const {chromium}=require('playwright');
 const MODE=process.argv[2]||'human',SEED=+(process.argv[3]||1),FAST=process.argv[4]==='fast';
 let r=SEED*9301+49297;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
 (async()=>{const b=await chromium.launch({args:['--enable-precise-memory-info','--autoplay-policy=no-user-gesture-required']});
-const p=await b.newPage({viewport:{width:900,height:760}});const errs=[],issues=new Set();
+const p=await b.newPage(process.env.PHONE?{viewport:{width:390,height:664},deviceScaleFactor:2}:{viewport:{width:900,height:760}});const errs=[],issues=new Set();
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')errs.push(m.type()+': '+m.text())});
 await p.goto('file://'+__dirname+'/auto.html');
 // the menu stands before every run: check it, then start (or continue) from it

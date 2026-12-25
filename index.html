@@ -75,7 +75,7 @@ body{overflow:hidden}
 #menu i{width:22px;height:4px;background:currentColor;box-shadow:0 7px 0 currentColor,0 -7px 0 currentColor}
 #flee,#stop{display:none}
 .auto #stop{display:block;position:fixed;left:max(76px,calc(env(safe-area-inset-left,0px) + 64px));top:max(12px,env(safe-area-inset-top,0px));z-index:3}
-.menu #menu,.menu #stop,.menu .stat,.menu #flee,.menu #slot{display:none!important}
+.menu :is(#menu,#stop,#slot){visibility:hidden!important}
 #slot{position:absolute;left:50%;bottom:max(8px,1.6dvh);transform:translateX(-50%);width:min(640px,96vw);z-index:3;pointer-events:none}
 #slot>*{pointer-events:auto}
 #tip{position:fixed;left:50%;top:max(12px,2dvh);transform:translateX(-50%);z-index:3;margin:0;padding:8px 16px;background:#f0dcae;color:#2c140c;border:3px solid;border-color:#fff2d0 #b08a50 #8a6434 #e0c080;box-shadow:0 0 0 3px #05040a,0 4px 0 3px #0008;font-size:24px;line-height:1.1;text-align:center;width:max-content;max-width:calc(100vw - 150px);pointer-events:none;transition:opacity .3s}
@@ -114,28 +114,32 @@ body{overflow:hidden}
 @media(max-height:560px) and (min-aspect-ratio:1/1){.mb{min-height:40px;font-size:11px;padding:6px 14px}.mbtns{gap:12px}.veil.end.menu{bottom:3px}.act .win{padding:6px 10px 9px}.ab{min-height:52px}.act h3{margin-bottom:4px}#slot{bottom:4px;width:min(620px,96vw)}#tip{font-size:20px;padding:5px 12px}
   .sheet .list.two2{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}.sheet hr{display:none}
   .how{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;align-items:center}.how .bk{grid-column:1/-1}.how canvas{grid-row:2/4;margin:0}.veil .how p{min-height:4.6em;font-size:22px}.veil.wide .win{width:min(680px,100%)}}
+/* held upright, the room fills the screen: more wall above the table, the table's carved front below it, and the controls set into the wood */
+.lay,.tone{display:none}
 @media(max-aspect-ratio:1/1){
-  .play{flex-direction:column;justify-content:flex-start;padding:max(clamp(0px,(100dvh - 81vw - 330px)*.4,110px),env(safe-area-inset-top,0px)) 0 0}
-  .stage{flex-direction:column;align-items:center;width:100%}.stage::before,.stage::after{display:none}
-  #cv{height:auto;width:min(100vw,60dvh*256/208)}
-  .dock{flex:1;display:flex;flex-direction:column;width:min(100%,640px);padding:12px 14px max(14px,env(safe-area-inset-bottom,0px));gap:12px;min-height:0}
-  .stage:has(.veil.end)~.dock{display:none}
-  .stat{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 12px;align-items:center;font:400 13px/1 "Press Start 2P",monospace}
+  .play{display:block;overflow:hidden;background:#0b0608;--mv:transform .34s cubic-bezier(.3,.7,.3,1)}
+  .stage{display:block;position:static}.stage::before,.stage::after{display:none}
+  .lay,.tone{display:block;position:absolute;pointer-events:none}.lay{image-rendering:pixelated}.tone{inset:0}
+  #cv,.lay{left:50%;transition:var(--mv);transform:translate(-50%,var(--up,0px))}
+  #cv{position:absolute;top:0;height:auto;width:var(--vw,100vw);aspect-ratio:auto}
+  .dock{display:block}
+  .stat{position:absolute;left:50%;top:var(--th,60dvh);width:min(calc(100% - 24px),600px);transition:var(--mv);transform:translate(-50%,calc(var(--up,0px) + 4px));display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;padding:9px 12px;font:400 13px/1 "Press Start 2P",monospace;background:#150b0ce6;border:3px solid;border-color:#1c0d08 #7a4826 #8c5630 #2a140a;border-radius:3px}
   .stat>span{color:var(--dim)}.stat .bar{margin:0;height:22px;position:relative}.stat .bar b{position:absolute;inset:0;display:grid;place-items:center;font-weight:400;font-size:12px;color:#fff;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
-  .stat .lt{color:#ffb0a0}.stat .pow{margin:0;flex:1}#wp{display:flex;gap:10px;align-items:center;min-height:16px}.stat .pow i{max-width:none;height:16px}
-  #slot{position:static;transform:none;width:100%;flex:1;display:flex;align-items:flex-end}.act{width:100%}
-  .act{position:relative}.act .win{width:100%}.act h3{min-height:44px;margin:-2px 0 6px 4px}.act.can h3{padding-right:60px}.can .acts{padding-right:0}.acts{grid-auto-flow:row;gap:10px;position:static}.ab.x{right:12px;top:8px;bottom:auto;height:42px;min-height:0;width:50px}
-  .thumb{display:flex;gap:14px;align-items:stretch}
+  .stat .lt{color:#ffb0a0}.stat .pow{margin:0;flex:1}#wp{display:flex;gap:10px;align-items:center;min-height:14px}#wp:empty,#wn:empty{display:none}.stat .pow i{max-width:none;height:14px}
+  .thumb{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,624px);padding:10px 12px max(14px,env(safe-area-inset-bottom,0px));display:flex;gap:14px;align-items:stretch;z-index:3}
+  #slot{left:50%;bottom:var(--tb,82px);width:min(calc(100% - 24px),600px);transform:translateX(-50%)}
+  .act{position:relative}.act .win{width:100%}.act h3{min-height:38px;margin:-2px 0 4px 4px}.act.can h3{padding-right:60px}.can .acts{padding-right:0}.acts{gap:10px;position:static}.ab:not(.x){grid-template-columns:minmax(0,1fr);gap:6px}.ab.x{right:12px;top:8px;bottom:auto;height:38px;min-height:0;width:50px}
   #menu{position:static;width:72px;min-height:58px;order:2}
   #flee{display:block;flex:1;min-height:58px;font-size:16px;border-color:#d89a58 #6a3c18 #4a2810 #b07838;background:linear-gradient(#8a5628,#5a3416);color:#ffe6b0}
   #flee:disabled{background:#2a2430;border-color:#4a4454;color:#7d7488;text-shadow:none}
   .auto #flee{display:none}.auto #stop{position:static;flex:1;display:block}
-  .mb.sm{width:auto}.veil.end.menu{position:static;transform:none;width:100%;padding:18px 0 0}.veil.end.menu .win{width:100%}.mbtns .mb{width:min(300px,86%)}
-  #tip{position:static;transform:none;margin:0 auto;max-width:100%}#tip:empty,#tip.off{display:none}}
-@media(max-aspect-ratio:1/1) and (max-height:600px){.stat{gap:6px 10px}.dock{padding-top:8px;gap:8px}.mbtns{gap:10px}.mb{min-height:46px}.acts{gap:8px}.ab{min-height:50px;padding:4px 10px}#flee,#menu{min-height:48px}}
+  .mb.sm{width:auto}
+  .veil.end,.veil.end.menu{position:absolute;z-index:3;inset:auto 0 max(14px,env(safe-area-inset-bottom,0px));transform:none;width:100%;padding:0 12px}.veil.end.menu{top:calc(var(--th,0px) + var(--up,0px));bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}.veil.end.menu .win{width:100%}.mbtns{gap:12px}.mbtns .mb{width:min(300px,86%)}
+  .menu :is(.stat,.thumb),.play:has(.veil.end) :is(.stat,.thumb){visibility:hidden}
+  #tip{top:max(10px,env(safe-area-inset-top,0px));max-width:calc(100vw - 24px)}}
+@media(max-aspect-ratio:1/1) and (max-height:620px){.stat{gap:6px 10px;padding:6px 10px}.stat .bar{height:18px}.act h3{min-height:30px;margin-bottom:2px}.act .ab.x{height:32px;top:6px}.ab{min-height:50px;padding:5px 10px}.ab:not(.x){gap:4px}.act .win{padding:6px 10px 9px}#flee,#menu{min-height:48px}.mbtns{flex-direction:row;gap:12px}.mbtns .mb{width:calc(50% - 6px);padding:8px 4px;font-size:12px;min-height:50px}}
 .sr{top:0;left:0}
 @media(max-width:480px){.how .bk h3{font-size:12px}.mb.sm{padding:8px 10px}}
-@media(max-aspect-ratio:1/1) and (max-height:760px){.acts{grid-auto-flow:column}.ab:not(.x){grid-template-columns:minmax(0,1fr);gap:6px}.act h3{min-height:38px;margin-bottom:4px}.ab.x{height:38px}.act .win{padding-bottom:10px}}
 </style>
 </head>
 <body>
@@ -973,7 +977,12 @@ function sconce(tx){const p=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(tx+a,TORY+b,w
 const cv=$('cv'),ctx=cv.getContext('2d');
 const scr=mk(LW,LH),g=scr.getContext('2d');
 let K=3;
-function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;const k=Math.max(2,Math.min(8,Math.ceil(r.width*(devicePixelRatio||1)/LW)));if(k!==K||cv.width!==LW*k){K=k;cv.width=LW*K;cv.height=LH*K}}
+// Held upright, the picture is a window on the middle of the same scene, drawn larger: the piles and torches stand a little closer in,
+// and the room carries on above and below it (see the upright room)
+let PORT=false,VW=LW,VX=0;
+const stk=(k,n)=>k*(PORT?Math.min(.055,.26/Math.max(1,n)):.07); // how far each beaten monster shows from under the next
+function placeScene(){DECK.u=PORT?-.4:-.445;DISC.u=PORT?-.64:-.715;WEPP.u=PORT?.36:.46;TORX[0]=PORT?40:22;TORX[1]=PORT?216:234}
+function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;const k=Math.max(2,Math.min(8,Math.ceil(r.width*(devicePixelRatio||1)/VW-.05)));if(k!==K||cv.width!==VW*k){K=k;cv.width=VW*K;cv.height=LH*K}}
 const ro=new ResizeObserver(resize);ro.observe(cv);
 
 const bg=(()=>{const c=mk(LW,LH),x=c.getContext('2d');
@@ -2436,7 +2445,7 @@ async function fightSeq(i,c,useW,o){
   Object.assign(P,{anim:null,bare:0,stf:0,basic:0,fire:0,spark:0,gbl:0,wingK:1,glow:0,ghost:0,trailOn:0,h:0,pose:'idle'});V.dim=0;P.d=STAND;
   V.kw=useW?V.wcard.v:0;resetPose(sl);sl.st='die';sl.t0=T;if(useW){const h=ambKill(i);if(h){sl.jit=.9;await wait(h);sl.jit=0}}try{await MX[c.s+c.v].die(sl,mPos(i,c),c)}catch(e){console.error(e)}sl.hid=1;if(judgeLeft())await wait(judgeLeft());
   sl.st='gone';
-  if(useW){const k=V.wstack.length+1;await toPile(i,c,{u:WEPP.u+.07*k,d:WEPP.d,h:0});V.wstack.push(c)}
+  if(useW){const k=V.wstack.length+1;await toPile(i,c,{u:WEPP.u+stk(k,k),d:WEPP.d,h:0});V.wstack.push(c)}
   else{await toPile(i,c,{...DISC,h:discH(discs())});V.disc=c;V.discN=discs()}
   say(G.msg);
 }
@@ -2448,7 +2457,7 @@ async function equipSeq(i,c){
   V.fx.push({type:'shine',x:pp().x,y:pp().y-34,t0:T,dur:1000*SP});emit(pp().x,pp().y-34,14,['#fff6a0','#ffffff'],{sx:16,sy:10,vy:.6,life:900,star:1});
   say(`Got ${the(c)}!`);if(EQX[c.v]){try{await EQX[c.v](P,pp,c)}catch(e){console.error(e)}}else{SFX.fanfare();await wait(950)}P.item=null;
   const old=[V.wcard,...V.wstack].filter(Boolean);
-  if(old.length){const jobs=old.map((x,k)=>fly(x,{u:WEPP.u+.07*k,d:WEPP.d,h:0},{...DISC,h:discH(discs())},360));V.wcard=null;V.wstack=[];await Promise.all(jobs);V.disc=old[old.length-1];V.discN=discs()}
+  if(old.length){const jobs=old.map((x,k)=>fly(x,{u:WEPP.u+stk(k,old.length-1),d:WEPP.d,h:0},{...DISC,h:discH(discs())},360));V.wcard=null;V.wstack=[];await Promise.all(jobs);V.disc=old[old.length-1];V.discN=discs()}
   await toPile(i,c,{...WEPP,h:0});V.wcard=c;P.pose='idle';P.fw=1;if(c.v===5||c.v===6){const q=proj(P.u,P.d);P.flash=T;P.flashCol=c.v===5?'#ffd080':'#e8f4ff';emit(q.x,q.y-12,14,c.v===5?['#ffe080','#e8a030']:['#ffffff','#e8f4ff'],{sx:8,sy:12,vy:.6,up:.3,life:600,star:1});tone(c.v===5?660:1320,.25,{type:'triangle',vol:.04})}P.form=null;P.formPal=null;P.levK=P.wingK=P.haloK=1;
 }
 /* ================= health cards: idle, drinking, wasting =================
@@ -3002,7 +3011,7 @@ function draw(){
       const p=proj(DECK.u,DECK.d-.1);txt(String(dn+un),p.x,Math.round(p.y+2-lb),6,'#ffffff','center')}}
   if(!(V.end&&V.end.fl&&V.end.won)||V.end.laid){if(V.disc)drawDisc();
   // weapon area
-  if(V.wcard){drawCard(cardTex(V.wcard),WEPP.u,WEPP.d);V.wstack.forEach((c,k)=>drawCard(cardTex(c),WEPP.u+.07*(k+1),WEPP.d,k+1));
+  if(V.wcard){drawCard(cardTex(V.wcard),WEPP.u,WEPP.d);V.wstack.forEach((c,k)=>drawCard(cardTex(c),WEPP.u+stk(k+1,V.wstack.length),WEPP.d,k+1));
     const lk=V.wstack[V.wstack.length-1],p=proj(WEPP.u,WEPP.d-.1);
     if(!PORT){const x=Math.round(p.x),y=196;txt(RANK(V.wcard.v),x,y,6,'#9ad8ff','left');if(lk)txt('<'+RANK(lk.v),x+36,y,6,'#ffb0a0','right');
     if(!V.end){g.fillStyle='#08060c';g.fillRect(x-2,y+7,41,4);for(let v=2;v<=14;v++){g.fillStyle=!lk||v<lk.v?WPC[V.wcard.v]:'#4a4454';g.fillRect(x-1+(v-2)*3,y+8,2,2)}}NUMS.push([x-2,y-1,40,13])}}}
@@ -3074,23 +3083,23 @@ function draw(){
   const LB=V.letter||0;
   // windows
   const hy=-Math.round(30*(1-ease(V.hud??1)));if(LB<.05&&hy>-30){
-  if(V.msg&&T-V.msg.t<4200){plate('paper',4,3+hy,166,22);wrap(V.msg.text,26).forEach((l,k)=>txt(l,10,8+k*8+hy,6,'#2c140c','left',1,'#fff2d0'))}
+  if(V.msg&&T-V.msg.t<4200){const mx=PORT?45:4;plate('paper',mx,3+hy,166,22);wrap(V.msg.text,26).forEach((l,k)=>txt(l,mx+6,8+k*8+hy,6,'#2c140c','left',1,'#fff2d0'))}
   if(!PORT){plate('iron',174,3+hy,78,22);txt('HP',181,8+hy,6,'#e8c070');txt(V.hp+'/20',245,8+hy,8,V.hp<=5?'#ff8a7a':'#ffffff','right');
   g.fillStyle='#08060c';g.fillRect(179,17+hy,68,5);g.fillStyle='#777084';g.fillRect(179,22+hy,68,1);{const W=Math.round(66*V.hp/20),lo=V.hp<=5;g.fillStyle=lo?'#b01c1c':'#2e9a34';g.fillRect(180,18+hy,W,3);g.fillStyle=lo?'#ff7a5a':'#8af070';g.fillRect(180,18+hy,W,1)}g.fillStyle='#08060c';for(let k=1;k<4;k++)g.fillRect(180+Math.round(66*k/4),19+hy,1,2)}}
   if(V.hpShine&&!PORT){const q=(T-V.hpShine.t0)/((V.hpShine.big?1400:800)*SP);if(q>=1)V.hpShine=null;else{g.globalCompositeOperation='lighter';g.globalAlpha=.6*(1-q);g.fillStyle=V.hpShine.col;g.fillRect(178,17,70,6);g.globalAlpha=1;g.fillStyle='#ffffff';g.fillRect(180+Math.round(q*60),19,6,2);g.globalCompositeOperation='source-over'}}
-  if(LB>0){const h=Math.round(24*LB);g.fillStyle='#000000';g.fillRect(0,0,LW,h);g.fillRect(0,LH-h,LW,h)}
+  if(PORT)roomTone();else if(LB>0){const h=Math.round(24*LB);g.fillStyle='#000000';g.fillRect(0,0,LW,h);g.fillRect(0,LH-h,LW,h)}
   if(V.end&&!(V.end.t1&&LB<.05))endTitle();
   if(V.banner){const b=V.banner,p=(T-b.t0)/b.dur;if(p>=1)V.banner=null;else{const a=p<.12?p/.12:p>.85?(1-p)/.15:1,y=94,hh=b.sub?28:20,wv=Math.round(LW*outQ(Math.min(1,p*5)));
     g.globalAlpha=a*.78;g.fillStyle='#000000';g.fillRect(0,y-6,LW,hh);g.globalAlpha=a;g.fillStyle=b.col;g.fillRect(128-wv/2,y-6,wv,1);g.fillRect(128-wv/2,y-7+hh,wv,1);g.globalAlpha=1;
-    txt(b.t,128,y,b.size||8,b.col,'center',a);if(b.sub)txt(b.sub,128,y+12,5,'#e8e0d0','center',a)}}
+    const z=Math.min(b.size||8,(VW-12)/b.t.length);txt(b.t,128,y,z,b.col,'center',a);if(b.sub)txt(b.sub,128,y+12,5,'#e8e0d0','center',a)}}
   // upscale
   let shx=0,shy=0;if(V.shake&&LASTF-V.shake.t0<V.shake.dur){const m=V.shake.mag*(1-(LASTF-V.shake.t0)/V.shake.dur);shx=Math.round((Math.random()*2-1)*m);shy=Math.round((Math.random()*2-1)*m)}
-  ctx.imageSmoothingEnabled=false;if((shx||shy)&&!(V.end&&V.end.mb)){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height)}if(V.glitch>0){const gl=V.glitch;ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(1,0,0,1,-VX*K,0);ctx.imageSmoothingEnabled=false;if((shx||shy)&&!(V.end&&V.end.mb)){if(PORT)ctx.clearRect(0,0,LW*K,LH*K);else{ctx.fillStyle='#000';ctx.fillRect(0,0,LW*K,LH*K)}}if(V.glitch>0){const gl=V.glitch;ctx.fillStyle='#000';ctx.fillRect(0,0,LW*K,LH*K);
     for(let y=0;y<LH;y+=4){const o=Math.random()<gl*.5?Math.round((Math.random()*2-1)*gl*10):0;ctx.drawImage(scr,0,y,LW,4,(shx+o)*K,(shy+y)*K,LW*K,4*K)}
-    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=gl*.3;ctx.drawImage(scr,(shx+2)*K,shy*K,cv.width,cv.height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
-  else{ctx.globalAlpha=1-(V.end&&V.end.mb||0);ctx.drawImage(scr,shx*K,shy*K,cv.width,cv.height);ctx.globalAlpha=1}
-  if(V.gray>0){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=Math.min(1,V.gray);ctx.fillStyle='#808080';ctx.fillRect(0,0,cv.width,cv.height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
-  if(V.sflash&&LASTF-V.sflash.t0<V.sflash.dur){ctx.globalAlpha=V.sflash.a*(1-(LASTF-V.sflash.t0)/V.sflash.dur);ctx.fillStyle=V.sflash.col;ctx.fillRect(0,0,cv.width,cv.height);ctx.globalAlpha=1}
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=gl*.3;ctx.drawImage(scr,(shx+2)*K,shy*K,LW*K,LH*K);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+  else{ctx.globalAlpha=1-(V.end&&V.end.mb||0);ctx.drawImage(scr,shx*K,shy*K,LW*K,LH*K);ctx.globalAlpha=1}
+  if(V.gray>0){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=Math.min(1,V.gray);ctx.fillStyle='#808080';ctx.fillRect(0,0,LW*K,LH*K);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+  if(V.sflash&&LASTF-V.sflash.t0<V.sflash.dur){ctx.globalAlpha=V.sflash.a*(1-(LASTF-V.sflash.t0)/V.sflash.dur);ctx.fillStyle=V.sflash.col;ctx.fillRect(0,0,LW*K,LH*K);ctx.globalAlpha=1}
   // text overlay
   ctx.textBaseline='top';
   for(const t of TX){ctx.globalAlpha=t.a;ctx.font=`${t.size*K}px "Press Start 2P",monospace`;ctx.textAlign=t.al;ctx.fillStyle=t.sh||'#05061a';ctx.fillText(t.s,(t.x+(t.sh?.35:.6))*K,(t.y+(t.sh?.35:.6))*K);ctx.fillStyle=t.col;ctx.fillText(t.s,t.x*K,t.y*K)}
@@ -3397,8 +3406,8 @@ function frame(now){if(STOP>0){const h=Math.min(STOP,Math.max(0,now-LASTF));STOP
 // every menu is a list of a few words. Arrows, Enter and Escape work in all of them, and the safe choice is always the one already picked
 let modal=null,back_=null; // back_: where Escape and Back lead from the menu that is open
 function open(html,bind,cls=''){close();back_=null;const act=cls==='act';modal=document.createElement('div');modal.className=act?'act':'veil '+cls;modal.innerHTML=`<div class="win" role="dialog"${act?'':' aria-modal="true"'}>${html}</div>`;
-  if(!act)modal.addEventListener('click',e=>{if(e.target===modal)esc()});(act?$('slot'):document.body).append(modal);bind(modal);modal.querySelector('[autofocus],.opt:not([disabled]),.ab:not([disabled])')?.focus({preventScroll:true})}
-function close(){if(modal){const a=modal.classList.contains('act');modal.remove();modal=null;if(a&&onPhone())V.sel=-1}}
+  if(!act)modal.addEventListener('click',e=>{if(e.target===modal)esc()});(act?$('slot'):document.body).append(modal);bind(modal);tilt();modal.querySelector('[autofocus],.opt:not([disabled]),.ab:not([disabled])')?.focus({preventScroll:true})}
+function close(){if(modal){const a=modal.classList.contains('act');modal.remove();modal=null;if(a&&onPhone())V.sel=-1;tilt()}}
 const acting=()=>!!modal&&modal.classList.contains('act');
 function esc(){const b=back_;back_=null;close();if(b)b();else if(V.end&&V.end.menu&&!V.end.going)menuPanel()}
 function sheet(title,rows,back,cls=''){open(`<h3>${title}</h3><div class="list">${rows.map((r,i)=>r?`<button class="opt ${r.c||''}" id="${r.id}"${r.d?' autofocus':''}><span class="nm">${r.t}</span>${r.v?`<span class="rk">${r.v}</span>`:''}</button>`:'<hr>').join('')}</div>`,m=>{back_=back||null;for(const r of rows)if(r)m.querySelector('#'+r.id).onclick=()=>{back_=null;close();r.f()}},'sheet '+cls)}
@@ -3466,8 +3475,47 @@ function tips(){if(!G||busy||modal||V.end||G.over||AUTO.on)return;const seen=sto
 const noFlee=()=>{if(busy||modal||G.over||AUTO.on)return;SFX.nope();tip(G.taken?'Too late to flee this room':G.lastAvoided?'Never twice in a row':'Nowhere left to flee',2600)};
 const flee=()=>{if(acting())close();if(AUTO.on||V.end)return;if(canAvoid()&&!modal){tip('');avoid()}else noFlee()};
 
+/* ================= the upright room =================
+   The scene itself never changes shape. Held upright, the middle of it is shown larger, and two still pictures carry the room on past its edges:
+   the wall climbing into the dark, and the carved front of the table, where the controls sit. When something needs the space below, the view tilts down. */
+const UPH=150,DNH=230;let LAYS=null,toneWas='';
+function paintWall(){const c=mk(LW,UPH+6),x=c.getContext('2d'),put=(X,Y,q)=>{x.fillStyle=q;x.fillRect(X,Y,1,1)},ST=['#0a0812','#110e1b','#171325','#211b33','#2b2442','#362e51','#453b64'],st=l=>ST[Math.max(0,Math.min(6,Math.round(l)))];
+  let y1=UPH-9;for(let r=0;y1>0;r++){const h=6+Math.floor(hsh(r,1,41)*4),y0=y1-h;let X0=-Math.floor(hsh(r,2,41)*16);for(let b=0;X0<LW;b++){const w=11+Math.floor(hsh(b,r,42)*10),tone=2.9+hsh(b,r,43)*1.2,chip=hsh(b,r,44);
+      for(let Y=Math.max(0,y0);Y<y1;Y++)for(let X=Math.max(0,X0);X<Math.min(LW,X0+w);X++){const a=X-X0,d=Y-y0,n=hsh(X,Y,45);let l=tone+(hsh(X>>1,Y>>1,46)-.5)*.9;if(a===w-1||d===h-1)l=0;else if(d===0)l+=1;else if(a===0)l+=.5;else if(d===h-2||a===w-2)l-=.9;if(chip>.82&&a>w-6&&a-d>w-6)l=.6;if(n>.965)l-=1;
+        l-=(UPH-Y)/UPH*2.7+Math.max(0,Math.abs(X-128)-80)*.012;put(X,Y,st(l+((X+Y)&1?.18:-.18)))}
+      X0+=w}y1=y0}
+  // each side's old war banner: the Legion's on the left, the Abyss's on the right
+  for(const[cx,P,s]of[[74,['#1a0508','#3a0a10','#5a1018','#741820','#c8963c'],'S'],[182,['#0c0714','#1d1030','#2c1846','#3a225a','#86b83a'],'C']]){const y0=UPH-80,L=58,W=15;
+    x.fillStyle='#05040a';x.fillRect(cx-W-4,y0-4,W*2+9,5);x.fillStyle='#5a3a1e';x.fillRect(cx-W-3,y0-3,W*2+7,3);x.fillStyle='#8a5c30';x.fillRect(cx-W-3,y0-3,W*2+7,1);for(const a of[-W-5,W+4]){x.fillStyle='#a87a2a';x.fillRect(cx+a,y0-4,2,5)}
+    for(let X=-W;X<=W;X++){const cut=L-Math.abs(Math.abs(X)-W/2)*.9-hsh(X,cx,47)*3,f=Math.sin(X*.62)*.8;for(let Y=0;Y<cut;Y++){const n=hsh(X+cx,Y,48);if(n>.993&&Y>18)continue;const ed=Math.abs(X)===W-1||Math.abs(X)===W-2&&Y%4<2;let l=1.7+f+(hsh(X>>1,Y>>1,49)-.5)*.7-Y*.006-(Y<3?1:0);if(Math.abs(X)===W||Y>cut-2)l=0;put(cx+X,y0+Y,ed&&Y<cut-3?(n>.3?P[4]:P[2]):P[Math.max(0,Math.min(3,Math.round(l)))])}}
+    SUITBM[s].forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='#')for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])put(cx-7+i*2+a,y0+20+j*2+b,hsh(i*2+a,j*2+b+cx,50)>.12?P[4]:P[1])}))}
+  // the beam the old wall ends under
+  const B=['#170b08','#2a160c','#432412','#5a3218','#74441f'],yb=UPH-9;for(let Y=0;Y<9;Y++)for(let X=0;X<LW;X++){let l=2+Math.sin(X*.07+Math.sin(X*.03)*2+Y*1.1)*.7+(hsh(X>>2,Y,51)-.5);if(Y===0)l=4;else if(Y===1)l=3.2;else if(Y>6)l=.4;if(X%64===20)l=0;put(X,yb+Y,B[Math.max(0,Math.min(4,Math.round(l)))])}
+  for(let X=30;X<LW;X+=48){x.fillStyle='#0d0a10';x.fillRect(X-2,yb+2,5,5);x.fillStyle='#6a6470';x.fillRect(X-1,yb+3,3,3);x.fillStyle='#a8a0b0';x.fillRect(X-1,yb+3,1,1)}
+  x.drawImage(bg,0,0,LW,6,0,UPH,LW,6);return c}
+function paintFront(){const c=mk(LW,DNH+6),x=c.getContext('2d'),W=['#140907','#210f09','#33190d','#472411','#5b3017','#7a4522'],put=(X,Y,q)=>{x.fillStyle=q;x.fillRect(X,Y,1,1)};
+  for(let Y=0;Y<DNH;Y++)for(let X=0;X<LW;X++){const b=Math.floor((Y-5)/19),q=(Y-5)-b*19;let l=2.7+Math.sin(X*.05+Math.sin(X*.017+b*2)*3+q*.8+b)*.75+(hsh(X>>3,Y>>1,52)-.5)*1.1+(hsh(b,3,53)-.5)*.6;
+    if(Y<5)l=Y<2?0:.8;else if(q===0)l+=1.3;else if(q===18)l=0;else if(q===17)l-=1;const kx=(hsh(b,1,54)*200+28|0)-X,ky=q-9;if(hsh(b,2,54)>.55){const k=Math.hypot(kx*.55,ky);if(k<4)l=k<1.6?.4:2-k*.2+(k|0)%2*.9}
+    l-=Math.max(0,Y-20)*.0105+Math.max(0,Math.abs(X-128)-74)*.018;put(X,Y+6,W[Math.max(0,Math.min(5,Math.round(l+((X+Y)&1?.15:-.15))))])}
+  // iron straps at both sides, and the eye of the deck carved in the middle
+  for(const cx of[34,222]){x.fillStyle='#08060c';x.fillRect(cx-5,6,11,DNH);x.fillStyle='#2c2834';x.fillRect(cx-4,6,9,DNH);x.fillStyle='#4a4456';x.fillRect(cx-4,6,1,DNH);x.fillStyle='#1a1720';x.fillRect(cx+4,6,1,DNH);for(let Y=14;Y<DNH;Y+=19){x.fillStyle='#0c0a10';x.fillRect(cx-1,Y,4,4);x.fillStyle='#6a6470';x.fillRect(cx-1,Y,3,3);x.fillStyle='#b8b0bc';x.fillRect(cx-1,Y,1,1)}}
+  x.globalAlpha=1;x.drawImage(bg,0,LH-6,LW,6,0,0,LW,6);const f=x.createLinearGradient(0,40,0,DNH);f.addColorStop(0,'rgba(8,4,8,0)');f.addColorStop(1,'rgba(8,4,8,.75)');x.fillStyle=f;x.fillRect(0,40,LW,DNH);return c}
+// what darkens or colours the scene falls on the rest of the room too
+function roomTone(){const E=V.end,S=ENVS.S,C=ENVS.C,o=[],add=(r,gg,b,a)=>{a=Math.round(a*50)/50;if(a>0)o.push(`rgba(${r},${gg},${b},${a})`)};
+  add(4,2,16,V.dim||0);if(E)add(5,2,12,E.dk||0);add(70,8,0,.2*S);add(26,4,40,.5*C);if(V.sflash&&LASTF-V.sflash.t0<V.sflash.dur)o.push(rgba(V.sflash.col[0]==='#'&&V.sflash.col.length===7?V.sflash.col:'#ffffff',Math.round(V.sflash.a*(1-(LASTF-V.sflash.t0)/V.sflash.dur)*25)/25));if(V.ov&&V.ov.a>0)o.push(rgba(V.ov.col,Math.round(V.ov.a*50)/50));
+  const s=o.reverse().map(c=>`linear-gradient(${c},${c})`).join();if(s!==toneWas){toneWas=s;document.querySelector('.tone').style.backgroundImage=s||'none'}}
+let upWas=null;
+function layRoom(){const P=document.querySelector('.play'),W=P.clientWidth,H=P.clientHeight,was=PORT;if(!W||!H)return;PORT=matchMedia('(max-aspect-ratio:1/1)').matches;
+  if(!PORT){VW=LW;VX=0}else{const need=$('flee').parentNode.offsetHeight+document.querySelector('.stat').offsetHeight+6,k=Math.min(W/206,(H-need)/LH);VW=Math.min(LW,2*Math.ceil(W/k/2));VX=(LW-VW)/2;const w=Math.min(W,VW*k),s=w/VW;
+    if(!LAYS){const st=document.querySelector('.stage'),t=document.createElement('div');t.className='tone';LAYS=[paintWall(),paintFront()];for(const c of LAYS){c.className='lay';c.setAttribute('aria-hidden','true')}st.prepend(...LAYS,t)}
+    LAYS.forEach((c,i)=>{c.style.width=LW*s+'px';c.style.height=c.height*s+'px';c.style.top=(i?LH-6:-UPH)*s+'px'});P.style.setProperty('--vw',w+'px');P.style.setProperty('--th',LH*s+'px');P.style.setProperty('--tb',$('flee').parentNode.offsetHeight+'px');P.vs=s}
+  placeScene();cv.style.aspectRatio=PORT?VW+'/'+LH:'';resize();tilt();if(was!==PORT&&acting()){const i=V.sel;close();pick(i)}}
+// how far down the picture sits: the wall gets the smaller share of the spare height, and gives it up when a panel needs room
+function tilt(){if(!PORT)return;const P=document.querySelector('.play'),s=P.vs,H=P.clientHeight,st=document.querySelector('.stat').offsetHeight+8,th=$('flee').parentNode.offsetHeight,spare=H-LH*s,rest=Math.max(0,spare-th-st);
+  let up=Math.min(rest,64*s+Math.max(0,rest-64*s)*.4),e=modal&&modal.querySelector('.win');if(e&&acting())up=Math.min(up,spare-th-st-e.offsetHeight-8);else if(e&&modal.classList.contains('end'))up=Math.min(up,spare-e.offsetHeight-(modal.classList.contains('menu')?24:26));
+  up=Math.round(Math.max(e&&acting()?-25*s:0,Math.min(up,(UPH-2)*s)));if(up!==upWas){upWas=up;P.style.setProperty('--up',up+'px')}}
+
 /* ================= the table's own signs ================= */
-let PORT=false; // held upright: HP, weapon power and Flee stand under the table, in reach of a thumb
 function renderUI(){if(!G)return;
   const hp=V.hp;$('hpv').textContent=hp+'/20';$('hpb').style.width=hp/20*100+'%';$('hpbar').classList.toggle('low',hp<=5);
   $('wn').textContent=G.weapon?G.weapon.v+'♦\uFE0E':'';$('wp').innerHTML=!G.weapon?'':powBar()+(lastKill()?`<span class="lt">&lt;${RANK(lastKill().v)}</span>`:'');
@@ -3480,13 +3528,10 @@ const powTxt=()=>{const k=lastKill();return!k?'full power':k.v<=2?'power spent':
 function powBar(m,below){const c=G.weapon?WPC[G.weapon.v]:'';let s='';for(let v=2;v<=14;v++)s+=`<i class="${G.weapon&&(below?v<below:canUse({v}))?'on':''}${m&&m.v===v?' at':''}"></i>`;return`<span class="pow" style="--pc:${c}" aria-hidden="true">${s}</span>`}
 function pick(i){
   if(acting())close();if(busy||modal||G.over||AUTO.on)return;const c=G.room[i];if(!c)return;SFX.ok();tip('');V.sel=i;const w=G.weapon,k=lastKill(),done=(b,u)=>{b.onclick=()=>{close();if(u!==undefined)play(i,u)}};
-  const ask=(t,no,yes,v)=>open(`<h3>${t}</h3><div class="acts"><button class="ab" id="dc" autofocus>${no}</button><button class="ab" id="dh">${yes}<b${v>0?' class="ok"':''}>${v}</b></button></div>`,m=>{done(m.querySelector('#dh'),false);done(m.querySelector('#dc'))},'act');
   if(kind(c)==='m'){const ok=canUse(c),hit=d=>`<b class="${d>=G.hp?'kill':d?'':'ok'}">-${d}</b>`,d=w?Math.max(0,c.v-w.v):0;
     return open(`<h3>${name(c)}<span>${RANK(c.v)}${c.s==='S'?'♠':'♣'}\uFE0E</span></h3><div class="acts">${w?`<button class="ab" id="dw"${ok?'':' disabled'} aria-label="${special(w,c)}, special attack, ${ok?`lose ${d} HP, then the weapon only beats below ${RANK(c.v)}`:`needs a monster below ${RANK(k.v)}`}"><span>${special(w,c)}</span>${ok?hit(d):`<b>&lt;${RANK(k.v)}</b>`}${ok?powBar(0,c.v):powBar(c)}</button>`:''}
       <button class="ab" id="dh" aria-label="Basic attack, lose ${c.v} HP${w?', the weapon keeps its power':''}"><span>Basic attack</span>${hit(c.v)}${w?powBar():''}</button><button class="ab x" id="dc" aria-label="Cancel">X</button></div>`,m=>{
       const b=m.querySelector('#dw');if(b)done(b,true);done(m.querySelector('#dh'),false);done(m.querySelector('#dc'));m.classList.add('can')},'act')}
-  if(kind(c)==='p'&&G.potionUsed)return ask('Only one potion works per room','Keep it','Waste it','+0');
-  if(kind(c)==='w'&&w&&c.v<w.v&&(!k||k.v>10))return ask('That one is weaker',`Keep ${w.v}♦\uFE0E`,'Swap',c.v+'♦\uFE0E');
   play(i,false);
 }
 /* ================= endings =================
@@ -3706,7 +3751,7 @@ function drawSoul(pp){const q=V.end.so;if(q<0||q>=1)return;const a=Math.min(1,q*
   g.globalAlpha=Math.min(1,a*1.4);for(let k=7;k>=0;k--){const X=Math.round(x+Math.sin(T/420-k*.38)*k*.55),w=k<2?3:k<5?2:1;g.fillStyle=k<2?'#ffffff':k<5?'#d0e6ff':'#88b0e8';g.fillRect(X-(w>>1),Math.round(y+k*1.6),w,2)}g.globalAlpha=1}
 function endTitle(){const E=V.end,a=E.ti;if(E.gn&&E.gn[2]<1){const[x,y,q]=E.gn,L=Math.round(5*Math.sin(Math.PI*q));g.fillStyle='#ffffff';g.fillRect(Math.round(x)-L,Math.round(y),L*2+1,1);g.fillRect(Math.round(x),Math.round(y)-L,1,L*2+1);E.gn=null}
   TX.length=0;if(a<=0)return;const y=30-Math.round(5*(1-ease(a)));
-  if(E.menu)menuTitle(E);else if(E.won)txt('DUNGEON CLEARED',128,y,11,'#ffe070','center',a);else{txt('SLAIN',128,y-2,13,'#ff5a4a','center',a);if(E.c)txt('by '+the(E.c),128,y+15,6,'#e8dcc8','center',a)}}
+  if(E.menu)menuTitle(E);else if(E.won)txt('DUNGEON CLEARED',128,y,PORT?10:11,'#ffe070','center',a);else{txt('SLAIN',128,y-2,13,'#ff5a4a','center',a);if(E.c)txt('by '+the(E.c),128,y+15,6,'#e8dcc8','center',a)}}
 function showOver(){if(!G.over)return;const o=G.over,all=[...G.deck,...G.room.filter(Boolean)].filter(c=>kind(c)==='m'),lost=o.won?0:1,big=all.filter(c=>c.v>=11).length+(lost&&o.by&&o.by.v>=11?1:0),auto=G.autoUsed;if(!auto)SFX.blip();
   open(`<div class="ehead"><span>${auto?'Auto mode run':o.record?'New best score!':'Score'}</span><b class="big${o.won?'':' bad'}">${auto?'–':o.score}</b><span>${auto?'Not scored':'Best '+store.get('scoundrel.best')}</span></div>
   <dl class="estat"><div><dt>Rooms</dt><dd>${G.roomNo}</dd></div><div><dt>Monsters</dt><dd>${26-all.length-lost}/26</dd></div><div><dt>Bosses</dt><dd>${8-big}/8</dd></div></dl>
@@ -3716,7 +3761,7 @@ function showOver(){if(!G.over)return;const o=G.over,all=[...G.deck,...G.room.fi
     if(V.end)V.end.shown=T;w.onclick=e=>{const b=e.target.closest('button');if(b&&b.id==='more'){close();newGame()}else leaveEnd(b)}})}
 // a press meant for the fight must not wipe the ending the moment it appears
 function leaveEnd(btn){const E=V.end;if(!E||!E.done||E.menu||E.going||(!btn&&T-(E.shown||0)<600))return;E.won?toMenu(E):sweep(E)}
-function hit(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*LW,y=(e.clientY-r.top)/r.height*LH,p=Math.max(3,(46/r.width*LW-FLEE[3])/2);
+function hit(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VW+VX,y=(e.clientY-r.top)/r.height*LH,p=Math.max(3,(46/r.width*LW-FLEE[3])/2);
   if(!PORT&&x>=FLEE[0]-3&&x<=FLEE[0]+FLEE[2]+3&&y>=FLEE[1]-p&&y<=FLEE[1]+FLEE[3]+Math.min(p,6))return-2;
   if(y<28||y>130)return-1;let best=-1,bd=1e9;V.slots.forEach((s,i)=>{if(!s)return;const p=slotPos(i),dx=Math.abs(x-p.x);if(dx<21&&dx<bd){bd=dx;best=i}});return best}
 cv.addEventListener('pointermove',e=>{const i=hit(e);V.fleeHover=i===-2&&e.pointerType==='mouse';cv.style.cursor=(i>=0||(i===-2&&canAvoid()))&&!busy?'pointer':'default';
@@ -3732,9 +3777,9 @@ function toggleAll(){const off=!muted||MUS.on;muted=off;MUS.on=!off;store.set('s
 function setVol(k,v){if(k==='amb'){VOL.amb=v;store.set('scoundrel.ambvol',v);ambVol();if(!v&&AMBS){AMBS.off(AMBS.w);AMBS.w=0}if(v)ac();return}const m=k==='mus';if(v)VOL[k]=v;if(v)store.set(m?'scoundrel.musvol':'scoundrel.sfxvol',v);
   if(m){if(MUS.on!==v>0){MUS.on=v>0;store.set('scoundrel.music',MUS.on)}if(v)ac();musBus()}
   else{if(muted===v>0){muted=!v;store.set('scoundrel.mute',muted)}if(v){ac();if(MG)MG.gain.value=sfxGain();SFX.ok()}}renderUI()}
-{const q=matchMedia('(max-aspect-ratio:1/1)'),f=()=>{PORT=q.matches;if(acting()){const i=V.sel;close();pick(i)}};PORT=q.matches;q.addEventListener('change',f)}
 // moving through an open menu: to the next thing that can be pressed, round and round
 function step(d){const L=[...modal.querySelectorAll('button:not([disabled]),input,summary')],i=L.indexOf(document.activeElement);if(!L.length)return;const e=L[i<0?0:(i+d+L.length)%L.length];e.focus();e.scrollIntoView({block:'nearest'});SFX.blip()}
+{const o=new ResizeObserver(layRoom);for(const q of['.play','.stat','.thumb'])o.observe(document.querySelector(q))}layRoom();
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;const range=e.target.matches&&e.target.matches('input[type=range]'),D={ArrowDown:1,ArrowUp:-1,ArrowRight:1,ArrowLeft:-1}[e.key],flat=/Left|Right/.test(e.key);
   if(modal&&D&&!(modal.classList.contains('end')&&!(V.end&&V.end.menu))&&!(flat&&range)){e.preventDefault();return step(D)}
