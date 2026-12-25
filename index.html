@@ -2979,7 +2979,7 @@ function draw(){
     if(tm<.5){g.fillStyle=TP[0];g.fillRect(tx-1,TORY-2,3,2);continue}
     const F=FLAME[fr],up=tm>1.1||AMB.w===9&&AMB.k>.4&&AMB.a<.5&&AMB.s>.3?2:0;F.forEach((r,y)=>{for(let X=0;X<7;X++){const c=r[X];if(c==='.')continue;g.fillStyle=TP[c-1];g.fillRect(tx-3+X+(lean?Math.round(lean*Math.max(0,6-y)/5):0),TORY-8+y-(y<5?up:0),1,1+(y===4?up:0))}});
     if(Math.random()<.035*tm)V.parts.push({x:tx+rnd(-2,2),y:TORY-8,vx:rnd(-.12,.12),vy:-.35-Math.random()*.25,life:0,max:700+Math.random()*500,col:TP[Math.random()<.5?1:2]})}}
-  domClip(envUnder);ambUnder();
+  auraUnder();domClip(envUnder);ambUnder();
   // deck
   {const dn=V.deckN,L=V.deckLift||0,un=V.underN||0;
     if(L>.5&&dn>0)drawCard(shadowTex,DECK.u,DECK.d,0,1+L/90);
@@ -3756,7 +3756,7 @@ const chance=(mean,dt)=>Math.random()<1-Math.exp(-dt/1000/mean);
 function freeSpot(){const h=proj(V.pl.u,V.pl.d),near=(q,c,r)=>{const p=proj(c.u,c.d);return Math.hypot(q.x-p.x,(q.y-p.y)*1.2)<r};
   for(let i=0;i<60;i++){const u=rnd(-.82,.82),d=rnd(.07,.41),q=proj(u,d);if(near(q,V.pl,27)||near(q,DECK,34)||near(q,DISC,24)||near(q,{u:WEPP.u+.05,d:WEPP.d},40)||(q.x>FLEE[0]-10&&q.y>FLEE[1]-6&&q.y<FLEE[1]+24))continue;return{u,d}}return null}
 function ambPar(o){if(AMB.par.length<150)AMB.par.push({life:0,gr:0,a:1,w:1,...o})}
-function drawPar(){const A=AMB,f=A.dt/16.7;A.par=A.par.filter(q=>(q.life+=A.dt)<q.max);for(const q of A.par){q.x+=q.vx*f;q.y+=q.vy*f;q.vy+=q.gr*f;if(q.wb)q.x+=Math.sin(q.life/260+q.wb)*.22*f;const a=q.a*Math.min(1,(1-q.life/q.max)*2)*ambAt(q.x,q.y);if(a<.03)continue;g.globalAlpha=Math.min(1,a);g.fillStyle=q.col;g.fillRect(Math.round(q.x),Math.round(q.y),q.w,q.h||1)}g.globalAlpha=1}
+function drawPar(){const A=AMB,f=A.dt/16.7;A.par=A.par.filter(q=>(q.life+=A.dt)<q.max);for(const q of A.par){q.x+=q.vx*f;q.y+=q.vy*f;q.vy+=q.gr*f;if(q.wb)q.x+=Math.sin(q.life/260+q.wb)*.22*f;const a=q.a*Math.min(1,(1-q.life/q.max)*2)*ambAt(q.x,q.y)*aurAt(q.x,q.y);if(a<.03)continue;g.globalAlpha=Math.min(1,a);g.fillStyle=q.col;g.fillRect(Math.round(q.x),Math.round(q.y),q.w,q.h||1)}g.globalAlpha=1}
 
 // ---- 7: a mountain wind
 const LEAFP=[['#c4f59a','#5ab848','#2a6a34'],['#c8ffe0','#48c090','#1f6a55'],['#d8f0a0','#86b83c','#4a6a20'],['#f4dc80','#c89838','#6a4818']];
@@ -4278,9 +4278,77 @@ function ambSnd(){if(VOL.amb<=0||!MC||MC.state!=='running'||!AMBB.ok)return null
 function ambVol(){if(AMBO)AMBO.gain.setTargetAtTime(document.hidden?0:ambGain(),MC.currentTime,.1)}
 document.addEventListener('visibilitychange',ambVol);setTimeout(ambBake,900);
 
+/* ================= the aura of the strong =================
+   From the Jack upwards a monster claims the ground it stands on, further with each rank: a Jack the edge of its own card, a Queen the cards
+   beside it, a King the far half of the table, an Ace everything. The Infernal Legion burns the cloth, the Abyss drowns it. Both work on the same
+   ground: every spot belongs to whoever is stronger there, and where they meet they fight. It goes under cards, figures and numbers, and it never
+   enters the space a special weapon protects. Only a picture: nothing here touches the rules. */
+const AURR={11:.12,12:.235,13:.43,14:2.7};
+const AUR={src:[],at:0,on:0,rec:0,half:0,eye:[]};
+// the ground: worked out once, in small bites while nothing else is going on (AURJ), or all at once if it is needed before that
+const{AURG,AURJ}=(()=>{let G0,run;const make=function*(){
+  const vn=(x,y,k)=>{const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,s=a*a*(3-2*a),t=b*b*(3-2*b),q=(m,n)=>hsh(i+m+40,j+n+40,k);return(q(0,0)*(1-s)+q(1,0)*s)*(1-t)+(q(0,1)*(1-s)+q(1,1)*s)*t};
+  const fbm=(x,y,k)=>vn(x,y,k)*.55+vn(x*2.1,y*2.1,k+1)*.3+vn(x*4.3,y*4.3,k+2)*.15;
+  // cracks run along the borders between scattered points
+  const crk=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let a=9,b=9;for(let m=-1;m<2;m++)for(let n=-1;n<2;n++){const e=Math.hypot(i+m+hsh(i+m+60,j+n+60,81)-x,j+n+hsh(i+m+60,j+n+60,82)-y);if(e<a){b=a;a=e}else if(e<b)b=e}return b-a};
+  const L=[];for(let y=0;y<LH;y++){const s=(y+.5-HZ)/SPAN,d=(1/s-1)/DEP;if(d<.035||d>.965)continue;for(let x=0;x<LW;x++){const u=(x+.5-128)/(HALF*s);if(Math.abs(u)<.945)L.push([x,y,u,d])}}
+  const n=L.length,F=()=>new Float32Array(n),o={n,X:new Uint8Array(n),Y:new Uint8Array(n),U:F(),D:F(),N:F(),M:F(),K:F(),R:F(),H:F(),V:F(),O:new Uint8Array(n),ix:new Int32Array(LW*LH).fill(-1),c:mk(LW,LH)};
+  for(let i=0;i<n;i++){if(i%700===699)yield;const[x,y,u,d]=L[i];o.X[i]=x;o.Y[i]=y;o.U[i]=u;o.D[i]=d;o.ix[y*LW+x]=i;o.N[i]=fbm(u*5+9,d*6+9,70);o.M[i]=fbm(u*9+3,d*11+3,74);o.K[i]=crk(u*6.5+fbm(u*8,d*8,90)*.8+9,d*7+9);o.R[i]=Math.abs(fbm(u*6+20,d*8+20,78)-.5);o.H[i]=hsh(x,y,83)}yield;
+  o.q=o.c.getContext('2d');o.im=o.q.createImageData(LW,LH);o.p=new Uint32Array(o.im.data.buffer);
+  // spots where a flame may stand or an eye may open, evenly scattered
+  o.sp=[];for(let k=0;k<900&&o.sp.length<64;k++){const u=hsh(k,1,84)*1.8-.9,d=.07+hsh(k,2,84)*.85,p=proj(u,d);if(o.sp.every(q=>Math.hypot(q.x-p.x,(q.y-p.y)*1.5)>13))o.sp.push({x:Math.round(p.x),y:Math.round(p.y),s:p.s,ph:hsh(k,3,84)*9,h:hsh(k,4,84)})}
+  G0=o};const step=()=>G0||(run=run||make()).next();return{AURG:()=>{while(!G0)step();return G0},AURJ:Array.from({length:44},()=>step)}})();
+const argb=(h,a)=>{const n=parseInt(h.slice(1),16);return((a*255&255)<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0};
+const AUC=(()=>{const f=(h,a=1)=>argb(h,a);return{e:[f('#6a1c0c',.8),f('#c83c10',.95),f('#ff8a24'),f('#ffd070')],k:[f('#8a1e08',.95),f('#d8420c'),f('#ff7a1c'),f('#ffd878')],hot:f('#3c1008',.85),ash:f('#4a3430',.75),
+  ch:[.3,.42,.54,.64,.72].map(a=>f('#120504',a)),v:[f('#3a1a52',.8),f('#5c2a74',.9),f('#8a48a4')],sh:f('#2c1444',.85),vd:[.36,.5,.62,.72,.8].map(a=>f('#06010c',a)),gl:f('#b8ff2a'),vn:[f('#33501a',.9),f('#6c9c1e',.95),f('#b8ff2a')],w:[f('#fff6d8'),f('#ffb030'),f('#b8ff2a'),f('#b060d0'),f('#0a0410',.85)]}})();
+function aurStep(){const A=AUR,dt=Math.max(0,Math.min(60,T-(A.t||T)));A.t=T;const live=new Set;
+  if(!(V.end&&(V.end.menu||V.end.won)))for(const[i,sl]of(V.slots||[]).entries())if(sl&&sl.card&&sl.card.v>10&&kind(sl.card)==='m'&&!sl.hid&&!['die','gone','poof'].includes(sl.st)){const id=sl.card.id;live.add(id);if(!A.src.some(q=>q.id===id&&q.i===i))A.src.push({id,i,s:sl.card.s,v:sl.card.v,e:0})}
+  for(const q of A.src){const on=live.has(q.id)&&V.slots[q.i]&&V.slots[q.i].card.id===q.id;q.e=on?Math.min(1,q.e+dt/(700+(q.v-10)*250)):Math.max(0,q.e-dt/900);q.dead=!on&&q.e<=0;q.r=AURR[q.v]*ease(q.e)}
+  A.src=A.src.filter(q=>!q.dead);
+  // a special weapon keeps its ground, and a burst of its power throws the aura back for a moment
+  const W=AMB,ev=W.w&&(W.pil||W.jud||W.rush||W.bird||W.gust||W.srg||W.bolts.some(b=>b.big&&T>b.t0&&T<b.t0+500))?1:0;A.rec+=(ev-A.rec)*Math.min(1,dt/(ev?160:900));
+  const env=Math.max(ENVS.S,ENVS.C);A.hole=W.w&&W.k>.02?Math.max(BARR*(1.02+.06*(1-env)+.26*A.rec)*Math.min(1,W.k*1.15),env>.02?holeR():0):0}
+// paint one half of the ground: the upper and the lower half take turns, so no frame has to do it all
+function aurPaint(h){const A=AUR,G=AURG(),S=A.src,P=G.p,n=G.n,t=T/1000,a=h?n>>1:0,b=h?n:n>>1,C=AUC,hx=AMB.x,hy=AMB.y-BARY,hr=A.hole,bt=T%1500,beat=Math.max(Math.exp(-bt/140),Math.exp(-Math.abs(bt-260)/110)),fl=Math.floor(T/90);
+  for(let i=a;i<b;i++){const u=G.U[i],d=G.D[i],N=G.N[i]-.5,at=G.Y[i]*LW+G.X[i];let fs=-9,fc=-9,ks=0,kc=0;
+    for(const q of S){if(q.r<.01)continue;const dx=Math.max(0,Math.abs(u-LANE[q.i])-.135),e=d-SD,dy=e>0?Math.max(0,e-.12):Math.max(0,-e-.12)*1.15,f=1-Math.sqrt(dx*dx+dy*dy)/q.r;if(q.s==='S'){if(f>fs){fs=f;ks=q.v}}else if(f>fc){fc=f;kc=q.v}}
+    fs+=N*(ks===11?1.5:1.15);fc-=N*(kc===11?1.5:1.15);
+    // towards the barrier it frays: thinner and more broken, in uneven bays, and never past it
+    let near=0,z0=1;if(hr>1){const x=G.X[i]-hx,y=G.Y[i]-hy;z0=(Math.sqrt(x*x+y*y)/hr-1-G.M[i]*.3-Math.max(0,N)*1.3)*2.3;if(z0<1){near=1;if(z0<=0||G.H[i]>z0*1.5){P[at]=0;G.O[i]=0;G.V[i]=-9;continue}}}
+    const L=fs>=fc,f=L?fs:fc,k=L?ks:kc,H=G.H[i];let c=0,o=0;
+    if(f>0){o=L?1:2;const g=Math.abs(fs-fc),m=Math.min(fs,fc);
+      if(m>.02&&g<(k===14&&(ks^kc)===0?.022:.035)){const z=.5+.5*Math.sin(t*3.1+G.N[i]*44+G.M[i]*9),y=hsh(G.X[i],G.Y[i],fl%64);c=z*.75+y*.4>1.02?C.w[0]:z>.62?L?C.w[1]:C.w[3]:z>.4&&y>.5?L?C.k[1]:C.v[1]:C.w[4];o=3}
+      else if(L){const w=.5+.5*Math.sin(t*2.6+G.N[i]*38+H*1.6),K=G.K[i];
+        if(f<(k===11?.16:.075)&&!(near&&w<.72)){c=w>.86?C.e[3]:w>.6?C.e[2]:w>.3?C.e[1]:C.e[0]}
+        else if(k>11&&K<(k===12?.04:k===13?.05:.032)){const z=.5+.5*Math.sin(t*1.5-f*(k===14?16:9)+G.N[i]*14);c=k===14?z>.97?C.k[2]:z>.8?C.k[1]:C.k[0]:z>.95?C.k[3]:z>.72?C.k[2]:z>.38?C.k[1]:C.k[0]}
+        else if(k>11&&K<.13&&H<.5)c=C.hot;else if(H>.955)c=C.ash;else c=C.ch[Math.min(k===14?2:4,(f*9+H*1.4)|0)]}
+      else{const M=G.M[i];
+        if(f<(k===11?.13:.06)&&!(near&&M<.5)){c=H>.955&&beat>.2?C.gl:C.v[beat>.45?2:M>.45?1:0]}
+        else if(k>12&&G.R[i]<(k===14?.006:.008))c=C.vn[beat>.75&&H>.4?1:0];
+        else if(Math.sin(u*16+d*46+t*1.3+M*17)>.93)c=C.sh;else c=C.vd[Math.min(k===14?2:4,(f*10+H*1.4)|0)]}}
+    // before the ground itself is taken: thin cracks, and tendrils that feel their way and draw back again
+    else if(!near&&f>-.34&&k>11){if(L){if(G.K[i]<.03+f*.06)c=C.k[G.N[i]*7+t*1.4&1]}else if(G.R[i]<(.03+f*.075)*(.7+.3*Math.sin(t*.9+u*7)))c=G.R[i]<.008+f*.02?C.vd[4]:C.v[0]}
+    if(near&&c)c=(c&0xffffff|((c>>>24)*Math.min(1,.25+z0*.75))<<24)>>>0;P[at]=c;G.O[i]=o;G.V[i]=f}
+  if(h)G.q.putImageData(G.im,0,0)}
+// who holds this point of the table: 0 nobody, 1 the Legion, 2 the Abyss, 3 both
+const aurOwn=(x,y)=>{if(!AUR.on)return 0;const i=x>=0&&y>=0&&x<LW&&y<LH?AURG().ix[(y|0)*LW+(x|0)]:-1;return i<0?0:AURG().O[i]};
+const aurAt=(x,y)=>AUR.on&&AMB.a<.5&&aurOwn(x,y)?.4:1;
+function auraUnder(){const A=AUR;aurStep();if(!A.src.length){A.on=0;return}const G=AURG();if(!A.on){G.p.fill(0);aurPaint(0);aurPaint(1);A.on=1;A.half=0;A.at=T}
+  else if(T-A.at>42){A.at=T;aurPaint(A.half);A.half^=1}
+  g.drawImage(G.c,0,0);
+  const top=s=>A.src.reduce((m,q)=>q.s===s&&q.e>.5?Math.max(m,q.v):m,0),hi=[0,top('S'),top('C')],tt=T/1000;
+  for(const p of G.sp){const i=G.ix[p.y*LW+p.x];if(i<0)continue;const o=G.O[i],f=G.V[i];
+    if(o===1&&hi[1]>12&&f>.12&&p.h<(hi[1]===13?.62:.5)){ // low flames
+      const k=.5+.5*Math.sin(tt*.8+p.ph*3);if(k<.25)continue;const fr=Math.floor(T/110+p.ph*7),H=Math.round((3+4*p.h*1.6)*k*(.7+p.s*.5));for(let c=-1;c<2;c++){const l=Math.max(1,H-Math.abs(c)*2-((fr+c+9)%3));g.fillStyle='#c8300c';g.fillRect(p.x+c,p.y-l,1,l);if(l>2){g.fillStyle='#ff8a20';g.fillRect(p.x+c,p.y-l+1,1,l-1)}if(!c&&l>3){g.fillStyle='#ffe08a';g.fillRect(p.x,p.y-l+2,1,l-2)}}
+      if(Math.random()<.004)emit(p.x,p.y-4,1,['#4a3a3e','#362a30'],{sx:3,sy:2,vx:.12,vy:.1,up:.22,life:1700})}
+    else if(o===2&&hi[2]>12&&f>.14&&p.h<.46){ // eyes in the dark water
+      const per=4+p.ph*.7,q=(tt+p.ph*5)%per,op=per*.55;if(q>op)continue;let e=Math.min(1,Math.min(q,op-q)/.28);if(Math.abs(q-op*.6)<.07)e=.3;const lk=Math.sign(Math.round((AMB.w?AMB.x:proj(V.pl.u,V.pl.d).x)-p.x)/12|0);
+      g.fillStyle='#4e6e14';g.fillRect(p.x-3,p.y,7,1);if(e>.4){g.fillStyle=ACID;g.fillRect(p.x-2,p.y-1,5,e>.8?3:2);g.fillStyle='#120418';g.fillRect(p.x+lk,p.y-1,1,e>.8?3:2)}}}
+  if(hi[1]>11&&Math.random()<[.05,.12,.2][hi[1]-12]||hi[2]>11&&Math.random()<[.04,.09,.14][hi[2]-12]){const p=G.sp[Math.random()*G.sp.length|0],o=aurOwn(p.x,p.y);if(o===1||o===3)emit(p.x,p.y,1,FIRE,{sx:6,sy:3,vx:.25,vy:.3,up:.25,life:1300});else if(o===2)emit(p.x,p.y,1,[PURP,'#3a1450','#5c2a74'],{sx:6,sy:3,vx:.12,vy:.12,up:.14,life:1900})}}
+
 /* ================= boot ================= */
 // every card, monster and torch glow is painted ahead in small bites while nothing is going on, so none has to be painted in the middle of a fight
-function warmUp(){const jobs=[()=>plate('wood',...FLEE),()=>plate('dull',...FLEE),()=>plate('iron',174,3,78,22),()=>plate('paper',4,3,166,22),envRing,envCrack,envVein,()=>cardTex(null)];
+function warmUp(){const jobs=[()=>plate('wood',...FLEE),()=>plate('dull',...FLEE),()=>plate('iron',174,3,78,22),()=>plate('paper',4,3,166,22),envRing,envCrack,envVein,()=>cardTex(null),...AURJ];
   for(const col of['255,150,60','255,40,20','140,255,80','255,186,80'])for(const tx of TORX)for(let k=0;k<3;k++)jobs.push(()=>torchLight(tx,col,k));
   for(const c of newDeck()){jobs.push(()=>cardTex(c));for(let f=0;f<4;f++)jobs.push(()=>spr(c,f))}
   let i=0;const go=()=>{if(!busy||V.end&&V.end.menu){const t=performance.now();do{try{jobs[i]()}catch(e){console.error(e)}i++}while(i<jobs.length&&performance.now()-t<2)}if(i<jobs.length)setTimeout(go,24)};setTimeout(go,700)}
