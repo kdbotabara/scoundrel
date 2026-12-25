@@ -4097,13 +4097,19 @@ function barStep(dt){const A=AMB,B=BARS,f=dt/16.7,R=holeR();B.r=R;B.x=A.x;B.y=A.
   if(A.w===7){if(B.on>.1&&T>(B.n.b||0)&&B.band.length<16){B.n.b=T+rnd(60,170)/pw;barBand()}B.band=B.band.filter(q=>T-q.t0<q.dur)}
   else if(A.w===8){if(B.on>.1&&T>(B.n.a||0)){B.n.a=T+rnd(18,85)/pw;barArc(rnd(0,6.283))}}
   else if(A.w===9&&B.on>.1)for(let n=2.7*f*pw*B.on;n>0;n--)if(Math.random()<n&&B.fl.length<190)B.fl.push({az:rnd(0,6.283),la:rnd(-1.1,.5),v:rnd(.008,.02),r:1.02+.5*Math.random()**1.7,z:(Math.random()<.35?rnd(3,5):rnd(1.2,2.2))*(.6+.4*pw),sp:rnd(.02,.045),life:0,max:rnd(800,1500),ph:rnd(0,6.3)});
-  // the sword's quiet signs take turns: a shimmer travelling over the sphere, or a reflection that swells twice and goes
-  if(A.w===10&&B.on>.3&&T>(B.n.s||0)&&!(B.rp&&T-B.rp.t0<700)){B.k=!B.k;if(B.k){const a=rnd(0,6.283);B.sh={t0:T,dur:rnd(1100,1500),n:nrm([Math.cos(a),Math.sin(a)*.8,rnd(.1,.5)])}}else B.gl={t0:T,dur:2300};B.n.s=T+(B.k?1500:2300)+rnd(500,1700)}
+  // the sword's quiet signs. No order and no beat: each wait, kind, place, size and strength is drawn anew, and now and then nothing shows for long
+  if(A.w===10&&B.on>.3){if(!B.n.s||T-B.n.s>4000)B.n.s=T+rnd(200,3500);if(T>B.n.s){const wait=()=>-Math.log(1-Math.random()*.97),q=Math.random();
+      if(q<.24)barShim(rnd(.75,1),rnd(1000,1700),1.35);else if(q<.42)barShim(rnd(.35,.6),rnd(650,1300),rnd(-.5,.5));else if(q<.82)barGlint(rnd(.45,.9),rnd(.12,.3),rnd(260,700),1);else barGlint(rnd(.6,1),rnd(.35,.7),rnd(1300,2900),Math.random()<.5?2:Math.random()<.5?1:3);
+      B.n.s=T+(Math.random()<.13?rnd(150,600):900+wait()*4600)}}
   B.arc=B.arc.filter(q=>T-q.t0<q.dur);for(const q of B.fl){q.life+=dt;q.la+=q.v*f*(1+q.life/q.max);q.az+=q.sp*f;if(q.la>1.15)q.r+=.022*f;const c=Math.cos(q.la),y0=Math.sin(q.la),z0=c*Math.cos(q.az),v=q.p||(q.p=[0,0,0]);v[0]=c*Math.sin(q.az);v[1]=y0*.94-z0*.34;v[2]=z0*.94+y0*.34;q.ra=Math.min(1,rimA(v)*1.3)}B.fl=B.fl.filter(q=>q.life<q.max)}
 function barBand(an){const n=nrm([SPIN[0]+rnd(-.55,.55),SPIN[1],SPIN[2]+rnd(-.3,.3)]);BARS.band.push({at:roundAxis(n),a:an??rnd(0,6.283),t0:T,dur:rnd(800,1300),w:rnd(3.4,5.6),len:rnd(.8,1.9),r:1.02+.5*Math.random()**1.5,k:rnd(.75,1.1)})}
 function barArc(an,k){const z=rnd(-.45,.45),c=Math.sqrt(1-z*z),v=[Math.cos(an)*c,Math.sin(an)*c,z],n=nrm(crs(v,nrm([rnd(-1,1),rnd(-1,1),rnd(-1,1)]))),b=crs(n,v);BARS.arc.push({v,b,w:rnd(.45,1.25),o:Math.random()<.45?rnd(.15,.55):0,r:1.03+.22*Math.random()**2,t0:T,dur:rnd(170,330),sd:Math.random()*1e4|0,k:k||rnd(.6,1)});if(T>(BARS.n.s||0)){BARS.n.s=T+rnd(160,520);const s=ambSnd();if(s&&!ambHush())s.spark(v[0]*.4,.35+.4*Math.random())}}
+// a shimmer from any side; to: how far across it gets before it is gone
+function barShim(k,dur,to){const a=rnd(0,6.283);if(BARS.sh&&T-BARS.sh.t0<BARS.sh.dur)return;BARS.sh={t0:T,dur,k,to,w:rnd(.3,.65),n:nrm([Math.cos(a),Math.sin(a)*.8,rnd(-.1,.6)])}}
+// a glint caught on the curve, mostly from above, where the light is
+function barGlint(k,w,dur,n){if(BARS.gl&&T-BARS.gl.t0<BARS.gl.dur)return;const up=Math.random()<.72;BARS.gl={t0:T,dur,k,w,n,an:up?rnd(.35,2.8):rnd(-2.8,-.35),r:rnd(.68,.93),m:w>.33&&Math.random()<.45?rnd(.5,.8):0}}
 // something touched the sphere there: a small ring of light runs out from the spot
-function barRip(x,y){const B=BARS;if(B.on<.6||T<(B.n.r||0)||B.sh&&T-B.sh.t0<B.sh.dur||B.gl&&T-B.gl.t0<B.gl.dur)return;B.n.r=T+rnd(1500,2800);B.rp={t0:T,dur:850,v:nrm([x,y,rnd(.15,.5)])}}
+function barRip(x,y){const B=BARS;if(B.on<.6||T<(B.n.r||0))return;B.n.r=T+rnd(250,1400);if(Math.random()>.12)return;B.n.r=T+rnd(2000,11000);B.rp={t0:T,dur:rnd(600,1050),k:rnd(.4,1),m:rnd(.45,1.05),v:nrm([x,y,rnd(.05,.6)])}}
 function barBack(){const B=BARS;if(B.on<.02&&!B.p.length)return;const{x:cx,y:cy}=B;
   for(const p of B.p){const e=p.life/p.max,n=p.tr.length/2,a=Math.min(1,e*6,(1-e)*3.5)*(p.tl>20?.85:1)*B.on*cardF(p.x,p.y),c=ink(p.c);for(let i=1;i<n;i++)pseg(p.tr[i*2-2],p.tr[i*2-1],p.tr[i*2],p.tr[i*2+1],i>n-4?p.w:1,c,a*(i/n)**1.5)}
   barSurf(false);layInk()}
@@ -4116,12 +4122,12 @@ function barSurf(front){const A=AMB,B=BARS,R=B.r,al=B.on*(.55+.45*A.s);if(al<.03
   else if(A.w===9){const H=['#ffa62c','#ff8418','#ee5c10','#a83a14','#5a2418'],I=['#fff4b8','#ffd860'];for(const q of B.fl){const v=q.p;if(!v||(v[2]>0)!==front)continue;const e=q.life/q.max,a=al*q.ra*(e>.75?(1-e)*4:1)*cardF(X(v,q.r),Y(v,q.r));if(a<.06)continue;const z=q.z*(e<.2?.5+e*2.5:1.15-e),x0=X(v,q.r)+Math.sin(T/80+q.ph),y0=Y(v,q.r);
       for(let m=0;m<(e>.5?1:2);m++){const w=Math.max(1,Math.round(z*(m?.375:.75))),h=Math.max(1,Math.round(z*(m?.675:1.35))),k=ink(m?I[e*4|0]:H[Math.min(4,e*5.4|0)]),o=Math.min(1,a)*(m?1:.985),x=Math.round(x0-w/2),y=Math.round(y0-h/2);for(let b=0;b<h;b++)for(let i=0;i<w;i++)pdot(x+i,y+b,k,o)}}}
   // the sword: hardly anything, then a shimmer that travels over the whole sphere from one side to the other
-  else if(A.w===10&&front){const q=B.sh,p=q?(T-q.t0)/q.dur:2,at=lerp(-1.35,1.35,p),tw=T/420,u=B.gl?(T-B.gl.t0)/B.gl.dur:2,gl=u<1?Math.sin(u*Math.PI)**.7*(.55+.45*Math.sin(u*12.57-1.57))*al:0,c=B.rp,rp=c?(T-c.t0)/c.dur:2,rf=.08+.85*(1-(1-rp)**2);
+  else if(A.w===10&&front){const q=B.sh,p=q?(T-q.t0)/q.dur:2,at=q?lerp(-1.35,q.to,p):9,tw=T/420,u=B.gl?(T-B.gl.t0)/B.gl.dur:2,G=B.gl,gl=u<1?Math.sin(u*Math.PI)**.7*(G.n>1?.55-.45*Math.cos(u*6.283*G.n):1)*G.k*al:0,cd=an=>Math.abs(Math.atan2(Math.sin(an),Math.cos(an))),c=B.rp,rp=c?(T-c.t0)/c.dur:2,rf=.08+(c?c.m:1)*(1-(1-rp)**2);
     for(const[x,y,z,h,h2]of SHIM()){const r=Math.hypot(x,y),X0=Math.round(cx+x*R*1.16),Y0=Math.round(cy-y*R*1.16);
-      if(h>.982){const w=Math.sin((tw+h2*9)%9*.7);if(w>.75&&r>.6)pdot(X0,Y0,ink('#ffe9a0'),(w-.75)*2.2*al*r)}
-      if(gl>.03&&r>.6){const an=Math.atan2(y,x),m=Math.max(0,1-Math.abs(an-2.25)/.62),l=Math.max(0,1-Math.abs(an+.85)/.26),e=Math.max(m*(1-Math.abs(r-.84)/(.03+.07*m)),l*.7*(1-Math.abs(r-.86)/.045));if(e>.06&&(e>.3||h<e*3))pdot(X0,Y0,ink(e>.5?'#fffbe4':'#ffe08c'),Math.min(.9,(.3+.95*e)*gl)*cardF(X0,Y0))}
-      if(rp<1){const e=1-Math.abs(Math.acos(Math.min(1,x*c.v[0]+y*c.v[1]+z*c.v[2]))-rf)/.12;if(e>0&&h<e+.15)pdot(X0,Y0,ink(e>.6?'#fffbe4':'#ffd870'),(1-rp)**1.2*.85*al*(.35+.65*r)*cardF(X0,Y0))}
-      if(p<1){const d=x*q.n[0]+y*q.n[1]+z*q.n[2]-at,e=1-Math.abs(d)/(d<0?.5:.14);if(e<=0||h>e*.9)continue;const k=(.45+.55*e)*Math.sin(p*Math.PI)**.4*al*(.3+.8*r*r);pdot(X0,Y0,ink(e>.7?'#fffbe4':h2>.5?'#ffe9a0':'#ffc850'),Math.min(1,k)*.78)}}}
+      if(h>.982){const t=tw/9+h2,w=hsh(h2*1e4|0,Math.floor(t),93)<.3?Math.sin(t%1*9*.7):0;if(w>.75&&r>.6)pdot(X0,Y0,ink('#ffe9a0'),(w-.75)*2.2*al*r)}
+      if(gl>.03&&r>.6){const an=Math.atan2(y,x),m=Math.max(0,1-cd(an-G.an)/G.w),l=G.m?Math.max(0,1-cd(an-G.an-3.14)/.26):0,e=Math.max(m*(1-Math.abs(r-G.r)/(.03+Math.min(.07,G.w*.16)*m)),l*G.m*(1-Math.abs(r-.86)/.045));if(e>.06&&(e>.3||h<e*3))pdot(X0,Y0,ink(e>.5?'#fffbe4':'#ffe08c'),Math.min(.9,(.3+.95*e)*gl)*cardF(X0,Y0))}
+      if(rp<1){const e=1-Math.abs(Math.acos(Math.min(1,x*c.v[0]+y*c.v[1]+z*c.v[2]))-rf)/.12;if(e>0&&h<e+.15)pdot(X0,Y0,ink(e>.6?'#fffbe4':'#ffd870'),(1-rp)**1.2*.85*c.k*al*(.35+.65*r)*cardF(X0,Y0))}
+      if(p<1){const d=x*q.n[0]+y*q.n[1]+z*q.n[2]-at,e=1-Math.abs(d)/(d<0?q.w:.14);if(e<=0||h>e*.9)continue;const k=(.45+.55*e)*Math.sin(p*Math.PI)**.4*al*(.3+.8*r*r);pdot(X0,Y0,ink(e>.7?'#fffbe4':h2>.5?'#ffe9a0':'#ffc850'),Math.min(1,k)*.78*q.k)}}}
   g.globalAlpha=1}
 const AMBK={7:[windStep,windUnder,()=>drawRush(false),windOver],8:[stormStep,stormUnder,pillarMid,stormOver],9:[fireStep,fireUnder,fireMid,fireOver],10:[holyStep,holyUnder,holyMid,holyOver]};
 const ambPart=i=>{const f=AMB.w&&AMB.k>0&&AMBK[AMB.w][i];if(f)f()};
