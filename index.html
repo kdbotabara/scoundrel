@@ -866,13 +866,13 @@ function heroDraw0(P,pose,f,vr=0){
   P.rect(4,9+b,8,1,'m');P.rect(3,10+b,3,1,'m');P.rect(10,10+b,3,1,'m');P.rect(6,10+b,4,1,'m');P.rect(7,8+b,2,1,'S');P.ell(8,5+b,4,4.1,'H');
   for(const[x,y]of[[6,0],[9,0],[4,1],[11,1],[7,0],[3,3],[12,4]])P.set(x,y+b,'H');P.set(3,5+b,'S');P.set(12,5+b,'S');P.set(3,6+b,'S');P.set(12,6+b,'S');
   P.rect(7,8+b,2,1,'g');P.poly([[6.8,9+b],[9.2,9+b],[9,12+b],[8,14+b],[7,12+b]],'H'); // hair tied back
-  if(vr===5){P.rect(2,9+b,3,2,'m');P.rect(11,9+b,3,2,'m');P.line(4,15+b,11,15+b,'B');P.set(7,15+b,'Am');P.set(8,15+b,'Am');for(let x=3;x<13;x+=2)P.set(x,20,'m')}
+  if(vr===5){P.rect(2,9+b,3,2,'m');P.rect(11,9+b,3,2,'m');P.line(4,15+b,11,15+b,'B');for(let x=3;x<13;x+=2)P.set(x,20,'m')}
   if(vr===6){P.rect(2,9+b,3,3,'m');P.rect(11,9+b,3,3,'m');P.set(2,8+b,'m');P.set(13,8+b,'m');P.line(8,11+b,8,20,'m');P.line(4,15+b,11,15+b,'m');for(let x=3;x<13;x++)P.set(x,21,'m')}
   if(vr===7){P.rect(4,8+b,8,2,'J');P.set(6,9+b,'Jw');P.line(4,3+b,12,3+b,'J');const w=f%2;P.set(13,2+b+w,'J');P.set(14,3+b-w,'Jw');P.set(13,4+b,'J');
     for(const[x,y]of[[3,10],[2,11],[1,12],[0,13]])P.set(x,y+b+(x<2?[0,1,0,-1][f]:0),x%2?'J':'Jw');P.set(7,15+b,'J');P.set(8,16+b,'J');P.set(9,15+b,'J')}
   if(vr===8){for(let y=11+b;y<21;y++)P.set(8+[0,1,0,-1][((y-b)>>1)%4],y,'Lz');P.set(3,2+b,'H');P.set(12,2+b,'H');P.set(2,3+b,'H');P.set(13,3+b,'H');P.set(4,9+b,'Lz');P.set(11,9+b,'Lz')}
   if(vr===9){for(let x=3;x<13;x++){if((x+f)%2===0)P.set(x,20,'f');if((x+f)%3===0)P.set(x,19,'F')}P.set(5,0+b,'F');P.set(10,0+b,'F');P.set(7,1+b,'F');P.set(4,9+b,'F');P.set(11,9+b,'F')}
-  if(vr===10){P.line(4,11+b,3,20,'g');P.line(11,11+b,12,20,'g');P.rect(2,9+b,3,2,'g');P.rect(11,9+b,3,2,'g');P.set(2,8+b,'g');P.set(13,8+b,'g');P.rect(5,16+b,6,1,'g');P.set(7,16+b,'w');P.set(8,16+b,'w');P.poly([[4.6,7+b],[11.4,7+b],[11,11+b],[9.6,13+b],[8.6,15.4+b],[7.4,15.4+b],[6.4,13+b],[5,11+b]],'H');P.line(6,8+b,7,13+b,'Hd');P.line(10,8+b,9,12+b,'Hd');P.set(7,2+b,'Hw');P.set(6,3+b,'Hw')}
+  if(vr===10){P.line(4,11+b,3,20,'g');P.line(11,11+b,12,20,'g');P.rect(2,9+b,3,2,'g');P.rect(11,9+b,3,2,'g');P.set(2,8+b,'g');P.set(13,8+b,'g');P.rect(5,16+b,6,1,'g');P.poly([[4.6,7+b],[11.4,7+b],[11,11+b],[9.6,13+b],[8.6,15.4+b],[7.4,15.4+b],[6.4,13+b],[5,11+b]],'H');P.line(6,8+b,7,13+b,'Hd');P.line(10,8+b,9,12+b,'Hd');P.set(7,2+b,'Hw');P.set(6,3+b,'Hw')}
 }
 const HVAR={5:{C:R('#3a2214','#6a4024','#9a6a3a'),m:R('#4a5058','#9aa4b0','#d8e0e8'),T:R('#3a3e48','#6a7080','#a0a8b8'),Am:'#e8a030'},
   6:{C:R('#141a30','#28345a','#46588a'),m:R('#6a7484','#c8d0dc','#ffffff'),T:R('#3a4250','#8a94a4','#c8d0dc'),B:R('#2a2e3a','#4a5060','#7a8294')},
@@ -889,7 +889,7 @@ const SAYA=[0,1].map(full=>{const P=new Px(7,28);
   if(full){P.rect(2,0,3,1,'g');P.rect(2,1,3,7,'K');for(let y=1;y<8;y++)P.set(2+((y>>1)%2)*2,y,'Jd');P.set(3,3,'Jw');P.set(3,6,'Jw');P.ell(3,9,3.2,1.2,'Jd');P.set(3,9,'J');P.set(0,9,'g');P.set(6,9,'g');P.rect(2,10,3,1,'g')}
   else{P.rect(2,10,3,1,'g');P.set(3,10,'k')}
   return bake(P,{...BASE,...WEP[5].pal,Sy:R('#06060a','#181822','#3a3a50'),K:R('#1a4a38','#d8e8e0','#ffffff')})});
-const HAND={w:12,h:8,d(P){P.rect(0,2,6,2,'w');P.rect(5,1,5,6,'w');P.rect(6,0,3,1,'w');P.line(6,3,9,3,'M');P.line(6,5,9,5,'M')}};
+const DAGGER={w:9,h:18,d(P){P.rect(3,0,3,2,'g');P.set(4,0,'r');P.rect(4,2,1,4,'B');P.set(4,3,'g');P.rect(1,6,7,1,'g');P.set(0,7,'g');P.set(8,7,'g');P.rect(3,7,3,7,'M');P.line(4,7,4,14,'w');P.line(5,7,5,13,'m');P.line(4,14,4,16,'M')}};
 
 /* ================= sprite cache ================= */
 const SC=new Map();
@@ -898,7 +898,10 @@ const def=c=>kind(c)==='m'?(c.s==='S'?SPADES:CLUBS)[c.v-2]:kind(c)==='w'?WEP[c.v
 const name=c=>{const d=def(c);return Array.isArray(d.n)?d.n[c.s==='C'?1:0]:d.n};
 function spr(c,f){const key=c.s+c.v+':'+f;let s=SC.get(key);if(!s){const d=def(c),P=new Px(d.w,d.h),v=c.s==='C'?1:0;d.d(P,f,v);s=bake(P,{...BASE,...(kind(c)==='m'?(c.s==='S'?INF:ABY):{}),...(d.pal||{})});SC.set(key,s)}return s}
 function hero(pose,f,vr=0){const key='hero:'+pose+f+':'+vr;let s=SC.get(key);if(!s){const P=pose==='dead'||pose==='down'?new Px(25,10):new Px(16,25);heroDraw(P,pose,f,vr);s=bake(P,vr?{...HPAL,...HVAR[vr]}:HPAL);SC.set(key,s)}return s}
-const handImg=(()=>{const P=new Px(HAND.w,HAND.h);HAND.d(P);return bake(P,BASE)})();
+const daggerImg=(()=>{const P=new Px(DAGGER.w,DAGGER.h);DAGGER.d(P);return bake(P,{...BASE,g:R('#8a5a10','#e8b030','#fff0a0'),r:'#ff4050',B:R('#2a1420','#5a2a3a','#8a4a5a'),M:R('#5a6478','#b8c4d8','#ffffff'),m:'#7a86a0',w:'#ffffff'})})();
+// q 0: hanging over x,y point down. q 1: lying flat, point to the right
+function dagger(x,y,q){const k=Math.round(1.5-1.5*Math.cos(T/210)),W=daggerImg.width,H=daggerImg.height;g.save();if(q){g.translate(Math.round(x)-k,Math.round(y));g.rotate(-Math.PI/2)}else g.translate(Math.round(x),Math.round(y)-k);
+  g.drawImage(daggerImg,-(W>>1),-H);const t=T%2100/420;if(t<1){const n=Math.round(2*Math.sin(Math.PI*t)),Y=Math.round(-H+8+t*8);g.fillStyle='#ffffff';g.fillRect(-n,Y,2*n+1,1);g.fillRect(0,Y-n,1,2*n+1)}g.restore()}
 const TC=new WeakMap();
 function tint(img,col){let m=TC.get(img);if(!m){m={};TC.set(img,m)}if(!m[col]){const c=mk(img.width,img.height),x=c.getContext('2d');x.drawImage(img,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);m[col]=c}return m[col]}
 const PXC=new WeakMap(); // each sprite's pixels are read back once, not on every death
@@ -943,7 +946,7 @@ const glowTex=(()=>{const t=mk(1,1),x=t.getContext('2d');x.fillStyle='#ffe25a';x
 const LW=256,LH=208,HZ=-104,SPAN=304,HALF=150,DEP=.9;
 const proj=(u,d)=>{const s=1/(1+d*DEP);return{x:128+u*HALF*s,y:HZ+SPAN*s,s}};
 const FLEE=[208,136,40,15];
-const LANE=[-.66,-.22,.22,.66],SD=.62,STAND=.43,HOME={u:0,d:.1},DECK={u:-.56,d:.12},DISC={u:-.86,d:.4},WEPP={u:.46,d:.11};
+const LANE=[-.66,-.22,.22,.66],SD=.62,STAND=.43,HOME={u:0,d:.1},DECK={u:-.445,d:.12},DISC={u:-.715,d:.12},WEPP={u:.46,d:.11};
 
 // torchlight falls on the stones themselves, in steps: the light of each colour is worked out once from the painted room
 const TORX=[22,234],TORY=33,LIT={};
@@ -1321,7 +1324,7 @@ const slotPos=i=>proj(LANE[i],SD);
 
 function resetView(){V.end=null;if(modal&&modal.classList.contains('end'))close();
   V.slots=G.room.map(c=>c?{card:c,st:'idle',t0:T-2000}:null);
-  V.wcard=G.weapon;V.wstack=[...G.stack];V.deckN=G.deck.length;V.deckLift=0;V.underN=0;V.disc=G.disc||null;V.flyers=[];V.fx=[];V.nums=[];V.parts=[];
+  V.wcard=G.weapon;V.wstack=[...G.stack];V.deckN=G.deck.length;V.deckLift=0;V.underN=0;V.disc=G.disc||null;V.discN=discs();V.flyers=[];V.fx=[];V.nums=[];V.parts=[];
   Object.assign(V.pl,{gone:0,peel:null,front:0,fw:0,turnT:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.hud=1;V.open=0;V.ov=null;V.banner=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
   if(G.msg)say(G.msg);renderUI();
 }
@@ -1365,8 +1368,11 @@ async function toPile(i,c,dest,face=true){const sl=V.slots[i];V.slots[i]=null;SF
 /* ---------- attack choreography ---------- */
 const GRIP=[[5,16.5],[5.5,23.5],[7.5,31.5],[8,22],[5.5,35],[6.5,27],[9.5,26],[7.5,33],[9,25]];
 GRIP[-1]=[3,15];
-const STANCE={1:{rh:[15,12],a:.82,two:-9},2:{rh:[16,11],lh:[0,11],a:.3},3:{rh:[14,12],a:.34,two:-3},4:{rh:[14,12],a:.5,two:-4},5:{rh:[16,13],lh:[1,13],a:.22},
+// As seen from the front, and as seen from behind: there the hands are ahead of him, so his own back hides them and only the weapon shows past his shoulder
+const FSTANCE={1:{rh:[15,12],a:.82,two:-9},2:{rh:[16,11],lh:[0,11],a:.3},3:{rh:[14,12],a:.34,two:-3},4:{rh:[14,12],a:.5,two:-4},5:{rh:[16,13],lh:[1,13],a:.22},
   6:{rh:[15,13],a:.16,two:-6},7:{rh:[11,14],lh:[4,17],a:1.15,sh:1},8:{rh:[14,13],a:.42,two:-6},9:{rh:[15,13],a:.28,two:-7},10:{rh:[17,14],lh:[-1,14],a:2.45,raw:1}};
+const STANCE={1:{rh:[15,12],a:.82,two:-9},2:{rh:[12,12],lh:[4,14],a:.46},3:{rh:[12,13],a:.42,two:-3},4:{rh:[12,13],a:.52,two:-4},5:{rh:[12,13],lh:[5,14],a:.5},
+  6:{rh:[13,13],a:.26,two:-6},7:{rh:[11,14],lh:[4,17],a:1.15,sh:1},8:{rh:[12,13],a:.55,two:-6},9:{rh:[12,13],a:.42,two:-7},10:{rh:[16,17],lh:[0,17],a:2.5,raw:1}};
 const GUARD={rh:[14,8],lh:[3,8],a:0,none:1};
 const outQ=p=>1-(1-p)**3,lin=p=>p,par=(...a)=>Promise.all(a);
 // He stands with his back to us and fights what is ahead of him, so a swing has to pass through the space in front of him.
@@ -2421,7 +2427,7 @@ async function fightSeq(i,c,useW,o){
   V.kw=useW?V.wcard.v:0;resetPose(sl);sl.st='die';sl.t0=T;if(useW){const h=ambKill(i);if(h){sl.jit=.9;await wait(h);sl.jit=0}}try{await MX[c.s+c.v].die(sl,mPos(i,c),c)}catch(e){console.error(e)}sl.hid=1;if(judgeLeft())await wait(judgeLeft());
   sl.st='gone';
   if(useW){const k=V.wstack.length+1;await toPile(i,c,{u:WEPP.u+.07*k,d:WEPP.d,h:0});V.wstack.push(c)}
-  else{await toPile(i,c,{...DISC,h:0});V.disc=c}
+  else{await toPile(i,c,{...DISC,h:discH(discs())});V.disc=c;V.discN=discs()}
   say(G.msg);
 }
 async function equipSeq(i,c){
@@ -2432,7 +2438,7 @@ async function equipSeq(i,c){
   V.fx.push({type:'shine',x:pp().x,y:pp().y-34,t0:T,dur:1000*SP});emit(pp().x,pp().y-34,14,['#fff6a0','#ffffff'],{sx:16,sy:10,vy:.6,life:900,star:1});
   say(`Got ${the(c)}!`);if(EQX[c.v]){try{await EQX[c.v](P,pp,c)}catch(e){console.error(e)}}else{SFX.fanfare();await wait(950)}P.item=null;
   const old=[V.wcard,...V.wstack].filter(Boolean);
-  if(old.length){const jobs=old.map((x,k)=>fly(x,{u:WEPP.u+.07*k,d:WEPP.d,h:0},{...DISC,h:0},360));V.wcard=null;V.wstack=[];await Promise.all(jobs);V.disc=old[old.length-1]}
+  if(old.length){const jobs=old.map((x,k)=>fly(x,{u:WEPP.u+.07*k,d:WEPP.d,h:0},{...DISC,h:discH(discs())},360));V.wcard=null;V.wstack=[];await Promise.all(jobs);V.disc=old[old.length-1];V.discN=discs()}
   await toPile(i,c,{...WEPP,h:0});V.wcard=c;P.pose='idle';P.fw=1;if(c.v===5||c.v===6){const q=proj(P.u,P.d);P.flash=T;P.flashCol=c.v===5?'#ffd080':'#e8f4ff';emit(q.x,q.y-12,14,c.v===5?['#ffe080','#e8a030']:['#ffffff','#e8f4ff'],{sx:8,sy:12,vy:.6,up:.3,life:600,star:1});tone(c.v===5?660:1320,.25,{type:'triangle',vol:.04})}P.form=null;P.formPal=null;P.levK=P.wingK=P.haloK=1;
 }
 /* ================= health cards: idle, drinking, wasting =================
@@ -2549,7 +2555,7 @@ async function potionSeq(i,c,o){
   P.pose='raise';sl.st='gone';P.item=spr(c,0);P.itemCard=c;
   try{if(o.wasted)await(WASTE[v]||WASTE.common)(P,pp,c);else await(DRINK[v]||DRINK.common)(P,pp,c,o)}
   finally{Object.assign(P,{pose:'idle',item:null,itemGray:0,hglow:null,prism:0,glow:0,h:0});V.gray=0;dimTo(0,200);letterTo(0,200);P.fw=1}
-  await toPile(i,c,{...DISC,h:0});V.disc=c;
+  await toPile(i,c,{...DISC,h:discH(discs())});V.disc=c;V.discN=discs();
 }
 async function play(i,useW){
   if(busy||G.over)return;const c=G.room[i];if(!c)return;
@@ -2816,7 +2822,7 @@ async function intoPlace(E){const P=V.pl,ew=endT(E),B=document.body.classList,v=
   // the light stays where it was and goes out behind him; the black bars open; then the signs come in
   const late=Math.max(0,min-1650);ew(late).then(()=>{B.add('enter');B.remove('menu');setTimeout(()=>B.remove('enter'),1700)});ew(late).then(()=>ew((ms-late)*.72,p=>E.k=k0*(1-ease(p))));
   const signs=ew(late).then(()=>ew((ms-late)*.55,p=>V.letter=1-ease(p))).then(()=>{V.letter=0;say(G.msg);return ew(420,p=>V.hud=p)});
-  const lay=async()=>{const jobs=[];if(!E.skip){await ew(late+(ms-late)*.3);if(V.disc=null,G.disc&&!E.skip)jobs.push(fly(G.disc,{...DECK,h:0},DISC,380,{face:true,under:1,arc:5}));if(G.weapon&&!E.skip)jobs.push(fly(G.weapon,{...DECK,h:0},WEPP,440,{face:false,flipTo:true,under:1,arc:5}))}await Promise.all(jobs);V.disc=G.disc||null;V.wstack=[...G.stack];E.laid=1};
+  const lay=async()=>{const jobs=[];if(!E.skip){await ew(late+(ms-late)*.3);if(V.disc=null,G.disc&&!E.skip)jobs.push(fly(G.disc,{...DECK,h:0},{...DISC,h:discH(discs())},380,{face:true,under:1,arc:5}));if(G.weapon&&!E.skip)jobs.push(fly(G.weapon,{...DECK,h:0},WEPP,440,{face:false,flipTo:true,under:1,arc:5}))}await Promise.all(jobs);V.discN=discs();V.disc=G.disc||null;V.wstack=[...G.stack];E.laid=1};
   const hold=r=>r.two?[r.rh[0]+Math.sin(r.a)*r.two,r.rh[1]-Math.cos(r.a)*r.two]:r.lh||[2,17],rest=()=>frontRig(STANCE[v||1],V.wcard||STAFF,0);
   const X={E,P,ew,ms,go,v,wc:V.wcard||STAFF,col:v?WPC[v]:'#ffe8a0',hold,rest,
     // a free hold on the weapon, as he stands facing us, and back to rest from it
@@ -2870,6 +2876,10 @@ function drawCard(tex,u,d,lift=0,fw=1,hw=.12,hd=.1){if(tex.near){ // every card 
     if(d<.36){const n=tex.near;if(lift<8)drawCard(shadowTex,u+.012,d-.006,Math.max(0,lift-1),fw);const r=drawCard1(n,u,d,lift,fw,hw,hd);return r}
     if(lift<1)drawCard(shadowTex,u+.012,d-.006,0,fw)}
   return drawCard1(tex,u,d,lift,fw,hw,hd)}
+// every card out of play lies here: no longer in the deck, on the table, or in his hands. The pile grows a little with each, and is never squared up like the deck
+const discs=()=>Math.max(G&&G.disc?1:0,44-G.deck.length-G.room.filter(Boolean).length-(G.weapon?1:0)-G.stack.length),discH=n=>Math.round(Math.max(0,n-1)*.27);
+function drawDisc(){const n=V.discN||1,H=discH(n),j=l=>[(hsh(l,3,17)-.5)*.03,(hsh(l,5,17)-.5)*.014];drawCard(shadowTex,DISC.u+.02,DISC.d-.01,0,1.06);
+  for(let l=0;l<H;l++){const[a,b]=j(l);drawCard(edgeTex[l%2],DISC.u+a,DISC.d+b,l,1)}drawCard1(cardTex(V.disc).near,DISC.u,DISC.d,H,1,.12,.1)}
 const LAID=new WeakMap(),LAIDc=mk(LW,LH),LAIDx=LAIDc.getContext('2d'); // baked in its true place, so every pixel falls as it would on the table
 function laid(g,tex,u,d,lift,fw,hw,hd,y0,y1){for(let y=y0;y<y1;y++){const s=(y+.5-HZ)/SPAN,dd=(1/s-1)/DEP,v=(d+hd-dd)/(2*hd),row=Math.min(tex.height-1,Math.max(0,Math.floor(v*tex.height)));
     const X0=Math.round(128+(u-hw*fw)*HALF*s),X1=Math.round(128+(u+hw*fw)*HALF*s);if(X1>X0)g.drawImage(tex,0,row,tex.width,1,X0,Math.round(y-lift),X1-X0,1)}}
@@ -2987,7 +2997,7 @@ function draw(){
     if(V.deckPulse){const q=(T-V.deckPulse.t0)/(900*SP);if(q>=1)V.deckPulse=null;else{const p=proj(DECK.u,DECK.d),cs=V.deckPulse.cols;cs.forEach(c=>pglow(p.x,p.y-4,c,.55*Math.sin(Math.PI*q)/Math.sqrt(cs.length),26+q*10))}}
     if(dn>0){const layers=Math.min(6,Math.ceil(dn/7)),lb=L+un*.6+(L>.5?Math.sin(T/110)*.8:0);drawCard(shadowTex,DECK.u+.02,DECK.d-.01,lb,1);for(let l=0;l<layers;l++)drawCard(edgeTex[l%2],DECK.u,DECK.d,lb+l,1);drawCard1(cardTex(null).near,DECK.u,DECK.d,lb+layers,1,.12,.1);
       const p=proj(DECK.u,DECK.d-.1);txt(String(dn+un),p.x,Math.round(p.y+2-lb),6,'#ffffff','center')}}
-  if(!(V.end&&V.end.fl&&V.end.won)||V.end.laid){if(V.disc)drawCard(cardTex(V.disc),DISC.u,DISC.d);
+  if(!(V.end&&V.end.fl&&V.end.won)||V.end.laid){if(V.disc)drawDisc();
   // weapon area
   if(V.wcard){drawCard(cardTex(V.wcard),WEPP.u,WEPP.d);V.wstack.forEach((c,k)=>drawCard(cardTex(c),WEPP.u+.07*(k+1),WEPP.d,k+1));
     const lk=V.wstack[V.wstack.length-1],p=proj(WEPP.u,WEPP.d-.1);
@@ -3053,9 +3063,9 @@ function draw(){
     if(on){plate('wood',x,y,w,h);if(V.fleeHover){g.fillStyle='#ffe25a';g.fillRect(x+1,y,w-2,1);g.fillRect(x+1,y+h-1,w-2,1);g.fillRect(x,y+1,1,h-2);g.fillRect(x+w-1,y+1,1,h-2)}}
     else plate('dull',x,y,w,h);
     txt('FLEE',x+w/2,y+5,5,on?'#ffe6b0':'#8a7668','center');
-    if(on&&V.fleeHover&&!busy)g.drawImage(handImg,Math.round(x-14-Math.abs(Math.sin(T/160))*3),y+3)}
-  // cursor hand
-  if(sel>=0&&V.slots[sel]){const p=slotPos(sel),img=V.slots[sel]?figImg(V.slots[sel]):null,top=p.y-(img?img.height:10)-(def(V.slots[sel].card).hover||0);g.drawImage(handImg,Math.round(p.x-24-Math.abs(Math.sin(T/160))*3),Math.round(Math.max(30,top+6)))}
+    if(on&&V.fleeHover&&!busy)dagger(x-2,y+7,1)}
+  // the pointer
+  if(sel>=0&&V.slots[sel]){const p=slotPos(sel),img=V.slots[sel]?figImg(V.slots[sel]):null,top=p.y-(img?img.height:10)-(def(V.slots[sel].card).hover||0);dagger(p.x,Math.max(30,top-2),0)}
   if(V.ov&&V.ov.a>0){g.globalAlpha=V.ov.a;g.fillStyle=V.ov.col;g.fillRect(0,0,LW,LH);g.globalAlpha=1}
   const LB=V.letter||0;
   // windows
@@ -3131,10 +3141,11 @@ let ARMC='#2a6a9a';const SKIN='#e8a07a',OUTC='#140c1c';
 function pline(x0,y0,x1,y1,w,col){g.fillStyle=col;const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);
   if(w===1){let a=0,b=0,Y=null;for(let i=0;i<=n;i++){const x=Math.round(x0+(x1-x0)*i/n-.5),y=Math.round(y0+(y1-y0)*i/n-.5);if(y===Y&&x===b+1)b=x;else if(y===Y&&x===a-1)a=x;else{if(Y!==null)g.fillRect(a,Y,b-a+1,1);a=b=x;Y=y}}if(Y!==null)g.fillRect(a,Y,b-a+1,1);return}
   for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;g.fillRect(Math.round(x-w/2),Math.round(y-w/2),w,w)}}
-function arm(sx,sy,hx,hy,fist,sd){const d=Math.hypot(hx-sx,hy-sy),L=6.2;let ex=(sx+hx)/2,ey=(sy+hy)/2;if(sd&&d<L*2){const b=Math.sqrt(L*L-d*d/4)*.62;ex+=sd*b*.95;ey+=b*.4} // the elbow points out and down
-  for(const[w,c]of[[4,OUTC],[2,ARMC]]){pline(sx,sy,ex,ey,w,c);pline(ex,ey,hx,hy,w,c)}const s=fist?3:2;g.fillStyle=OUTC;g.fillRect(Math.round(hx-s/2)-1,Math.round(hy-s/2)-1,s+2,s+2);g.fillStyle=SKIN;g.fillRect(Math.round(hx-s/2),Math.round(hy-s/2),s,s)}
+function arm(sx,sy,hx,hy,fist,sd,tk){const d=Math.hypot(hx-sx,hy-sy),L=6.2;let ex=(sx+hx)/2,ey=(sy+hy)/2;if(sd&&d<L*2){const b=Math.sqrt(L*L-d*d/4)*.62;ex+=sd*b*(tk?.45:.95);ey+=b*(tk?.7:.4)} // the elbow points out and down
+  for(const[w,c]of[[4,OUTC],[2,ARMC]]){pline(sx,sy,ex,ey,w,c);pline(ex,ey,hx,hy,w,c)}hand(hx,hy,fist)}
+function hand(hx,hy,fist){const s=fist?3:2;g.fillStyle=OUTC;g.fillRect(Math.round(hx-s/2)-1,Math.round(hy-s/2)-1,s+2,s+2);g.fillStyle=SKIN;g.fillRect(Math.round(hx-s/2),Math.round(hy-s/2),s,s)}
 // seen from the front the weapon hand is on the other side; the great sword rests on his shoulder
-function frontRig(st,wc,s){if(!wc)return{rh:[1,17+s],lh:[15,17-s],a:0,none:1};const v=wc.v,big=v===4;return{rh:big?[2,13+s]:[16-st.rh[0],st.rh[1]+s],lh:[15,17-s],a:big?-.4:-st.a,two:big||v===10?0:st.two||0,sh:st.sh||0,none:0}}
+function frontRig(st,wc,s){if(!wc)return{rh:[1,17+s],lh:[15,17-s],a:0,none:1};const v=wc.v,big=v===4;st=FSTANCE[v]||st;return{rh:big?[2,13+s]:[16-st.rh[0],st.rh[1]+s],lh:[15,17-s],a:big?-.4:-st.a,two:big||v===10?0:st.two||0,sh:st.sh||0,none:0}}
 // at rest on the menu the staff stands on its foot at his side, held at arm's length, the other fist on his hip.
 // Now and then he picks it up, turns it over twice and sets it down again
 const GY=27,plantRig=(y=10,a=-.09)=>({rh:[-4,y],lh:[15,18],a,two:0,el:1,raw:1,gs:(GY-y)/Math.cos(a)-22});
@@ -3153,7 +3164,7 @@ function defRig(P,f,b,wc){
   if(P.pose==='drink')return P.front?{rh:[13,5],lh:[2,18],a:0,none:1}:{rh:[10,5],lh:[2,18],a:0,none:1};
   if(P.front&&P.pose==='hurt')return{rh:[17,6],lh:[-1,6],a:0,none:1};
   if(P.front&&P.pose==='kneel')return{rh:[14,21],lh:[2,21],a:0,none:1};
-  if(P.pose==='kneel')return{...st,rh:[15,22],lh:[3,20],a:st.sh?st.a:2.0,two:0};
+  if(P.pose==='kneel')return{...st,rh:[13,22],lh:[4,20],a:st.sh?st.a:2.0,two:0};
   if(P.pose==='hurt')return{...st,rh:[st.rh[0]+2,st.rh[1]-2],lh:[0,9],a:(st.a||0)+.5};
   if(P.front&&P.fw)return frontRig(st,wc,P.pose==='walk'?[0,1,1,1,0,-1,-1,-1][f]:b);
   const s=P.pose==='walk'?[0,1,1,1,0,-1,-1,-1][f]:b,l=st.lh||[2,17];
@@ -3167,7 +3178,8 @@ function auraBack(t,vr,pp,x,y,P){const pw=Math.min(P.basic?.3:1,V.pow??1);g.glob
     const gl=g.createRadialGradient(x,y-14,1,x,y-14,28);gl.addColorStop(0,'rgba(255,250,220,.35)');gl.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=gl;g.fillRect(x-30,y-44,60,60)}}
   g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 const WC=mk(96,84),WCx=WC.getContext('2d'),WO=mk(96,84),WOx=WO.getContext('2d');
-function wingsDraw(x,y,wk,P){const q=WCx,B=P.B||{y:0,vy:0},hs=(P.hsm=lerp(P.hsm||0,P.h||0,.12)),lift=Math.max(-1,Math.min(1,((P.h||0)-hs)*.16)),drift=(B.wl||0)*.12;q.clearRect(0,0,96,84);
+function wingsDraw(x,y,wk,P){wingsMake(x,y,wk,P);wingsLay(x,y,wk)}
+function wingsMake(x,y,wk,P){const q=WCx,B=P.B||{y:0,vy:0},hs=(P.hsm=lerp(P.hsm||0,P.h||0,.12)),lift=Math.max(-1,Math.min(1,((P.h||0)-hs)*.16)),drift=(B.wl||0)*.12;q.clearRect(0,0,96,84);
   const ln=(x0,y0,x1,y1,w0,w1,c)=>{const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)));q.fillStyle=c;for(let k=0;k<=n;k++){const t=k/(n||1),w=Math.max(1,Math.round(lerp(w0,w1,t*t)));q.fillRect(Math.round(lerp(x0,x1,t)-w/2),Math.round(lerp(y0,y1,t)-w/2),w,w)}};
   for(const sd of[-1,1]){const beat=l=>Math.sin(T/420-l),up=.2*beat(0)-lift*.5,S=[48+sd*3,44],dr=sd*drift; // the shoulder leads, the wrist follows, the tips come last
     const a1=.95+up+dr,W=[S[0]+sd*Math.cos(a1)*11*wk,S[1]-Math.sin(a1)*11*wk],a2=.3+.24*beat(.7)-lift*.5+dr,E=[W[0]+sd*Math.cos(a2)*9*wk,W[1]-Math.sin(a2)*9*wk];
@@ -3176,20 +3188,22 @@ function wingsDraw(x,y,wk,P){const q=WCx,B=P.B||{y:0,vy:0},hs=(P.hsm=lerp(P.hsm|
       const mx=p[0]+sd*Math.cos(an)*L*.55,my=p[1]-Math.sin(an)*L*.55,ex=mx+sd*Math.cos(an-bend)*L*.45,ey=my-Math.sin(an-bend)*L*.45;ln(p[0],p[1],mx,my,3,2,i%2?c0:c1);ln(mx,my,ex,ey,2,1,i%2?c0:c1);if(!layer){q.fillStyle='#e8c860';q.fillRect(Math.round(ex),Math.round(ey),1,1)}}
     ln(S[0],S[1],W[0],W[1],3,3,'#ffffff');ln(W[0],W[1],E[0],E[1],3,2,'#ffffff');ln(S[0],S[1]-1,W[0],W[1]-1,1,1,'#fff3c0');
     if(Math.random()<.006)feathers(x+E[0]-48,y+E[1]-44+6,1,['#ffffff','#fff3a0'])}
-  WOx.globalCompositeOperation='copy';WOx.drawImage(WC,0,0);WOx.globalCompositeOperation='source-in';WOx.fillStyle='#3a2a4a';WOx.fillRect(0,0,96,84);
+  WOx.globalCompositeOperation='copy';WOx.drawImage(WC,0,0);WOx.globalCompositeOperation='source-in';WOx.fillStyle='#3a2a4a';WOx.fillRect(0,0,96,84)}
+function wingsLay(x,y,wk){
   const X=Math.round(x)-48,Y=Math.round(y)-44,al=Math.min(1,wk*1.6);g.globalAlpha=al;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(WO,X+a,Y+b);g.drawImage(WC,X,Y);
   g.globalCompositeOperation='lighter';g.globalAlpha=al*(.1+.05*Math.sin(T/420));g.drawImage(WC,X,Y);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 // the robe ends in long loose tails that trail beneath him as he floats
 function robeTails(x,y,P){const B=P.B||{},dr=(B.wl||0)*2.5,L=13,row=i=>{const t=i/L,sw=Math.sin(T/330-i*.3)*2*t*t-dr*t,out=[];for(let k=0;k<4;k++){const c=(k-1.5)*(2.7+t*1.1)+sw+Math.sin(T/260-i*.4+k*1.7)*1.1*t*t,end=[10,13,12,9][k];if(i<end)out.push([c,i<5?3:Math.max(1,3-Math.floor((i-4)/(end-4)*2.4)),k,i>=end-2])}return out};
   g.fillStyle='#2a1c30';for(let i=0;i<L;i++)for(const[c,w]of row(i))g.fillRect(Math.round(x+c-w/2)-1,y+i,w+2,2);
   for(let i=0;i<L;i++)for(const[c,w,k,e]of row(i)){g.fillStyle=e?'#e8c050':k===0?'#ffffff':k===3?'#c4b8d6':k===1?'#f4eefa':'#dcd2e8';g.fillRect(Math.round(x+c-w/2),y+i,w,1)}}
+const phxWings=(x,oy,b,P)=>{const pw=Math.min(P.basic?.25:1,V.pow??1);flameWings(x,oy+(P.front?9:11)+b,P.pwing||.25+.45*pw,P.pwing?.9:.6*pw)};
 function auraFront(t,vr,x,y,ox,oy,b,P){const pw=Math.min(P.basic?.25:1,V.pow??1),hi=Math.max(0,pw-.5)*2;
   if(vr===7){g.globalCompositeOperation='lighter';for(let i=0;i<(hi>.3?3:2);i++){if(!pw)break;const ph=T/260*(i?-1:1)+i*Math.PI,cy=oy+12+i*7+b,r=11-i*2;g.globalAlpha=.55*pw;for(let k=0;k<12;k++){const a=ph+k*.15;g.fillStyle=k>8?'#ffffff':'#9af0c8';g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r*.33),1,1)}}g.globalAlpha=1;g.globalCompositeOperation='source-over';
     if(Math.random()<.04*pw+.07*hi)emit(x+rnd(-10,10),y-rnd(6,26),1,LEAF,{sx:0,sy:0,vx:.9,vy:.2,up:-.05,life:900,gr:.006})}
   if(vr===8){if(Math.random()<.14*pw+.16*hi){let px=ox+rnd(3,13),py=oy+rnd(6,22);const a=Math.random()*Math.PI*2;const pts=[[px,py]];for(let k=0;k<3;k++){px+=Math.cos(a)*3+rnd(-2,2);py+=Math.sin(a)*3+rnd(-2,2);pts.push([px,py])}
       for(let k=1;k<pts.length;k++){pline(pts[k-1][0],pts[k-1][1],pts[k][0],pts[k][1],1,k%2?'#ffffff':'#9ad8ff')}}
     if(Math.random()<.05*pw)emit(x+rnd(-5,5),y,2,['#ffffff','#9ad8ff'],{sx:4,sy:1,vx:1.4,vy:.8,life:200,star:1})}
-  if(vr===9){flameWings(x,oy+9+b,P.pwing||.25+.45*pw,P.pwing?.9:.6*pw);if(Math.random()<.5*pw+.35*hi)emit(ox+rnd(3,13),oy+rnd(4,22),1,PFIRE,{sx:1,sy:1,vx:.2,vy:.7,up:.3,life:420});if(Math.random()<.2*pw)emit(ox+rnd(5,11),oy+1,1,PFIRE,{sx:2,sy:1,vx:.1,vy:.5,up:.4,life:300});if(Math.random()<.012*pw+.02*hi)pfeath(x,oy+8,1,{sx:14,sy:4,vx:.6,vy:.2,life:1400})}
+  if(vr===9){if(!P.front)phxWings(x,oy,b,P);if(Math.random()<.5*pw+.35*hi)emit(ox+rnd(3,13),oy+rnd(4,22),1,PFIRE,{sx:1,sy:1,vx:.2,vy:.7,up:.3,life:420});if(Math.random()<.2*pw)emit(ox+rnd(5,11),oy+1,1,PFIRE,{sx:2,sy:1,vx:.1,vy:.5,up:.4,life:300});if(Math.random()<.012*pw+.02*hi)pfeath(x,oy+8,1,{sx:14,sy:4,vx:.6,vy:.2,life:1400})}
   if(t===10){const wk=P.wingK??1,hk=P.haloK??1;
     if(wk>0&&(!P.front||P._wb)&&!P._wd)wingsDraw(x,oy+11+b,wk,P);
     if(P._wb)return;
@@ -3335,10 +3349,14 @@ function drawHero(pp){
     if(mine&&sp&&raw<.6){g.globalAlpha=Math.min(1,(.6-raw)/.5);g.drawImage(worn(W,'d',0),-gx,y0);g.globalAlpha=1}
     if(mine&&!P.basic&&raw>.3){const per=(sp?3400:1900)+3200*(1-raw),q=(T%per)/480;if(q<1){g.globalAlpha=.55+.45*raw;gleam(W,-gx,y0,gy,q);g.globalAlpha=1}else if(raw>.6&&q<1.7)P.twk=(q-1)/.7}
     g.restore()};
-  const arms=()=>{if(tq<1)return;arm(ox+2+bM,oy+11+b+bC,lx,ly,fist0,-1);arm(ox+14+bM,oy+11+b+bC,hx,hy,fist0,1)};
+  const arms=()=>{if(tq<1)return;const tk=X=>fwd&&X>=ox+1&&X<=ox+15?1:0;arm(ox+2+bM,oy+11+b+bC,lx,ly,fist0,-1,tk(lx));arm(ox+14+bM,oy+11+b+bC,hx,hy,fist0,1,tk(hx))};
   const fist0=!!(P.anim&&P.bare);
-if(tier===10&&P.front&&!flat){P._wb=1;auraFront(10,0,x,y,ox,oy,b,P);P._wb=0}
-  if(fwd){if(tier===10&&!P.front){wingsDraw(x,oy+11+b,Math.max(0,P.wingK??1),P);P._wd=1}weapon();arms();body();if(tier===10&&lev>1)robeTails(x+bM,oy+18+b,P);saya()}else if(behind){weapon();body();saya()}else{body();if(tier===10&&P.front&&lev>1&&!kn)robeTails(x,oy+18+b,P);saya();weapon()}
+if(vr===9&&tier&&P.front&&!flat)phxWings(x,oy,b,P);if(tier===10&&P.front&&!flat){P._wb=1;auraFront(10,0,x,y,ox,oy,b,P);P._wb=0}
+  if(fwd){if(tier===10&&!P.front){ // his back is to us: the wings grow out of it, over his robe and arms; his hair falls between them, and the sword is never lost behind them
+      const wk=Math.max(0,P.wingK??1),wy=oy+13+b+bC;P._wd=1;arms();if(wk>0){wingsMake(x+bM,wy,wk,P);wingsLay(x+bM,wy,wk)}weapon();if(tq>=1){if(Rg.two)hand(lx,ly,fist0);if(wc&&!Rg.none&&!Rg.gone)arm(ox+14+bM,oy+11+b+bC,hx,hy,fist0,1)}body();if(lev>1)robeTails(x+bM,oy+18+b,P);
+      if(wk>0){g.save();g.beginPath();g.rect(Math.round(x)-7+bM,oy+9,14,18);g.clip();wingsLay(x+bM,wy,wk);g.restore()}
+      if(tq>=1){const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img,hb=b;g.drawImage(im,0,0,16,8+hb,ox+bL,oy+bC,16,8+hb);g.drawImage(im,5,8+hb,6,8,ox+5+bM,oy+8+hb+bC,6,8)}}
+    else{weapon();arms();body();saya()}}else if(behind){weapon();body();saya()}else{body();if(tier===10&&P.front&&lev>1&&!kn)robeTails(x,oy+18+b,P);saya();weapon()}
   if(tier&&!flat)auraFront(tier,vr,x,y,ox,oy,b,P);P._wd=0;
   if(P.hglow)pglow(x,y-14,P.hglow.col,P.hglow.a,P.hglow.r||26); // a potion's light around the hero
   if(P.prism){g.globalAlpha=.45;g.drawImage(tint(img,PRISM[Math.floor(T/120)%5]),ox,oy);g.globalAlpha=1}
