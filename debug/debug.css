@@ -1,10 +1,10 @@
-#dbg{position:fixed;right:0;bottom:0;z-index:90;font:20px/1.2 "VT323",ui-monospace,monospace;color:var(--ink)}
+#dbg{position:fixed;right:0;top:0;z-index:90;font:20px/1.2 "VT323",ui-monospace,monospace;color:var(--ink)}
 #dbg [hidden]{display:none}
 #dbg button{font:inherit;color:var(--ink);background:#2b2636;border:2px solid;border-color:#6d6578 #35303e #2a2632 #6d6578;border-radius:3px;min-height:40px;padding:4px 10px;cursor:pointer}
 #dbg button:hover{background:#3a3448}
 #dbg button:focus-visible,#dbg select:focus-visible,#dbg input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 #dbg button[aria-pressed=true]{background:#5a4a1c;border-color:var(--gold);color:#fff}
-#dbg .dbt{margin:0 12px max(12px,env(safe-area-inset-bottom,0px)) 0}
+#dbg .dbt{margin:max(12px,env(safe-area-inset-top,0px)) 12px 0 0}
 #dbg .dbt.on{border-color:var(--gold);color:var(--gold)}
 #dbg .dbp{position:fixed;right:0;top:0;bottom:0;width:320px;max-width:100%;overflow-y:auto;overscroll-behavior:contain;background:#17141e;border-left:3px solid #4a4454;padding:0 14px max(16px,env(safe-area-inset-bottom,0px));display:grid;gap:8px;align-content:start}
 #dbg .dbp[hidden]{display:none}
