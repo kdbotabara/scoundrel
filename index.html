@@ -4294,8 +4294,8 @@ const{FOGG,FOGJ}=(()=>{let G0,run;const make=function*(){
   const o={nz,rl,fine,U:new Float32Array(FN),D:new Float32Array(FN),T:new Float32Array(FN),c:mk(LW,FH*2)};
   for(let j=0;j<FH;j++)for(let i=0;i<FW;i++){const s=(FY+j*2+1-HZ)/SPAN,d=(1/s-1)/DEP,u=(i*2+1-128)/(HALF*s),k=j*FW+i,e=Math.max(Math.abs(u)-.93,(d-.95)*1.3,.03-d);o.U[k]=u;o.D[k]=d;o.T[k]=Math.max(0,e)}yield;
   o.q=o.c.getContext('2d');o.im=o.q.createImageData(LW,FH*2);o.p=new Uint32Array(o.im.data.buffer);G0=o};
-  const step=()=>G0||(run=run||make()).next();return{FOGG:()=>{while(!G0)step();return G0},FOGJ:Array.from({length:20},()=>step)}})();
-const FOGC=(()=>{const f=(h,a)=>{const n=parseInt(h.slice(1),16);return((a*255&255)<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0},A=[.4,.56,.68,.76,.84,.9],m=l=>l.map((h,i)=>f(h,A[i]));
+  const step=()=>G0||(run=run||make()).next();return{FOGG:()=>{for(let i=0;!G0&&i<200;i++)step();return G0},FOGJ:Array.from({length:20},()=>step)}})();
+const FOGC=(()=>{const f=(h,a)=>{const n=parseInt(h.slice(1),16);return((a*255&255)<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0},A=[.24,.36,.46,.54,.62,.72],m=l=>l.map((h,i)=>f(h,A[i]));
   return{S:m(['#28171b','#4e2f32','#7e4a41','#b06645','#e58836','#ffd070']),C:m(['#171230','#2e2352','#4b3b7c','#6f5ba6','#9c85cc','#cbb8ee']),
     W:{7:['#3f7a68','#8ed8bc','#e6fff0'],8:['#3a5cb0','#8ac0ff','#f0f6ff'],9:['#b0480e','#ff9420','#ffe690'],10:['#8a6a28','#e8c050','#fffbe0'],0:['#7a3a50','#d88a60','#fff0d0']}}})();
 for(const k in FOGC.W)FOGC.W[k]=FOGC.W[k].map((h,_,l)=>{const n=parseInt(h.slice(1),16);return([150,190,225][l.indexOf(h)]<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0});
@@ -4304,7 +4304,7 @@ const fogM=(x,y)=>{const F=FOG,r=F.hr;if(r<2)return 9;if(y<=F.fy||r>80)return Ma
 const fogRim=(a,k=1)=>{const F=FOG,c=Math.cos(a),s=Math.sin(a),x=F.hx+c*F.hr*k,y=F.hy+s*F.hr*k;return y<=F.fy?{x,y,c,s}:{x:F.hx+c/Math.hypot(c,.001)*F.hr*.915*k*Math.min(1,Math.abs(c)*1.09),y:F.fy+F.hr*.36*k*Math.max(0,(s-.4)/.6),c,s}};
 const fogAt=(A,x,y)=>{const i=x>>1,j=(y-FY)>>1;return i<0||j<0||i>=FW||j>=FH?0:A[j*FW+i]};
 const fogAdd=(A,x,y,r,k,max=1.5)=>{const i0=Math.max(0,x-r>>1),i1=Math.min(FW-1,x+r>>1),j0=Math.max(0,y-r-FY>>1),j1=Math.min(FH-1,y+r-FY>>1);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(i*2+1-x,j*2+1+FY-y)/r;if(d<1){const q=j*FW+i;A[q]=Math.max(0,Math.min(max,A[q]+k*(1-d*d)))}}};
-const fogPar=o=>{if(FOG.par.length<130)FOG.par.push({life:0,gr:0,w:1,h:1,...o})};
+const fogPar=o=>{if(FOG.par.length<190)FOG.par.push({life:0,gr:0,w:1,h:1,...o})};
 function fogSrc(dt){const F=FOG,ok=!(V.end&&(V.end.menu||V.end.won));
   const on=(sl,q)=>ok&&sl&&sl.card&&sl.card.v>10&&kind(sl.card)==='m'&&!sl.hid&&!['die','gone','poof'].includes(sl.st)&&(!q||sl.card.id===q.id);
   (V.slots||[]).forEach((sl,i)=>{if(on(sl)&&!F.src.some(q=>q.id===sl.card.id&&q.i===i))F.src.push({id:sl.card.id,i,s:sl.card.s,v:sl.card.v,e:0})});
@@ -4344,7 +4344,7 @@ function fogPaint(h){const F=FOG,G=FOGG(),P=G.p,{S,C,W,E}=F,{nz,rl,fine}=G,t=T/1
       // puffs are lit from above and the left, so those sides are paler; the Legion's also glow from inside
       let q=.7+Math.min(1.25,d)*1.25+R+(S[rd+i]+C[rd+i]-S[ru+i]-C[ru+i])*1.3+H*.3+v*2.6;q=Math.min(q,z<1&&v<.2?2+z*2:4.7);if(L&&s>.4){const g=nz[(y*1.5-oy*3&127)*128+(x+(t*3|0)+70&127)];if(g>.59)q+=(g-.59)*15*(.8+.2*Math.sin(t*2+x*.05))}
       P[at]=(L?CS:CC)[q<0?0:q>5?5:q|0]}}
-  if(h)G.q.putImageData(G.im,0,0)}
+  lawPaint(h);if(h)G.q.putImageData(G.im,0,0)}
 // ---- fog against dome: it feels along it and rams it, at random, the stronger the oftener
 // a tendril mostly slides down the open side, where nothing hides it
 function fogStart(k,s,a,p=1){const F=FOG,q=fogRim(a,1.35);if(k==='feel'){const out=q.c<0?-1:1;F.ev.push({k,s,a,dir:q.s<.3&&Math.random()<.8?out:-out,w:rnd(.6,1.4),t0:T,dur:rnd(1800,3100),ph:rnd(0,6)})}
@@ -4352,9 +4352,7 @@ function fogStart(k,s,a,p=1){const F=FOG,q=fogRim(a,1.35);if(k==='feel'){const o
 function fogFight(dt){const F=FOG,f=dt/16.7,sS=fogTop('S'),sC=fogTop('C'),top=Math.max(sS,sC);if(F.hr<8||top<12)F.ev.length=0;
   // where fog lies against the dome right now
   F.rim=[];if(F.hr>8&&F.hr<80)for(let k=0;k<44;k++){const a=k/44*6.283+T/9000,p=fogRim(a,1.09),s=fogAt(F.S,p.x,p.y),c=fogAt(F.C,p.x,p.y);if(s+c>.36)F.rim.push({...p,a,d:s+c,o:s>c?'S':'C'})}
-  const quiet=busy||!!modal,R=F.rim;if(R.length>3&&!quiet&&F.push<.3){
-    for(const s of['S','C']){const v=s==='S'?sS:sC,mine=R.filter(q=>q.o===s);if(v<12||!mine.length)continue;const k=({12:3,13:1.5,14:1})[v],q=mine[Math.random()*mine.length|0];
-      if(chance((s==='C'?3.4:8)*k,dt)&&F.ev.length<3)fogStart('feel',s,q.a);if(chance((s==='S'?6.5:14)*k,dt)&&!F.ev.some(e=>e.k==='ram'))fogStart('ram',s,q.a,v===14?1:v===13?.8:.6)}}
+  const quiet=busy||!!modal,R=F.rim;
   F.ev=F.ev.filter(e=>{const p=(T-e.t0)/e.dur;if(p>=1)return 0;const A=F[e.s];
     if(e.k==='feel'){ // a finger of mist: it reaches in, slides along the dome looking for a way through, and lets go
       const sl=Math.max(0,Math.min(1,(p-.25)/.6)),k=p<.25?lerp(1.7,1.04,ease(p/.25)):p>.85?lerp(1.04,1.5,(p-.85)/.15):1.05+.045*Math.sin(p*30+e.ph),q=fogRim(e.a+e.dir*e.w*sl,k);fogAdd(A,q.x,q.y,6,.55*f,1.5);fogAdd(F.E,q.x,q.y,5.4,.6*f,1.25);if(p>.2&&p<.88&&Math.random()<.045*f)fogAnswer(q,.6)}
@@ -4363,13 +4361,13 @@ function fogFight(dt){const F=FOG,f=dt/16.7,sS=fogTop('S'),sC=fogTop('C'),top=Ma
       else if(p>=.56&&p<.9){const u=(p-.56)/.34;for(const d of[-1,1]){const z=fogRim(e.a+d*(.35+1.35*u),1.06+.12*u);fogAdd(F.E,z.x,z.y,6,.34*f*e.p*(1-u),1)}}
       if(!e.hit&&p>.55){const q=fogRim(e.a,1.14);e.hit=1;for(let i=0;i<4;i++)fogAnswer({...fogRim(e.a+rnd(-.5,.5),1.07)},1.1*e.p);for(let i=0;i<9;i++){const z=fogRim(e.a+rnd(-.5,.5),1.06),d=rnd(-1,1);fogPar({x:z.x,y:z.y,vx:z.c*rnd(.2,1)-z.s*d,vy:z.s*rnd(.2,.8)+z.c*d-.2,gr:.02,max:rnd(300,800),w:2,h:Math.random()<.5?2:1,col:e.s==='S'?['#b06645','#e58836','#ffd070'][i%3]:['#6f5ba6','#9c85cc','#cbb8ee'][i%3]})}F.imp.push({x:q.x,y:q.y,r:40,out:120*e.p,t0:T+60,dur:520})}}return 1});
   // the weapon answers where it is touched, all the time a little
-  if(R.length&&F.pw&&chance(lerp(1.1,.28,F.pw)*(quiet?2.2:1),dt)){const q=R[Math.random()*R.length|0];fogAnswer({...q,...fogRim(q.a,1.06)},.55+.45*Math.random())}}
-function fogAnswer(q,k){const F=FOG,w=AMB.w,{x,y,c,s}=q,pw=F.pw;k*=.45+.55*pw;if(w===7){F.imp.push({x,y,r:26,fx:c*150*k-s*90*k*(Math.random()<.5?1:-1),fy:s*110*k,t0:T,dur:420});F.sl.push({a:q.a??Math.atan2(s,c),w:rnd(.35,.9)*(Math.random()<.5?1:-1),k:rnd(1.05,1.22),t0:T,dur:rnd(220,360)});for(let i=0;i<3*k;i++)fogPar({x,y,vx:c*rnd(.4,1.5)-s*rnd(-.8,.8),vy:s*rnd(.3,1)-rnd(0,.3),max:rnd(300,700),col:Math.random()<.5?'#c8f8e0':'#6a5a78',w:Math.random()<.5?2:1});fogAdd(F.S,x+c*5,y+s*5,9,-.35*k);fogAdd(F.C,x+c*5,y+s*5,9,-.35*k)}
+  if(R.length&&F.pw&&chance(lerp(1.6,.55,F.pw)*(quiet?2.2:1),dt)){const q=R[Math.random()*R.length|0];fogAnswer({...q,...fogRim(q.a,1.06)},.55+.45*Math.random())}}
+function fogAnswer(q,k){const F=FOG,w=AMB.w,{x,y,c,s}=q,pw=F.pw;lifeAnswer(x+c*5,y+s*5);k*=.45+.55*pw;if(w===7){F.imp.push({x,y,r:26,fx:c*150*k-s*90*k*(Math.random()<.5?1:-1),fy:s*110*k,t0:T,dur:420});F.sl.push({a:q.a??Math.atan2(s,c),w:rnd(.35,.9)*(Math.random()<.5?1:-1),k:rnd(1.05,1.22),t0:T,dur:rnd(220,360)});for(let i=0;i<3*k;i++)fogPar({x,y,vx:c*rnd(.4,1.5)-s*rnd(-.8,.8),vy:s*rnd(.3,1)-rnd(0,.3),max:rnd(300,700),col:Math.random()<.5?'#c8f8e0':'#6a5a78',w:Math.random()<.5?2:1});fogAdd(F.S,x+c*5,y+s*5,9,-.35*k);fogAdd(F.C,x+c*5,y+s*5,9,-.35*k)}
   else if(w===8){const L=rnd(9,20)*(.6+.5*k),P=[[x,y]];let a=Math.atan2(s,c)+rnd(-.5,.5);for(let i=1;i<5;i++){a+=rnd(-.7,.7);P.push([P[i-1][0]+Math.cos(a)*L/4,P[i-1][1]+Math.sin(a)*L/4*.8])}F.arc.push({P,t0:T,dur:rnd(110,210)});const e=P[4];fogAdd(F.W,x+c*4,y+s*4,7+5*k,.7*k+.12,1.15);fogAdd(F.W,e[0],e[1],6+4*k,.5*k+.1,1);if(Math.random()<.5)F.imp.push({x,y,r:20,out:70*k,t0:T,dur:260})}
   else if(w===9){fogAdd(F.W,x+c*3,y+s*3,6+3*k,.6*k+.1,1);fogAdd(F.S,x,y,8,-.4*k);fogAdd(F.C,x,y,8,-.4*k);for(let i=0;i<5*k;i++)fogPar({x:x+rnd(-4,4),y:y+rnd(-3,3),vx:rnd(-.2,.2)+c*.15,vy:-rnd(.25,.8),wb:rnd(1,6),max:rnd(350,900),col:EMBC[Math.random()*4|0],w:Math.random()<.35?2:1,h:Math.random()<.4?2:1})}
   else if(w===10){fogAdd(F.W,x+c*3,y+s*3,6+4*k,.5*k+.1,.95);fogAdd(F.S,x,y,9,-.34*k);fogAdd(F.C,x,y,9,-.34*k);for(let i=0;i<6*k;i++)fogPar({x:x+rnd(-5,5),y:y+rnd(-4,4),vx:c*rnd(0,.3)+rnd(-.12,.12),vy:-rnd(.08,.4),wb:rnd(1,6),max:rnd(700,1500),col:DUSTC[Math.random()*4|0]})}}
 function fogUnder(){const F=FOG,dt=Math.max(0,Math.min(60,T-(F.t||T)));F.t=T;fogSrc(dt);if(!F.src.length&&!F.on)return;
-  fogHole(dt);if(!F.on){for(const k of['S','C','W','E'])F[k].fill(0);F.on=1;F.ph=0;F.at=T;F.par=[];F.eye=[];F.ev=[];F.imp=[]}
+  fogHole(dt);if(!F.on){for(const k of['S','C','W','E'])F[k].fill(0);F.on=1;F.ph=0;F.at=T;F.par=[];F.eye=[];F.ev=[];F.imp=[];Object.assign(LIFE,{tent:[],grab:[],sq:[],pit:[],big:null,n:{}})}
   if(F.src.length)F.idle=0;else if((F.idle=(F.idle||0)+dt)>2600){F.on=0;return}
   // four frames share the work: the flow of the one fog, of the other, then the upper and the lower half of the picture
   if(F.ph===0){if(T-F.at>=62){const h=Math.min(.12,(T-F.at)/1000);F.at=T;F.h=h;fogFlow(h,0);F.ph=1}}else{if(F.ph===1)fogFlow(F.h,1);else fogPaint(F.ph-2);F.ph=(F.ph+1)%4}
@@ -4378,18 +4376,114 @@ function fogUnder(){const F=FOG,dt=Math.max(0,Math.min(60,T-(F.t||T)));F.t=T;fog
   // embers in the smoke
   if(sS&&Math.random()<[0,.03,.09,.17,.3][sS-10]*f)for(let n=0;n<8;n++){const[x,y]=any();if(fogAt(F.S,x,y)>.45){fogPar({x,y,vx:rnd(-.2,.2),vy:-rnd(.08,.35),wb:rnd(1,6),max:rnd(700,1700),col:FIRE[Math.random()*4|0],in:'S'});break}}
   // eyes in the mist
-  if(sC>11&&F.eye.length<(sC-11)*2+1&&chance(sC===14?.5:1,dt))for(let n=0;n<10;n++){const[x,y]=any();if(fogAt(F.C,x,y)>.55&&F.eye.every(e=>Math.hypot(e.x-x,e.y-y)>22)&&fogM(x,y)>1.25){F.eye.push({x,y,t0:T,dur:rnd(1600,4200),b:Math.random()<.35?2:1});break}}
+  if(sC>10&&F.eye.length<[0,1,2,4,6][sC-10]&&chance(sC===14?.5:1,dt))for(let n=0;n<10;n++){const[x,y]=any();if(fogAt(F.C,x,y)>.55&&F.eye.every(e=>Math.hypot(e.x-x,e.y-y)>22)&&fogM(x,y)>1.25){F.eye.push({x,y,t0:T,dur:rnd(1600,4200),b:Math.random()<.35?2:1});break}}
   F.eye=F.eye.filter(e=>{const q=T-e.t0;if(q>e.dur)return 0;const x=Math.round(e.x),y=Math.round(e.y+Math.sin(T/700+e.x)*1.2),d=fogAt(F.C,x,y);if(d<.3)e.dur=Math.min(e.dur,q+200);let o=Math.min(1,q/260,(e.dur-q)/260);if(q%1900>1790)o=.3;if(o<.15)return 1;const lk=Math.sign(Math.round((F.hx-x)/14)),R=e.b;
     g.fillStyle='#46641a';g.fillRect(x-R-1,y,R*2+3,1);if(o>.45){g.fillStyle=ACID;g.fillRect(x-R,y-1,R*2+1,o>.8?3:2);g.fillStyle='#120418';g.fillRect(x+lk,y-1,1,o>.8?3:2)}return 1});
   // the two fogs spark where they mix
   if(sS&&sC&&Math.random()<.16*f)for(let n=0;n<8;n++){const[x,y]=any();if(Math.min(fogAt(F.S,x,y),fogAt(F.C,x,y))>.14){for(let i=0;i<3;i++)fogPar({x:x+rnd(-3,3),y:y+rnd(-2,2),vx:rnd(-.5,.5),vy:rnd(-.4,.2),max:rnd(120,420),col:['#ffb070','#d8a0ff','#fff0d8'][i]});F.imp.push({x,y,r:18,out:40,t0:T,dur:300});break}}
+  lifeUnder(dt);
   F.par=F.par.filter(q=>(q.life+=dt)<q.max);for(const q of F.par){q.x+=q.vx*f+(q.wb?Math.sin(q.life/240+q.wb)*.2*f:0);q.y+=q.vy*f;g.globalAlpha=Math.min(1,(1-q.life/q.max)*2);g.fillStyle=q.col;g.fillRect(Math.round(q.x),Math.round(q.y),q.w,q.h)}
   F.sl=F.sl.filter(q=>{const p=(T-q.t0)/q.dur;if(p>=1)return 0;const h=Math.min(1,p*1.8),b=Math.max(0,p*1.8-.8);let o=null;for(let i=0;i<=12;i++){const e=lerp(b,h,i/12),z=fogRim(q.a+q.w*(e-.4),q.k+e*.1);if(o){g.globalAlpha=.8*(1-p*.6)*(i/12);pline(o.x,o.y,z.x,z.y,1,'#dcfff0')}o=z}return 1});
   F.arc=F.arc.filter(q=>{const p=(T-q.t0)/q.dur;if(p>=1)return 0;g.globalAlpha=p>.3&&p<.45?.3:1;for(let i=1;i<q.P.length;i++){pline(...q.P[i-1],...q.P[i],2,'#5a88e8');pline(...q.P[i-1],...q.P[i],1,'#f0f6ff')}return 1});g.globalAlpha=1}
 
+/* ---- what lives in the fog ----
+   The Legion is order: the Burning Law writes itself over the cloth in mirrored lines of script, and ranks of smoke march along them and lay siege to
+   the hero. The Abyss is chaos: something huge lies under the mist, with arms, eyes and a heartbeat, and where it rules the table comes undone. */
+const LIFE={tent:[],grab:[],sq:[],pit:[],big:null,n:{}};
+const{LAW,LAWJ}=(()=>{let L0,run;
+  // invented signs, five wide and six high: tridents, eyes, horned circles, flames, fangs. The right half of the table mirrors the left
+  const sg=['..#..|.#.#.|#...#|#####|..#..|..#..','#.#.#|#.#.#|.###.|..#..|..#..|.#.#.','.....|.###.|#.#.#|.###.|..#..|.#...','#####|.#.#.|.#.#.|..#..|..#..|.....','#...#|.###.|#...#|#...#|.###.|.....','..#..|.##..|.#.#.|#...#|#.#.#|.###.','#####|.#.#.|..#..|.#.#.|#####|.....','..#..|#.#.#|.###.|..#..|.###.|#...#','.##..|#....|#.#.#|#....|.##.#|...#.','..#..|.###.|..#..|#.#.#|.###.|..#..','#...#|#.#.#|.#.#.|.#.#.|..#..|..#..'].map(q=>q.split('|').map(r=>[...r].map(c=>+(c==='#'))));
+  const make=function*(){const L=[],put=(x,y,k,r)=>{const s=(y+.5-HZ)/SPAN,d=(1/s-1)/DEP,u=(x+.5-128)/(HALF*s);if(Math.abs(u)<.9&&d>.05&&d<.945&&y>=FY&&y<FY+FH*2)L.push([x,y,u,d,k,r])};
+    let y=62,row=0;while(y<194){const s=(y-HZ)/SPAN,hw=.84*HALF*s;const end=hw*(.72+.28*hsh(row,3,113));let x=4+hsh(row,1,113)*8|0,i=0;while(x<end){const n=1+hsh(row,i,114)*3.4|0,w=n*7-2;if(x+w>end+4)break;
+        for(let c=0;c<n;c++){const q=sg[hsh(i*9+c,row,112)*10.99|0],X=x+c*7;for(let a=0;a<6;a++)for(let b=0;b<5;b++)if(q[a][b]){put(128+X+b,y+a,0,row);put(127-X-b,y+a,0,row)}}x+=w+7+(hsh(row,i,116)*8|0);i++}
+      for(let b=3;b<end+3;b++)if(b%9<8){put(128+b,y+8,1,row);put(127-b,y+8,1,row)}y+=Math.round(12+4*s);row++;yield}
+    for(const k of[.87,.84])for(let d=.06;d<.94;d+=.003)for(const m of[-1,1]){const p=proj(m*k,d);put(Math.round(p.x),Math.round(p.y),2,0)}yield;
+    const n=L.length,o={n,at:new Int32Array(n),X:new Uint8Array(n),Y:new Uint8Array(n),U:new Float32Array(n),D:new Float32Array(n),K:new Uint8Array(n),R:new Uint8Array(n)};L.sort((a,b)=>a[1]-b[1]);
+    L.forEach(([x,y,u,d,k,r],i)=>{o.X[i]=x;o.Y[i]=y;o.U[i]=u;o.D[i]=d;o.K[i]=k;o.R[i]=r;o.at[i]=(y-FY)*LW+x});o.half=L.findIndex(q=>q[1]>=FY+FH);L0=o};
+  const step=()=>L0||(run=run||make()).next();return{LAW:()=>{for(let i=0;!L0&&i<200;i++)step();return L0},LAWJ:Array.from({length:18},()=>step)}})();
+const LAWC=[['#6a2416',.7],['#a8401c',.85],['#f08030',.95],['#ffdc90',1]].map(([h,a])=>{const n=parseInt(h.slice(1),16);return((a*255&255)<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0});
+// the script goes into the same picture as the fog, over it, wherever the Legion holds the ground
+function lawPaint(h){const src=FOG.src.filter(q=>q.s==='S'&&q.e>.02);if(!src.length)return;const L=LAW(),P=FOGG().p,F=FOG,{S,C,E,W}=F,t=T/1000,a=h?L.half:0,b=h?L.n:L.half;
+  const sr=src.map(q=>({u:LANE[q.i],v:q.v,r:(q.v===14?2.3:FOGR[q.v][0]*(q.v===11?1.55:q.v===12?1.25:1.08))*ease(q.e)+.001}));
+  for(let i=a;i<b;i++){const K=L.K[i],U=L.U[i],D=L.D[i],x=L.X[i],y=L.Y[i];let f=-1,v=0;for(const q of sr){if(K===1&&q.v<12||K===2&&q.v<14)continue;const du=Math.max(0,Math.abs(U-q.u)-.1),e=D-SD,dd=e>0?Math.max(0,e-.08)*1.25:Math.max(0,-e-.08),z=1-Math.sqrt(du*du+dd*dd)/q.r;if(z>f){f=z;v=q.v}}
+    if(f<=0)continue;const c=(y-FY>>1)*FW+(x>>1),s=S[c],o=C[c];if(o>s+.12||v>12&&s<.08)continue;const m=F.hr>2?fogM(x+.5,y+.5):9;if(m<1.03)continue;
+    let at=L.at[i];const mix=Math.min(s,o);if(mix>.06){const dx=Math.round(Math.sin(y*.35+t*2.2)*Math.min(3,mix*14));if(x+dx<0||x+dx>255)continue;at+=dx} // the other side bends the lines
+    // it is read, line after line, for ever; fresh ink and the ends at the dome burn brightest
+    const w=Math.sin(L.R[i]*1.9+Math.abs(U)*4.2-t*1.5),fresh=f<.05*(v===14?.5:1)?1:0,hot=fresh?3:m<1.14?2+(w>.2?1:0):K?w>.75?1:0:w>.95?3:w>.72?2:w>-.1?1:0;P[at]=LAWC[Math.min(3,hot+(E[c]>.5||v<13&&!K&&hot<2?1:0))]}}
+// ---- the host
+const HOST=(()=>{const A=['n........n','nn......nn','.nhhhhhhn.','..hhhhhh..','..heehee..','..hhhhhh..','...hhhh...','.obbbbbbo.','SSSSbbbbo.','SrrSbbbbh.','SrrSbbbb..','.SSbbbb...'],leg=[['...bb.bb..','..ooo.ooo.'],['..bb...bb.','.ooo..ooo.'],['...bbbb...','..oo..oo..']],CO={n:'#e8c890',h:'#1c0c10',b:'#1c0c10',o:'#3a1a18',S:'#4a201a',r:'#ffb050',e:'#fff0a0'};let c;return()=>c||(c=leg.map(l=>{const t=mk(12,16),x=t.getContext('2d');for(const[X,Y]of[[-1,0],[1,0],[0,-1],[0,1]])[...A,...l].forEach((r,y)=>[...r].forEach((q,i)=>{if(q!=='.'){x.fillStyle=y<7?'#ff9a3c':y<10?'#d8581e':'#8a3014';x.fillRect(i+1+X,y+1+Y,1,1)}}));[...A,...l].forEach((r,y)=>[...r].forEach((q,i)=>{if(q!=='.'){x.fillStyle=CO[q];x.fillRect(i+1,y+1,1,1)}}));return t}))})();
+const siege=()=>{const F=FOG;return F.hr>8?{r:F.hr,k:1.3}:{r:30,k:1.05}};
+const hostSpot=(a,k)=>{const F=FOG,q=siege();return{x:F.hx+Math.cos(a)*q.r*k*q.k,y:F.hy+Math.sin(a)*q.r*k*q.k+6}};
+function hostCall(){const F=FOG,top=fogTop('S'),p=F.src.filter(q=>q.s==='S'&&q.v===top)[0];if(!p||top<13)return;const M=[],add=(sd,a,k,u,o,fl)=>M.push({sd,a:sd<0?-Math.PI-a:a,k,u:sd*u,o,fl});
+  for(const sd of[-1,1]){add(sd,-.14,1,.44,0);add(sd,-.42,1,.44,.09);add(sd,-.7,1.02,.44,.18);if(top===14){add(sd,-.3,1.27,.86,.12);add(sd,-.6,1.27,.86,.22);add(sd,-.47,1.52,.86,.32,1)}}
+  LIFE.sq.push({t0:T,st:'march',v:top,M:M.map(m=>({...m,on:1,x:0,y:0}))})}
+function hostBurst(m,n=7,c){m.on=0;for(let i=0;i<n;i++)fogPar({x:m.x+rnd(-3,3),y:m.y-rnd(1,11),vx:rnd(-.5,.5),vy:-rnd(.1,.7),wb:rnd(1,6),max:rnd(350,950),col:c||FIRE[Math.random()*4|0],w:Math.random()<.4?2:1});for(let i=0;i<3;i++)fogPar({x:m.x+rnd(-3,3),y:m.y-rnd(2,10),vx:rnd(-.25,.25),vy:-rnd(.05,.3),max:rnd(500,1000),col:'#5a3432',w:2,h:2})}
+function hostStep(dt){const F=FOG,top=fogTop('S'),quiet=busy||!!modal,A=LIFE;
+  if(top>12&&!A.sq.length&&!quiet&&F.push<.3){if(!A.n.h)A.n.h=T+(top===14?rnd(900,3200):rnd(1500,5200));else if(T>A.n.h){A.n.h=0;hostCall()}}
+  A.sq=A.sq.filter(q=>{const p=(T-q.t0)/1000,MT=q.v===14?3.4:3.9;let left=0,wait=0;for(const m of q.M){if(!m.on)continue;left++;const S=hostSpot(m.a,m.k),z=Math.max(0,Math.min(1,(p-m.o*2.2)/MT));if(z<1)wait=1;
+      // in step: a stride, a stop
+      const n=15,s=z*n,i=Math.floor(s),fr=Math.min(1,(s-i)/.55),e=Math.min(1,(i+fr)/n),a=proj(m.u,.84),b=proj(m.u*.98,.44);m.leg=z>=1?2:fr<1?i%2:2;m.bob=z<1&&fr<1?1:0;
+      if(e<.5){m.x=lerp(a.x,b.x,e*2);m.y=lerp(a.y,b.y,e*2)}else{m.x=lerp(b.x,S.x,e*2-1);m.y=lerp(b.y,S.y,e*2-1)}m.al=Math.min(1,p*1.4,z*9+.1);
+      if(q.st==='charge'||q.st==='low'){const u=q.st==='charge'?Math.min(1,(T-q.t1)/190):-.18*Math.min(1,(T-q.t1)/420),I=hostSpot(m.a,1+(m.k-1)*.55),k=1-u*(.17+(m.k-1)*.35);m.x=F.hx+(S.x-F.hx)*k;m.y=F.hy+(S.y-6-F.hy)*k+6;m.leg=q.st==='charge'?(T/70|0)%2:2}
+      m.low=m.fl?0:q.st==='low'?Math.min(1,(T-q.t1)/240):q.st==='charge'?1:0;
+      if(F.hr>8&&fogM(m.x,m.y-5)<1.02&&q.st!=='charge'){hostBurst(m);continue}
+      if(p>.6&&fogAt(F.C,m.x,m.y-3)>fogAt(F.S,m.x,m.y-3)+.3&&Math.random()<dt/500)hostBurst(m,3,'#6f5ba6')}
+    if(!left)return 0;if(top<13||quiet&&q.st==='hold'&&T-q.t1>3500){q.M.forEach(m=>m.on&&hostBurst(m,3));return 0}
+    if(q.st==='march'&&!wait){q.st='hold';q.t1=T;q.w=rnd(350,1700)}
+    else if(q.st==='hold'&&T-q.t1>q.w&&!quiet){if(F.hr>8){q.st='low';q.t1=T;q.w=rnd(520,900)}else if(T-q.t1>q.w+2200){q.M.forEach(m=>m.on&&hostBurst(m,3));return 0}}
+    else if(q.st==='low'&&T-q.t1>q.w){q.st='charge';q.t1=T}
+    else if(q.st==='charge'&&T-q.t1>200){for(const m of q.M)if(m.on&&!m.fl){hostBurst(m,9);const z=fogRim(m.a,1.06);fogAdd(F.E,z.x,z.y,7,1,1.2);if(Math.random()<.55)fogAnswer({...z,a:m.a},.9)}for(const sd of[-1,1]){const z=fogRim(sd<0?-2.7:-.44,1.1);F.imp.push({x:z.x,y:z.y,r:38,out:110,t0:T,dur:480})}q.M=q.M.filter(m=>m.on&&m.fl);q.st='hold';q.t1=T-3000;if(!q.M.length)return 0;q.M.forEach(m=>hostBurst(m,4));return 0}
+    return 1})}
+function hostDraw(){const H=HOST(),F=FOG,all=[];for(const q of LIFE.sq)for(const m of q.M)if(m.on)all.push(m);all.sort((a,b)=>a.y-b.y);for(const m of all){const x=Math.round(m.x)-5,y=Math.round(m.y)-14-(m.bob||0),r=m.sd<0;g.globalAlpha=.94*m.al;
+    g.fillStyle='rgba(10,4,6,.5)';g.fillRect(x,Math.round(m.y)-1,10,2);if(r){g.save();g.translate(x+11,0);g.scale(-1,1);g.drawImage(H[m.leg||0],0,y-1);g.restore()}else g.drawImage(H[m.leg||0],x-1,y-1);
+    const hx=r?x:x+9,hy=y+8;if(m.fl){g.fillStyle='#e08a48';g.fillRect(hx,y-9,1,20);const w=Math.floor(T/160+m.a*3)%3;for(let i=0;i<7;i++){const Y=y-9+(i>2&&(i+w)%3===0?1:0),X=r?hx-1-i:hx+1+i;g.fillStyle=i===6?'#7a1c14':'#b0301c';g.fillRect(X,Y,1,i===6?5:7);if(i===2||i===4){g.fillStyle='#ffc060';g.fillRect(X,Y+2,1,2)}}}
+    else{const k=m.low||0,a=lerp(-Math.PI/2,Math.atan2(F.hy+4-hy,F.hx-hx),k),c=Math.cos(a),s=Math.sin(a);pline(hx-c*4,hy-s*4,hx+c*10,hy+s*10,1,'#e08a48');g.fillStyle='#ffc060';g.fillRect(Math.round(hx+c*10),Math.round(hy+s*10),1,1);g.fillRect(Math.round(hx+c*9),Math.round(hy+s*9),1,1)}}g.globalAlpha=1}
+// ---- the thing below
+const TENC=['#0f0719','#2c1744','#4e2f74','#8a62b4','#d9bdf0'];
+function tentPts(q){const O=[],F=FOG,g1=q.g;if(g1<.03)return O;
+  if(q.a1!==undefined){const n1=9,n2=15,sq=.5+.5*Math.sin(T/430+q.ph),N=(n1+n2)*g1,R=fogRim(q.a1,1.34),mx=(q.x+R.x)/2+(q.x<F.hx?-9:9),my=(q.y+R.y)/2-7;for(let i=0;i<=N;i++){const f=i/(n1+n2),r=lerp(q.r,1,f**1.2);if(i<=n1){const t=i/n1,u=1-t,w=Math.sin(T/330-t*5+q.ph)*2.4*Math.sin(t*3.14);O.push([u*u*q.x+2*u*t*mx+t*t*R.x+w,u*u*q.y+2*u*t*my+t*t*R.y+w*.5,r])}
+      else{const t=(i-n1)/n2,k=lerp(1.34,1+(r+1.4-(q.hold?sq*.9:0))/Math.max(20,F.hr),Math.min(1,t*3.2)),z=fogRim(q.a1+q.dir*q.w*t,k);O.push([z.x+(q.hold?0:Math.sin(T/150+t*6)),z.y,r,k<1.2?1:0])}}
+    // the way there leads round the clear air, never through it
+    for(let i=0;i<=Math.min(n1,O.length-1);i++){const o=O[i],m=fogM(o[0],o[1]),lim=1.12+o[2]/40;if(m<lim){const a=Math.atan2(o[1]-F.hy,o[0]-F.hx),z=fogRim(a,lim+.04);o[0]=z.x;o[1]=z.y}}return O}
+  const n=q.n,sl=q.len/n*g1;let x=q.x,y=q.y,a=q.a0;for(let i=0;i<=n;i++){const s=i/n;O.push([x,y,lerp(q.r,.8,s**1.1)*Math.min(1,g1*1.6)]);const h=q.a0+q.curl*s*s*(.75+.35*Math.sin(T/1300+q.ph))+Math.sin(T/q.sp-s*4.4+q.ph)*(.22+.62*s);x+=Math.cos(h)*sl;y+=Math.sin(h)*sl*.72}return O}
+function tentDraw(q,g){const O=tentPts(q);if(O.length<2)return;const bt=T%1500,beat=Math.max(Math.exp(-bt/140),Math.exp(-Math.abs(bt-260)/110)),pass=(k,d,c,dx,dy)=>{g.fillStyle=c;for(let i=1;i<O.length;i++){const[a,b,r]=O[i-1],[e,f,s]=O[i],m=Math.max(1,Math.ceil(Math.hypot(e-a,f-b)/1.6));for(let j=0;j<m;j++){const t=j/m,w=lerp(r,s,t)*k+d;if(w<.45)continue;const X=lerp(a,e,t)+dx,Y=lerp(b,f,t)+dy,W=Math.max(1,Math.round(w*2)),x0=Math.round(X-W/2),y0=Math.round(Y-W/2);if(W<3)g.fillRect(x0,y0,W,W);else{g.fillRect(x0+1,y0,W-2,W);g.fillRect(x0,y0+1,W,W-2)}}}};
+  g.globalAlpha=1;pass(1,1,TENC[0],0,0);pass(1,0,q.hit>T?TENC[2]:TENC[1],0,0);pass(.62,0,q.hit>T?TENC[4]:TENC[2],0,-.4);pass(.24,0,TENC[3],-.3,-1.1);
+  // suckers on the inner side: pressed flat and pale where they hold on to something nobody can see
+  for(let i=2;i<O.length-1;i+=q.a1!==undefined?1:2){const[x,y,r,on]=O[i],[a,b]=O[i-1],l=Math.hypot(x-a,y-b)+.01,sd=(q.a1!==undefined?(FOG.hx-x)*-(y-b)+(FOG.hy-y)*(x-a)>0?1:-1:Math.sign(q.curl)||1),nx=-(y-b)/l*sd,ny=(x-a)/l*sd;if(r<1.4&&!on)continue;g.fillStyle=on?TENC[4]:'#a47ccc';g.fillRect(Math.round(x+nx*r*.8),Math.round(y+ny*r*.8),on&&r>1.6?2:1,on&&r>1.6?2:1)}
+  if(beat>.35){g.fillStyle=ACID;g.globalAlpha=.7*beat;for(let i=1;i<O.length-3;i+=3){const[x,y,r]=O[i];if(r>1.8)g.fillRect(Math.round(x),Math.round(y),1,1)}g.globalAlpha=1}q.tip=O[O.length-1];q.mid=O[O.length>>1]}
+function tentHit(q,c){if(q.out)return;q.hp=(q.hp??2)-1;q.hit=T+90;const z=q.tip||[q.x,q.y];for(let i=0;i<5;i++)fogPar({x:z[0]+rnd(-3,3),y:z[1]+rnd(-3,3),vx:rnd(-.6,.6),vy:-rnd(.1,.7),gr:.03,max:rnd(300,800),col:c?c[i%c.length]:TENC[2+i%2],w:Math.random()<.5?2:1});if(q.hp<=0){q.out=T;q.hold=0;if(AMB.w===7)for(let i=0;i<7;i++)fogPar({x:z[0]+i*1.5*(q.dir||1),y:z[1]+Math.sin(i)*2,vx:rnd(-.4,.4),vy:-rnd(.3,.9),gr:.06,max:900,col:TENC[1+i%3],w:3,h:2})}}
+function grabCall(sd){const F=FOG,top=fogTop('C'),s=F.src.filter(q=>q.s==='C'&&q.v===top)[0];if(!s||F.hr<8||F.hr>80)return;const p=slotPos(s.i);sd=sd||(Math.random()<.5?-1:1);const edge=top===14&&Math.random()<.6,x=edge?(sd<0?rnd(4,26):rnd(230,252)):p.x+sd*6,y=edge?rnd(104,140):p.y+7,up=!edge||Math.random()<.5;
+  LIFE.grab.push({x,y,r:top===14?4.4:3.6,a1:sd<0?(up?-2.25:-3.75):(up?-.9:.6),dir:sd<0?(up?-1:1):(up?1:-1),w:rnd(.95,1.5),g:0,ph:rnd(0,6),t0:T,dur:rnd(3200,6200),hp:3+(Math.random()*2|0)})}
+function tentStep(dt){const F=FOG,A=LIFE,top=fogTop('C'),want=new Set,quiet=busy||!!modal;
+  const add=(id,o)=>{want.add(id);if(!A.tent.some(q=>q.id===id))A.tent.push({id,g:0,ph:rnd(0,6),sp:rnd(380,620),n:16,...o})};
+  for(const s of F.src)if(s.s==='C'&&s.up&&s.e>.3){const p=slotPos(s.i),k=s.id+s.i,x=p.x,y=p.y,sd=x<128?1:-1;
+    if(s.v===11)add(k+'a',{x:x+sd*9,y:y+4,a0:sd>0?.5:2.6,curl:-sd*1.9,len:23,r:2.5,n:10});
+    else if(s.v===12)for(const m of[-1,1]){add(k+'a'+m,{x:x+m*8,y:y+6,a0:m>0?.35:2.8,curl:-m*2.1,len:38,r:3});add(k+'b'+m,{x:x+m*9,y:y-8,a0:m>0?-.35:3.5,curl:m*1.8,len:30,r:2.6})}
+    else if(s.v===13){for(const m of[-1,1]){add(k+'a'+m,{x:x+m*8,y:y+7,a0:m>0?.7:2.45,curl:-m*1.2,len:62,r:4});add(k+'b'+m,{x:x+m*9,y:y-7,a0:m>0?-.25:3.4,curl:m*1.9,len:42,r:3.2})}add(k+'c',{x,y:y+8,a0:sd>0?1.15:2,curl:sd*.8,len:46,r:3.6})}
+    else{for(const m of[-1,1]){add(k+'a'+m,{x:128+m*122,y:112,a0:m>0?2.9:.25,curl:m*1.5,len:84,r:5.4});add(k+'b'+m,{x:128+m*108,y:201,a0:m>0?-2.7:-.45,curl:-m*1.7,len:78,r:5});add(k+'c'+m,{x:128+m*82,y:58,a0:m>0?2.3:.85,curl:m*1.6,len:62,r:4.2});add(k+'d'+m,{x:x+m*8,y:y+7,a0:m>0?.6:2.55,curl:-m*1.7,len:48,r:4})}}}
+  A.tent=A.tent.filter(q=>{const on=want.has(q.id),tp=q.tip;let to=on?1:0;if(on&&tp){const s=fogAt(F.S,tp[0],tp[1]),c=fogAt(F.C,tp[0],tp[1]);if(s>c+.15){to=.5;if(Math.random()<dt/260)fogPar({x:tp[0]+rnd(-2,2),y:tp[1],vx:rnd(-.2,.2),vy:-rnd(.2,.6),max:600,col:FIRE[Math.random()*4|0]})}if(F.hr>2&&fogM(tp[0],tp[1])<1.12)to=Math.min(to,q.g-.06)}if(q.rec>T)to=.25;if(AMB.pil||AMB.jud||AMB.rush||AMB.bird)to=.18;q.g+=(to-q.g)*Math.min(1,dt/(to<q.g?420:900));return on||q.g>.04});
+  // it takes hold of the dome, squeezes, and is made to let go
+  const max=top===14?3:top===13?2:0;if(max&&F.hr>8&&F.hr<80&&!quiet&&F.push<.3&&A.grab.length<max&&F.rim.some(q=>q.o==='C')&&chance(top===14?2.4:4.2,dt)){const used=A.grab.map(q=>q.x<F.hx?-1:1);grabCall(used.length?-used[used.length-1]:0)}
+  A.grab=A.grab.filter(q=>{const t=T-q.t0;if(!q.out){q.g=Math.min(1,q.g+dt/1500);q.hold=q.g>=1;if(q.hold&&F.pw&&Math.random()<dt/lerp(1500,620,F.pw)){const a=q.a1+q.dir*q.w*rnd(.35,1);fogAnswer({...fogRim(a,1.07),a},.8);tentHit(q)}if(t>q.dur||!max||F.hr<8||F.hr>80||F.push>.6)q.out=T}else q.g-=dt/520;return q.g>.03||!q.out})}
+// a great eye opens beside the dome and leans in to look at the hero
+function eyeCall(){const F=FOG;if(LIFE.big||F.hr>80)return;const sd=Math.random()<.5?-1:1,a=sd<0?rnd(-2.75,-2.4):rnd(-.75,-.4),z=F.hr>8?fogRim(a,1.5):{x:F.hx+sd*52,y:F.hy-20};LIFE.big={x:Math.round(z.x),y:Math.round(z.y),sd,t0:T,dur:rnd(2600,5200)}}
+function eyeDraw(dt){const A=LIFE,F=FOG,top=fogTop('C'),e=A.big;if(!e){if(top>12&&!(busy||modal)&&F.push<.3&&chance(top===14?6:13,dt))eyeCall();return}const t=T-e.t0;if(t>e.dur||top<13){A.big=null;return}let o=Math.min(1,t/380,(e.dur-t)/300);if(t%2300>2170)o*=.15;const p=Math.min(1,t/900)*3,X=Math.round(e.x-e.sd*p),Y=e.y+Math.round(p*.4),R=11,h=6.2*o;
+  const row=(r,k,c)=>{g.fillStyle=c;for(let j=-Math.ceil(k);j<=k;j++){const w=Math.round(r*Math.sqrt(Math.max(0,1-(j/(k+.3))**2)));if(w>0)g.fillRect(X-w,Y+j,w*2+1,1)}};row(R+3,h+2.4,TENC[0]);row(R+1.5,h+1.2,TENC[2]);if(h<1)return;row(R,h,'#d6e8a0');row(R-2,h-1,'#eef6cc');
+  const dx=Math.round((F.hx-X)/12),dy=Math.round((F.hy+8-Y)/14),ir=Math.min(4.4,h);g.fillStyle='#7ab81c';for(let j=-4;j<5;j++){if(Math.abs(j+dy)>h)continue;const w=Math.round(Math.sqrt(Math.max(0,19-j*j)));g.fillRect(X+dx-w,Y+dy+j,w*2+1,1)}g.fillStyle='#3c6410';for(let j=-3;j<4;j++)if(Math.abs(j+dy)<=h)g.fillRect(X+dx-(3-Math.abs(j)>>1)-1,Y+dy+j,3+(3-Math.abs(j)>>1)*2,1);g.fillStyle='#0a0312';for(let j=-3;j<4;j++)if(Math.abs(j+dy)<=h)g.fillRect(X+dx-(Math.abs(j)<2?1:0),Y+dy+j,Math.abs(j)<2?3:1,1);g.fillStyle='#ffffff';if(o>.7)g.fillRect(X+dx-3,Y+dy-2,2,1);g.fillStyle='#b04a6a';if(o>.7){g.fillRect(X-R+2,Y,3,1);g.fillRect(X+R-4,Y+1,3,1)}}
+// where an Ace of the Abyss rules, pieces of the table come loose and there is nothing underneath
+function pitDraw(dt){const A=LIFE,F=FOG;if(fogTop('C')===14&&A.pit.length<4&&F.push<.4&&chance(1.5,dt))for(let n=0;n<12;n++){const u=rnd(-.85,.85),d=rnd(.1,.9),p=proj(u,d),x=Math.round(p.x),y=Math.round(p.y);if(fogAt(F.C,x,y)<.4||fogM(x,y)<1.4||A.pit.some(q=>Math.hypot(q.x-x,q.y-y)<34)||V.slots.some((s,i)=>s&&Math.hypot(slotPos(i).x-x,slotPos(i).y-y)<20))continue;A.pit.push({x,y,r:rnd(7,13)*(.6+p.s*.5),t0:T,dur:rnd(4200,8000),sd:Math.random()*999|0});break}
+  A.pit=A.pit.filter(q=>{const t=T-q.t0;if(fogTop('C')<14||fogM(q.x,q.y)<1.1)q.dur=Math.min(q.dur,t+350);if(t>q.dur)return 0;const k=ease(Math.min(1,t/900,(q.dur-t)/500)),H=Math.ceil(q.r*.5);for(let j=-H;j<=H;j++){const e=Math.sqrt(Math.max(0,1-(j/(q.r*.5))**2))*q.r*k,a=Math.round(e*(.72+.4*hsh(j+30,q.sd,121))),b=Math.round(e*(.72+.4*hsh(j+30,q.sd,122)));if(a+b<2)continue;g.fillStyle='#8a62b4';g.fillRect(q.x-a-1,q.y+j,a+b+2,1);g.fillStyle='#030108';g.fillRect(q.x-a,q.y+j,a+b,1);for(let s=0;s<2;s++){const X=Math.round((hsh(j+30,q.sd+s,123)*2-1)*q.r);if(X>-a&&X<b&&hsh(j,q.sd+s,124)<.6){const w=Math.sin(T/300+j*3+s*5);g.fillStyle=w>.5?'#ffffff':w>-.3?'#9c85cc':'#3a2a5e';g.fillRect(q.x+X,q.y+j,1,1)}}}
+    if(t<2600&&Math.random()<dt/170){const x=q.x+rnd(-q.r,q.r)*k,c=Math.random();fogPar({x,y:q.y+rnd(-2,2),vx:rnd(-.08,.08),vy:-rnd(.12,.34),wb:rnd(1,6),max:rnd(900,2000),col:c<.4?'#7a1c38':c<.75?'#5a1428':'#b08a3a',w:Math.random()<.6?3:2,h:2})}return 1})}
+// the arms move twenty times a second: they are kept as a picture in between
+const ARMPIC=[];function armsDraw(i,L){if(!L.length)return;const c=ARMPIC[i]||(ARMPIC[i]={c:mk(LW,LH),t:0,n:0});if(T-c.t>=48||L.length!==c.n){c.t=T;c.n=L.length;const x=c.x||(c.x=c.c.getContext('2d'));x.globalAlpha=1;x.clearRect(0,0,LW,LH);for(const q of L)tentDraw(q,x)}g.globalAlpha=1;g.drawImage(c.c,0,0)}
+function lifeUnder(dt){const A=LIFE;if(!FOG.src.length&&!A.tent.length&&!A.sq.length&&!A.grab.length)return;pitDraw(dt);tentStep(dt);hostStep(dt);armsDraw(0,A.tent);eyeDraw(dt);hostDraw();armsDraw(1,A.grab)}
+// a blow of the weapon near something of theirs
+function lifeAnswer(x,y){for(const s of LIFE.sq)if(s.st!=='charge')for(const m of s.M)if(m.on&&Math.hypot(m.x-x,m.y-6-y)<9&&Math.random()<.6)hostBurst(m)
+  for(const q of LIFE.tent)if(q.tip&&Math.hypot(q.tip[0]-x,q.tip[1]-y)<14)q.rec=T+900}
+
 /* ================= boot ================= */
 // every card, monster and torch glow is painted ahead in small bites while nothing is going on, so none has to be painted in the middle of a fight
-function warmUp(){const jobs=[()=>plate('wood',...FLEE),()=>plate('dull',...FLEE),()=>plate('iron',174,3,78,22),()=>plate('paper',4,3,166,22),envRing,envCrack,envVein,()=>cardTex(null),...FOGJ];
+function warmUp(){const jobs=[()=>plate('wood',...FLEE),()=>plate('dull',...FLEE),()=>plate('iron',174,3,78,22),()=>plate('paper',4,3,166,22),envRing,envCrack,envVein,()=>cardTex(null),...FOGJ,...LAWJ];
   for(const col of['255,150,60','255,40,20','140,255,80','255,186,80'])for(const tx of TORX)for(let k=0;k<3;k++)jobs.push(()=>torchLight(tx,col,k));
   for(const c of newDeck()){jobs.push(()=>cardTex(c));for(let f=0;f<4;f++)jobs.push(()=>spr(c,f))}
   let i=0;const go=()=>{if(!busy||V.end&&V.end.menu){const t=performance.now();do{try{jobs[i]()}catch(e){console.error(e)}i++}while(i<jobs.length&&performance.now()-t<2)}if(i<jobs.length)setTimeout(go,24)};setTimeout(go,700)}
