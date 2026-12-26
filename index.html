@@ -2621,30 +2621,23 @@ const EQX={
     await tween(1100,p=>{cyclone(q.x,q.y,46*p+6,18,3);if(Math.random()<.3)leaves(q.x,q.y-rnd(4,30),1)});
     P.form=7;SFX.swish();SFX.sheathe();fx('ring',{x:q.x,y:q.y,r:48,col:'#9af0c8',dur:650});fx('ring',{x:q.x,y:q.y-14,r:30,col:'#ffffff',fy:.4,dur:450});sflash('#e8fff4',.4,250);shake(3,300);leaves(q.x,q.y-12,40);P.flash=T;P.flashCol='#9af0c8';
     banner('WIND KATANA','The four winds guide your blade','#9af0c8',1700,8,142);await wait(1150);dimTo(0,400)},
-  // he goes to pull it off the card and it will not come. Then the storm notices who is pulling
-  8:async(P,pp,c,sl)=>{stormBake();sl.mute=1;const M=mPos(V.slots.indexOf(sl),c),H=M.h,A=P.anim={...RG({rh:[10,9],lh:[6,11],a:0}),none:1,raw:1};P.fw=0;SFX.step();await tw(170,p=>P.d=lerp(STAND,STAND+.055,ease(p)));let q=pp();
-    const sweat=n=>emit(q.x+rnd(-7,7),q.y-24,n,['#c8e8ff','#ffffff'],{sx:4,sy:2,vx:1.2,vy:.9,up:.4,gr:.06,life:420});
-    await tw(130,p=>{A.rh=[lerp(12,11,p),lerp(9,-3,p)];A.lh=[lerp(4,5.5,p),lerp(11,0,p)]});SFX.punch();sl.shake=T;await wait(110);
-    // once
-    holySnd('heave',.34,{rate:1.25});await tw(300,p=>{P.crouch=.2*outQ(p);P.rot=-.13*outQ(p);sl.rot=-.06*outQ(p)+.02*Math.sin(p*44)});sweat(3);SFX.swish(); // his hands come off it and he goes back on his heels
-    A.rh=[19,5];A.lh=[-3,6];P.crouch=0;bkick(3);tw(150,p=>sl.rot=.05*Math.cos(p*9)*(1-p)).then(()=>sl.rot=0);await tw(190,p=>{P.d=STAND+.055-.075*outQ(p);P.rot=.2*Math.sin(Math.PI*p);P.h=4*Math.sin(Math.PI*p)});P.h=P.rot=0;SFX.step();q=pp();dust(q.x,q.y,5);await wait(260);
-    SFX.step();await tw(170,p=>{P.d=STAND-.02+.075*ease(p);A.rh=[lerp(19,11,p),lerp(5,-3,p)];A.lh=[lerp(-3,5.5,p),lerp(6,0,p)]});q=pp();SFX.punch();
-    // and again, with his heels dug in
-    holySnd('heave',.45,{rate:.95});SFX.step();hfeet(2);await tw(720,p=>{const w=Math.sin(p*Math.PI*3);P.crouch=.2*outQ(Math.min(1,p*3))+.015*Math.sin(p*90);P.rot=.17*w;sl.rot=.1*w+.02*Math.sin(p*80);sl.oy=-2*p;A.rh[1]=-3+2*p;A.lh[1]=2*p;if(Math.random()<.12)sweat(1)});
-    // it answers
-    dimTo(.62,300);fx('eye',{x:q.x,z:.8,dur:12000,bk:true});const eye=V.fx[V.fx.length-1],zz=holySnd('crackle',.32),wd=holySnd('wind',.26);holySnd('snap',.3);sflash('#9ad0ff',.22,150);fx('static',{x:M.x,y:M.y,w:11,h:H*.55,n:6,dur:9000,bk:true});const s1=V.fx[V.fx.length-1];{const r=P.rot,z=sl.rot;await tw(160,p=>{P.rot=r*(1-p);sl.rot=z*(1-p)})}sl.rot=P.rot=0;await wait(130);
-    fx('static',{x:q.x,y:q.y-15,w:11,h:11,n:4,dur:9000});const s2=V.fx[V.fx.length-1];shake(1.4,700);const y0=sl.oy;
-    await tw(620,p=>{const e=ease(p);sl.oy=lerp(y0,-15,e);P.crouch=.2*(1-e)-.05*e;A.rh[1]=lerp(-1,-9,e);A.lh[1]=lerp(2,-6,e);if(Math.random()<.5)emit(M.x+rnd(-16,16),M.feet-rnd(0,6),1,STORM,{sx:0,sy:0,vx:.2,vy:.3,up:1.1,life:420,star:1})});
-    // up over his head, facing us, and the sky comes down
-    SFX.swish();P.crouch=0;P.anim=null;P.front=1;P.turnT=T;P.pose='raise';sl.st='gone';P.item=spr(c,0);P.itemCard=c;q=pp();s1.off=T;const top=()=>q.y-P.h-25-H+4;s2.x=q.x;s2.y=q.y-30;s2.w=13;s2.h=26;
-    say(`Got ${the(c)}!`);await tw(420,p=>{eye.hot=p;P.h=4*ease(p)});holySnd('fall',.42);dimTo(.85,360);await wait(400);if(zz)zz.stop(.05);if(wd)wd.stop(.05);
-    const O=V.ov={a:0,col:'#eef7ff'};for(const l of[-20,-5,8,22])fx('sky',{x:q.x+l*.12,y:top(),lean:l,dur:300});holySnd('sky',.5);shake(6.5,620);await tw(55,p=>O.a=.96*p);eye.off=T;s2.off=T;V.dim=.2;
-    // under the white he changes
-    P.item=null;P.h=0;P.form=8;P.hw=c;P.fw=1;P.pose='kneel';P.anim={...RG({rh:[25,8],lh:[3,18],a:Math.PI}),raw:1,k:1,gs:GRIP[6][1]-(GY-8)};P.crouch=.06;hitStop(90);await wait(110);tw(520,p=>O.a=.96*(1-ease(p))).then(()=>{if(V.ov===O)V.ov=null});
-    fx('cpillar',{x:q.x,y:q.y,col:'#8ac0ff',w:26,h:220,dur:620,bk:true});for(const[r,d]of[[100,900],[54,620]])fx('ring',{x:q.x,y:q.y,r,col:r>60?'#9ad0ff':'#ffffff',dur:d});fx('crack',{x:q.x+14,y:q.y,col:'#a8dcff',n:13,len:70,dur:3400});emit(q.x,q.y-6,40,STORM,{sx:22,sy:8,vx:3,vy:2.4,life:800,star:1});dust(q.x,q.y,14);
-    fx('static',{x:q.x,y:q.y-12,w:15,h:13,n:3,dur:1500});await wait(620);banner('STORM HAMMER','The thunder answers your call','#9ad0ff',2000,8,142);await wait(1050);
-    // on his feet, and it weighs nothing now
-    P.pose='idle';P.crouch=0;bkick(1.6);const g0=P.anim.gs;holySnd('sling',.32,{rate:1.05});await tw(330,p=>{const e=ease(p),B=P.anim;B.a=lerp(Math.PI,FSTANCE[8].a,e);B.rh=[lerp(25,14,e),lerp(8,13,e)];B.lh=[lerp(3,11.5,e),18];B.gs=g0*(1-e)});P.anim=null;fx('static',{x:q.x+8,y:q.y-26,w:12,h:9,n:4,dur:260});holySnd('snap',.22);dimTo(0,600);await wait(260)},
+  // held up to the sky, and the storm comes down into him
+  8:async(P,pp,c)=>{stormBake();const q=pp(),H=P.item.height,top=()=>q.y-P.h-25-H+5,I=V.slots.findIndex(x=>x&&x.card===c);letterTo(1,450);dimTo(.78,650);
+    fx('eye',{x:q.x,z:1.15,dur:15000,bk:true});const eye=V.fx[V.fx.length-1],zz=holySnd('crackle',.2),wd=holySnd('wind',.3);await wait(420);holySnd('growl',.32);
+    fx('static',{at:()=>({x:q.x,y:top()-4}),x:q.x,y:top()-4,w:15,h:9,n:3,dur:9000});const st=V.fx[V.fx.length-1];
+    // the first sparks climb off the table to meet it
+    await tw(900,p=>{eye.hot=p*.8;if(Math.random()<.25+.5*p)emit(q.x+rnd(-34,34),q.y+rnd(-5,5),1,STORM,{sx:0,sy:0,vx:.15,vy:.2,up:1+1.2*p,life:560,star:1})});holySnd('fall',.4);await wait(330);if(zz)zz.stop(.05);if(wd)wd.stop(.05);
+    // it strikes the hammer, and does not stop: he is carried up inside it, and it is the storm that holds him there
+    const O=V.ov={a:0,col:'#eef7ff'};holySnd('sky',.5);shake(6,560);await tw(50,p=>O.a=.94*p);P.form=8;eye.hot=1;hitStop(80);
+    const D=1250;fx('cpillar',{x:q.x,y:q.y,col:'#8ac0ff',w:32,h:230,dur:D+500,bk:true});for(const[r,d]of[[92,820],[48,560]])fx('ring',{x:q.x,y:q.y,r,col:r>60?'#9ad0ff':'#ffffff',dur:d});emit(q.x,top()+8,26,STORM,{sx:12,sy:8,vx:3,vy:2,life:640,star:1});V.hop={i:I,t0:T,dl:0,k:.6};
+    tw(380,p=>O.a=.94*(1-ease(p))).then(()=>{if(V.ov===O)V.ov=null});let n=0;fx('pool',{x:q.x,y:q.y,r:30,col:'#8ac0ff',dur:D+700});fx('static',{at:()=>({x:q.x,y:q.y-P.h-14}),x:q.x,y:q.y-14,w:15,h:14,n:2,dur:D});
+    await tw(D,p=>{P.h=11*ease(Math.min(1,p*2.2))+1.2*Math.sin(p*16);const k=Math.floor(p*6);if(k>=n){n=k+1;const l=(k%2?1:-1)*rnd(10,30);fx('sky',{x:q.x+l*.1,y:top()+4,lean:l,dur:250,bk:true});if(k%2){holySnd('snap',.16);shake(1.6,160)}}if(Math.random()<.6)emit(q.x+rnd(-17,17),q.y-rnd(0,30),1,STORM,{sx:0,sy:0,vx:.2,vy:.4,up:1.8,life:460,star:1})});
+    // it lets him go, and the table feels what he weighs now
+    eye.off=T;st.off=T;const h0=P.h;await tw(120,p=>P.h=h0*(1-p*p));P.h=0;holySnd('slam',.5);bkick(3.4);hitStop(60);shake(5,420);sflash('#cfe8ff',.32,220);V.hop={i:I,t0:T,dl:0,k:1};dimTo(.3,300);
+    for(const[r,d]of[[104,900],[62,680],[30,420]])fx('ring',{x:q.x,y:q.y,r,col:r>90?'#6ab8ff':r>50?'#9ad0ff':'#ffffff',dur:d});fx('crack',{x:q.x,y:q.y,col:'#a8dcff',n:13,len:66,dur:3000});dust(q.x,q.y,14);emit(q.x,q.y-3,30,STORM,{sx:20,sy:4,vx:3.2,vy:1.6,life:760,star:1});
+    await wait(260);banner('STORM HAMMER','The thunder answers your call','#9ad0ff',1900,8,142);await wait(1150);letterTo(0,500);dimTo(0,600);
+    // down off his head and into his grip
+    P.item=null;P.hw=c;P.fw=1;P.pose='idle';holySnd('sling',.26,{rate:1.1});const F=frontRig(FSTANCE[8],c,0),l1=F.two?[F.rh[0]+Math.sin(F.a)*F.two,F.rh[1]-Math.cos(F.a)*F.two]:F.lh,A=P.anim={...RG({rh:[10,-1],lh:[7,0],a:0}),two:0,raw:1,k:1};await tw(260,p=>{const e=ease(p);A.a=F.a*e;A.rh=[lerp(10,F.rh[0],e),lerp(-1,F.rh[1],e)];A.lh=[lerp(7,l1[0],e),lerp(0,l1[1],e)]});P.anim=null;bkick(1.8);await wait(320)},
   9:async(P,pp,c)=>{const q=pp(),cx=q.x,cy=q.y-14;dimTo(.55,250);SFX.ignite();SFX.flame();fx('pool',{x:q.x,y:q.y,r:28,col:'#ffb030',dur:2600}); // a ring of fire closes on him, and out of it the phoenix opens its wings from his back
     await tw(1000,p=>{for(let k=0;k<5;k++){const a=rnd(0,6.28),r=50-40*p*p;lk(q.x+Math.cos(a)*r,q.y+Math.sin(a)*r*.36,-Math.sin(a)*1.3,-rnd(.2,1)-p*1.3,rnd(3,7)+p*2,rnd(240,480),{back:Math.sin(a)<0})}});
     P.form=9;SFX.boom();SFX.holy();SFX.wingbeat();hitStop(60);fx('cpillar',{x:q.x,y:q.y,col:'#ffc040',w:24,h:140,dur:700});
@@ -2692,12 +2685,11 @@ async function fightSeq(i,c,useW,o){
 }
 async function equipSeq(i,c){
   const sl=V.slots[i],P=V.pl,pp=()=>proj(P.u,P.d);
-  const own=c.v===8;if(own){try{await EQX[8](P,pp,c,sl)}catch(e){console.error(e)}sl.st='gone'}else{
   await turnHero(1); // face us, to show off what he found
   P.pose='raise';SFX.jump();await tween(260,p=>P.h=Math.sin(Math.PI*p)*9);
   sl.st='gone';P.item=spr(c,0);P.itemCard=c;
   V.fx.push({type:'shine',x:pp().x,y:pp().y-34,t0:T,dur:1000*SP});emit(pp().x,pp().y-34,14,['#fff6a0','#ffffff'],{sx:16,sy:10,vy:.6,life:900,star:1});
-  say(`Got ${the(c)}!`);if(EQX[c.v]){try{await EQX[c.v](P,pp,c)}catch(e){console.error(e)}}else{SFX.fanfare();await wait(950)}}P.item=null;
+  say(`Got ${the(c)}!`);if(EQX[c.v]){try{await EQX[c.v](P,pp,c)}catch(e){console.error(e)}}else{SFX.fanfare();await wait(950)}P.item=null;
   const old=[V.wcard,...V.wstack].filter(Boolean);
   if(old.length){const jobs=old.map((x,k)=>fly(x,{u:WEPP.u+stk(k,old.length-1),d:WEPP.d,h:0},{...DISC,h:discH(discs())},360));V.wcard=null;V.wstack=[];await Promise.all(jobs);V.disc=old[old.length-1];V.discN=discs()}
   await toPile(i,c,{...WEPP,h:0});V.wcard=c;P.hw=null;P.pose='idle';P.fw=1;if(c.v===5||c.v===6){const q=proj(P.u,P.d);P.flash=T;P.flashCol=c.v===5?'#ffd080':'#e8f4ff';emit(q.x,q.y-12,14,c.v===5?['#ffe080','#e8a030']:['#ffffff','#e8f4ff'],{sx:8,sy:12,vy:.6,up:.3,life:600,star:1});tone(c.v===5?660:1320,.25,{type:'triangle',vol:.04})}P.form=null;P.formPal=null;P.levK=P.wingK=P.haloK=1;
@@ -3267,7 +3259,7 @@ function draw(){
     if(i===sel){const far=proj(LANE[i],SD+.1),near=proj(LANE[i],SD-.1),hw=.12*HALF;g.fillStyle='#ffe25a';
       const a=[128+(LANE[i]-.12)*HALF*far.s,128+(LANE[i]+.12)*HALF*far.s,128+(LANE[i]-.12)*HALF*near.s,128+(LANE[i]+.12)*HALF*near.s].map(Math.round);
       g.fillRect(a[0],Math.round(far.y)-1,a[1]-a[0],1);g.fillRect(a[2],Math.round(near.y),a[3]-a[2],1)}
-    if((sl.st==='idle'||sl.st==='summon')&&!sl.mute&&!V.banner&&!(V.letter>.05)){const[e,col]=effect(sl.card),y=Math.round(r.y)+2;
+    if((sl.st==='idle'||sl.st==='summon')&&!V.banner&&!(V.letter>.05)){const[e,col]=effect(sl.card),y=Math.round(r.y)+2;
       g.fillStyle='rgba(8,10,40,.85)';if(PORT){const X=Math.round(r.x),c=sl.card;g.fillRect(X-19,y-1,38,20);txt(RANK(c.v),X-(c.v===10?15:10),y+1,8,'#ffffff','left');bmSmall(c.s,X+4,y+2);txt(e,X,y+11,7,col,'center');NUMS.push([X-19,y-1,38,20]);return}g.fillRect(Math.round(r.x)-14,y-1,28,15);
       txt(RANK(sl.card.v),r.x-12,y+1,6,'#ffffff','left');bmSmall(sl.card.s,Math.round(r.x)+(sl.card.v===10?1:-5),y+1);txt(e,r.x,y+8,5,col,'center');NUMS.push([Math.round(r.x)-14,y-1,28,15])}});
   ambMid();
