@@ -237,7 +237,7 @@ const SFX={
 
 /* the Holy sword's own sounds: a blow to the chest, heavy steel, and a low choir over organ and brass, all in the stone hall. Each is worked out once, off to the side,
    and only played back in a fight. They are in D with no third, so a small change of speed moves them to whatever chord the music is on */
-const HOLYS={b:{},go:0},HOLYD={dread:3.4,wing:1.1,launch:2.8,dive:.9,strike:3,swell:1,verdict:4.6,swing:.55,cut:1.1,shut:1};
+const HOLYS={b:{},go:0},HOLYD={dread:3.4,wing:1.1,launch:2.8,dive:.9,strike:2.2,pierce:2.6,swell:1,verdict:4.6,swing:.55,cut:1.1,shut:1};
 function holyBake(){const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(HOLYS.go||!OC)return;HOLYS.go=1;const Q=Object.keys(HOLYD);
   const next=()=>{const k=Q.shift();if(!k)return;let C;try{C=new OC(2,Math.ceil(HOLYD[k]*44100),44100);holyDraw(C,k);C.oncomplete=e=>{const b=e.renderedBuffer;let m=0;for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=5)m=Math.max(m,Math.abs(d[i]))}HOLYS.b[k]=b;HOLYS.b[k].g=.95/(m||1);setTimeout(next,90)};const r=C.startRendering();if(r&&r.catch)r.catch(()=>{})}catch(e){}};next()}
 function holyDraw(C,k){
@@ -252,6 +252,11 @@ function holyDraw(C,k){
     // the blow: a hard edge, a fist driven down through the floor with grit on it, and the air after it
     blow=(t,v,big)=>{const o=to(.35),L=big?1:.5,E=gn(0,o),h=grit(5,E);env(E.gain,[[t,0],[t+.003,.7*v],[t+.1*L,.55*v],[t+.85*L,0]]);osc(h,'sine',t,.9*L,big?210:240,big?46:62,.17*L+.05,[[0,0],[.004,1],[.88*L,.5]]);osc(h,'triangle',t,.5,big?320:380,70,.09,[[0,0],[.003,.6],[.3*L,0]]);
       air(gn(.9*v,o),t,.06,[[0,3200]],[[0,1],[.012,.6],[.05,0]],'highpass',.5);air(grit(2.5,gn(.75*v,o)),t,1.8*L,[[0,big?5600:3800],[.2*L,900],[1.2*L,130]],[[0,0],[.004,1],[.09,.5],[1.3*L,0]],'lowpass',.6)},
+    // a blow with no pitch to it: it falls the whole way and is gone before it can hum
+    thump=(t,v,L)=>{const o=to(.35),E=gn(0,o),h=grit(2.2,E);env(E.gain,[[t,0],[t+.002,.85*v],[t+L*.3,.45*v],[t+L,0]]);osc(h,'sine',t,L+.02,260,26,L,[[0,0],[.002,1],[L*.9,.7]]);air(grit(2.5,gn(.8*v,o)),t,L*3,[[0,5200],[L*.5,800],[L*2.5,140]],[[0,0],[.003,1],[.06,.45],[L*2.6,0]],'lowpass',.5)},
+    // a point driven home: the edge hisses in, snaps, and rips
+    stab=(t,v,w)=>{const o=to(.45),q=grit(3,gn(.9*v,o));air(gn(.5,q),t-.03,.04,[[0,2500],[.03,9000]],[[0,0],[.028,1],[.036,0]],'highpass',.6);air(gn(2.2,q),t,.05,[[0,4200]],[[0,0],[.001,1],[.012,.45],[.045,0]],'highpass',.5);air(gn(2.4*w,q),t+.002,.2,[[0,8200],[.05,3400],[.17,1500]],[[0,0],[.002,1],[.05,.5],[.18,0]],'bandpass',.9);air(gn(1.5*w,q),t+.006,.16,[[0,1500],[.12,320]],[[0,0],[.003,1],[.13,0]],'bandpass',.6);
+      for(const[f,a,d]of[[2870,.5,.3],[4310,.6,.36],[6430,.4,.26]])air(gn(a*v,o),t+.004,d+.02,[[0,f*1.12],[d,f*.94]],[[0,0],[.002,1],[d,0]],'bandpass',7);thump(t+.004,.6*v*w,.17)},
     // a very large blade: noise ringing in cold iron. Low, rough and short, so it never turns into a bell
     steel=(t,v,d,b=310)=>{const o=grit(2.2,gn(.5*v,to(.5)));for(const[r,a,l]of[[1,1,1],[1.53,.9,.8],[2.37,.8,.62],[3.61,.6,.42],[5.2,.4,.3]])air(gn(5*a,o),t,d*l+.05,[[0,b*r*1.03],[d*l,b*r]],[[0,0],[.003,1],[.05,.45],[d*l,0]],'bandpass',22);air(gn(.5,o),t,d*.5,[[0,2600],[d*.45,900]],[[0,0],[.004,1],[d*.45,0]],'bandpass',.8)},
     // men's voices first, and the rest above them
@@ -266,13 +271,15 @@ function holyDraw(C,k){
     // a wing as big as a sail
     wing(){const o=to(.35);air(gn(1.5,o),0,.5,[[0,240],[.11,900],[.45,110]],[[0,0],[.09,1],[.2,.6],[.48,0]],'lowpass',1);air(gn(.5,o),.05,.5,[[0,500],[.12,1500],[.42,420]],[[0,0],[.1,.7],[.45,0]],'bandpass',.8);osc(grit(2.5,gn(.6,o)),'sine',.03,.4,120,46,.2,[[0,0],[.03,1],[.38,0]])},
     // gone: the table breaks under him and the air is torn from floor to ceiling
-    launch(){blow(0,1,1);const o=to(.7);air(grit(2,gn(.8,o)),0,1.1,[[0,220],[.16,3200],[1,420]],[[0,0],[.03,1],[.22,.75],[1.05,0]],'bandpass',.8);osc(grit(5,gn(.2,o)),'sawtooth',0,.5,70,520,.3,[[0,0],[.02,1],[.2,.6],[.48,0]]);brass(0,.9,.8,[[D2,1],[A2,.8],[D3,.8]],.01,1800);air(gn(.4,o),.32,2,[[0,420],[1.9,90]],[[0,0],[.12,1],[1.95,0]],'lowpass',.7)},
+    launch(){thump(0,1,.34);const o=to(.7);air(grit(2,gn(.8,o)),0,1.1,[[0,220],[.16,3200],[1,420]],[[0,0],[.03,1],[.22,.75],[1.05,0]],'bandpass',.8);air(gn(.4,o),.32,2,[[0,420],[1.9,90]],[[0,0],[.12,1],[1.95,0]],'lowpass',.7)},
     // the fall: weight coming down, not a whistle
-    dive(){const o=to(.3);air(grit(3,gn(.9,o)),0,.34,[[0,300],[.2,2100],[.33,900]],[[0,0],[.17,1],[.26,.7],[.33,0]],'bandpass',.9);osc(grit(4,gn(.35,o)),'sawtooth',0,.34,210,62,.3,[[0,0],[.15,1],[.32,0]])},
-    // one stroke of a sword that weighs as much as he does, and the hall answering it
-    strike(){blow(0,1.1,1);steel(.004,1.15,.75);steel(.02,.5,1.1,172);brass(0,.75,.9,[[D2,1],[A2,.8],[D3,.7]],.004,2200);air(gn(.3,to(.9)),.1,2.4,[[0,620],[2.2,90]],[[0,0],[.08,1],[2.3,0]],'lowpass',.7)},
+    dive(){const o=to(.3);air(grit(3,gn(.9,o)),0,.34,[[0,300],[.2,2100],[.33,900]],[[0,0],[.17,1],[.26,.7],[.33,0]],'bandpass',.9);air(gn(1.1,o),.02,.32,[[0,160],[.18,620],[.3,200]],[[0,0],[.15,1],[.3,0]],'lowpass',.6)},
+    // the point goes in: a hiss of edge, a snap, the blade tearing through, and nothing in it that could be a note
+    strike(){stab(.03,1,1);air(gn(.22,to(.9)),.1,1.9,[[0,1900],[1.7,300]],[[0,0],[.05,1],[1.85,0]],'bandpass',.5)},
+    // the same from the height of heaven: in, and out through the other side
+    pierce(){stab(.04,1,1.25);stab(.125,.62,.8);thump(.125,.8,.3);air(gn(.3,to(1)),.16,2.3,[[0,2400],[2,260]],[[0,0],[.05,1],[2.25,0]],'bandpass',.5)},
     // drawn breath before the white
-    swell(){const o=to(.2);air(grit(2,gn(.8,o)),0,.42,[[0,150],[.39,2800]],[[0,0],[.25,.25],[.385,1],[.41,0]],'bandpass',.7);choir(0,.42,.9,[[D2,1],[A2,1],[D3,1],[A3,.8]],.38,1);osc(grit(4,gn(.3,o)),'sawtooth',0,.41,45,120,.4,[[0,0],[.38,1],[.4,0]])},
+    swell(){const o=to(.2);air(grit(2,gn(.8,o)),0,.42,[[0,150],[.39,2800]],[[0,0],[.25,.25],[.385,1],[.41,0]],'bandpass',.7);air(gn(1,o),0,.42,[[0,90],[.39,520]],[[0,0],[.38,1],[.41,0]],'lowpass',.6)},
     // the wall of light: the ground bursts, and everything that can sing does
     verdict(){blow(0,1.15,1);blow(.13,.6,1);choir(0,4.4,2.3,[[D2,1],[A2,1],[D3,1.1],[A3,1],[D4,.95],[A4,.55]],.05,1);brass(0,2,1.25,[[D2,1],[A2,.8],[D3,.9],[A3,.55],[D4,.4]],.02,2300);organ(0,4.2,.26,D3,.02);air(grit(2,gn(.6,to(.6))),.02,3.2,[[0,2600],[.5,520],[1.6,380],[3.1,80]],[[0,0],[.05,1],[1.1,.3],[3.15,0]],'lowpass',.8);osc(gn(.16,dry),'sine',.1,2,50,40,1.8,[[0,0],[.1,1],[1.95,0]])},
     // without its light it is still a greatsword
@@ -1891,7 +1898,7 @@ const ATK={
   // and falls
   const q=proj(P.u,P.d);await tw(90,p=>P.wingK=1.75-1.2*p);trail(1,'#ffffff');P.ghost=1;holySnd('dive',.6);if(dr)dr.stop(.12);const d0=P.d,h0=P.h;
   await par(tw(120,p=>{P.h=h0*(1-p*p);P.d=lerp(d0,SD-.1,p*p)}),rig({rh:[10,14],lh:[7,15],a:-.1,k:.6,raw:1},120,p=>p));P.h=0;trail(0);P.ghost=0;P.crouch=.12;
-  const c=hcut(M.x,-4,M.x,M.feet+3);c.fat=5;sh.off=T;sflash('#ffffff',.6,120);holySnd('strike',.85,{hm:musFit(0,1)});hitMon(sl,1.6);hitStop(110);shake(3,160);dimTo(.88,70);
+  const c=hcut(M.x,-4,M.x,M.feet+3);c.fat=5;sh.off=T;sflash('#ffffff',.6,120);holySnd('strike',1);hitMon(sl,1.6);hitStop(110);shake(3,160);dimTo(.88,70);
   await wait(640); // not a sound
   const fin=async()=>{const h=judgeIn();dimTo(.2,h*.7);tw(h,p=>{c.heat=p;sl.jit=.8*p*p});await wait(h);
    sl.jit=0;c.snap=T;hitMon(sl,5);hitStop(130);shake(9,900);sflash('#fffbe8',.75,420);holySnd('verdict',.66,{hm:AMB.jud&&AMB.jud.hm||musFit(0,2)});P.crouch=0;fx('cpillar',{x:M.x,y:M.feet,col:'#fff3a0',w:40,h:230,dur:900});fx('ring',{x:M.x,y:M.feet,r:112,col:'#fff3a0',dur:850});fx('ring',{x:M.x,y:M.feet,r:60,col:'#ffffff',dur:560});
@@ -1911,9 +1918,9 @@ const ATK={
   for(const[w,c]of[[9,'#ffe080'],[4,'#ffffff']])fx('beamL',{x0:q.x,y0:q.y,x1:q.x,y1:-10,w,col:c,dur:460});for(const[r,d]of[[26,320],[54,520]])fx('ring',{x:q.x,y:q.y,r,col:'#fff3a0',dur:d});fx('crack',{x:q.x,y:q.y,col:'#ffe8a0',n:8,len:30,dur:800});pfall(P,12);
   await tw(90,p=>{P.h=230*p;P.wingK=.35});P.gone=1;P.h=0;
   // nobody there. Only the shaft of light, and whoever is standing in it
-  await wait(500);holySnd('swell',.5,{hm:musFit(.4,1)});await tw(360,p=>{sl.jit=.7*p});
+  await wait(500);holySnd('swell',.5);await tw(360,p=>{sl.jit=.7*p});
   // white. Under it he takes his place behind them, and the blade goes in
-  const O=V.ov={a:0,col:'#fffdf2'};await tw(70,p=>O.a=p);sh.off=T;sl.jit=0;holySnd('strike',.9,{hm:musFit(0,1),rate:.94});
+  const O=V.ov={a:0,col:'#fffdf2'};await tw(70,p=>O.a=p);sh.off=T;sl.jit=0;holySnd('pierce',1.1);
   P.d=SD+.1;P.u=LANE[V.slots.indexOf(sl)];P.gone=0;P.front=1;P.fw=1;P.levK=0;P.wingK=1.55;q=proj(P.u,P.d);const top=M.y-M.h/2;V.letter=.35;P.h=q.y-top-4;Object.assign(A,{rh:[8,19],lh:[7,16],a:Math.PI,k:.95,raw:1,el:1});
   hitMon(sl,2);shake(5,420);V.dim=.62;await wait(230);const c=hcut(M.x,top+3,M.x,M.feet+2);c.fat=7;c.t0-=200*SP;tw(620,p=>O.a=1-ease(p)).then(()=>{if(V.ov===O)V.ov=null});await wait(520);
   const fin=async()=>{const h=judgeIn();dimTo(.2,h*.8);tw(h,p=>{c.heat=p;sl.jit=.9*p*p;P.wingK=1.55-.35*p});await wait(h);
