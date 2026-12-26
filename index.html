@@ -1514,7 +1514,7 @@ const poke=async(sl,M,glance)=>{const P=V.pl,g2=k=>{if(!glance)return;SFX.clang(
   await par(rig({rh:[16,12],a:1.35,k:1},85,outQ),moveD(STAND+.05,85));trail(1,'#b8b4ac');SFX.slash();
   await par(rig({rh:[4,11],a:-1.5},100,lin),moveD(STAND+.08,100));fx('arc',{x:M.x,y:M.y+3,r:17,a0:-.1,a1:-Math.PI+.1,fy:.42,col2:STEEL,th:2,dur:220});fx('impact',{x:M.x,y:M.y+2,col:STEEL,dur:180});emit(M.x,M.y,5,GRIT,{sx:5,sy:4,vx:1.4,vy:1,life:340,gr:.04});g2(-3);hitMon(sl,glance?.3:.6);shake(1,110);await wait(glance?60:30)};
 async function basic(sl,M,P){const v=V.wcard.v,B=BAS[v],S=STANCE[v],boss=sl.card.v>=11,home=async ms=>{if(B.kat){await par(rig({rh:[11,14],lh:[4,17],a:1.15},ms),moveD(STAND,ms));P.anim.sh=1;SFX.sheathe();await wait(90)}else{if(v===5)edge(0,ms);await par(rig(v===10?{...S,two:0}:S,ms),moveD(STAND,ms))}};
-  P.basic=1;P.anim=RG(S);if(v===5)edge(1,170);if(B.kat){SFX.draw();Object.assign(P.anim,{sh:0,rh:[12,12],a:.6})}
+  P.basic=1;P.anim=RG(S);if(v===10)return hbasic(sl,M,P,boss);if(v===5)edge(1,170);if(B.kat){SFX.draw();Object.assign(P.anim,{sh:0,rh:[12,12],a:.6})}
   if(v===9&&!boss){await poke(sl,M);SFX.swish();await rig({rh:[13,2],a:.75-Math.PI*2,k:.9},150,lin);await rig({rh:[13,-1],a:.95-Math.PI*2,k:.84},50,outQ);
     await par(rig({rh:[10,9],a:-.2-Math.PI*2,k:.68},95,lin),moveD(STAND+.11,95));trail(0);SFX.chop();fx('arc',{x:M.x,y:M.y,r:16,a0:-1.4,a1:-4.3,col2:STEEL,th:2,dur:240});fx('impact',{x:M.x,y:M.y,col:STEEL,dur:200});
     emit(M.x,M.y,9,GRIT,{sx:6,sy:6,vx:1.6,vy:1.2,life:400,gr:.04});hitMon(sl,1);shake(1.5,150);P.anim.a+=Math.PI*2;P.anim.raw=0;await wait(170);return home(230)}
@@ -1530,6 +1530,18 @@ async function basic(sl,M,P){const v=V.wcard.v,B=BAS[v],S=STANCE[v],boss=sl.card
   {const q=proj(P.u,P.d);dust(q.x,q.y,8)}dimTo(0,350);await wait(200);
   if(v!==10&&v!==7){P.pose='kneel';SFX.thud(.6);await wait(260);noise(.3,{f:700,to:300,q:.8,vol:.05});await wait(240);P.pose='atk'}else await wait(260);
   await home(300)}
+const hcut=(x0,y0,x1,y1,w=1,col='#ffe890')=>{fx('hcut',{x0,y0,x1,y1,w,col,dur:9000});return V.fx[V.fx.length-1]};
+const wbeat=k=>{noise(.24,{ft:'lowpass',f:900,to:160,vol:.3*k});noise(.3,{ft:'bandpass',f:600,to:1900,q:.7,vol:.1*k,at:.06})}; // his own wings: softer than the phoenix's
+const pfall=(P,n)=>{const q=proj(P.u,P.d);feathers(q.x,q.y-P.h-20,n,['#ffffff','#f0e8d0'])};
+const judgeIn=()=>AMB.jud?JD*AMB.jud.sp/SP:340; // how long the light takes to gather round the fallen
+// the Holy sword without its light: a rising cut, a beat of the wings, and one straight down. The cut opens only as he lowers the blade
+async function hbasic(sl,M,P,boss){const S='#c8d0d8',cutAt=(a0,a1)=>{fx('arc',{x:M.x,y:M.y,r:boss?18:15,a0,a1,col2:STEEL,th:2,dur:230});emit(M.x,M.y,5,GRIT,{sx:5,sy:5,vx:1.4,vy:1,life:340,gr:.04})};
+  await par(rig({rh:[17,15],lh:[8,15],a:2.35,raw:1},130,outQ),moveD(STAND+.05,130));trail(1,'#b8b4ac');SFX.slash();await rig({rh:[6,3],lh:[2,12],a:-.75,raw:1},100,lin);trail(0);cutAt(.6,-2.4);
+  if(boss){SFX.clang();SFX.block();fx('ring',{x:M.x,y:M.y+4,r:9,col:'#ffffff',dur:220});spk(M.x,M.y+4,14);hitMon(sl,.3);shake(1.4,130);await par(moveD(STAND-.05,190,outQ),rig({rh:[8,6],lh:[4,10],a:-.6,raw:1},190));await wait(170);dimTo(.25,260)}else{hitMon(sl,.6);shake(1,110);await wait(40)}
+  const H=boss?20:9;wbeat(boss?.6:.4);await par(liftH(H,boss?260:170,outQ),moveD(STAND+(boss?.02:.06),170),rig({rh:[11,-2],lh:[7,1],a:.25,raw:1},boss?260:170,outQ),tw(boss?260:170,p=>P.wingK=1+(boss?.35:.2)*outQ(p)));if(boss)await wait(140);
+  trail(1,'#b8b4ac');const w=P.wingK;await par(tw(90,p=>{P.h=H*(1-p*p);P.wingK=lerp(w,.85,p)}),moveD(STAND+.1,90),rig({rh:[10,12],lh:[7,13],a:-.15,k:.66,raw:1},90,p=>p));P.h=0;trail(0);SFX.slash();if(boss)SFX.chop();cutAt(-1.4,-4.3);const c=hcut(M.x+8,M.y-18,M.x-6,M.y+17,1,S);hitMon(sl,boss?1:.5);shake(boss?2.4:1.2,140);P.crouch=.05;await wait(boss?300:170);
+  const fin=async()=>{if(boss)dimTo(0,300);closeCut(c,sl,boss);await par(rig({...STANCE[10],two:0},240),moveD(STAND+.02,240),tw(240,p=>P.crouch=.05*(1-p)));fin.rest=(async()=>{await tw(180,p=>P.wingK=.85+.25*Math.sin(p*Math.PI)+.15*p);await moveD(STAND,160)})()};fin.plain=1;return fin}
+const closeCut=(c,sl,boss)=>wait(190).then(()=>{c.snap=T;tone(1760,.16,{type:'triangle',vol:.05});noise(.12,{f:3800,to:1200,q:1.4,vol:.16});hitMon(sl,boss?2:1.2);shake(boss?3:1.4,boss?260:130)});
 const WOOD=['#8a5a2c','#c08c4c','#5a3a1c','#d8a868'];
 SFX.wood=(k=1)=>{tone(330,.07,{type:'square',to:170,vol:.05*k});tone(820,.04,{type:'triangle',to:500,vol:.06*k});noise(.05,{f:1500,to:600,q:1.6,vol:.13*k})}; // a dry knock
 const ATK={
@@ -1819,42 +1831,36 @@ const ATK={
     fx('cpillar',{x:M.x,y:M.feet,col:'#ffa030',w:34,h:230,dur:1000});fx('ring',{x:M.x,y:M.feet,r:104,col:'#ffc040',dur:850});fx('ring',{x:M.x,y:M.feet,r:58,col:'#ffffff',dur:560});
     emit(M.x,M.y,50,PFIRE,{sx:24,sy:30,vx:4.4,vy:3.4,up:.8,life:1300,star:1});for(const l of lines)for(let k=0;k<34;k++){const e=k/34;puff(lerp(l[0],l[2],e),lerp(l[1],l[3],e),rnd(-.4,.4),-rnd(1,3),rnd(6,12),rnd(400,900))}
     await tw(700,p=>P.gb=1.15*(1-p*p));P.gb=0;await wait(700);P.fire=0;dimTo(0,400);letterTo(0,400);await par(rig(STANCE[9],280),moveD(STAND,280))})();await wait(260/SP)};return fin},
- smite:async(sl,M,P)=>{ // holy sword vs. ordinary monsters: Holy Smite
-  P.anim=RG(STANCE[10]);say('Holy Smite!');SFX.charge();rig({rh:[10,0],a:.05,two:-3,raw:1},420);P.glow=1;dimTo(.55,300);
-  fx('sigil',{x:M.x,y:M.feet,r:36,col:'#fff3a0',n:8,step:3,spin:1,dur:2200});
-  await par(liftH(12,650,ease),tw(650,p=>P.wingK=1+.25*p),tween(650,p=>{const t=P.tip;if(t&&Math.random()<.8){const a=Math.random()*Math.PI*2,r=26;V.parts.push({x:t.x+Math.cos(a)*r,y:t.y+Math.sin(a)*r,vx:-Math.cos(a)*1.5,vy:-Math.sin(a)*1.5,life:0,max:300,col:Math.random()<.5?'#fff3a0':'#ffffff',star:1,nod:1})}}));
-  P.ghost=1;SFX.jump();await par(moveD(SD-.06,140,inQ),liftH(18,140),rig({rh:[2,7],a:-1.5},140));
-  trail(1,'#fff3a0');await rig({rh:[15,8],a:1.6},110,inQ);trail(0);
-  SFX.holy();SFX.slash();fx('arc',{x:M.x,y:M.y+8,r:44,a0:Math.PI+.3,a1:-.3,fy:.45,col2:'#fff3a0',th:4,dur:420});
-  fx('beam',{x:M.x,y:M.feet,dur:700});fx('rays',{x:M.x,y:M.y,col:'#fff3a0',dur:900});fx('ring',{x:M.x,y:M.feet,r:54,col:'#fff3a0',dur:650});
-  sflash('#ffffff',.75,380);shake(6,550);hitMon(sl,3);emit(M.x,M.y,30,HOLY,{sx:18,sy:28,vx:2,vy:1.6,life:900,star:1});feathers(M.x,M.y,10,['#ffffff','#fff3a0','#f0e8d0']);
-  await wait(300);
-  SFX.boom();fx('hbeam',{x:M.x,y:M.y,dur:450});fx('burst',{x:M.x,y:M.y,col:'#fff3a0',dur:350});sflash('#fff3a0',.45,220);hitMon(sl,2);shake(3,280);
-  await wait(320);P.ghost=0;dimTo(0,400);
-  await par(moveD(STAND,300),liftH(0,300),rig({...STANCE[10],two:0},300),tw(300,p=>P.wingK=1.25-.25*p));P.glow=0;P.wingK=1},
- judg:async(sl,M,P)=>{ // holy sword vs. face cards and aces: DIVINE JUDGMENT, the strongest attack in the game
-  P.anim=RG(STANCE[10]);say('Divine Judgment!');title('DIVINE JUDGMENT','#fff3a0',2300);P.glow=1;
-  letterTo(1,400);dimTo(.86,500);SFX.charge();arp([392,523,659,784,1047],.2,{type:'triangle',vol:.05,len:1.8});tone(55,2.4,{type:'sine',vol:.2});
-  tw(500,p=>sl.sil=.6*p);
-  await par(liftH(22,700,ease),tw(700,p=>P.wingK=1+.45*p),rig({rh:[10,0],a:.05,two:-3,raw:1},500));
-  fx('sigil',{x:M.x,y:M.feet,r:62,col:'#fff3a0',n:12,step:5,spin:.7,dur:3800});fx('sigil',{x:M.x,y:M.feet,r:34,col:'#ffffff',n:6,step:1,spin:-1.4,dur:3600});
-  for(const bx of[40,216,84,172]){fx('beam',{x:bx,y:150+rnd(-8,8),dur:650});fx('ring',{x:bx,y:150,r:16,col:'#fff3a0',dur:500});emit(bx,150,8,HOLY,{sx:6,sy:3,vx:1.2,vy:.6,up:.6,life:600,star:1});tone(900+bx*4,.5,{type:'triangle',vol:.035});await wait(130)}
-  await tween(950,p=>{P.gbl=p;const t=P.tip;if(t)for(let k=0;k<3;k++){const a=Math.random()*Math.PI*2,r=42*(1-p*.3);V.parts.push({x:t.x+Math.cos(a)*r,y:t.y+Math.sin(a)*r,vx:-Math.cos(a)*2.4,vy:-Math.sin(a)*2.4,life:0,max:300,col:Math.random()<.5?'#fff3a0':'#ffffff',star:1,nod:1})}if(Math.random()<.2)shake(1+p*2,100)});
-  SFX.holy();sflash('#ffffff',.5,250);
-  P.ghost=1;SFX.jump();await par(moveD(SD-.08,200,inQ),liftH(28,200),rig({rh:[2,7],a:-1.7},200));
-  noise(.5,{f:800,to:5000,q:.7,vol:.22});trail(1,'#fff3a0');
-  await rig({rh:[16,7],a:1.7},170,inQ);trail(0);
-  SFX.boom();SFX.thunder();SFX.holy();sl.sil=0;hitMon(sl,4);sflash('#ffffff',1,750);shake(10,1100);
-  fx('arc',{x:M.x,y:M.y+10,r:70,a0:Math.PI+.25,a1:-.25,fy:.45,col2:'#fff3a0',th:6,dur:500});
-  fx('beam',{x:M.x,y:M.feet,dur:1300});fx('hbeam',{x:M.x,y:M.y,dur:950});fx('rays',{x:M.x,y:M.y,col:'#fff3a0',dur:1600});
-  fx('ring',{x:M.x,y:M.feet,r:125,col:'#ffffff',dur:1000});fx('ring',{x:M.x,y:M.feet,r:82,col:'#fff3a0',dur:850});fx('ring',{x:M.x,y:M.feet,r:46,col:'#ffd040',dur:650});
-  fx('crack',{x:M.x,y:M.feet,col:'#fff3a0',n:14,len:110,dur:2800});
-  emit(M.x,M.y,60,HOLY,{sx:24,sy:34,vx:3,vy:2.4,life:1300,star:1});feathers(M.x,M.y,26,['#ffffff','#fff3a0','#f0e8d0']);
-  tw(260,p=>P.gbl=1-p);await wait(480);
-  for(let k=0;k<6;k++){const lx=M.x+rnd(-15,15);fx('bolt',{x:lx,y:M.feet-rnd(0,6),col:'#fff3a0',dur:320});fx('burst',{x:lx,y:M.y+rnd(-8,8),col:'#fff3a0',dur:300});SFX.zap();hitMon(sl,1.5);shake(3,150);await wait(90)}
-  SFX.boom();SFX.holy();fx('cpillar',{x:M.x,y:M.feet,col:'#fff3a0',w:64,h:230,dur:1200});fx('ring',{x:M.x,y:M.y,r:210,col:'#ffffff',fy:.6,dur:950});sflash('#ffffff',1,950);shake(8,850);hitMon(sl,3);
-  await wait(800);P.ghost=0;P.gbl=0;dimTo(0,500);letterTo(0,500);
-  await par(moveD(STAND,350),liftH(0,350),rig({...STANCE[10],two:0},350),tw(350,p=>P.wingK=1.45-.45*p));P.glow=0;P.wingK=1}
+ // holy sword vs. ordinary monsters: HOLY SMITE. Two quick cuts and one from above, and each leaves its line in the air. Then nothing moves while the light gathers;
+ // the lines close as Judgement comes up out of the ground
+ smite:async(sl,M,P)=>{P.anim=RG(STANCE[10]);say('Holy Smite!');dimTo(.36,240);const cuts=[];
+  P.anim.raw=1;await par(rig({rh:[17,15],lh:[8,15],a:2.35,raw:1},110,outQ),moveD(STAND+.06,110,outQ));trail(1,'#fff3a0');SFX.slash();
+  await rig({rh:[5,4],lh:[2,12],a:-.85,raw:1},100,lin);cuts.push(hcut(M.x+19,M.y+16,M.x-18,M.y-17));tone(1568,.5,{type:'triangle',vol:.04});hitMon(sl,.7);shake(1,100);await wait(60);
+  await rig({rh:[3,14],lh:[8,15],a:-2.3,raw:1},100,outQ);SFX.slash();
+  await rig({rh:[16,4],lh:[6,12],a:.85,raw:1},100,lin);cuts.push(hcut(M.x-19,M.y+16,M.x+18,M.y-17));tone(2093,.5,{type:'triangle',vol:.04});hitMon(sl,.7);shake(1,100);await wait(70);trail(0);
+  // up on his wings, a breath at the top, and straight down
+  wbeat(.8);await par(liftH(30,300,outQ),moveD(STAND+.12,300),rig({rh:[10,-3],lh:[6,0],a:0,raw:1},260,outQ),tw(300,p=>P.wingK=1+.5*outQ(p)));await wait(120);
+  trail(1,'#ffffff');SFX.cleave();await par(tw(95,p=>{P.h=30*(1-p*p);P.wingK=1.5-.8*p}),rig({rh:[10,13],lh:[7,14],a:-.1,k:.62,raw:1},95,p=>p));trail(0);P.h=0;
+  cuts.push(hcut(M.x,M.y-46,M.x,M.feet+3));tone(3136,.7,{type:'triangle',vol:.035});sflash('#ffffff',.22,130);hitMon(sl,1.2);shake(2,140);P.crouch=.07;
+  const fin=async()=>{const h=judgeIn();dimTo(.12,200);tw(h,p=>{cuts.forEach(c=>c.heat=p);sl.jit=.5*p;P.wingK=.7-.12*p});await wait(h);
+   sl.jit=0;cuts.forEach(c=>c.snap=T);hitMon(sl,3);hitStop(80);shake(5,460);sflash('#fff6d0',.4,260);SFX.holy();P.crouch=0;emit(M.x,M.y,18,HOLY,{sx:20,sy:26,vx:2.2,vy:1.6,up:.5,life:800,star:1});
+   fin.rest=(async()=>{await tw(260,p=>P.wingK=.58+.72*outQ(p));await wait(200);dimTo(0,350);await par(rig({...STANCE[10],two:0},300),moveD(STAND,300),tw(300,p=>P.wingK=1.3-.3*p))})();await wait(110)};return fin},
+ // holy sword vs. face cards and aces: DIVINE JUDGMENT. The room goes out but for one shaft of light on the accused. He rises over the table, and falls once.
+ // Then it is dark and quite still, and only the line is left; and then the light comes for it
+ judg:async(sl,M,P)=>{P.anim=RG(STANCE[10]);say('Divine Judgment!');title('DIVINE JUDGMENT','#fff3a0',2300);letterTo(1,400);dimTo(.8,600);
+  tone(98,2.2,{type:'sine',vol:.12});await wait(260);fx('shaft',{x:M.x,y:M.feet+1,w:46,dur:9000});const sh=V.fx[V.fx.length-1];tone(1047,1.8,{type:'triangle',vol:.05});tone(1568,1.6,{type:'triangle',vol:.03,at:.12});await wait(420);
+  // up, one wingbeat to a third of the way
+  rig({rh:[10,-3],lh:[6,0],a:0,raw:1},700);moveD(STAND-.06,900);for(let k=0;k<3;k++){const h0=P.h||0;wbeat(.7);pfall(P,2);await tw(320,p=>{P.h=h0+14*outQ(p);P.wingK=1.25+.12*k+.35*Math.sin(p*Math.PI)})}
+  tone(2093,1.2,{type:'triangle',vol:.03});await tw(420,p=>{P.wingK=1.5+.25*ease(p);P.h=42+1.5*Math.sin(p*3)});
+  // and falls
+  const q=proj(P.u,P.d);await tw(90,p=>P.wingK=1.75-1.2*p);trail(1,'#ffffff');P.ghost=1;noise(.22,{f:900,to:6000,q:.8,vol:.2});const d0=P.d,h0=P.h;
+  await par(tw(120,p=>{P.h=h0*(1-p*p);P.d=lerp(d0,SD-.1,p*p)}),rig({rh:[10,14],lh:[7,15],a:-.1,k:.6,raw:1},120,p=>p));P.h=0;trail(0);P.ghost=0;P.crouch=.12;
+  const c=hcut(M.x,-4,M.x,M.feet+3);c.fat=5;sh.off=T;sflash('#ffffff',.6,120);SFX.slash();tone(2637,1.6,{type:'triangle',vol:.06});tone(5274,.9,{type:'sine',vol:.02});hitMon(sl,1.6);hitStop(110);shake(3,160);dimTo(.88,70);
+  await wait(640); // not a sound
+  const fin=async()=>{const h=judgeIn();dimTo(.2,h*.7);tw(h,p=>{c.heat=p;sl.jit=.8*p*p});await wait(h);
+   sl.jit=0;c.snap=T;hitMon(sl,5);hitStop(130);shake(9,900);sflash('#fffbe8',.75,420);SFX.boom();SFX.holy();P.crouch=0;fx('cpillar',{x:M.x,y:M.feet,col:'#fff3a0',w:40,h:230,dur:900});fx('ring',{x:M.x,y:M.feet,r:112,col:'#fff3a0',dur:850});fx('ring',{x:M.x,y:M.feet,r:60,col:'#ffffff',dur:560});
+   emit(M.x,M.y,46,HOLY,{sx:24,sy:34,vx:3.4,vy:2.8,up:.6,life:1300,star:1});
+   fin.rest=(async()=>{dimTo(0,500);await tw(420,p=>P.wingK=.55+1.05*outQ(p));pfall(P,10);await wait(650);letterTo(0,450);await par(rig({...STANCE[10],two:0},380),moveD(STAND,380),tw(380,p=>P.wingK=1.6-.6*p))})();await wait(120)};return fin}
 };
 
 /* ---------- monster choreography: each monster summons, strikes and dies its own way ---------- */
@@ -2037,6 +2043,9 @@ Object.assign(SFX,{
 });
 /* ground-level effects (drawn over the darkness, under the figures) */
 const GFX={
+  // one shaft of light out of the dark, straight down on whoever is being judged
+  shaft(f,p){const k=f.off?1-(T-f.off)/(70*SP):Math.min(1,(T-f.t0)/(700*SP));if(k<=0){f.dur=0;return}const w=Math.max(1,Math.round(f.w*ease(k)));g.globalCompositeOperation='lighter';for(const[m,a]of[[1,.1],[.72,.12],[.42,.14]]){const W=Math.max(1,Math.round(w*m));g.globalAlpha=a;g.fillStyle='#fff0b0';g.fillRect(Math.round(f.x-W/2),0,W,Math.round(f.y))}
+    g.globalAlpha=.3;g.fillStyle='#fff0b0';const R=w*.62;for(let y=-Math.round(R*.34);y<=R*.34;y++){const h=Math.round(R*Math.sqrt(Math.max(0,1-(y/(R*.34||1))**2)));g.fillRect(Math.round(f.x-h),Math.round(f.y+y),h*2,1)}g.globalAlpha=1;g.globalCompositeOperation='source-over'},
   firering(f,p){drawRing(f,p);g.globalAlpha=1},
   swoop(f,p){flyFx(f,p,true)},
   peyes(f,p){if(!f.E)f.E=Array.from({length:f.n},(_,i)=>({x:f.x+rnd(-f.r,f.r),y:f.y+rnd(-2,2),c:.35+.14*i+Math.random()*.08}));const P=pC(); // eyes left in a puddle, closing one by one
@@ -2078,6 +2087,9 @@ const GFX={
 /* effects over the figures */
 const BIRDC=mk(150,120);
 const OFX={
+  // the Holy sword's cut: a thin line left hanging where the blade went. When it closes it flares, and its ends run together
+  hcut(f){const a=(T-f.t0)/SP,s=f.snap?(T-f.snap)/(190*SP):0;if(s>=1){f.dur=0;return}const L=(u)=>[lerp(f.x0,f.x1,u),lerp(f.y0,f.y1,u)],e=s>.3?ease((s-.3)/.7)*.5:0,[x0,y0]=L(e),[x1,y1]=L(Math.min(outQ(Math.min(1,a/80)),1-e)),h=f.heat||0,w=s?Math.max(1,Math.round((f.w+(f.fat??1))*(s<.3?s/.3:1-(s-.3)/.7))):f.w;
+    g.globalCompositeOperation='lighter';g.globalAlpha=s?.55:.13+.22*h+.04*Math.sin(T/60+f.x0);pline(x0,y0,x1,y1,w+2,f.col);g.globalCompositeOperation='source-over';g.globalAlpha=1;pline(x0,y0,x1,y1,w,'#ffffff');if(a<150&&!s)twinkle(x1,y1,.3+a/300)},
   swoop(f,p){if(p>=0)flyFx(f,p,false)},
   // the great phoenix leaving him: it dips, then goes up and away over the enemy's head, faster and faster
   greatbird(f,p){const b=p<.4?Math.sin(p/.4*Math.PI/2):1-Math.min(1,(p-.4)/.2),up=p>.4?(p-.4)/.6:0,x=f.x0,y=f.y0+b*6-up*up*130,s=1-.45*up,im=(pglow(x,y,'#ff9a30',.55*(1-up*.5),64*s),g.globalAlpha=1,onLayer(()=>fireBird(75,66,1.3,1))),c=BIRDC.getContext('2d');c.clearRect(0,0,150,120);c.drawImage(im,0,0,150,120,0,0,150,120);g.imageSmoothingEnabled=false;
@@ -2508,7 +2520,7 @@ async function fightSeq(i,c,useW,o){
   let fin;const calm=()=>{Object.assign(P,{anim:null,bare:0,stf:0,basic:0,fire:0,spark:0,gbl:0,wingK:1,glow:0,ghost:0,trailOn:0,h:0,pwing:0,gb:0,flp:0,front:0,fw:0,crouch:0,pose:'idle'});V.dim=0;P.d=STAND};
   {const k=useW?V.wcard.v:0,f=!useW&&V.wcard?basic:c.v>=11&&ATK['b'+k]&&k<7?ATK['b'+k]:ATK[k];try{fin=await f(sl,M,P)}catch(e){console.error(e)}}
   if(!fin)calm();
-  V.kw=useW?V.wcard.v:0;resetPose(sl);if(fin)ambKill(i,1);else{sl.st='die';sl.t0=T}
+  V.kw=useW?V.wcard.v:0;resetPose(sl);if(fin){if(!fin.plain)ambKill(i,1)}else{sl.st='die';sl.t0=T}
   if(fin){try{await fin()}catch(e){console.error(e)}sl.st='die';sl.t0=T}else if(useW){const h=ambKill(i);if(h){sl.jit=.9;await wait(h);sl.jit=0}}try{await MX[c.s+c.v].die(sl,mPos(i,c),c)}catch(e){console.error(e)}sl.hid=1;if(judgeLeft())await wait(judgeLeft());if(fin){try{await fin.rest}catch(e){console.error(e)}calm()}
   sl.st='gone';
   if(useW){const k=V.wstack.length+1;await toPile(i,c,{u:WEPP.u+stk(k,k),d:WEPP.d,h:0});V.wstack.push(c)}
