@@ -1495,13 +1495,22 @@ async function bswing(sl,M,B,big){const o=big?1.35:1;
   if(B.th)fx('stab',{x:M.x,y:M.y,dur:220});else if(B.arc)fx('arc',{x:M.x,y:M.y,r:B.arc[2]*(big?1.25:1),a0:B.arc[0],a1:B.arc[1],fy:B.arc[3],col2:STEEL,th:big?3:2,dur:big?300:230})
   fx('impact',{x:M.x,y:M.y,col:STEEL,dur:200});emit(M.x,M.y,big?16:7,GRIT,{sx:6,sy:6,vx:big?2.2:1.4,vy:big?1.6:1,life:380,gr:.04});
   hitMon(sl,B.k*(big?2:1));shake(big?3:B.hv?1.6:1,big?260:130)}
+// the glaive without its fire is still a fighting pole: a jab, a flat cut back across, and the swing carried round into a chop
+const poke=async(sl,M,glance)=>{const P=V.pl,g2=k=>{if(!glance)return;SFX.clang();fx('ring',{x:M.x+k,y:M.y+2,r:7,col:'#ffffff',dur:200});spk(M.x+k,M.y+2,8)};
+  P.anim.raw=1;await par(rig({rh:[13,15],lh:[10,19],a:.12,k:.85,two:8},130,outQ),moveD(STAND-.01,130));
+  await par(rig({rh:[10,7],a:-.06,k:.8},70,lin),moveD(STAND+.07,70));SFX.stab();fx('stab',{x:M.x,y:M.y,dur:190});emit(M.x,M.y,4,GRIT,{sx:4,sy:4,vx:1.2,vy:1,life:320,gr:.04});g2(0);hitMon(sl,glance?.2:.5);shake(.8,90);await wait(50);
+  await par(rig({rh:[16,12],a:1.35,k:1},85,outQ),moveD(STAND+.05,85));trail(1,'#b8b4ac');SFX.slash();
+  await par(rig({rh:[4,11],a:-1.5},100,lin),moveD(STAND+.08,100));fx('arc',{x:M.x,y:M.y+3,r:17,a0:-.1,a1:-Math.PI+.1,fy:.42,col2:STEEL,th:2,dur:220});fx('impact',{x:M.x,y:M.y+2,col:STEEL,dur:180});emit(M.x,M.y,5,GRIT,{sx:5,sy:4,vx:1.4,vy:1,life:340,gr:.04});g2(-3);hitMon(sl,glance?.3:.6);shake(1,110);await wait(glance?60:30)};
 async function basic(sl,M,P){const v=V.wcard.v,B=BAS[v],S=STANCE[v],boss=sl.card.v>=11,home=async ms=>{if(B.kat){await par(rig({rh:[11,14],lh:[4,17],a:1.15},ms),moveD(STAND,ms));P.anim.sh=1;SFX.sheathe();await wait(90)}else{if(v===5)edge(0,ms);await par(rig(v===10?{...S,two:0}:S,ms),moveD(STAND,ms))}};
   P.basic=1;P.anim=RG(S);if(v===5)edge(1,170);if(B.kat){SFX.draw();Object.assign(P.anim,{sh:0,rh:[12,12],a:.6})}
+  if(v===9&&!boss){await poke(sl,M);SFX.swish();await rig({rh:[13,2],a:.75-Math.PI*2,k:.9},150,lin);await rig({rh:[13,-1],a:.95-Math.PI*2,k:.84},50,outQ);
+    await par(rig({rh:[10,9],a:-.2-Math.PI*2,k:.68},95,lin),moveD(STAND+.11,95));trail(0);SFX.chop();fx('arc',{x:M.x,y:M.y,r:16,a0:-1.4,a1:-4.3,col2:STEEL,th:2,dur:240});fx('impact',{x:M.x,y:M.y,col:STEEL,dur:200});
+    emit(M.x,M.y,9,GRIT,{sx:6,sy:6,vx:1.6,vy:1.2,life:400,gr:.04});hitMon(sl,1);shake(1.5,150);P.anim.a+=Math.PI*2;P.anim.raw=0;await wait(170);return home(230)}
   if(!boss){await par(rig(B.w,B.wt),moveD(STAND+.01,B.wt));await bswing(sl,M,B);await wait(170);return home(230)}
   // a boss takes two: the first blow glances off, so he sets his feet and puts his whole body into the second
-  await par(rig(B.w,B.wt),moveD(STAND+.01,B.wt));trail(1,'#b8b4ac');await par(rig(B.s,B.st,lin),moveD(STAND+B.d*.8,B.st));trail(0);
+  if(v===9){await poke(sl,M,1);P.anim.raw=0}else{await par(rig(B.w,B.wt),moveD(STAND+.01,B.wt));trail(1,'#b8b4ac');await par(rig(B.s,B.st,lin),moveD(STAND+B.d*.8,B.st));trail(0)}
   SFX.clang();SFX.block();fx('ring',{x:M.x,y:M.y+4,r:9,col:'#ffffff',dur:220});spk(M.x,M.y+4,14);hitMon(sl,.3);shake(1.4,130);
-  P.crouch=0;await par(rig({rh:[15,6],a:.7},130,outQ),moveD(STAND-.05,190,outQ));hfeet(3);bkick(-1.4);await wait(170);
+  P.crouch=0;await par(rig(v===9?{rh:[7,9],a:-.9}:{rh:[15,6],a:.7},130,outQ),moveD(STAND-.05,190,outQ));hfeet(3);bkick(-1.4);await wait(170);
   dimTo(.25,260);noise(.3,{f:500,to:900,q:.8,vol:.05});tone(120,.4,{type:'sawtooth',to:210,vol:.04});
   await par(rig(B.w,B.wt*1.35),moveD(STAND-.02,B.wt*1.35));await wait(130);SFX.step();hfeet(2);
   const hop=B.th?0:6;if(hop){SFX.jump();await par(liftH(hop,120,outQ),moveD(STAND+.04,120));liftH(0,110,inQ)}
@@ -4073,7 +4082,7 @@ function flameGust(k=1){const l=Math.random()<.5?1:-1,ms=rnd(1000,1600),n=Math.r
 function fireRing(){const A=AMB,p=V.pl;A.ring={t0:T,u:p.u,d:p.d};A.warm=1;const s=ambSnd();if(s)s.ring()}
 // the great bird is never seen, only the shadow it throws: in from one side, out at the other, faster than its own sound
 // after a kill it comes from our side instead, straight up the lane of the fallen and on up the wall, and the lane burns
-function birdLane(i){const A=AMB,u=LANE[i],a=proj(u,-.42),m=proj(u,1.02),b={x:m.x,y:-70,s:m.s},L1=a.y-m.y,L2=m.y-b.y;A.bird={t0:T,dur:330,l:0,a,m,b,pm:L1/(L1+L2)};A.wake={...A.bird,c:0,lane:u};const s=ambSnd();if(s){if(A.led){s.pass(.225);ambHold(.8,.225,.3);if(MG&&AC){const t=AC.currentTime,v=sfxGain(),q=MG.gain;q.cancelScheduledValues(t);q.setValueAtTime(v,t);q.setTargetAtTime(v*.4,t+.13,.012);q.setTargetAtTime(v,t+.44,.12)}}else s.boom(0)}}
+function birdLane(i){const A=AMB,u=LANE[i],a=proj(u,-.42),m=proj(u,1.02),b={x:m.x,y:-70,s:m.s},L1=a.y-m.y,L2=m.y-b.y;A.bird={t0:T,dur:330,l:0,a,m,b,pm:L1/(L1+L2)};A.wake={...A.bird,c:0,lane:u};const s=ambSnd();if(s){if(A.led){s.pass(.225);s.after(.225,u*.5);ambHold(.8,.225,.3);if(MG&&AC){const t=AC.currentTime,v=sfxGain(),q=MG.gain;q.cancelScheduledValues(t);q.setValueAtTime(v,t);q.setTargetAtTime(v*.4,t+.13,.012);q.setTargetAtTime(v,t+.44,.12)}}else s.boom(0)}}
 function flyBird(i){const A=AMB;if(i!==undefined)return birdLane(i);if(A.bird)return;const l=Math.random()<.5?1:-1,at=(x)=>{const d=rnd(.05,.95),q=proj(0,d);return{x,y:q.y,s:q.s}};const a=at(l>0?-70:LW+70),b=at(l>0?LW+70:-70);A.bird={t0:T,dur:330,l,a,b};A.wake={t0:T,a,b,l,dur:330,c:0};const s=ambSnd();if(s)s.boom(l)}
 const birdAt=(B,p)=>B.m?p<B.pm?birdAt({a:B.a,b:B.m},p/B.pm):birdAt({a:B.m,b:B.b},(p-B.pm)/(1-B.pm)):({x:lerp(B.a.x,B.b.x,p),y:lerp(B.a.y,B.b.y,p),s:lerp(B.a.s,B.b.s,p)});
 const BIRD=(()=>{let c=null;return()=>c||(c=(()=>{const t=mk(132,96),x=t.getContext('2d');for(const m of[1,-1]){x.setTransform(1,0,0,m,0,48);let P=new Path2D();P.moveTo(104,0);P.quadraticCurveTo(98,-5,88,-6);P.quadraticCurveTo(80,-22,62,-34);P.quadraticCurveTo(48,-43,26,-47);P.lineTo(39,-39);P.lineTo(22,-39);P.lineTo(39,-32);P.lineTo(25,-30);P.lineTo(44,-25);P.lineTo(33,-22);P.lineTo(52,-17);P.quadraticCurveTo(56,-9,50,-5);P.quadraticCurveTo(30,-7,2,-15);P.quadraticCurveTo(22,-5,34,-2.5);P.lineTo(0,-3);P.lineTo(30,0);P.closePath();x.fill(P);P=new Path2D();P.moveTo(92,0);P.lineTo(94,-5);P.quadraticCurveTo(104,-7,109,-3);P.lineTo(122,0);P.closePath();x.fill(P);P=new Path2D();P.moveTo(101,-4);P.lineTo(86,-11);P.lineTo(95,-3);P.closePath();x.fill(P)}
@@ -4429,6 +4438,8 @@ function ambSound(C,out){const SR=24000,B={},buf=k=>{if(!B[k]){B[k]=C.createBuff
       for(const[at,a]of[[0,1.1],[.062,.9]]){const z=C.createBufferSource();z.buffer=B.clap;z.connect(fl('highpass',1100,.6,gn(a,o1)));z.start(H+at);src('crack0',fl('highpass',300,.5,gn(a*.6,o1)),{t:H+at,rate:.95});
         const o=C.createOscillator(),q=gn(0,o1);o.frequency.setValueAtTime(170,H+at);o.frequency.exponentialRampToValueAtTime(40,H+at+.07);q.gain.setValueAtTime(0,H+at);q.gain.linearRampToValueAtTime(a*.75,H+at+.003);q.gain.setTargetAtTime(0,H+at+.05,at?.14:.03);o.connect(q);o.start(H+at);o.stop(H+1.4)}
       const e2=gn(0,b);e2.gain.setValueAtTime(0,H+.2);e2.gain.linearRampToValueAtTime(.4,H+.32);src('roll0',fl('lowpass',480,.5,e2),{t:H+.2,rate:.7})},
+    // what follows it when it has made the kill: the fire it pulls up, and its cry from far off
+    after(h,p,t=C.currentTime+h){if(!live[9])return;S.flame(1.25,1.5,1,t+.12);S.cry(t+1.1,p)},
     boom(l,t=C.currentTime+.12){if(!live[9])return;const b=bus[9];src('crack0',fl('lowpass',2600,.5,gn(.3,pan(-.1*l,b))),{t,rate:.62});const o=C.createOscillator(),oe=gn(0,b);o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.3);oe.gain.setValueAtTime(0,t);oe.gain.linearRampToValueAtTime(.3,t+.008);oe.gain.setTargetAtTime(0,t+.03,.11);o.connect(oe);o.start(t);o.stop(t+.9);
       const w=t-.1,e=gn(0,b),p=pan(-l,e),f=fl('bandpass',900,.8,p),s=src('air2',f,{t:w,loop:1,rate:1.3});e.gain.setValueAtTime(0,w);e.gain.linearRampToValueAtTime(.55,w+.16);e.gain.setTargetAtTime(0,w+.24,.22);f.frequency.setValueAtTime(2600,w);f.frequency.exponentialRampToValueAtTime(380,w+.7);p.pan.setValueAtTime(-l,w);p.pan.linearRampToValueAtTime(l,w+.34);s.stop(w+1.8);S.flame(1.25,1.5,l,t+.12);S.cry(t+1.1,l*.7)},
     ring(t=C.currentTime){if(!live[9])return;const e=gn(0,bus[9]),f=fl('lowpass',300,.8,e),s=src('air2',f,{t,loop:1});e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.6,t+.12);e.gain.setTargetAtTime(0,t+.25,.38);f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(2400,t+.3);f.frequency.exponentialRampToValueAtTime(260,t+1.6);s.stop(t+2.6)},
