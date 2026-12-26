@@ -2248,8 +2248,8 @@ const OFX={
   sky(f,p){if(p>.55&&Math.floor(p*26)%2)return;const sd=(f.sd??=Math.random()*1e4|0)+Math.floor(p*3),P=zig(f.x+(f.lean||0),-4,f.x,f.y,13,sd,5),L=[[P,2]];for(let i=0;i<3;i++){const j=8+Math.floor(hsh(i,sd,64)*(P.length-14)),[x,y]=P[j],a=(hsh(i,sd,65)-.5)*2.2,l=10+hsh(i,sd,66)*18;L.push([zig(x,y,x+Math.sin(a)*l,y+Math.cos(a)*l,4,sd+i,3),1])}
     for(const[Q,w]of L)for(const[e,c,al]of w>1?[[4,'#3858ff',.45],[2,'#8ac0ff',1],[1,'#ffffff',1]]:[[1,'#8ac0ff',.8]]){g.globalAlpha=al*(1-p*.5);for(let i=1;i<Q.length;i++)pline(Q[i-1][0]+.5,Q[i-1][1]+.5,Q[i][0]+.5,Q[i][1]+.5,e,c)}g.globalAlpha=1;pglow(f.x,f.y,'#a8c8ff',.8*(1-p),14)},
   // the storm winding itself up over one place
-  eye(f,p){const k=f.off?1-(T-f.off)/(260*SP):Math.min(1,(T-f.t0)/(1100*SP));if(k<=0){f.dur=0;return}const e=ease(Math.min(1,k));f.ph=(f.ph||0)+(.03+.07*e)*Math.min(3,(T-(f.lt||T))/16.7);f.lt=T;
-    for(let j=0;j<56;j++){const q=(j/56+f.ph*.22)%1,r=(8+(1-q)*62)*(.45+.55*e),a=j*2.4+f.ph+q*3;g.globalAlpha=.9*e*Math.min(1,q*5);pellipse(f.x+Math.cos(a)*r,27+Math.sin(a)*r*.24,9-4*q,4.4-1.8*q,['#0d0b18','#1b1c33','#2c3462','#171627','#46549a'][j%5])}g.globalAlpha=1;pglow(f.x,28,'#7aa8ff',e*(.35+.3*(f.hot||0)+.12*Math.sin(T/90)),18+16*e)},
+  eye(f,p){const z=f.z||1,k=f.off?1-(T-f.off)/(260*SP):Math.min(1,(T-f.t0)/(1100*SP));if(k<=0){f.dur=0;return}const e=ease(Math.min(1,k));f.ph=(f.ph||0)+(.03+.07*e)*Math.min(3,(T-(f.lt||T))/16.7);f.lt=T;
+    for(let j=0;j<56;j++){const q=(j/56+f.ph*.22)%1,r=(8+(1-q)*62)*(.45+.55*e)*z,a=j*2.4+f.ph+q*3;g.globalAlpha=.9*e*Math.min(1,q*5);pellipse(f.x+Math.cos(a)*r,27+Math.sin(a)*r*.24,(9-4*q)*(.45+.55*z),(4.4-1.8*q)*(.45+.55*z),['#0d0b18','#1b1c33','#2c3462','#171627','#46549a'][j%5])}g.globalAlpha=1;pglow(f.x,28,'#7aa8ff',e*(.35+.3*(f.hot||0)+.12*Math.sin(T/90)),(18+16*e)*z)},
   bolt(f,p){if(p>.6&&Math.floor(p*30)%2)return;if(!f.P){f.P=[];let x=f.x;for(let y=0;y<f.y;y+=6){f.P.push([x,y]);x+=rnd(-6,6)}f.P.push([f.x,f.y])}
     g.globalAlpha=p>.5?(1-p)*2:1;for(const[w,c]of[[3,f.col],[1,'#ffffff']])for(let k=1;k<f.P.length;k++)pline(f.P[k-1][0],f.P[k-1][1],f.P[k][0],f.P[k][1],w,c);g.globalAlpha=1},
   chainL(f,p){const L=Math.min(1,p/.3),a=p>.75?(1-p)/.25:1,x1=lerp(f.x0,f.x1,L),y1=lerp(f.y0,f.y1,L),D=Math.hypot(x1-f.x0,y1-f.y0),n=Math.max(1,Math.floor(D/3)),ux=(x1-f.x0)/(D||1),uy=(y1-f.y0)/(D||1),h=Math.abs(ux)>Math.abs(uy);g.globalAlpha=a; // open links seen flat, joined by links seen edge-on
@@ -2589,13 +2589,16 @@ const WX={
     await tween(600,p=>cyclone(M.x,M.feet,50*p+4,16,3));
     sl.hid=0;sl.oy=-30;sl.ta=1;sl.tc='#e8fff4';await tw(650,p=>{sl.oy=-30*(1-p);sl.sx=Math.max(.06,Math.abs(Math.cos(p*Math.PI*5)));sl.ta=1-p;cyclone(M.x,M.feet,40,14,2)},outQ);
     sl.sx=1;sl.ta=0;SFX.swish();SFX.sheathe();fx('beamL',{x0:M.x-32,y0:M.y+2,x1:M.x+32,y1:M.y-4,col:'#e8fff4',w:2,dur:280});fx('ring',{x:M.x,y:M.feet,r:26,col:'#9af0c8',dur:450});leaves(M.x,M.y,16);dimTo(0,400)},
-  8:async(sl,M)=>{dimTo(.42,200);SFX.rumble(1.1);await wait(220); // hurled down from the storm: two bolts mark the spot, then the hammer falls like a thunderbolt
-    for(let k=0;k<2;k++){SFX.thunder();fx('bolt',{x:M.x+rnd(-3,3),y:M.feet,col:'#6ab8ff',dur:380});sflash('#c0e8ff',.3,180);shake(2,200);await wait(240)}
-    sl.hid=0;sl.oy=-90;sl.tc='#c0e8ff';sl.ta=.6;await tw(260,p=>{sl.oy=-90*(1-p);if(Math.random()<.8)emit(M.x,M.feet+sl.oy-14,2,STORM,{sx:4,sy:10,vx:.8,vy:.4,life:250,star:1})},inQ);
-    sl.oy=0;sl.ta=0;SFX.boom();SFX.thunder();tone(65,.5,{type:'sine',to:32,vol:.25});fx('bolt',{x:M.x,y:M.feet,col:'#ffffff',dur:360});
-    fx('ring',{x:M.x,y:M.feet,r:34,col:'#9ad0ff',dur:520});fx('ring',{x:M.x,y:M.feet,r:18,col:'#ffffff',dur:360});fx('crack',{x:M.x,y:M.feet,col:'#6ab8ff',n:7,len:30,dur:1600});
-    sflash('#e0f4ff',.45,220);shake(4,380);emit(M.x,M.feet,22,STORM,{sx:12,sy:3,vx:2.4,vy:1.6,life:500,star:1});emit(M.x,M.feet,10,['#8a6a5a','#b89a8a'],{sx:10,sy:2,vx:1.4,vy:.5,up:.5,life:500});
-    await wait(300);dimTo(0,400)},
+  8:async(sl,M)=>{stormBake();dimTo(.5,350);fx('eye',{x:M.x,z:.62,dur:9000,bk:true}); // the storm gathers over the one card, and the hammer is what it lets go of: head first, in a single bolt. It rebounds, turns over and stands
+    const eye=V.fx[V.fx.length-1],I=V.slots.indexOf(sl),H=M.h;holySnd('growl',.24);await wait(330);AMB.fl.push({x:M.x+14,t0:T,dur:200,k:1});fx('static',{x:M.x-6,y:27,w:16,h:6,n:4,dur:170,bk:true});await wait(250);eye.hot=1;fx('static',{x:M.x+4,y:27,w:18,h:7,n:5,dur:200,bk:true});holySnd('fall',.3,{rate:1.15});await wait(300);
+    Object.assign(sl,{hid:0,rot:Math.PI,ox:0,ta:1,tc:'#e8f6ff'});await tw(95,p=>{sl.oy=-H-150*(1-p*p)});
+    sl.oy=-H;holySnd('sky',.36,{rate:1.35});hitStop(70);sflash('#e0f0ff',.5,260);shake(4.6,420);V.hop={i:I,t0:T,dl:0,k:.7};eye.off=T;
+    for(const l of[-12,3,15])fx('sky',{x:M.x+l*.15,y:M.feet,lean:l,dur:270+l*4,bk:true});fx('cpillar',{x:M.x,y:M.feet,col:'#8ac0ff',w:11,h:200,dur:260,bk:true});fx('ring',{x:M.x,y:M.feet,r:44,col:'#9ad0ff',dur:560});fx('ring',{x:M.x,y:M.feet,r:24,col:'#ffffff',dur:380});fx('crack',{x:M.x,y:M.feet,col:'#8ad0ff',n:9,len:36,dur:2000});
+    emit(M.x,M.feet,26,STORM,{sx:14,sy:3,vx:2.8,vy:2,life:560,star:1});dust(M.x,M.feet,12);
+    fx('static',{at:()=>({x:M.x+(sl.ox||0)+Math.sin(sl.rot||0)*H*.72,y:M.feet+(sl.oy||0)-Math.cos(sl.rot||0)*H*.72}),x:M.x,y:M.y,w:12,h:9,n:3,dur:1900,bk:true});tw(260,p=>sl.ta=1-p);await tw(170,p=>{sl.sy=1-.16*(1-p);sl.sx=1+.12*(1-p);sl.rot=Math.PI+.06*Math.sin(p*26)*(1-p)});await wait(430);
+    // thrown up by its own weight, half a turn, and down on its foot
+    holySnd('sling',.3,{rate:1.1});sl.sx=sl.sy=1;await tw(330,p=>{const a=Math.PI*(1-p),up=26*Math.sin(Math.PI*p);sl.rot=a;sl.ox=-H/2*Math.sin(a);sl.oy=H/2*Math.cos(a)-H/2-up});Object.assign(sl,{rot:0,ox:0,oy:0,ta:0});
+    holySnd('thud',.42,{rate:1.15});shake(1.6,170);dust(M.x,M.feet,7);fx('ring',{x:M.x,y:M.feet,r:20,col:'#9ad0ff',dur:320});V.hop={i:I,t0:T,dl:0,k:0};dimTo(0,450);await tw(140,p=>{sl.sy=1-.1*(1-p);sl.sx=1+.08*(1-p)});sl.sx=sl.sy=1},
   9:async(sl,M)=>{dimTo(.45,250);SFX.wingbeat();SFX.flame(); // the phoenix flies down onto the card and the glaive rises out of its fire
     fx('swoop',{at:p=>{const e=.7*p+.3*p*p;return[M.x-104*(1-e),lerp(-14,M.feet-10,e)-12*Math.sin(Math.PI*e),.5-.08*p]},dur:680*SP});await wait(640);
     SFX.boom();SFX.ignite();hitStop(50);fx('pool',{x:M.x,y:M.feet,r:22,col:'#ffb030',dur:1900});fx('ring',{x:M.x,y:M.feet,r:36,col:'#fff3c0',dur:500});sflash('#ffd070',.32,220);shake(3,300);
@@ -2618,13 +2621,30 @@ const EQX={
     await tween(1100,p=>{cyclone(q.x,q.y,46*p+6,18,3);if(Math.random()<.3)leaves(q.x,q.y-rnd(4,30),1)});
     P.form=7;SFX.swish();SFX.sheathe();fx('ring',{x:q.x,y:q.y,r:48,col:'#9af0c8',dur:650});fx('ring',{x:q.x,y:q.y-14,r:30,col:'#ffffff',fy:.4,dur:450});sflash('#e8fff4',.4,250);shake(3,300);leaves(q.x,q.y-12,40);P.flash=T;P.flashCol='#9af0c8';
     banner('WIND KATANA','The four winds guide your blade','#9af0c8',1700,8,142);await wait(1150);dimTo(0,400)},
-  8:async(P,pp,c)=>{const q=pp(),top=()=>q.y-P.h-25-(P.item?P.item.height:30)+3;dimTo(.58,250);SFX.rumble(1.2);await wait(300); // raised to the sky, struck three times, then slammed down
-    for(let k=0;k<3;k++){SFX.thunder();fx('bolt',{x:q.x+rnd(-1,1),y:top(),col:'#6ab8ff',dur:380});sflash('#c0e8ff',.3+k*.1,200);shake(2+k,250);emit(q.x,top(),12,STORM,{sx:6,sy:6,vx:2,vy:1.4,life:400,star:1});P.flash=T;P.flashCol='#9ad8ff';await wait(270)}
-    SFX.jump();await tween(260,p=>P.h=Math.sin(p*Math.PI/2)*14,outQ);await tween(110,p=>P.h=14*(1-p*p));P.h=0;
-    P.form=8;SFX.boom();SFX.thunder();tone(60,.6,{type:'sine',to:30,vol:.28});fx('ring',{x:q.x,y:q.y,r:50,col:'#9ad0ff',dur:650});fx('ring',{x:q.x,y:q.y,r:26,col:'#ffffff',dur:420});
-    fx('crack',{x:q.x,y:q.y,col:'#6ab8ff',n:10,len:44,dur:2000});fx('burst',{x:q.x,y:q.y-14,col:'#6ab8ff',dur:400});sflash('#ffffff',.55,260);shake(5,420);
-    emit(q.x,q.y-6,34,STORM,{sx:16,sy:10,vx:2.6,vy:2,life:650,star:1});emit(q.x,q.y,12,['#8a6a5a','#b89a8a'],{sx:12,sy:2,vx:1.6,vy:.5,up:.5,life:600});
-    banner('STORM HAMMER','The thunder answers your call','#9ad0ff',1700,8,142);await wait(1150);dimTo(0,400)},
+  // he goes to pull it off the card and it will not come. Then the storm notices who is pulling
+  8:async(P,pp,c,sl)=>{stormBake();sl.mute=1;const M=mPos(V.slots.indexOf(sl),c),H=M.h,A=P.anim={...RG({rh:[10,9],lh:[6,11],a:0}),none:1,raw:1};P.fw=0;SFX.step();await tw(170,p=>P.d=lerp(STAND,STAND+.055,ease(p)));let q=pp();
+    const sweat=n=>emit(q.x+rnd(-7,7),q.y-24,n,['#c8e8ff','#ffffff'],{sx:4,sy:2,vx:1.2,vy:.9,up:.4,gr:.06,life:420});
+    await tw(130,p=>{A.rh=[lerp(12,11,p),lerp(9,-3,p)];A.lh=[lerp(4,5.5,p),lerp(11,0,p)]});SFX.punch();sl.shake=T;await wait(110);
+    // once
+    holySnd('heave',.34,{rate:1.25});await tw(300,p=>{P.crouch=.2*outQ(p);P.rot=-.13*outQ(p);sl.rot=-.06*outQ(p)+.02*Math.sin(p*44)});sweat(3);SFX.swish(); // his hands come off it and he goes back on his heels
+    A.rh=[19,5];A.lh=[-3,6];P.crouch=0;bkick(3);tw(150,p=>sl.rot=.05*Math.cos(p*9)*(1-p)).then(()=>sl.rot=0);await tw(190,p=>{P.d=STAND+.055-.075*outQ(p);P.rot=.2*Math.sin(Math.PI*p);P.h=4*Math.sin(Math.PI*p)});P.h=P.rot=0;SFX.step();q=pp();dust(q.x,q.y,5);await wait(260);
+    SFX.step();await tw(170,p=>{P.d=STAND-.02+.075*ease(p);A.rh=[lerp(19,11,p),lerp(5,-3,p)];A.lh=[lerp(-3,5.5,p),lerp(6,0,p)]});q=pp();SFX.punch();
+    // and again, with his heels dug in
+    holySnd('heave',.45,{rate:.95});SFX.step();hfeet(2);await tw(720,p=>{const w=Math.sin(p*Math.PI*3);P.crouch=.2*outQ(Math.min(1,p*3))+.015*Math.sin(p*90);P.rot=.17*w;sl.rot=.1*w+.02*Math.sin(p*80);sl.oy=-2*p;A.rh[1]=-3+2*p;A.lh[1]=2*p;if(Math.random()<.12)sweat(1)});
+    // it answers
+    dimTo(.62,300);fx('eye',{x:q.x,z:.8,dur:12000,bk:true});const eye=V.fx[V.fx.length-1],zz=holySnd('crackle',.32),wd=holySnd('wind',.26);holySnd('snap',.3);sflash('#9ad0ff',.22,150);fx('static',{x:M.x,y:M.y,w:11,h:H*.55,n:6,dur:9000,bk:true});const s1=V.fx[V.fx.length-1];{const r=P.rot,z=sl.rot;await tw(160,p=>{P.rot=r*(1-p);sl.rot=z*(1-p)})}sl.rot=P.rot=0;await wait(130);
+    fx('static',{x:q.x,y:q.y-15,w:11,h:11,n:4,dur:9000});const s2=V.fx[V.fx.length-1];shake(1.4,700);const y0=sl.oy;
+    await tw(620,p=>{const e=ease(p);sl.oy=lerp(y0,-15,e);P.crouch=.2*(1-e)-.05*e;A.rh[1]=lerp(-1,-9,e);A.lh[1]=lerp(2,-6,e);if(Math.random()<.5)emit(M.x+rnd(-16,16),M.feet-rnd(0,6),1,STORM,{sx:0,sy:0,vx:.2,vy:.3,up:1.1,life:420,star:1})});
+    // up over his head, facing us, and the sky comes down
+    SFX.swish();P.crouch=0;P.anim=null;P.front=1;P.turnT=T;P.pose='raise';sl.st='gone';P.item=spr(c,0);P.itemCard=c;q=pp();s1.off=T;const top=()=>q.y-P.h-25-H+4;s2.x=q.x;s2.y=q.y-30;s2.w=13;s2.h=26;
+    say(`Got ${the(c)}!`);await tw(420,p=>{eye.hot=p;P.h=4*ease(p)});holySnd('fall',.42);dimTo(.85,360);await wait(400);if(zz)zz.stop(.05);if(wd)wd.stop(.05);
+    const O=V.ov={a:0,col:'#eef7ff'};for(const l of[-20,-5,8,22])fx('sky',{x:q.x+l*.12,y:top(),lean:l,dur:300});holySnd('sky',.5);shake(6.5,620);await tw(55,p=>O.a=.96*p);eye.off=T;s2.off=T;V.dim=.2;
+    // under the white he changes
+    P.item=null;P.h=0;P.form=8;P.hw=c;P.fw=1;P.pose='kneel';P.anim={...RG({rh:[25,8],lh:[3,18],a:Math.PI}),raw:1,k:1,gs:GRIP[6][1]-(GY-8)};P.crouch=.06;hitStop(90);await wait(110);tw(520,p=>O.a=.96*(1-ease(p))).then(()=>{if(V.ov===O)V.ov=null});
+    fx('cpillar',{x:q.x,y:q.y,col:'#8ac0ff',w:26,h:220,dur:620,bk:true});for(const[r,d]of[[100,900],[54,620]])fx('ring',{x:q.x,y:q.y,r,col:r>60?'#9ad0ff':'#ffffff',dur:d});fx('crack',{x:q.x+14,y:q.y,col:'#a8dcff',n:13,len:70,dur:3400});emit(q.x,q.y-6,40,STORM,{sx:22,sy:8,vx:3,vy:2.4,life:800,star:1});dust(q.x,q.y,14);
+    fx('static',{x:q.x,y:q.y-12,w:15,h:13,n:3,dur:1500});await wait(620);banner('STORM HAMMER','The thunder answers your call','#9ad0ff',2000,8,142);await wait(1050);
+    // on his feet, and it weighs nothing now
+    P.pose='idle';P.crouch=0;bkick(1.6);const g0=P.anim.gs;holySnd('sling',.32,{rate:1.05});await tw(330,p=>{const e=ease(p),B=P.anim;B.a=lerp(Math.PI,FSTANCE[8].a,e);B.rh=[lerp(25,14,e),lerp(8,13,e)];B.lh=[lerp(3,11.5,e),18];B.gs=g0*(1-e)});P.anim=null;fx('static',{x:q.x+8,y:q.y-26,w:12,h:9,n:4,dur:260});holySnd('snap',.22);dimTo(0,600);await wait(260)},
   9:async(P,pp,c)=>{const q=pp(),cx=q.x,cy=q.y-14;dimTo(.55,250);SFX.ignite();SFX.flame();fx('pool',{x:q.x,y:q.y,r:28,col:'#ffb030',dur:2600}); // a ring of fire closes on him, and out of it the phoenix opens its wings from his back
     await tw(1000,p=>{for(let k=0;k<5;k++){const a=rnd(0,6.28),r=50-40*p*p;lk(q.x+Math.cos(a)*r,q.y+Math.sin(a)*r*.36,-Math.sin(a)*1.3,-rnd(.2,1)-p*1.3,rnd(3,7)+p*2,rnd(240,480),{back:Math.sin(a)<0})}});
     P.form=9;SFX.boom();SFX.holy();SFX.wingbeat();hitStop(60);fx('cpillar',{x:q.x,y:q.y,col:'#ffc040',w:24,h:140,dur:700});
@@ -2672,14 +2692,15 @@ async function fightSeq(i,c,useW,o){
 }
 async function equipSeq(i,c){
   const sl=V.slots[i],P=V.pl,pp=()=>proj(P.u,P.d);
+  const own=c.v===8;if(own){try{await EQX[8](P,pp,c,sl)}catch(e){console.error(e)}sl.st='gone'}else{
   await turnHero(1); // face us, to show off what he found
   P.pose='raise';SFX.jump();await tween(260,p=>P.h=Math.sin(Math.PI*p)*9);
   sl.st='gone';P.item=spr(c,0);P.itemCard=c;
   V.fx.push({type:'shine',x:pp().x,y:pp().y-34,t0:T,dur:1000*SP});emit(pp().x,pp().y-34,14,['#fff6a0','#ffffff'],{sx:16,sy:10,vy:.6,life:900,star:1});
-  say(`Got ${the(c)}!`);if(EQX[c.v]){try{await EQX[c.v](P,pp,c)}catch(e){console.error(e)}}else{SFX.fanfare();await wait(950)}P.item=null;
+  say(`Got ${the(c)}!`);if(EQX[c.v]){try{await EQX[c.v](P,pp,c)}catch(e){console.error(e)}}else{SFX.fanfare();await wait(950)}}P.item=null;
   const old=[V.wcard,...V.wstack].filter(Boolean);
   if(old.length){const jobs=old.map((x,k)=>fly(x,{u:WEPP.u+stk(k,old.length-1),d:WEPP.d,h:0},{...DISC,h:discH(discs())},360));V.wcard=null;V.wstack=[];await Promise.all(jobs);V.disc=old[old.length-1];V.discN=discs()}
-  await toPile(i,c,{...WEPP,h:0});V.wcard=c;P.pose='idle';P.fw=1;if(c.v===5||c.v===6){const q=proj(P.u,P.d);P.flash=T;P.flashCol=c.v===5?'#ffd080':'#e8f4ff';emit(q.x,q.y-12,14,c.v===5?['#ffe080','#e8a030']:['#ffffff','#e8f4ff'],{sx:8,sy:12,vy:.6,up:.3,life:600,star:1});tone(c.v===5?660:1320,.25,{type:'triangle',vol:.04})}P.form=null;P.formPal=null;P.levK=P.wingK=P.haloK=1;
+  await toPile(i,c,{...WEPP,h:0});V.wcard=c;P.hw=null;P.pose='idle';P.fw=1;if(c.v===5||c.v===6){const q=proj(P.u,P.d);P.flash=T;P.flashCol=c.v===5?'#ffd080':'#e8f4ff';emit(q.x,q.y-12,14,c.v===5?['#ffe080','#e8a030']:['#ffffff','#e8f4ff'],{sx:8,sy:12,vy:.6,up:.3,life:600,star:1});tone(c.v===5?660:1320,.25,{type:'triangle',vol:.04})}P.form=null;P.formPal=null;P.levK=P.wingK=P.haloK=1;
 }
 /* ================= health cards: idle, drinking, wasting =================
    2-6: common red potions. The bigger the heal, the longer the drink, the more sparkle and the richer the chime.
@@ -3010,18 +3031,18 @@ const ENTRY={
    await ew(slow,p=>{const e=p<.8?.9*ease(p/.8):p<.9?.9:.9+.1*inQ((p-.9)/.1);A.rh=at(17*(1-e));A.a=1.84;A.cl=6+17*(1-e)});A.sh=1;A.cl=null;if(E.skip)return;
    tone(2350,.05,{type:'square',vol:.05});tone(1500,.16,{type:'triangle',vol:.07,at:.015});noise(.03,{f:5200,q:2,vol:.12});bkick(-1.6);const[x,y]=handAt(P,[8,14]);emit(x,y,7,['#ffffff',col],{sx:3,sy:3,vx:.8,vy:.6,life:380,star:1});fx('ring',{x:q.x,y:q.y,r:26,col,dur:420});for(let i=0;i<12;i++)bit(q.x+rnd(-10,10),q.y-rnd(0,8),rnd(-2,2),rnd(-.5,0),LEAF,800,{gr:.006});SFX.gust();await about(E);bkick(-1.4)},{own:7}],
  // ---- storm hammer
- bolt:['Rides the lightning',1750,async X=>{const{E,P,ew,ms}=X,q=proj(P.u,P.d),h=proj(HOME.u,HOME.d),st=aim(RG(STANCE[8]),P),W=170,A=X.take();SFX.swish();await wmv(ew,{rh:[1,0],lh:[14,16],a:.12},280,outQ);if(E.skip)return;P.spark=1;SFX.charge();
-   await ew(ms-280-W-330-250-HOLD_,()=>{const t=P.tip;if(t&&!E.skip&&Math.random()<.5)emit(t.x,t.y,1,STORM,{sx:12,sy:10,vx:1.8,vy:1.4,life:260,star:1})});if(E.skip)return;const strike=(x,y,n)=>{for(let k=0;k<n;k++)fx('bolt',{x:x+rnd(-4,4),y,col:k%2?'#c0e8ff':'#6ab8ff',dur:360});SFX.thunder();sflash('#c0e8ff',.32,190);emit(x,y-10,20,STORM,{sx:12,sy:22,vx:2.6,vy:2,life:460,star:1})};
+ bolt:['Rides the lightning',1750,async X=>{const{E,P,ew,ms}=X,q=proj(P.u,P.d),h=proj(HOME.u,HOME.d),st=aim(RG(STANCE[8]),P),W=170,A=X.take();stormBake();holySnd('heave',.4,{rate:1.3});await wmv(ew,{rh:[1,0],lh:[14,16],a:.12},280,outQ);if(E.skip)return;P.spark=1;E.dr=holySnd('crackle',.26);fx('static',{at:()=>P.tip?{x:P.tip.x,y:P.tip.y+6}:q,x:q.x,y:q.y,w:12,h:9,n:5,dur:ms-280-W-330-250-HOLD_});
+   await ew(ms-280-W-330-250-HOLD_,()=>{const t=P.tip;if(t&&!E.skip&&Math.random()<.5)emit(t.x,t.y,1,STORM,{sx:12,sy:10,vx:1.8,vy:1.4,life:260,star:1})});if(E.skip)return;const strike=(x,y,n)=>{for(let k=0;k<n;k++)fx('sky',{x:x+(k-(n-1)/2)*2,y,lean:(k-(n-1)/2)*20,dur:360+30*k});if(E.dr)E.dr.stop(.05);holySnd(n>3?'sky':'leap',n>3?.42:.45,{rate:1.15});sflash('#c0e8ff',.32,190);emit(x,y-10,20,STORM,{sx:12,sy:22,vx:2.6,vy:2,life:460,star:1})};
    strike(q.x,q.y,3);shake(2,170);fx('crack',{x:q.x,y:q.y,col:'#6ab8ff',n:7,len:26,dur:900});P.gone=1;P.spark=0;await ew(W,p=>{if(!E.skip)bit(q.x+rnd(-5,5),lerp(q.y,h.y,p),rnd(-1.4,1.4),rnd(-.6,.1),STORM,260,{star:1})});if(E.skip)return;
-   P.u=HOME.u;P.d=HOME.d;P.front=0;P.gone=0;P.anim={...st,rh:[14,16],lh:[9,17],a:.95,two:0,raw:1};strike(h.x,h.y,4);SFX.boom();shake(4,320);P.spark=1;bkick(-3.2);puffs(h.x,h.y,8);fx('crack',{x:h.x,y:h.y,col:'#6ab8ff',n:10,len:52,dur:1500});for(const[r,d]of[[26,360],[52,560]])fx('ring',{x:h.x,y:h.y,r,col:'#9ad0ff',dur:d});tw(700,p=>V.tm=1+.9*Math.sin(Math.PI*p));
-   await ew(330);if(E.skip)return;await wmv(ew,{rh:st.rh,lh:X.hold(st),a:st.a},250);P.anim=null;P.spark=0;SFX.clang();bkick(-1)},{own:8}],
- call:['Calls down his hammer',2250,async X=>{const{E,P,ew,ms,wc}=X,A=X.take();bkick(1.6);await wmv(ew,{rh:[-1,17],lh:[3,18],a:-1.2},170);if(E.skip)return;SFX.swish();SFX.jump();await wmv(ew,{rh:[-2,4],lh:[14,16],a:.5},100,inQ);if(E.skip)return;bkick(-2.4); // round the whole room, then round him, closer and closer, and into his hand as the lightning does
+   P.u=HOME.u;P.d=HOME.d;P.front=0;P.gone=0;P.anim={...st,rh:[14,16],lh:[9,17],a:.95,two:0,raw:1};strike(h.x,h.y,4);fx('cpillar',{x:h.x,y:h.y,col:'#8ac0ff',w:18,h:210,dur:420});fx('static',{x:h.x,y:h.y-14,w:14,h:14,n:4,dur:700});shake(4,320);P.spark=1;bkick(-3.2);puffs(h.x,h.y,8);fx('crack',{x:h.x,y:h.y,col:'#6ab8ff',n:10,len:52,dur:1500});for(const[r,d]of[[26,360],[52,560]])fx('ring',{x:h.x,y:h.y,r,col:'#9ad0ff',dur:d});tw(700,p=>V.tm=1+.9*Math.sin(Math.PI*p));
+   await ew(330);if(E.skip)return;await wmv(ew,{rh:st.rh,lh:X.hold(st),a:st.a},250);P.anim=null;P.spark=0;holySnd('snap',.24);bkick(-1)},{own:8}],
+ call:['Calls down his hammer',2250,async X=>{const{E,P,ew,ms,wc}=X,A=X.take();bkick(1.6);await wmv(ew,{rh:[-1,17],lh:[3,18],a:-1.2},170);if(E.skip)return;stormBake();holySnd('sling',.55,{rate:1.15});await wmv(ew,{rh:[-2,4],lh:[14,16],a:.5},100,inQ);if(E.skip)return;bkick(-2.4); // round the whole room, then round him, closer and closer, and into his hand as the lightning does
    const[x0,y0]=handAt(P,[-2,4]),[x1,y1]=handAt({u:HOME.u,d:HOME.d},[14,2]),D=ms-270-240-HOLD_,F=E.fly={wc,x:x0,y:y0,a:.5,s:1,gs:0,col:WPC[8],h:[]};Object.assign(A,{none:1});wmv(ew,{rh:[1,17],lh:[15,17]},300);P.spark=0;let turn=0;
    const air=ew(D,p=>{const far=1-ease(Math.max(0,Math.min(1,(p-.22)/.5))),last=p>.9?ease((p-.9)/.1):0,th=Math.PI*(.9+2*(1.15*p+2.85*p*p)),q=proj(P.u,P.d),cx=lerp(q.x,128,far),cy=lerp(q.y-15,92,far),rx=lerp(23,108,far)*(1-.25*p),ry=lerp(9,56,far),go_=Math.min(1,p/.1);
      let x=cx+Math.cos(th)*rx,y=cy+Math.sin(th)*ry;x=lerp(x0,x,ease(go_));y=lerp(y0,y,ease(go_));F.x=lerp(x,x1,last);F.y=lerp(y,y1,last);F.s=lerp(lerp(.9,1,1-far)+.18*Math.sin(th),1,last);F.under=far<.6&&Math.sin(th)<0&&!last;F.a=.5+Math.PI*2*(D/150)*p*(1-last)+(last?lerp(0,Math.PI*2*Math.round(D/150*.9)-Math.PI*2*(D/150)*p*(1-last)-.4,last):0);
-     if(!E.skip){bit(F.x+rnd(-4,4),F.y+rnd(-4,4),rnd(-1,1),rnd(-.8,.8),STORM,240,{star:1});const k=Math.floor(th/Math.PI);if(k!==turn){turn=k;noise(.16,{f:500+500*p,to:1400+1400*p,q:1.2,vol:.07+.07*p})}}});
+     if(!E.skip){bit(F.x+rnd(-4,4),F.y+rnd(-4,4),rnd(-1,1),rnd(-.8,.8),STORM,240,{star:1});const k=Math.floor(th/Math.PI);if(k!==turn){turn=k;holySnd('sling',.16+.22*p,{rate:.9+.5*p});if(k%2)fx('static',{at:()=>E.fly?{x:F.x,y:F.y}:{x:-60,y:-60},x:F.x,y:F.y,w:9,h:9,n:4,dur:260})}}});
    await X.walk(D-100-110-200);if(!E.skip){SFX.swish();await ew(100,p=>P.h=4*outQ(p));P.front=0;P.anim={rh:[14,15],lh:[2,16],a:.1,two:0,none:1,raw:1,k:1};await ew(110,p=>P.h=4*(1-inQ(p)));P.h=0;await wmv(ew,{rh:[14,2]},170,outQ)}
-   await air;E.fly=null;if(E.skip)return;const st=aim(RG(STANCE[8]),P),q=proj(P.u,P.d);Object.assign(P.anim,{none:0,a:.1,rh:[14,2]});for(let k=0;k<4;k++)fx('bolt',{x:x1+rnd(-3,3),y:y1-12,col:k%2?'#6ab8ff':'#ffffff',dur:380});SFX.thunder();SFX.clang();sflash('#c0e8ff',.32,200);shake(3,260);bkick(-3);P.spark=1;emit(x1,y1-12,22,STORM,{sx:10,sy:10,vx:2.6,vy:2,life:440,star:1});puffs(q.x,q.y+1,7);fx('crack',{x:q.x,y:q.y,col:'#6ab8ff',n:7,len:30,dur:900});fx('ring',{x:q.x,y:q.y,r:34,col:'#9ad0ff',dur:440});tw(700,p=>V.tm=1+.9*Math.sin(Math.PI*p));
+   await air;E.fly=null;if(E.skip)return;const st=aim(RG(STANCE[8]),P),q=proj(P.u,P.d);Object.assign(P.anim,{none:0,a:.1,rh:[14,2]});for(const l of[-24,-6,10,26])fx('sky',{x:x1+l*.1,y:y1-14,lean:l,dur:400});fx('static',{x:x1,y:y1-14,w:13,h:10,n:5,dur:700});holySnd('call',.6);holySnd('thud',.35);sflash('#c0e8ff',.32,200);shake(3,260);bkick(-3);P.spark=1;emit(x1,y1-12,22,STORM,{sx:10,sy:10,vx:2.6,vy:2,life:440,star:1});puffs(q.x,q.y+1,7);fx('crack',{x:q.x,y:q.y,col:'#6ab8ff',n:7,len:30,dur:900});fx('ring',{x:q.x,y:q.y,r:34,col:'#9ad0ff',dur:440});tw(700,p=>V.tm=1+.9*Math.sin(Math.PI*p));
    await ew(60);if(E.skip)return;await wmv(ew,{rh:st.rh,lh:X.hold(st),a:st.a},180);P.anim=null;P.spark=0},{own:8}],
  // ---- phoenix glaive
  kick:['Butterfly kick',2050,async X=>{const{E,P,ew,ms,col}=X,W=Math.min(780,ms-150-240-130-330-220-HOLD_),A=X.take(),q0=proj(P.u,P.d);SFX.swish();const twirl=Math.max(150,Math.min(620,ms-280-130-W-330-220-HOLD_)),pause=ms-twirl-130-W-330-220-HOLD_;trail(1,'#ffb030');ew(twirl,p=>P.crouch=.04*p);{let k=0;ew(twirl,p=>{const n=Math.floor(p*4);if(n!==k&&!E.skip){k=n;if(n%2)SFX.swish()}})}await wmv(ew,{rh:[-3,8],lh:[17,8],a:-1.05-(twirl>260?Math.PI*2:0)},twirl,ease);trail(0);A.a=-1.05;if(E.skip)return;bkick(-1.4);SFX.ignite();P.fire=1; // he strikes a pose, throws himself flat over his own legs, and lands with the wings open
@@ -3246,7 +3267,7 @@ function draw(){
     if(i===sel){const far=proj(LANE[i],SD+.1),near=proj(LANE[i],SD-.1),hw=.12*HALF;g.fillStyle='#ffe25a';
       const a=[128+(LANE[i]-.12)*HALF*far.s,128+(LANE[i]+.12)*HALF*far.s,128+(LANE[i]-.12)*HALF*near.s,128+(LANE[i]+.12)*HALF*near.s].map(Math.round);
       g.fillRect(a[0],Math.round(far.y)-1,a[1]-a[0],1);g.fillRect(a[2],Math.round(near.y),a[3]-a[2],1)}
-    if((sl.st==='idle'||sl.st==='summon')&&!V.banner&&!(V.letter>.05)){const[e,col]=effect(sl.card),y=Math.round(r.y)+2;
+    if((sl.st==='idle'||sl.st==='summon')&&!sl.mute&&!V.banner&&!(V.letter>.05)){const[e,col]=effect(sl.card),y=Math.round(r.y)+2;
       g.fillStyle='rgba(8,10,40,.85)';if(PORT){const X=Math.round(r.x),c=sl.card;g.fillRect(X-19,y-1,38,20);txt(RANK(c.v),X-(c.v===10?15:10),y+1,8,'#ffffff','left');bmSmall(c.s,X+4,y+2);txt(e,X,y+11,7,col,'center');NUMS.push([X-19,y-1,38,20]);return}g.fillRect(Math.round(r.x)-14,y-1,28,15);
       txt(RANK(sl.card.v),r.x-12,y+1,6,'#ffffff','left');bmSmall(sl.card.s,Math.round(r.x)+(sl.card.v===10?1:-5),y+1);txt(e,r.x,y+8,5,col,'center');NUMS.push([Math.round(r.x)-14,y-1,28,15])}});
   ambMid();
@@ -3577,7 +3598,7 @@ function drawHero(pp){
   const body=()=>{const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img;if(tq<1){const w=Math.max(6,Math.round(im.width*(.45+.55*tq)/2)*2);return g.drawImage(im,Math.round(x-w/2),oy,w,im.height)}if(!bL&&!bC)return g.drawImage(im,ox,oy);const w=im.width,h=im.height;
     g.drawImage(im,0,18,w,h-18,ox,oy+18,w,h-18);g.drawImage(im,0,11,w,11,ox+bM,oy+11+bC,w,11);g.drawImage(im,0,0,w,11,ox+bL,oy+bC,w,11)};
   if(flat){body();P.tip=null;return}
-  const fwp=P.front&&P.fw,wc=(!P.front||fwp)&&!P.item&&P.pose!=='raise'&&P.pose!=='drink'?(P.stf||!V.wcard?STAFF:V.wcard):null;
+  const fwp=P.front&&P.fw,wc=(!P.front||fwp)&&!P.item&&P.pose!=='raise'&&P.pose!=='drink'?P.hw||(P.stf||!V.wcard?STAFF:V.wcard):null;
   let Rg=P.anim||defRig(P,f,b,wc);if(P.osc&&P.anim){const t=T-P.osc.t;if(t<300)Rg={...Rg,a:Rg.a+P.osc.amp*Math.exp(-t/80)*Math.sin(t/26)}}
   if(wc&&wc.v===10&&!P.anim&&!P.front&&P.pose!=='hurt'&&P.pose!=='kneel'){const w=Math.sin(T/420-.9);Rg={...Rg,rh:[Rg.rh[0]+.4*w,Rg.rh[1]+w],lh:[Rg.lh[0]-.4*w,Rg.lh[1]+w],a:Rg.a+.04*Math.sin(T/640)}}
   if(wc===STAFF&&!P.anim){if(fwp&&P.pose==='idle'&&V.end&&V.end.menu&&!V.end.gd){P.plT??=T;Rg=plantIdle(P,b)}else{P.plT=null;if(P.stick&&!P.front)Rg=stickRig(P,ox,oy,b,Rg)}}
@@ -4227,7 +4248,7 @@ function pillarStep(){const A=AMB,P=A.pil;if(!P)return;const q=T-P.t0-P.dl;if(q>
     for(let j=0;j<6;j++)A.fl.push({x:P.x+rnd(-70,70),t0:T+j*55,dur:260,k:1})}
   for(;P.hit&&(P.c||0)<6&&q>120+(P.c||0)*110;P.c=(P.c||0)+1)newArc(A)}
 // the other cards are thrown up as the shock passes under them
-function ambHop(i){const P=AMB.pil||AMB.jud;if(!P||i===P.i||V.end)return 0;const q=T-P.t0-P.dl-Math.abs(i-P.i)*50,H=3+6*P.k;return q<=0||q>=430?0:Math.round(q<270?H*Math.sin(Math.PI*q/270):H*.25*Math.sin(Math.PI*(q-270)/160))}
+function ambHop(i){const P=AMB.pil||AMB.jud||V.hop;if(!P||i===P.i||V.end)return 0;const q=T-P.t0-P.dl-Math.abs(i-P.i)*50,H=3+6*P.k;return q<=0||q>=430?0:Math.round(q<270?H*Math.sin(Math.PI*q/270):H*.25*Math.sin(Math.PI*(q-270)/160))}
 function pillarRing(){const P=AMB.pil;if(!P||!P.hit)return;const q=T-P.t0-P.dl;for(let b=0;b<2;b++){const e=(q-b*110)/560;if(e<=0||e>=1)continue;const r=.12+1.75*outQ(e);let l=null;for(let i=0;i<=72;i++){const a=i/72*6.283,u=LANE[P.i]+Math.cos(a)*r,d=SD+Math.sin(a)*r*.8;if(Math.abs(u)>.99||d<.01||d>.99){l=null;continue}const c=proj(u,d);if(l){const al=(1-e)*(b?.5:1)*(.5+.5*P.k);g.globalAlpha=al*.55;pline(l.x+.5,l.y+2.5,c.x+.5,c.y+2.5,3,'#3a62e8');g.globalAlpha=al;pline(l.x+.5,l.y+.5,c.x+.5,c.y+.5,b?1:2,b?'#8ac0ff':'#ffffff')}l=c}}g.globalAlpha=1}
 // darkness over the table, and the clouds winding together above the lane
 function pillarMid(){const A=AMB,P=A.pil;if(!P)return;const t=T-P.t0,q=t-P.dl,dk=q<0?Math.max(0,Math.min(1,(t-P.dl*.45)/(P.dl*.35))):Math.max(0,1-q/900)*.55;g.fillStyle=`rgba(3,4,20,${.66*dk*(.5+.5*P.k)})`;g.fillRect(0,0,LW,LH);
