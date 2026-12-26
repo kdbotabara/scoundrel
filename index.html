@@ -968,7 +968,7 @@ const glowTex=(()=>{const t=mk(1,1),x=t.getContext('2d');x.fillStyle='#ffe25a';x
 const LW=256,LH=208,HZ=-104,SPAN=304,HALF=150,DEP=.9;
 const proj=(u,d)=>{const s=1/(1+d*DEP);return{x:128+u*HALF*s,y:HZ+SPAN*s,s}};
 const FLEE=[208,136,40,15];
-const LANE=[-.66,-.22,.22,.66],SD=.62,STAND=.43,HOME={u:0,d:.1},DECK={u:-.49,d:.12},DISC={u:-.735,d:.12},WEPP={u:.5,d:.11};
+const LANE=[-.66,-.22,.22,.66],SD=.62,STAND=.43,HOME={u:0,d:.1},DECK={u:-.49,d:.12},DISC={u:-.76,d:.12},WEPP={u:.5,d:.11};
 
 // torchlight falls on the stones themselves, in steps: the light of each colour is worked out once from the painted room
 const TORX=[22,234],TORY=33,LIT={};
@@ -988,7 +988,7 @@ let K=3;
 // and the room carries on above and below it (see the upright room)
 let PORT=false,VW=LW,VX=0;
 const stk=(k,n)=>k*(PORT?Math.min(.055,.2/Math.max(1,n)):Math.min(.07,.25/Math.max(1,n))); // how far each beaten monster shows from under the next
-function placeScene(){DECK.u=-.49;DISC.u=PORT?-.64:-.735;WEPP.u=PORT?.43:.5;TORX[0]=PORT?40:22;TORX[1]=PORT?216:234}
+function placeScene(){DECK.u=PORT?-.465:-.49;DISC.u=PORT?-.73:-.76;WEPP.u=PORT?.43:.5;TORX[0]=PORT?40:22;TORX[1]=PORT?216:234}
 function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;const k=Math.max(2,Math.min(8,Math.ceil(r.width*(devicePixelRatio||1)/VW-.05)));if(k!==K||cv.width!==VW*k){K=k;cv.width=VW*K;cv.height=LH*K}}
 const ro=new ResizeObserver(resize);ro.observe(cv);
 
@@ -2908,7 +2908,6 @@ function drawCard(tex,u,d,lift=0,fw=1,hw=.12,hd=.1){if(tex.near){ // every card 
     if(lift<1)drawCard(shadowTex,u+.012,d-.006,0,fw)}
   return drawCard1(tex,u,d,lift,fw,hw,hd)}
 // every card out of play lies here: no longer in the deck, on the table, or in his hands. The pile grows a little with each, and is never squared up like the deck
-const tucks=f=>f.to.u===DISC.u&&f.p>.72&&discH(V.discN||1)<=Math.min(6,Math.ceil(V.deckN/7)); // a card on its way to the discard pile slips in under the deck
 const discs=()=>Math.max(G&&G.disc?1:0,44-G.deck.length-G.room.filter(Boolean).length-(G.weapon?1:0)-G.stack.length),discH=n=>Math.round(Math.max(0,n-1)*.27);
 function drawDisc(){const n=V.discN||1,H=discH(n),j=l=>[(hsh(l,3,17)-.5)*.03,(hsh(l,5,17)-.5)*.014];drawCard(shadowTex,DISC.u+.02,DISC.d-.01,0,1.06);
   for(let l=0;l<H;l++){const[a,b]=j(l);drawCard(edgeTex[l%2],DISC.u+a,DISC.d+b,l,1)}drawCard1(cardTex(V.disc).near,DISC.u,DISC.d,H,1,.12,.1)}
@@ -3021,17 +3020,15 @@ function draw(){
     const F=FLAME[fr],up=still?3:tm>1.1||AMB.w===9&&AMB.k>.4&&AMB.a<.5&&AMB.s>.3?2:0;F.forEach((r,y)=>{for(let X=0;X<7;X++){const c=r[X];if(c==='.')continue;g.fillStyle=TP[c-1];g.fillRect(tx-3+X+(lean?Math.round(lean*Math.max(0,6-y)/5):0),TORY-8+y-(y<5?up:0),1,1+(y===4?up:0))}});
     if(Math.random()<.035*tm)V.parts.push({x:tx+rnd(-2,2),y:TORY-8,vx:rnd(-.12,.12),vy:-.35-Math.random()*.25,life:0,max:700+Math.random()*500,col:TP[Math.random()<.5?1:2]})}}
   lingEnv(()=>domClip(envUnder));fogUnder();ambUnder();
-  const discUp=V.disc&&discH(V.discN||1)>Math.min(6,Math.ceil(V.deckN/7)),discOn=()=>{if(V.disc&&(!(V.end&&V.end.fl&&V.end.won)||V.end.laid))drawDisc()};
-  if(!discUp)discOn(); // the discard pile is tucked under the edge of the deck until it is the taller of the two
   // deck
   {const dn=V.deckN,L=V.deckLift||0,un=V.underN||0;
     if(L>.5&&dn>0)drawCard(shadowTex,DECK.u,DECK.d,0,1+L/90);
     for(let k=0;k<un;k++)drawCard(cardTex(null),DECK.u+(k%2?.004:-.004),DECK.d,k*.6,1); // the fled cards, already slid in under the deck
-    for(const f of V.flyers)if(f.under||tucks(f))drawFlyer(f);
+    for(const f of V.flyers)if(f.under)drawFlyer(f);
     if(V.deckPulse){const q=(T-V.deckPulse.t0)/(900*SP);if(q>=1)V.deckPulse=null;else{const p=proj(DECK.u,DECK.d),cs=V.deckPulse.cols;cs.forEach(c=>pglow(p.x,p.y-4,c,.55*Math.sin(Math.PI*q)/Math.sqrt(cs.length),26+q*10))}}
     if(dn>0){const layers=Math.min(6,Math.ceil(dn/7)),lb=L+un*.6+(L>.5?Math.sin(T/110)*.8:0);drawCard(shadowTex,DECK.u+.02,DECK.d-.01,lb,1);for(let l=0;l<layers;l++)drawCard(edgeTex[l%2],DECK.u,DECK.d,lb+l,1);drawCard1(cardTex(null).near,DECK.u,DECK.d,lb+layers,1,.12,.1);
       const p=proj(DECK.u,DECK.d-.1);txt(String(dn+un),p.x,Math.round(p.y+2-lb),6,'#ffffff','center')}}
-  if(discUp)discOn();if(!(V.end&&V.end.fl&&V.end.won)||V.end.laid){
+  if(!(V.end&&V.end.fl&&V.end.won)||V.end.laid){if(V.disc)drawDisc();
   // weapon area
   if(V.wcard){drawCard(cardTex(V.wcard),WEPP.u,WEPP.d);V.wstack.forEach((c,k)=>drawCard(cardTex(c),WEPP.u+stk(k+1,V.wstack.length),WEPP.d,k+1));
     const lk=V.wstack[V.wstack.length-1],p=proj(WEPP.u,WEPP.d-.1);
@@ -3063,7 +3060,7 @@ function draw(){
   else items.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
   if(V.end&&V.end.won){poseFx(pp,1);floatCards(V.end.menu?proj(0,.25):pp,1)}
   // flyers
-  for(const f of V.flyers)if(!f.under&&!tucks(f))drawFlyer(f);
+  for(const f of V.flyers)if(!f.under)drawFlyer(f);
   lingEnv(()=>domClip(envOver));ambPart(3);barFront();
   // fx over
   V.fx=V.fx.filter(f=>T-f.t0<f.dur);
