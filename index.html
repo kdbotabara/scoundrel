@@ -1464,7 +1464,7 @@ function flameWings(x,y,k,al){if(k<=0)return;g.globalCompositeOperation='lighter
 // Every weapon fights two ways. A SPECIAL spends its power: it blocks as much as the weapon is worth and only overcomes monsters below the last one it slew.
 // A BASIC attack is the same weapon in plain hands: no power, no block.
 let S9V=1; // which finisher the glaive uses: 1 the spin, 0 the backflip (kept for when attacks get random variations)
-const SPN={2:['Cross Cut','Blade Flurry'],3:['Rising Edge','Falling Edge'],4:['Wide Cleave','Cyclone Cleave'],5:['Rune Cleave','Rune Breaker'],6:['Silver Thrust','Silver Charge'],7:['Gale Slash','Thousand Winds'],8:['Thunderclap','Raging Tempest'],9:['Wildfire Dance','Phoenix Ascension'],10:['Holy Smite','Divine Judgment']};
+const SPN={2:['Cross Cut','Blade Flurry'],3:['Rising Edge','Falling Edge'],4:['Wide Cleave','Cyclone Cleave'],5:['Rune Cleave','Rune Breaker'],6:['Silver Thrust','Silver Charge'],7:['Gale Slash','Thousand Winds'],8:['Thunderclap','Raging Tempest'],9:['Phoenix Strike','Phoenix Ascension'],10:['Holy Smite','Divine Judgment']};
 const special=(w,m)=>SPN[w.v][m.v>=11?1:0];
 const WPC={2:'#cfe6ff',3:'#cfe6ff',4:'#dfe6f0',5:'#ffb840',6:'#ffffff',7:'#9af0c8',8:'#6ab8ff',9:'#ffa030',10:'#fff3a0'};
 // 1 for a fresh weapon, falling with the last monster its power overcame; it eases down after the kill
@@ -1734,10 +1734,10 @@ const ATK={
   emit(M.x,M.feet,26,STORM,{sx:30,sy:4,vx:2.4,vy:1.8,life:600,star:1});emit(M.x,M.feet,12,['#8a6a5a','#b89a8a'],{sx:20,sy:2,vx:1.6,vy:.5,up:.5,life:600});
   await wait(220);for(let k=0;k<3;k++){const a=rnd(0,Math.PI*2),r=rnd(14,30);fx('bolt',{x:M.x+Math.cos(a)*r,y:M.feet+Math.sin(a)*r*.35,col:'#9ad0ff',dur:240});SFX.zap();await wait(90)}
   await wait(260);P.spark=0;dimTo(0,300);await par(rig(STANCE[8],260),moveD(STAND,260))},
- // phoenix glaive: Wildfire Dance. Two quick cuts, then either a rising cut that carries him into a backflip, or a sweep that spins him right round.
+ // phoenix glaive: Phoenix Strike. Two quick cuts, then either a rising cut that carries him into a backflip, or a sweep that spins him right round.
  // Both end the same way: the glaive levelled at the monster, and the phoenix comes through as the room's own kill effect.
  s9:async(sl,M,P)=>{
-  P.anim=RG(STANCE[9]);P.fire=1;say('Wildfire Dance!');dimTo(.3,300);const flip=S9V===0;
+  P.anim=RG(STANCE[9]);P.fire=1;say('Phoenix Strike!');dimTo(.3,300);const flip=S9V===0;
   const lick=(n,z,vy=-.5)=>{const t=P.tip,q=lick.q||t;if(t)for(let k=0;k<n;k++){const e=Math.random();puff(lerp(q.x,t.x,e)+rnd(-2,2),lerp(q.y,t.y,e)+rnd(-2,2),(t.x-q.x)*.05+rnd(-.2,.2),vy*rnd(.4,1.2),z*rnd(.6,1.2),rnd(200,460))}lick.q=t&&{x:t.x,y:t.y}};
   // one, two
   await rig({rh:[3,12],lh:[12,14],a:-1.7,two:8},130,outQ);trail(1,'#ffb030');SFX.slash();hfeet(2);
@@ -2875,7 +2875,7 @@ const ENTRY={
      if(!E.skip){const q=proj(P.u,P.d),cx=q.x,cy=q.y-P.h-10,s=Math.sin(P.rot),c=Math.cos(P.rot);for(const o of[-6,6])bit(cx-s*14+c*o,cy+c*14+s*o,rnd(-.3,.3),rnd(-.5,.1),PFIRE,420);const n=Math.floor(p*3);if(n!==k){k=n;SFX.swish()}}});
    P.h=0;P.rot=0;P.sp=null;trail(0);P.ghost=0;if(E.skip)return;const st=aim(RG(STANCE[9]),P),q=proj(P.u,P.d);Object.assign(A,{rh:[17,13],lh:[0,11],a:1.5});SFX.stomp();SFX.flame();sflash('#ffd070',.26,220);shake(2.2,220);bkick(-3);puffs(q.x,q.y+1,7);fx('pool',{x:q.x,y:q.y,r:26,col:'#ffb030',dur:700});fx('ring',{x:q.x,y:q.y,r:40,col:'#ffb030',dur:480});pfeath(q.x,q.y-18,12,{sx:44,sy:20,life:1200});emit(q.x,q.y-14,20,PFIRE,{sx:30,sy:16,vx:1.8,vy:1.4,life:520});tw(700,p=>V.tm=1+.9*Math.sin(Math.PI*p));
    await ew(330,p=>P.pwing=2.3*(p<.2?outQ(p/.2):p<.6?1:1-(p-.6)/.4)+.01);P.pwing=0;P.fire=0;if(E.skip)return;await wmv(ew,{rh:st.rh,lh:X.hold(st),a:st.a},220);P.anim=null;bkick(-.8)},{own:9}],
- whirl:['Spins into place',2000,async X=>{const{E,P,ew,ms}=X,A=X.take(),W=Math.min(1150,ms-240-90-260-230-HOLD_),pre=ms-W-90-260-230-HOLD_,N=3,a0=-1.95,a1=Math.PI*2*N-.16,k=a=>.5+.5*Math.abs(Math.sin(a)),u0=P.u,d0=P.d; // the flat spin of his Wildfire Dance, three times round, with the fire streaming off the blade, and out of it he stops dead on the point
+ whirl:['Spins into place',2000,async X=>{const{E,P,ew,ms}=X,A=X.take(),W=Math.min(1150,ms-240-90-260-230-HOLD_),pre=ms-W-90-260-230-HOLD_,N=3,a0=-1.95,a1=Math.PI*2*N-.16,k=a=>.5+.5*Math.abs(Math.sin(a)),u0=P.u,d0=P.d; // the flat spin of his Phoenix Strike, three times round, with the fire streaming off the blade, and out of it he stops dead on the point
    SFX.swish();bkick(1.4);ew(pre,p=>P.crouch=.05*p);await wmv(ew,{rh:[3,14],lh:[7,13],a:a0,k:k(a0)},pre,ease);P.crouch=0;if(E.skip)return;SFX.ignite();SFX.flame();P.fire=1;trail(1,'#ffc040');hfeet(4);bkick(-2);let n=-1,l=null;
    await ew(W,p=>{const e=1-(1-p)**1.7,a=lerp(a0,a1,e),s=Math.sin(a),c=Math.cos(a),f=c<0?1:0;P.front=f;P.fw=f;P.u=lerp(u0,HOME.u,e);P.d=lerp(d0,HOME.d,e);P.h=4*Math.abs(Math.sin(e*Math.PI*N));Object.assign(A,{rh:[9+7*s,12-2*c],lh:[9+2*s,13],a,k:k(a)});if(E.skip)return;
      const t=P.tip,q=l||t;if(t){for(let i=0;i<5;i++){const m=Math.random();lk(lerp(q.x,t.x,m)+rnd(-2,2),lerp(q.y,t.y,m)+rnd(-2,2),(t.x-q.x)*.05,-rnd(.1,.6),rnd(4,8),rnd(220,480),{back:!f})}l={x:t.x,y:t.y}}
