@@ -19,7 +19,7 @@ function equip(v){if(v)take('D'+v);G.weapon=wep(v);G.stack=[]}
 const ui={weapon:0};
 const music=()=>{ac();return MUS.m},MO=typeof MUSIC_OPTS==='undefined'?[]:MUSIC_OPTS;
 const act={
-  weapon:async v=>{ui.weapon=v;if(V.end&&V.end.menu){store.set('sdtest.champ',v);const c=!!(store.get('sdtest.game'));wipe();openMenu(c)}else{need();equip(v);view()}},
+  weapon:async v=>{ui.weapon=v;if(V.end&&V.end.menu){store.set('sdtest.champ',v);const c=!!(store.get('sdtest.game'));if(c&&G&&!G.over){equip(v);save()}wipe();openMenu(c)}else{need();equip(v);view()}},
   power:async v=>{need();if(!G.weapon)return note('The staff has no power. Pick a weapon first.');G.stack=v?[take('S'+v)[0]]:[];view()},
   hp:async v=>{need();G.hp=v;view()},
   slot:async(i,id)=>{need();const old=G.room[i];if(!id){if(old)G.deck.push(old);G.room[i]=null}else{const from=G.room.findIndex(c=>c&&c.id===id);if(from>=0){G.room[from]=old;G.room[i]=card(id)}else{const[c,d]=take(id);if(old&&d)G.deck.push(old);G.room[i]=c}}view()},

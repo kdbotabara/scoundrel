@@ -11,7 +11,7 @@ await Promise.all([
   for(const[n,r,w,dk]of[['low Legion',['S3','H5','D4','H2'],'room 1 1 0 false'],['mixed',['S13','C6','H3','D3'],'room 5 5 2 false'],['Ace alone',['C14','S12','H3','D3'],'room 6 0 6 false'],['both Aces',['C14','S14','H3','D3'],'room 6 6 6 false'],['King falls, seven left',['C7','H3','D3',null],'room 2 0 2 false']]){await room(p,r,dk);await p.waitForFunction(w=>{const s=__ev('MUS.m.S');return[s.scene,s.lvl,s.tiers.S,s.tiers.C,s.rest].join(' ')===w&&!s.flair},w,{timeout:9000}).catch(()=>0);ok(n,await S(p),w)}
   await room(p,['H3','D3',null,null]);await p.waitForTimeout(1500);let s=await S(p);if(!/^room 0 .* true$/.test(s))bad.push('breather: '+s);
   await room(p,['S5','D3',null,null]);await p.waitForTimeout(2700);ok('breather ends',await S(p),'room 2 2 0 false');
-  await room(p,['H3',null,null,null]);await p.waitForTimeout(1500);s=await S(p);if(!/^room 0 .* false$/.test(s))bad.push('a new room is coming: '+s);
+  await room(p,['H3',null,null,null]);await p.waitForTimeout(1500);ok('a new room is coming: it holds what it had',await S(p),'room 2 2 0 false');
   await room(p,['H3',null,null,null],0);await p.waitForTimeout(1500);s=await S(p);if(!/^room 0 .* true$/.test(s))bad.push('last card of the deck: '+s);
   await inG(p,()=>toggleMusic());await p.waitForTimeout(1600);const v=await inG(p,()=>MUS.bus.gain.value);if(v>.02)bad.push('music off still at '+v);
   await inG(p,()=>settings());const vol=()=>inG(p,()=>[VOL.mus,MUS.on,VOL.sfx,!muted,...[...document.querySelectorAll('.vol .rk')].map(x=>x.textContent)].join(' '));ok('sliders with music off',await vol(),'60 false 70 true Off 70 60');
