@@ -237,9 +237,12 @@ const SFX={
 
 /* the Holy sword's own sounds: a blow to the chest, heavy steel, and a low choir over organ and brass, all in the stone hall. Each is worked out once, off to the side,
    and only played back in a fight. They are in D with no third, so a small change of speed moves them to whatever chord the music is on */
-const HOLYS={b:{},go:0},HOLYD={dread:3.4,wing:1.1,launch:2.8,dive:.9,strike:2.2,pierce:2.6,swell:1,verdict:4.6,swing:.55,cut:1.1,shut:1};
-function holyBake(){const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(HOLYS.go||!OC)return;HOLYS.go=1;const Q=Object.keys(HOLYD);
-  const next=()=>{const k=Q.shift();if(!k)return;let C;try{C=new OC(2,Math.ceil(HOLYD[k]*44100),44100);holyDraw(C,k);C.oncomplete=e=>{const b=e.renderedBuffer;let m=0;for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=5)m=Math.max(m,Math.abs(d[i]))}HOLYS.b[k]=b;HOLYS.b[k].g=.95/(m||1);setTimeout(next,90)};const r=C.startRendering();if(r&&r.catch)r.catch(()=>{})}catch(e){}};next()}
+const HOLYS={b:{},on:{}},HOLYD={dread:3.4,wing:1.1,launch:2.8,dive:.9,strike:2.2,pierce:2.6,swell:1,verdict:4.6,swing:.55,cut:1.1,shut:1},
+  // the Storm hammer's: iron, breaking stone, loose lightning and thunder, and not a note among them
+  STORMD={heave:.7,slam:2.4,thud:1.5,glance:.9,crackle:1.6,snap:.5,call:2.6,sling:.6,wind:3.6,leap:2.6,growl:1.7,fall:.6,sky:5.4,pull:.6};
+const stormBake=()=>holyBake(8);
+function holyBake(w=10){const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,D=w===8?STORMD:HOLYD;if(HOLYS.on[w]||!OC)return;HOLYS.on[w]=1;const Q=Object.keys(D);
+  const next=()=>{const k=Q.shift();if(!k)return;let C;try{C=new OC(2,Math.ceil(D[k]*44100),44100);holyDraw(C,k);C.oncomplete=e=>{const b=e.renderedBuffer;let m=0;for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=5)m=Math.max(m,Math.abs(d[i]))}HOLYS.b[k]=b;HOLYS.b[k].g=.95/(m||1);setTimeout(next,90)};const r=C.startRendering();if(r&&r.catch)r.catch(()=>{})}catch(e){}};next()}
 function holyDraw(C,k){
   const gn=(v,to)=>{const n=C.createGain();n.gain.value=v;if(to)n.connect(to);return n},fl=(ty,f,q,to)=>{const n=C.createBiquadFilter();n.type=ty;n.frequency.value=f;n.Q.value=q;if(to)n.connect(to);return n},pan=(x,to)=>{if(!C.createStereoPanner)return gn(1,to);const n=C.createStereoPanner();n.pan.value=x;n.connect(to);return n},
     grit=(a,to)=>{const n=C.createWaveShaper(),c=new Float32Array(513);for(let i=0;i<513;i++)c[i]=Math.tanh((i/256-1)*a)/Math.tanh(a);n.curve=c;n.connect(to);return n},
@@ -264,6 +267,15 @@ function holyDraw(C,k){
       N.forEach(([f,a],i)=>{const P=pan([-.5,.45,-.2,.6,-.65,.2][i%6],I);for(const c of[-13,2,14]){const n=osc(P,'sawtooth',t,d,f*.97,f,up*.6+.05,[[0,0],[up,a*.3],[d*.25,a*(open?.2:.28)],[d*.6,a*(open?.085:.26)],[d-.02,0]],c+i),vb=C.createOscillator(),vg=gn(9,n.detune);vb.frequency.value=4.4+i*.23+c*.01;vb.connect(vg);vb.start(t);vb.stop(t+d)}})},
     brass=(t,d,v,N,up,top)=>{const f=fl('lowpass',160,1.1,grit(2.4,gn(.42*v,to(.45))));f.frequency.setValueAtTime(160,t);f.frequency.exponentialRampToValueAtTime(top,t+up+.09);f.frequency.exponentialRampToValueAtTime(260,t+d);N.forEach(([q,a],i)=>{for(const c of[-9,8])osc(f,'sawtooth',t,d,q,0,0,[[0,0],[up+.012,a*.34],[d*.5,a*.24],[d-.02,0]],c+i*2)})},
     organ=(t,d,v,f,up)=>{const o=gn(.5*v,to(.6));for(const[r,a]of[[1,1],[2,.8],[3,.42],[4,.4],[6,.2],[8,.14]])osc(o,'triangle',t,d,f*r,0,0,[[0,0],[up,a*.5],[d*.7,a*.4],[d-.02,0]],r%3?3:-3)};
+  // loose lightning: hundreds of tiny snaps in bursts, over a rough buzz
+  const arcs=(o,t,d,v,n)=>{const b=gn(v,o);for(let i=0;i<n;i++){const q=Math.random(),a=t+d*(.02+.93*q**1.25),e=.35+.65*Math.random();air(gn(1.6*e*(1-.6*q),b),a,.03+.02*Math.random(),[[0,1800+5200*Math.random()]],[[0,0],[.0008,1],[.006+.02*Math.random(),0]],'bandpass',1.2)}
+      const z=grit(4,gn(.2,b)),am=gn(0,z),lf=C.createOscillator(),lg=gn(.5,am.gain);lf.type='sawtooth';lf.frequency.setValueAtTime(118,t);lf.frequency.linearRampToValueAtTime(83,t+d);lf.connect(lg);lf.start(t);lf.stop(t+d);air(am,t,d,[[0,2600],[d*.9,900]],[[0,0],[.01,1],[d*.4,.35],[d*.95,0]],'bandpass',1.1)},
+    // thunder travelling away: one lump of low air after another, each darker than the last
+    roll=(o,t,d,v,f)=>{for(let x=0,i=0;x<d*.8;i++){const L=.35+.5*Math.random(),k=(1-x/d)**1.4;air(grit(1.8,gn(v*k*(.55+.6*Math.random()),o)),t+x,L+.5,[[0,f*(.5+.6*k)],[L+.4,55]],[[0,0],[.03+.06*Math.random(),1],[L*.5,.55],[L+.45,0]],'lowpass',.8);x+=.1+.24*Math.random()}},
+    // stone: a crunch, then the pieces coming down
+    stone=(o,t,v,n)=>{air(grit(3,gn(.8*v,o)),t,.26,[[0,2400],[.2,420]],[[0,0],[.003,1],[.05,.5],[.24,0]],'bandpass',.7);for(let i=0;i<n;i++){const a=t+.05+.75*Math.random()**1.6;air(gn(.55*v*(.3+.7*Math.random())*(1-.6*(a-t)),o),a,.05,[[0,500+1500*Math.random()]],[[0,0],[.0015,1],[.03,0]],'bandpass',2.2)}},
+    // the crack of a bolt close by
+    crack=(o,t,v)=>{const q=grit(3,gn(v,o));air(gn(2,q),t,.09,[[0,2600]],[[0,0],[.0008,1],[.02,.4],[.08,0]],'highpass',.6);air(gn(1.6,q),t+.004,.3,[[0,5200],[.25,700]],[[0,0],[.002,1],[.07,.4],[.28,0]],'bandpass',.6);air(gn(.9,q),t+.07,.16,[[0,3600],[.14,900]],[[0,0],[.001,1],[.14,0]],'bandpass',.7)};
   const D1=36.71,D2=73.42,A2=110,D3=146.83,A3=220,D4=293.66,A4=440;
   ({
     // the light falls on them: the floor hums, and voices far down begin
@@ -285,10 +297,32 @@ function holyDraw(C,k){
     // without its light it is still a greatsword
     swing(){const o=to(.2);air(grit(2,gn(1,o)),0,.36,[[0,260],[.12,1500],[.34,300]],[[0,0],[.11,1],[.2,.5],[.35,0]],'bandpass',1);osc(gn(.4,o),'sine',0,.3,150,70,.2,[[0,0],[.1,1],[.28,0]])},
     cut(){blow(0,1,0);steel(.003,.8,.34,360)},
-    shut(){blow(0,1.1,0);steel(0,.55,.3,240);air(gn(.5,to(.6)),.03,.9,[[0,900],[.8,120]],[[0,0],[.02,1],[.85,0]],'lowpass',.7)}
+    shut(){blow(0,1.1,0);steel(0,.55,.3,240);air(gn(.5,to(.6)),.03,.9,[[0,900],[.8,120]],[[0,0],[.02,1],[.85,0]],'lowpass',.7)},
+    // ---- the hammer. So much iron coming up off the floor
+    heave(){const o=to(.25);air(grit(2.5,gn(.8,o)),0,.6,[[0,120],[.4,420],[.58,240]],[[0,0],[.3,.8],[.42,1],[.58,0]],'lowpass',1);air(gn(.3,o),.12,.45,[[0,500],[.3,1300],[.44,700]],[[0,0],[.26,1],[.43,0]],'bandpass',.9)},
+    // iron, then stone, then the ground giving
+    slam(){const o=to(.4);thump(0,1.2,.36);thump(.045,.6,.3);steel(.002,.55,.3,190);stone(o,.004,1.1,26);crack(to(.5),.012,.45);roll(o,.12,1.9,.55,420)},
+    thud(){const o=to(.35);thump(0,1.1,.3);steel(.002,.6,.26,205);stone(o,.004,.9,16);air(gn(.35,o),.05,1.1,[[0,420],[1,80]],[[0,0],[.03,1],[1.05,0]],'lowpass',.7)},
+    // it does not bite: iron thrown back off something harder
+    glance(){const o=to(.3);thump(0,.8,.15);steel(0,.9,.2,300);steel(.018,.5,.14,470);air(grit(3,gn(.7,o)),0,.16,[[0,5200],[.14,1500]],[[0,0],[.001,1],[.03,.45],[.15,0]],'bandpass',.7);air(gn(.5,o),.02,.5,[[0,1300],[.45,380]],[[0,0],[.01,1],[.48,0]],'bandpass',.7)},
+    crackle(){arcs(to(.35),0,1.55,1,150)},
+    snap(){const o=to(.35);crack(o,0,.5);arcs(o,.02,.42,.9,46)},
+    // the sky answers: it hits the raised iron, and the iron holds it
+    call(){const o=to(.6);crack(o,0,1);crack(o,.085,.5);thump(.004,.9,.26);steel(.004,.5,.5,240);arcs(o,.05,1.1,.55,90);roll(o,.15,2.2,.6,480)},
+    sling(){const o=to(.25);air(grit(2.4,gn(1,o)),0,.5,[[0,130],[.16,620],[.45,140]],[[0,0],[.15,1],[.26,.5],[.48,0]],'lowpass',1.4);air(gn(.45,o),.03,.42,[[0,500],[.13,1900],[.38,500]],[[0,0],[.12,1],[.4,0]],'bandpass',1.1)},
+    // the storm winding itself up
+    wind(){const o=to(.6);air(grit(2,gn(.7,o)),0,3.5,[[0,90],[1.5,300],[3.3,520]],[[0,0],[1.5,.6],[3.2,1],[3.48,0]],'lowpass',1.1);air(gn(.35,o),0,3.5,[[0,240],[1.6,900],[3.3,1700]],[[0,0],[1.6,.5],[3.2,1],[3.48,0]],'bandpass',2.2);roll(o,.2,3,.35,260)},
+    leap(){const o=to(.6);thump(0,1.1,.32);crack(o,.01,.9);stone(o,.01,.7,18);air(grit(2.4,gn(.8,o)),.02,.8,[[0,260],[.22,3800],[.7,900]],[[0,0],[.05,1],[.25,.6],[.78,0]],'bandpass',.8);roll(o,.2,1,.5,420)},
+    // something moving about in there
+    growl(){const o=to(.8);roll(o,0,1.4,1,230);arcs(gn(.25,fl('lowpass',1500,.6,o)),.02,.5,.8,30)},
+    // everything drawn upwards, and then it lets go
+    fall(){const o=to(.2);air(grit(2.4,gn(.9,o)),0,.5,[[0,110],[.43,2400]],[[0,0],[.25,.22],[.42,1],[.45,0]],'bandpass',.7);air(gn(1.1,o),0,.5,[[0,70],[.43,420]],[[0,0],[.42,1],[.46,0]],'lowpass',.7)},
+    // he lands: under the room's own crack, all the weight of it, the table breaking, and thunder that goes on walking away
+    sky(){const o=to(.6);thump(0,1.3,.42);thump(.06,.9,.5);thump(.17,.7,.6);steel(.004,.5,.45,150);stone(o,.01,1.2,44);air(grit(2,gn(1.5,o)),0,1.8,[[0,3800],[.25,700],[1.7,90]],[[0,0],[.004,1],[.2,.5],[1.75,0]],'lowpass',.6);arcs(o,.2,1.5,.35,90);roll(o,.12,4.8,1.9,560)},
+    pull(){const o=to(.25);stone(o,.02,.5,9);air(grit(2,gn(.5,o)),0,.4,[[0,200],[.2,700],[.38,240]],[[0,0],[.14,1],[.38,0]],'bandpass',1)}
   })[k]()}
 // play one of them; tuned ones move to the music's chord. Until it is ready an ordinary boom stands in
-function holySnd(k,v=1,o={}){holyBake();if(muted||!AC||AC.state!=='running')return;const b=HOLYS.b[k];if(!b){if(v>.5&&!'dread swell'.includes(k))SFX[k==='wing'||k==='swing'?'swish':'boom']();return}
+function holySnd(k,v=1,o={}){holyBake(STORMD[k]?8:10);if(muted||!AC||AC.state!=='running')return;const b=HOLYS.b[k];if(!b){if(v>.5&&!'dread swell wind heave fall pull growl'.includes(k))SFX['wing swing sling'.includes(k)?'swish':'crackle snap'.includes(k)?'zap':'boom']();return}
   const t=AC.currentTime+(o.at||0),n=AC.createBufferSource(),e=AC.createGain();let r=1;if(o.hm){let d=((o.hm.r-2)%12+12)%12;if(d>6)d-=12;r=2**(d/12)}n.buffer=b;n.playbackRate.value=r*(o.rate||1);e.gain.value=v*b.g;n.connect(e).connect(MG);n.start(t);
   return{stop:(s=.1)=>{const q=AC.currentTime;e.gain.setValueAtTime(e.gain.value,q);e.gain.linearRampToValueAtTime(0,q+s);n.stop(q+s+.02)}}}
 
@@ -1602,20 +1636,20 @@ const hcut=(x0,y0,x1,y1,w=1,col='#ffe890')=>{fx('hcut',{x0,y0,x1,y1,w,col,dur:90
 const pfall=(P,n)=>{const q=proj(P.u,P.d);tagBk(V.bk>0);feathers(q.x,q.y-P.h-20,n,['#ffffff','#f0e8d0']);tagBk(false)};
 const judgeIn=()=>AMB.jud?JD*AMB.jud.sp/SP:340; // how long the light takes to gather round the fallen
 // the Storm hammer without its storm is mostly weight: dragged back, heaved up until it nearly topples him, and let fall. What charge is left in it snaps on the blow
-async function tbasic(sl,M,P,boss){const pw=V.pow??1,zap=(k,n)=>{const z=pw*k;if(z<.08)return;SFX.zap();fx('static',{x:M.x,y:M.y,w:9+5*k,h:11+5*k,n:1+Math.round(n*pw),dur:180+260*z,bk:true});emit(M.x,M.y,Math.round(12*z),STORM,{sx:8,sy:8,vx:1.8,vy:1.4,life:320,star:1})},
-   land=big=>{SFX.bonk();SFX.boom();tone(72,.35,{type:'sine',to:34,vol:.2});fx('impact',{x:M.x,y:M.y,col:STEEL,dur:220});fx('ring',{x:M.x,y:M.feet,r:big?34:22,col:STEEL,dur:340});fx('crack',{x:M.x,y:M.feet,col:'#6a5a60',n:big?8:6,len:big?34:20,dur:900});dust(M.x,M.feet,big?14:8);emit(M.x,M.y,big?16:9,GRIT,{sx:7,sy:6,vx:2,vy:1.6,life:420,gr:.05});
+async function tbasic(sl,M,P,boss){const pw=V.pow??1,zap=(k,n)=>{const z=pw*k;if(z<.08)return;holySnd('snap',.16+.34*z);fx('static',{x:M.x,y:M.y,w:9+5*k,h:11+5*k,n:1+Math.round(n*pw),dur:180+260*z,bk:true});emit(M.x,M.y,Math.round(12*z),STORM,{sx:8,sy:8,vx:1.8,vy:1.4,life:320,star:1})},
+   land=big=>{holySnd('thud',big?1:.8,{rate:big?.88:1.04});fx('impact',{x:M.x,y:M.y,col:STEEL,dur:220});fx('ring',{x:M.x,y:M.feet,r:big?34:22,col:STEEL,dur:340});fx('crack',{x:M.x,y:M.feet,col:'#6a5a60',n:big?8:6,len:big?34:20,dur:900});dust(M.x,M.feet,big?14:8);emit(M.x,M.y,big?16:9,GRIT,{sx:7,sy:6,vx:2,vy:1.6,life:420,gr:.05});
      hitMon(sl,big?2.6:1.9);hitStop(big?110:80);shake(big?4:2.6,big?320:230);zap(big?1.2:.9,big?5:4);tw(150,p=>{sl.sy=1-.2*(1-p);sl.sx=1+.14*(1-p)})};
   // back and down, then up
-  const heave=async o=>{await par(rig({rh:[15,16],a:1.5,k:1},150*o,outQ),moveD(STAND-.03,150*o));SFX.step();await par(rig({rh:[13,-3],a:.55,k:.95},250*o,p=>p*p*(3-2*p)),moveD(STAND+.02,250*o),tw(250*o,p=>P.crouch=-.09*p));await tw(90*o,p=>{P.anim.a=.55+.16*p})},
+  const heave=async o=>{stormBake();await par(rig({rh:[15,16],a:1.5,k:1},150*o,outQ),moveD(STAND-.03,150*o));holySnd('heave',.5,{rate:1/o});await par(rig({rh:[13,-3],a:.55,k:.95},250*o,p=>p*p*(3-2*p)),moveD(STAND+.02,250*o),tw(250*o,p=>P.crouch=-.09*p));await tw(90*o,p=>{P.anim.a=.55+.16*p})},
    fall=async(d,h)=>{trail(1,'#b8b4ac');if(h)await par(liftH(h,110,outQ),moveD(STAND+.05,110));P.crouch=0;await par(rig({rh:[9,11],a:-.14,k:.6},84,p=>p*p),moveD(STAND+d,84),h?liftH(0,84,inQ):0);trail(0);P.crouch=.13;hfeet(4)};
   if(boss){ // the first blow rings off; he lets the hammer carry him right round and brings it down with all of that behind it
-   await heave(.8);await fall(.06,0);SFX.clang();SFX.block();fx('ring',{x:M.x,y:M.y+4,r:10,col:'#ffffff',dur:240});spk(M.x,M.y+4,14);hitMon(sl,.4);shake(1.8,140);zap(.5,2);
-   await tw(150,p=>{P.crouch=.13*(1-p);P.d=lerp(P.d,STAND-.02,p);P.anim.rh=[lerp(9,17,p),lerp(11,8,p)];P.anim.a=lerp(-.14,1,p);P.anim.k=lerp(.6,.9,p)},outQ);trail(1,'#b8b4ac');SFX.swish();dimTo(.25,260);const d0=P.d;let w=0;
-   await tw(520,p=>{const e=p*p*(1.6-.6*p),a=1+e*Math.PI*4,s=Math.sin(a),c=Math.cos(a),f=c<-.2?1:0;P.front=f;P.fw=f;P.d=lerp(d0,STAND-.05,p);P.anim={...P.anim,raw:1,rh:[9+7*s,11-3*c],lh:[9+2*s,13],a,k:.5+.5*Math.abs(s),two:7};if(p>.5&&!w){w=1;SFX.swish();hfeet(3)}});
-   P.front=0;P.fw=0;P.anim={...P.anim,raw:0,a:1,k:.9,lh:[2,17],two:-6,rh:[15,8]};await par(rig({rh:[13,-3],a:.5,k:.95},130,outQ),moveD(STAND-.02,130));SFX.jump();await fall(.1,12);land(1);dimTo(0,400);await wait(420)
+   await heave(.8);await fall(.06,0);holySnd('glance',.7);fx('ring',{x:M.x,y:M.y+4,r:10,col:'#ffffff',dur:240});spk(M.x,M.y+4,14);hitMon(sl,.4);shake(1.8,140);zap(.5,2);
+   await tw(150,p=>{P.crouch=.13*(1-p);P.d=lerp(P.d,STAND-.02,p);P.anim.rh=[lerp(9,17,p),lerp(11,8,p)];P.anim.a=lerp(-.14,1,p);P.anim.k=lerp(.6,.9,p)},outQ);trail(1,'#b8b4ac');holySnd('sling',.5,{rate:.95});dimTo(.25,260);const d0=P.d;let w=0;
+   await tw(520,p=>{const e=p*p*(1.6-.6*p),a=1+e*Math.PI*4,s=Math.sin(a),c=Math.cos(a),f=c<-.2?1:0;P.front=f;P.fw=f;P.d=lerp(d0,STAND-.05,p);P.anim={...P.anim,raw:1,rh:[9+7*s,11-3*c],lh:[9+2*s,13],a,k:.5+.5*Math.abs(s),two:7};if(p>.5&&!w){w=1;holySnd('sling',.65,{rate:1.12});hfeet(3)}});
+   P.front=0;P.fw=0;P.anim={...P.anim,raw:0,a:1,k:.9,lh:[2,17],two:-6,rh:[15,8]};await par(rig({rh:[13,-3],a:.5,k:.95},130,outQ),moveD(STAND-.02,130));await fall(.1,12);land(1);dimTo(0,400);await wait(420)
   }else{await heave(1);await fall(.09,0);land(0);await wait(300)}
   // it has to be pulled out of the floor again
-  await tw(130,p=>{P.crouch=.13+.03*p;P.anim.a=-.14-.06*p});bkick(1.8);SFX.step();dust(M.x,M.feet,4);await par(rig(STANCE[8],260),moveD(STAND,260),tw(200,p=>P.crouch=.16*(1-p)))}
+  await tw(130,p=>{P.crouch=.13+.03*p;P.anim.a=-.14-.06*p});bkick(1.8);holySnd('pull',.45);dust(M.x,M.feet,4);await par(rig(STANCE[8],260),moveD(STAND,260),tw(200,p=>P.crouch=.16*(1-p)))}
 // the Holy sword without its light: a rising cut, a beat of the wings, and one straight down. The cut opens only as he lowers the blade
 async function hbasic(sl,M,P,boss){const S='#c8d0d8',cutAt=(a0,a1)=>{fx('arc',{x:M.x,y:M.y,r:boss?18:15,a0,a1,col2:STEEL,th:2,dur:230});emit(M.x,M.y,5,GRIT,{sx:5,sy:5,vx:1.4,vy:1,life:340,gr:.04})};
   await par(rig({rh:[17,15],lh:[8,15],a:2.35,raw:1},130,outQ),moveD(STAND+.05,130));holyBake();trail(1,'#b8b4ac');holySnd('swing',.6,{rate:1.1});await rig({rh:[6,3],lh:[2,12],a:-.75,raw:1},100,lin);trail(0);cutAt(.6,-2.4);holySnd('cut',boss?.45:.6,{rate:1.12});
@@ -1816,19 +1850,19 @@ const ATK={
   await wait(900);await liftH(0,200);dimTo(0,400);letterTo(0,400);sl.oy=0;sl.rot=0},
  // storm hammer: Thunderclap. The slam only stuns: the lightning goes to ground through the monster and holds it there. Then the hammer goes up, the sky answers it,
  // and he brings the room's own great bolt down with his second blow
- s8:async(sl,M,P)=>{P.anim=RG(STANCE[8]);say('Thunderclap!');dimTo(.4,240);
-  await par(rig({rh:[15,16],a:1.5,k:1},170,outQ),moveD(STAND-.03,170));P.spark=1;SFX.charge();await wait(90);
-  SFX.jump();await par(liftH(20,230,outQ),moveD(STAND+.06,230),rig({rh:[13,-3],a:.6,k:.9},230));await wait(40);
+ s8:async(sl,M,P)=>{P.anim=RG(STANCE[8]);say('Thunderclap!');stormBake();dimTo(.4,240);
+  await par(rig({rh:[15,16],a:1.5,k:1},170,outQ),moveD(STAND-.03,170));P.spark=1;holySnd('heave',.55,{rate:1.15});holySnd('snap',.18);await wait(90);
+  await par(liftH(20,230,outQ),moveD(STAND+.06,230),rig({rh:[13,-3],a:.6,k:.9},230));await wait(40);
   trail(1,'#6ab8ff');await par(liftH(0,95,inQ),rig({rh:[9,11],a:-.14,k:.6},84,p=>p*p),moveD(STAND+.09,95));trail(0);P.crouch=.13;
-  SFX.boom();SFX.zap();tone(70,.5,{type:'sine',to:35,vol:.25});hitMon(sl,2);hitStop(90);shake(4,360);hfeet(5);
+  holySnd('slam',.72);const zz=holySnd('crackle',.3,{at:.1});hitMon(sl,2);hitStop(90);shake(4,360);hfeet(5);
   fx('ring',{x:M.x,y:M.feet,r:40,col:'#6ab8ff',dur:520});fx('ring',{x:M.x,y:M.feet,r:22,col:'#ffffff',dur:360});fx('crack',{x:M.x,y:M.feet,col:'#6ab8ff',n:9,len:44,dur:2400});dust(M.x,M.feet,12);emit(M.x,M.feet,20,STORM,{sx:26,sy:4,vx:2.2,vy:1.6,life:520,star:1});
   fx('static',{x:M.x,y:M.y,w:14,h:Math.max(13,M.h*.45),n:8,am:6,dur:5000,bk:true});const st=V.fx[V.fx.length-1],hold=tw(1500,()=>{if(!st.off)sl.jit=.9});await wait(210);
   // up it goes, and is answered
   await par(rig({rh:[15,13],a:.9,k:1},170,outQ),moveD(STAND-.13,240,outQ),tw(200,p=>P.crouch=.13*(1-p)));hfeet(3);await wait(230);
-  await par(rig({rh:[15,-1],lh:[9,4],a:.6,k:1},220),tw(220,p=>P.crouch=-.08*p));{const t=P.tip||{x:128,y:120};SFX.thunder();fx('sky',{x:t.x,y:t.y,lean:26,dur:440});fx('static',{at:()=>({x:(P.tip||t).x,y:(P.tip||t).y+7}),x:t.x,y:t.y,w:13,h:9,n:5,dur:700});sflash('#9ad0ff',.35,200);shake(2.2,220);emit(t.x,t.y,18,STORM,{sx:7,sy:5,vx:2,vy:1.4,life:450,star:1})}
+  await par(rig({rh:[15,-1],lh:[9,4],a:.6,k:1},220),tw(220,p=>P.crouch=-.08*p));{const t=P.tip||{x:128,y:120};if(zz)zz.stop(.3);holySnd('call',.55);fx('sky',{x:t.x,y:t.y,lean:26,dur:440});fx('static',{at:()=>({x:(P.tip||t).x,y:(P.tip||t).y+7}),x:t.x,y:t.y,w:13,h:9,n:5,dur:700});sflash('#9ad0ff',.35,200);shake(2.2,220);emit(t.x,t.y,18,STORM,{sx:7,sy:5,vx:2,vy:1.4,life:450,star:1})}
   await wait(320);
-  const fin=async()=>{const h=AMB.pil?AMB.pil.dl/SP:330;dimTo(.15,h*.7);tw(h,p=>{sl.jit=.9+p});await tw(h-80,p=>{P.anim.a=.6+.2*p;P.d=STAND-.13-.02*p});trail(1,'#ffffff');await tw(80,p=>{const q=p*p;P.anim.rh=[lerp(15,9,q),lerp(-1,11,q)];P.anim.a=lerp(.8,-.14,q);P.anim.k=lerp(1,.6,q);P.d=lerp(STAND-.15,STAND+.08,q)});trail(0);
-   sl.jit=0;st.off=T;P.crouch=.15;hitMon(sl,5);hitStop(110);shake(8,760);sflash('#e0eeff',.6,300);SFX.boom();hfeet(6);fx('crack',{x:M.x,y:M.feet,col:'#c0e8ff',n:10,len:70,dur:1600,bk:true});
+  const fin=async()=>{const h=AMB.pil?AMB.pil.dl/SP:330;holySnd('fall',.35,{rate:430/330});dimTo(.15,h*.7);tw(h,p=>{sl.jit=.9+p});await tw(h-80,p=>{P.anim.a=.6+.2*p;P.d=STAND-.13-.02*p});trail(1,'#ffffff');await tw(80,p=>{const q=p*p;P.anim.rh=[lerp(15,9,q),lerp(-1,11,q)];P.anim.a=lerp(.8,-.14,q);P.anim.k=lerp(1,.6,q);P.d=lerp(STAND-.15,STAND+.08,q)});trail(0);
+   sl.jit=0;st.off=T;P.crouch=.15;hitMon(sl,5);hitStop(110);shake(8,760);sflash('#e0eeff',.6,300);holySnd('sky',.45,{rate:1.12,at:.03});hfeet(6);fx('crack',{x:M.x,y:M.feet,col:'#c0e8ff',n:10,len:70,dur:1600,bk:true});
    fin.rest=(async()=>{dimTo(0,500);await wait(620);P.spark=0;await par(rig(STANCE[8],300),moveD(STAND,300),tw(240,p=>P.crouch=.15*(1-p)))})();await wait(120)};return fin},
  // phoenix glaive: Phoenix Strike. Two quick cuts, then either a rising cut that carries him into a backflip, or a sweep that spins him right round.
  // Both end the same way: the glaive levelled at the monster, and the phoenix comes through as the room's own kill effect.
@@ -1865,23 +1899,23 @@ const ATK={
  10:(sl,M,P)=>sl.card.v>=11?ATK.judg(sl,M,P):ATK.smite(sl,M,P),
  // storm hammer vs. bosses: RAGING TEMPEST. He whirls the storm together above the boss, leaps up into it and is lost in the cloud. A quiet, a flicker going round up there,
  // and then he comes down as the bolt itself
- b8:async(sl,M,P)=>{P.anim=RG(STANCE[8]);say('Raging Tempest!');title('RAGING TEMPEST','#9ad0ff',2300);letterTo(1,350);dimTo(.7,500);const unT=tintScr('#0a2050',.32,500);tone(49,2.6,{type:'sawtooth',vol:.08});SFX.rumble(1.4);
+ b8:async(sl,M,P)=>{P.anim=RG(STANCE[8]);say('Raging Tempest!');title('RAGING TEMPEST','#9ad0ff',2300);letterTo(1,350);dimTo(.7,500);const unT=tintScr('#0a2050',.32,500);stormBake();const wd=holySnd('wind',.34);holySnd('heave',.5);
   fx('eye',{x:M.x,dur:9000,bk:true});const eye=V.fx[V.fx.length-1];await rig({rh:[10,-2],a:0,k:1},280);P.spark=1;P.anim.raw=1;P.anim.two=0;trail(1,'#9ad0ff');
   // round and round over his head, faster and faster, and the storm turns with it
-  let turn=0,nb=.2;await tw(1250,p=>{const a=p*p*Math.PI*10,s=Math.sin(a),c=Math.cos(a);Object.assign(P.anim,{rh:[10+3*s,-2-1.5*c],lh:[5+2*s,2],a,k:.72+.28*Math.abs(c)});P.h=5*p;eye.hot=p;const n=a/(Math.PI*2)|0;if(n>turn){turn=n;SFX.swish();shake(1+p*1.6,130)}
+  let turn=0,nb=.2;await tw(1250,p=>{const a=p*p*Math.PI*10,s=Math.sin(a),c=Math.cos(a);Object.assign(P.anim,{rh:[10+3*s,-2-1.5*c],lh:[5+2*s,2],a,k:.72+.28*Math.abs(c)});P.h=5*p;eye.hot=p;const n=a/(Math.PI*2)|0;if(n>turn){turn=n;holySnd('sling',.2+.2*p,{rate:.85+.35*p});shake(1+p*1.6,130)}
    const t=P.tip;if(t&&Math.random()<.8)emit(t.x,t.y,2,STORM,{sx:3,sy:3,vx:1.6,vy:1.1,life:280,star:1});
-   if(p>nb){nb+=.27;const sd=nb*100%2<1?-1:1,bx=M.x+sd*rnd(48,88),by=M.feet+rnd(6,34);SFX.thunder();fx('sky',{x:bx,y:by,lean:-sd*22,dur:300,bk:true});fx('ring',{x:bx,y:by,r:13,col:'#9ad0ff',dur:340});sflash('#9ad0ff',.22,130)}});
+   if(p>nb){nb+=.27;const sd=nb*100%2<1?-1:1,bx=M.x+sd*rnd(48,88),by=M.feet+rnd(6,34);holySnd('call',.17,{rate:1.1+.25*Math.random()});fx('sky',{x:bx,y:by,lean:-sd*22,dur:300,bk:true});fx('ring',{x:bx,y:by,r:13,col:'#9ad0ff',dur:340});sflash('#9ad0ff',.22,130)}});
   // gathers himself, and gone
   trail(0);Object.assign(P.anim,{raw:0,a:0,k:1,two:-6,lh:[2,17]});await par(rig({rh:[15,15],a:1.4,k:1},130,outQ),tw(130,p=>{P.h=5*(1-p);P.crouch=.17*p}));await wait(110);
-  let q=proj(P.u,P.d);SFX.thunder();SFX.jump();P.crouch=0;Object.assign(P.anim,{rh:[10,-3],a:0,k:1});sflash('#c0e8ff',.4,220);shake(3.6,300);hfeet(8);for(const l of[-9,2,11])fx('sky',{x:q.x+l*.25,y:q.y,lean:l,dur:380+l*6});fx('beamL',{x0:q.x,y0:q.y,x1:q.x,y1:-6,w:7,col:'#4a88ff',dur:200});
+  let q=proj(P.u,P.d);if(wd)wd.stop(.25);holySnd('leap',.6);P.crouch=0;Object.assign(P.anim,{rh:[10,-3],a:0,k:1});sflash('#c0e8ff',.4,220);shake(3.6,300);hfeet(8);for(const l of[-9,2,11])fx('sky',{x:q.x+l*.25,y:q.y,lean:l,dur:380+l*6});fx('beamL',{x0:q.x,y0:q.y,x1:q.x,y1:-6,w:7,col:'#4a88ff',dur:200});
   for(const[r,d]of[[26,340],[52,520]])fx('ring',{x:q.x,y:q.y,r,col:'#9ad0ff',dur:d});fx('crack',{x:q.x,y:q.y,col:'#6ab8ff',n:9,len:40,dur:1300});emit(q.x,q.y-10,26,STORM,{sx:12,sy:20,vx:2,vy:2.4,up:1.4,life:520,star:1});
   await tw(110,p=>{P.h=230*p});P.gone=1;P.spark=0;P.h=0;const u0=P.u;
   // nobody there. Something is moving about inside the cloud
-  await wait(330);for(const x of[-46,40,-8]){SFX.zap();AMB.fl.push({x:M.x+x,t0:T,dur:220,k:1});fx('static',{x:M.x+x,y:27,w:20,h:7,n:5,dur:190,bk:true});sflash('#6a98ff',.1,90);tw(120,p=>sl.jit=.6*p);await wait(190)}await wait(130);
+  await wait(330);for(const x of[-46,40,-8]){holySnd('growl',x===-8?.26:.15,{rate:x<-9?.9:x>0?1.05:.75});AMB.fl.push({x:M.x+x,t0:T,dur:220,k:1});fx('static',{x:M.x+x,y:27,w:20,h:7,n:5,dur:190,bk:true});sflash('#6a98ff',.1,90);tw(120,p=>sl.jit=.6*p);await wait(190)}await wait(130);
   AMB.ldl=430;
-  const fin=async()=>{AMB.ldl=0;const h=AMB.pil?AMB.pil.dl/SP:430;dimTo(.8,h*.8);tw(h,p=>{sl.jit=1.2*p});await wait(h);
+  const fin=async()=>{AMB.ldl=0;const h=AMB.pil?AMB.pil.dl/SP:430;holySnd('fall',.4);dimTo(.8,h*.8);tw(h,p=>{sl.jit=1.2*p});await wait(h);
    eye.off=T;unT(500);V.dim=.45;sl.jit=0;P.u=LANE[V.slots.indexOf(sl)];P.d=STAND+.1;P.gone=0;P.pose='kneel';P.crouch=.05;P.spark=1;Object.assign(P.anim,{raw:1,rh:[12,13],lh:[8,15],a:.12,k:.5,two:0});q=proj(P.u,P.d);
-   hitMon(sl,5);hitStop(140);shake(10,1100);sflash('#f0f8ff',.95,420);SFX.boom();SFX.thunder();tone(55,.9,{type:'sine',to:28,vol:.3});for(const[r,d]of[[120,900],[72,680]])fx('ring',{x:M.x,y:M.feet,r,col:r>90?'#9ad0ff':'#ffffff',dur:d});
+   hitMon(sl,5);hitStop(140);shake(10,1100);sflash('#f0f8ff',.95,420);holySnd('sky',.52,{rate:.94,at:.03});for(const[r,d]of[[120,900],[72,680]])fx('ring',{x:M.x,y:M.feet,r,col:r>90?'#9ad0ff':'#ffffff',dur:d});
    fx('crack',{x:M.x,y:M.feet,col:'#c0e8ff',n:15,len:140,dur:2600});emit(M.x,M.feet,50,STORM,{sx:46,sy:8,vx:3.2,vy:2.6,life:850,star:1});dust(M.x,M.feet,20);fx('static',{x:q.x,y:q.y-11,w:14,h:12,n:3,dur:1100});
    fin.rest=(async()=>{dimTo(0,600);await wait(1250);letterTo(0,450);P.spark=0;P.pose='atk';P.anim.raw=0;P.anim.two=-6;await par(rig(STANCE[8],360),moveD(STAND,360),tw(300,p=>{P.crouch=.05*(1-p);P.u=lerp(P.u,u0,p)}));P.u=u0})();await wait(140)};return fin},
  // phoenix glaive vs. bosses: PHOENIX ASCENSION. The phoenix opens around him and lifts him off the table; it leaves him, tears across the boss from either side,
@@ -4066,7 +4100,7 @@ const ambHush=()=>(busy||!!modal)&&T>AMB.loud; // something is happening: no new
 function ambClear(){Object.assign(AMB,{k:0,s:0,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,pulse:[],ext:0,grow:0,tw:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,open:0,big:0,vol:[],rush:null,pil:null,jud:null,sg:0,off:0,fast:0})}
 // how much of a spot is still ours: everything, or only the circle around the hero while an Ace is out
 const ambAt=(x,y)=>AMB.a<.02?1:Math.max(0,Math.min(1,(AMB.R-Math.hypot(x-AMB.x,(y-AMB.y+9)*1.35))/9));
-function ambStep(){const A=AMB,dt=Math.max(0,Math.min(60,T-(A.t||T)));A.t=T;A.dt=dt;const w=!V.end&&V.wcard&&AMBW[V.wcard.v]?V.wcard.v:0,snd=ambSnd();if(w===10&&!HOLYS.go&&!HOLYS.due)HOLYS.due=setTimeout(holyBake,600);
+function ambStep(){const A=AMB,dt=Math.max(0,Math.min(60,T-(A.t||T)));A.t=T;A.dt=dt;const w=!V.end&&V.wcard&&AMBW[V.wcard.v]?V.wcard.v:0,snd=ambSnd();if((w===10||w===8)&&!HOLYS.on[w]&&!HOLYS.on['d'+w])HOLYS.on['d'+w]=setTimeout(()=>holyBake(w),600);
   if(w!==A.w){if(A.w&&A.k>0){A.k=Math.max(0,A.k-dt/900);if(A.k<=0&&snd)snd.off(A.w)}else{ambClear();A.sqz=A.srg=null;A.sn=0;A.w=w;A.a=Math.max(ENVS.S,ENVS.C);if(w){A.at=T+500;if(w!==10&&!V.wstack.length){A.pk=6000;A.big=1}if(snd)snd.on(w)}}}
   else if(w)A.k=Math.min(1,A.k+dt/1500);
   if(!A.w)return;const pw=Math.max(.0,Math.min(1,V.pow??1)),pp=proj(V.pl.u,V.pl.d);A.x+=(pp.x-A.x)*Math.min(1,dt/120);A.y+=(pp.y-A.y)*Math.min(1,dt/120);
@@ -4182,7 +4216,7 @@ function thunderPillar(i,k){const A=AMB,q=slotPos(i),n=k>.6?3:k>.3?2:1,sp=Math.m
   A.pil={i,k,t0:T,dl:lead,x:q.x,y:q.y,s:q.s,w:.12*HALF*q.s*(.62+.5*k),hit:0,sd:Math.random()*1e4|0};A.n.b=T+3200;const s=ambSnd();if(s)s.pillar(k,(q.x-128)/140,lead/1000);
   ambHold(k,lead/1000,.3);
   // every other effect steps back for a moment, so nothing lands on top of the strike
-  if(MG&&AC){const t=AC.currentTime,v=sfxGain(),h=lead/1000,q=MG.gain;q.cancelScheduledValues(t);q.setValueAtTime(v,t);q.setTargetAtTime(v*(1-.75*k),t+h-.05,.012);q.setTargetAtTime(v,t+h+.22,.1)}}
+  if(MG&&AC){const t=AC.currentTime,v=sfxGain(),h=lead/1000,q=MG.gain;q.cancelScheduledValues(t);q.setValueAtTime(v,t);q.setTargetAtTime(v*(1-(A.led?.6:.75)*k),t+h-.05,.012);q.setTargetAtTime(v,t+h+.22,.1)}}
 // the music holds its breath for h seconds
 function ambHold(k,h,back){if(MUS.bus&&MUS.on&&!document.hidden){const t=MC.currentTime,v=musGain(),b=MUS.bus.gain;b.setTargetAtTime(v*(1-.85*k),t+h*.45,.03);b.setTargetAtTime(v,t+h+(back||.12),.3)}}
 function pillarStep(){const A=AMB,P=A.pil;if(!P)return;const q=T-P.t0-P.dl;if(q>1500){A.pil=null;A.dim=0;return}
@@ -4565,7 +4599,7 @@ function ambBake(){if(AMBB.go)return;AMBB.go=1;const SR=24000,W=n=>{const d=new 
   // fire in moving air: noise torn into flutters
   const flame=()=>{const n=W(SR*6);let a=0,b=0,e=0,f=0;for(let i=0;i<n.length;i++){a+=(n[i]-a)*.12;b+=(n[i]-b)*.5;e+=((Math.random()*2-1)-e)*.0035;f+=(e-f)*.0045;n[i]=(a*1.5+b*.22)*(.12+Math.min(1.5,Math.abs(f)*70))}return norm(loop(n,SR),.85)};
   const J=[['air1',air],['air2',air],['leaf1',()=>loop(ticks(6,150,[2,9],3.2,x=>.35+.65*Math.abs(Math.sin(x*Math.PI*7))),SR)],['leaf2',()=>loop(ticks(6,150,[2,9],3.2,x=>.35+.65*Math.abs(Math.cos(x*Math.PI*5))),SR)],...[0,1,2,3,4].map(i=>['zap'+i,()=>ticks(.12+i*.07,95,[.4,2.2],2.2,x=>(1-x)**.7)]),...[0,1,2].map(i=>['roll'+i,()=>rumble(5.5+i*.8,i)]),['crack0',crack],['crack1',crack],['logs',()=>loop(ticks(8,9,[.5,4],3.4),SR)],['flame',flame]];
-  let i=0;const go=()=>{const[k,f]=J[i++];AMBB[k]=f();if(i<J.length)setTimeout(go,15);else{AMBB.ok=1;setTimeout(holyBake,500)}};setTimeout(go,30)}
+  let i=0;const go=()=>{const[k,f]=J[i++];AMBB[k]=f();if(i<J.length)setTimeout(go,15);else{AMBB.ok=1;setTimeout(()=>holyBake(),500)}};setTimeout(go,30)}
 function ambSound(C,out){const SR=24000,B={},buf=k=>{if(!B[k]){B[k]=C.createBuffer(1,AMBB[k].length,SR);B[k].getChannelData(0).set(AMBB[k])}return B[k]},gn=(v,to)=>{const n=C.createGain();n.gain.value=v;if(to)n.connect(to);return n},fl=(type,f,q,to)=>{const n=C.createBiquadFilter();n.type=type;n.frequency.value=f;n.Q.value=q;if(to)n.connect(to);return n},pan=(p,to)=>{const n=C.createStereoPanner();n.pan.value=Math.max(-1,Math.min(1,p));n.connect(to);return n};
   const veil=fl('lowpass',14000,.5,out),bus={},live={};let st={7:0,8:0,9:0,10:0};
   // a soft echo for the far-off things
