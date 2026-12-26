@@ -2039,9 +2039,6 @@ Object.assign(SFX,{
 /* ground-level effects (drawn over the darkness, under the figures) */
 const GFX={
   swoop(f,p){flyFx(f,p,true)},
-  birdshade(f,p){drawBird(f,p,.6*Math.min(1,p*5))},
-  // the great phoenix with its wings open, behind whatever stands there
-  wings(f,p){const k=f.k(p),y=f.yy?f.yy(p):f.y;if(k<=0)return;pglow(f.x,y,f.red?'#ff3010':'#ff9a30',.5*Math.min(1,k),60);fireBird(f.x,y,k,f.bk)},
   peyes(f,p){if(!f.E)f.E=Array.from({length:f.n},(_,i)=>({x:f.x+rnd(-f.r,f.r),y:f.y+rnd(-2,2),c:.35+.14*i+Math.random()*.08}));const P=pC(); // eyes left in a puddle, closing one by one
     for(const e of f.E){const o=p>e.c?Math.max(0,1-(p-e.c)/.08):Math.min(1,p/.1);if(o<=0)continue;g.fillStyle='#e8e0c0';g.fillRect(Math.round(e.x-1),Math.round(e.y),3,Math.max(1,Math.round(2*o)));g.fillStyle='#16111a';g.fillRect(Math.round(e.x+Math.sign(P.x-e.x)*.6),Math.round(e.y),1,1)}},
   geyes(f,p){const a=p<.7?1:(1-p)/.3;for(const dx of[-3,3]){pglow(f.x+dx,f.y,f.col,.6*a,6);g.globalAlpha=a;g.fillStyle='#fff0a0';g.fillRect(Math.round(f.x+dx-1),Math.round(f.y),2,1);g.globalAlpha=1}}, // burning eyes in the crack
@@ -2082,8 +2079,6 @@ const GFX={
 const BIRDC=mk(150,120);
 const OFX={
   swoop(f,p){if(p>=0)flyFx(f,p,false)},
-  // a tear: a bead of light with a tail, big enough to see fall
-  tear(f,p){const x=Math.round(f.x),y=Math.round(lerp(f.y0,f.y1,p*p));pglow(x,y,'#fff0a0',.5,14);const D=[1,1,3,3,5,5,5,3];for(const[c,o]of[['#c04a10',1],['#ffe9a0',0]]){g.fillStyle=c;D.forEach((w,k)=>g.fillRect(x-(w>>1)-o,y-6+k-o,w+2*o,1+2*o))}g.fillStyle='#ffffff';g.fillRect(x-1,y-1,1,3)},
   // the great phoenix leaving him: it dips, then goes up and away over the enemy's head, faster and faster
   greatbird(f,p){const b=p<.4?Math.sin(p/.4*Math.PI/2):1-Math.min(1,(p-.4)/.2),up=p>.4?(p-.4)/.6:0,x=f.x0,y=f.y0+b*6-up*up*130,s=1-.45*up,im=(pglow(x,y,'#ff9a30',.55*(1-up*.5),64*s),g.globalAlpha=1,onLayer(()=>fireBird(75,66,1.3,1))),c=BIRDC.getContext('2d');c.clearRect(0,0,150,120);c.drawImage(im,0,0,150,120,0,0,150,120);g.imageSmoothingEnabled=false;
     if(up)for(let i=5;i>0;i--){g.globalAlpha=.09*(6-i);g.fillStyle=['#fff3c0','#ffc040','#ff8a20','#e85010','#a82008'][i-1];g.fillRect(Math.round(x-2-i),Math.round(y),3+i*2,Math.round(20+i*22*up))}
@@ -2450,15 +2445,13 @@ const WX={
     fx('ring',{x:M.x,y:M.feet,r:34,col:'#9ad0ff',dur:520});fx('ring',{x:M.x,y:M.feet,r:18,col:'#ffffff',dur:360});fx('crack',{x:M.x,y:M.feet,col:'#6ab8ff',n:7,len:30,dur:1600});
     sflash('#e0f4ff',.45,220);shake(4,380);emit(M.x,M.feet,22,STORM,{sx:12,sy:3,vx:2.4,vy:1.6,life:500,star:1});emit(M.x,M.feet,10,['#8a6a5a','#b89a8a'],{sx:10,sy:2,vx:1.4,vy:.5,up:.5,life:500});
     await wait(300);dimTo(0,400)},
-  9:async(sl,M)=>{const l=M.x<128?1:-1;dimTo(.42,220);SFX.phxcry(.8); // its shadow crosses the table, it stoops onto the card, opens its wings there, and folds them into the glaive
-    fx('birdshade',{a:{x:M.x+l*190,y:176,s:1},b:{x:M.x+l*14,y:M.feet+8,s:.7},dur:430});await wait(250);
-    fx('swoop',{at:p=>{const e=p*p*.6+p*.4;return[M.x+l*118*(1-e)**1.5,lerp(-26,M.feet-12,e),.5-.12*p]},dur:330});SFX.gust();await wait(320);
-    SFX.boom();SFX.ignite();SFX.flame();hitStop(50);fx('pool',{x:M.x,y:M.feet,r:22,col:'#ffb030',dur:1900});fx('ring',{x:M.x,y:M.feet,r:36,col:'#fff3c0',dur:500});sflash('#ffd070',.32,220);shake(3,300);
-    for(let k=0;k<34;k++){const a=rnd(-1,1);lk(M.x+a*10,M.feet-rnd(0,10),a*rnd(.8,3),-rnd(.2,2.4),rnd(4,9),rnd(260,620),{back:k%2===0})}
-    fx('wings',{x:M.x,y:M.y-12,dur:1250,k:p=>p<.24?outQ(p/.24):p<.6?1:1-((p-.6)/.4)**2});await wait(230);
+  9:async(sl,M)=>{dimTo(.45,250);SFX.phxcry(.8);SFX.flame(); // the phoenix flies down onto the card and the glaive rises out of its fire
+    fx('swoop',{at:p=>{const e=.7*p+.3*p*p;return[M.x-104*(1-e),lerp(-14,M.feet-10,e)-12*Math.sin(Math.PI*e),.5-.08*p]},dur:680*SP});await wait(640);
+    SFX.boom();SFX.ignite();hitStop(50);fx('pool',{x:M.x,y:M.feet,r:22,col:'#ffb030',dur:1900});fx('ring',{x:M.x,y:M.feet,r:36,col:'#fff3c0',dur:500});sflash('#ffd070',.32,220);shake(3,300);
+    for(let k=0;k<46;k++){const a=rnd(-1,1);lk(M.x+a*9,M.feet-rnd(0,12),a*rnd(.6,3),-rnd(.4,3.2),rnd(4,10),rnd(280,720),{back:k%2===0})}await wait(120);
     sl.hid=0;sl.rm='up';sl.rev=0;sl.ta=1;sl.tc='#fff3c0';
-    await tw(620,p=>{sl.rev=p;sl.ta=1-p;if(Math.random()<.5)lk(M.x+rnd(-7,7),M.feet-rnd(0,16),0,-rnd(.4,1.2),rnd(3,5),rnd(240,420))},outQ);sl.ta=0;await wait(330);
-    fx('ring',{x:M.x,y:M.feet,r:24,col:'#ffc040',dur:420});fx('burst',{x:M.x,y:M.y,col:'#ffe080',dur:260});pfeath(M.x,M.y-8,8,{sx:30,sy:14});await wait(120);dimTo(0,400)},
+    await tw(700,p=>{sl.rev=p;sl.ta=1-p;for(let k=0;k<2;k++){const a=rnd(-1,1);lk(M.x+a*10,M.feet-rnd(0,8),-a*.3,-rnd(.6,2.2)*(1.2-p),rnd(3,7)*(1.15-p*.6),rnd(260,480),{back:k===0})}},outQ);sl.ta=0;
+    fx('ring',{x:M.x,y:M.feet,r:24,col:'#ffc040',dur:450});embers(M.x,M.y,16,PFIRE);await wait(250);dimTo(0,400)},
   10:async(sl,M)=>{dimTo(.62,400);SFX.charge();fx('beam',{x:M.x,y:M.feet,dur:2600});arp([523,659,784,1047],.1,{type:'triangle',vol:.05,len:1});
     tw(1900,p=>{if(Math.random()<.4)emit(M.x+rnd(-26,26),0,1,['#ffffff','#fff3a0'],{sx:0,sy:0,vx:.4,vy:0,up:-.5,life:2000,gr:.004})});
     await wait(400);sl.hid=0;sl.oy=-72;sl.ta=1;sl.tc='#ffffff';
@@ -2478,11 +2471,9 @@ const EQX={
     fx('crack',{x:q.x,y:q.y,col:'#6ab8ff',n:10,len:44,dur:2000});fx('burst',{x:q.x,y:q.y-14,col:'#6ab8ff',dur:400});sflash('#ffffff',.55,260);shake(5,420);
     emit(q.x,q.y-6,34,STORM,{sx:16,sy:10,vx:2.6,vy:2,life:650,star:1});emit(q.x,q.y,12,['#8a6a5a','#b89a8a'],{sx:12,sy:2,vx:1.6,vy:.5,up:.5,life:600});
     banner('STORM HAMMER','The thunder answers your call','#9ad0ff',1700,8,142);await wait(1150);dimTo(0,400)},
-  9:async(P,pp,c)=>{const q=pp(),cx=q.x,cy=q.y-14;dimTo(.55,250);SFX.ignite();SFX.flame();SFX.phxcry(.9);fx('pool',{x:q.x,y:q.y,r:28,col:'#ffb030',dur:2600}); // the phoenix wheels round him inside a closing ring of fire, stoops into him, and its wings open from his back
-    fx('swoop',{at:p=>{const a=-1.9+p*Math.PI*4.1,r=50-16*p;return[cx+Math.cos(a)*r,cy+10+Math.sin(a)*r*.36-34*p*p,.3,Math.sin(a)<-.1]},dur:1050});
-    await tw(1050,p=>{for(let k=0;k<2;k++){const a=rnd(0,6.28),r=44-24*p;lk(q.x+Math.cos(a)*r,q.y+Math.sin(a)*r*.36,-Math.sin(a)*1.1,-rnd(.2,1),rnd(3,7),rnd(240,480),{back:Math.sin(a)<0})}});
-    fx('swoop',{at:p=>[cx,lerp(-34,cy,p*p),.55],dur:190});SFX.gust();await wait(185);
-    P.form=9;SFX.boom();SFX.holy();hitStop(60);fx('cpillar',{x:q.x,y:q.y,col:'#ffc040',w:24,h:140,dur:700});
+  9:async(P,pp,c)=>{const q=pp(),cx=q.x,cy=q.y-14;dimTo(.55,250);SFX.ignite();SFX.flame();fx('pool',{x:q.x,y:q.y,r:28,col:'#ffb030',dur:2600}); // a ring of fire closes on him, and out of it the phoenix opens its wings from his back
+    await tw(1000,p=>{for(let k=0;k<5;k++){const a=rnd(0,6.28),r=50-40*p*p;lk(q.x+Math.cos(a)*r,q.y+Math.sin(a)*r*.36,-Math.sin(a)*1.3,-rnd(.2,1)-p*1.3,rnd(3,7)+p*2,rnd(240,480),{back:Math.sin(a)<0})}});
+    P.form=9;SFX.boom();SFX.holy();SFX.phxcry(.9);hitStop(60);fx('cpillar',{x:q.x,y:q.y,col:'#ffc040',w:24,h:140,dur:700});
     fx('ring',{x:q.x,y:q.y,r:48,col:'#ffc040',dur:650});fx('ring',{x:q.x,y:q.y,r:26,col:'#ffffff',dur:420});sflash('#fff3c0',.5,280);shake(4,400);
     for(let k=0;k<44;k++){const a=rnd(-1,1);lk(q.x+a*14,q.y-rnd(0,24),a*rnd(.8,3.4),-rnd(.3,2.6),rnd(4,10),rnd(300,700),{back:k%2===0})}pfeath(q.x,q.y-16,14,{sx:40,sy:20,vx:2.4,vy:1.6});P.flash=T;P.flashCol='#ffe080';
     tw(260,p=>P.gb=1.2*outQ(p)).then(()=>wait(650)).then(()=>tw(420,p=>{P.gb=1.2*(1-p*p);P.pwing=.9*p})).then(()=>tw(300,p=>P.pwing=.9*(1-p))).then(()=>{P.gb=0;P.pwing=0});
@@ -2584,15 +2575,16 @@ const DRINK={
   fx('bolt',{x:pp.x,y:pp.y-14,col:'#8a8aff',dur:320});sflash('#c0c8ff',.4,140);SFX.zap();shake(2,200);P.hglow={col:'#7a80ff',a:.6,r:30};
   const sp=tw(1100,()=>{if(Math.random()<.6)emit(pp.x+rnd(-8,8),pp.y-rnd(2,26),1,['#ffffff','#c0d0ff','#8a8aff'],{sx:1,sy:1,vx:1.6,vy:1.2,life:140,star:1});if(Math.random()<.2){P.flash=T;P.flashCol='#e0e4ff'}});
   wait(200).then(()=>SFX.thunder());await wait(450);healFx(8,pp,o);await sp;P.hglow=null;dimTo(0,300);await wait(250)},
- 9:async(P,pp,c,o)=>{say('Phoenix tears blaze in your hand...');dimTo(.4,300);SFX.ignite();await wait(380); // a phoenix spirit wraps him in harmless fire
-  P.pose='drink';await wait(320);P.item=null;
-  tw(1500,p=>{const a=rnd(0,6.28);if(p<.9)lk(pp.x+Math.cos(a)*11,pp.y+Math.sin(a)*4,rnd(-.2,.2),-rnd(.4,1.1),rnd(3,6),rnd(260,480),{back:Math.sin(a)<.3})});SFX.flame();P.hglow={col:'#ff9020',a:.4,r:30};
-  await wait(200);SFX.phxcry(.7); // it opens its wings over him, weeps, and folds itself round him
-  fx('wings',{x:pp.x,dur:2100,k:p=>p<.2?.8*outQ(p/.2):p<.7?.8:.8*(1-((p-.7)/.3)**2),yy:p=>pp.y-60+(p>.7?32*inQ((p-.7)/.3):Math.sin(p*9)*1.5)});await wait(480);
-  for(const[i,x]of[[0,-7],[1,7],[2,0]]){wait(i*210).then(async()=>{fx('tear',{x:pp.x+x,y0:pp.y-66,y1:pp.y-24,dur:430*SP});await wait(420);tone([784,988,1319][i],.5,{type:'sine',vol:.06});fx('ring',{x:pp.x,y:pp.y-22,r:9+i*3,col:'#ffe080',fy:.4,dur:360});emit(pp.x+x,pp.y-24,6,['#fff8dc','#ffd050','#ffb030'],{sx:3,sy:2,vx:1.3,vy:1,life:460,star:1})})}
-  await wait(960);emit(pp.x,pp.y-16,34,['#fff0a0','#ffb030','#ff6010','#ffffff'],{sx:10,sy:12,vx:2.2,vy:1.8,up:.2,life:800,star:1});fx('ring',{x:pp.x,y:pp.y,r:30,col:'#ffb030',dur:600});sflash('#ffb030',.25,200);
+ 9:async(P,pp,c,o)=>{say('Phoenix tears blaze in your hand...');dimTo(.55,400);SFX.ignite();await wait(380); // the light goes into him, two ropes of fire wind up round him, and he burns up new
+  P.pose='drink';await wait(320);P.item=null;P.hglow={col:'#ff7010',a:.3,r:22};SFX.charge();
+  await tw(620,p=>{for(let k=0;k<2;k++){const a=rnd(0,6.28),r=rnd(40,74);lk(pp.x+Math.cos(a)*r,pp.y-14+Math.sin(a)*r*.6,-Math.cos(a)*r*.05,-Math.sin(a)*r*.03,rnd(2,4),rnd(300,420),{back:Math.sin(a)<0})}P.hglow.a=.3+.3*p;P.hglow.r=22+10*p});
+  SFX.flame();P.pose='idle';shake(1.2,900);
+  await tw(1000,p=>{const up=ease(p);P.h=7*outQ(p);for(const s of[0,Math.PI])for(let k=0;k<11;k++){const h=(k+Math.random())/11*up,a=h*8.5+s-p*6,r=17-6*h;lk(pp.x+Math.cos(a)*r,pp.y-58*h+Math.sin(a)*r*.36,0,-.1,(3.4+2.6*(1-h))*(k%2?1:.8),rnd(90,150),{back:Math.sin(a)<0})}P.hglow.a=.6+.25*p;P.hglow.r=32+12*p});
+  SFX.boom();SFX.holy();sflash('#ffe0a0',.4,260);shake(3,320);hitStop(50);fx('cpillar',{x:pp.x,y:pp.y,col:'#ffc040',w:22,h:120,dur:620});P.glow=1;P.flash=T;P.flashCol='#fff0c0';healFx(9,pp,o);
   arp([392,523,659,784,1047,1319],.07,{type:'triangle',vol:.07}); // rebirth
-  P.glow=1;healFx(9,pp,o);await wait(700);P.glow=0;P.hglow=null;dimTo(0,300);await wait(250)},
+  tw(520,p=>{const r=14+92*outQ(p);for(let k=0;k<9;k++){const a=rnd(0,6.28);lk(pp.x+Math.cos(a)*r,pp.y+Math.sin(a)*r*.36,Math.cos(a)*.7,-rnd(.2,.9),rnd(4,8)*(1.1-p*.6),rnd(220,440),{back:Math.sin(a)<0})}}); // a wave of it rolls out over the table
+  emit(pp.x,pp.y-20,40,['#fff8dc','#ffd050','#ffb030'],{sx:16,sy:16,vx:2.4,vy:2,up:.6,life:1300,star:1});
+  await wait(420);tw(300,p=>P.h=7*(1-p*p));await wait(480);P.h=0;P.glow=0;P.hglow=null;dimTo(0,300);await wait(250)},
  10:async(P,pp,c,o)=>{say('The Panacea shimmers with every colour...');dimTo(.5,400);letterTo(1,400); // time slows, light descends, he shines in every colour
   tone(1047,1.2,{type:'sine',vol:.03});tone(1568,1.2,{type:'sine',vol:.02,at:.3});
   await tween(900,()=>{if(Math.random()<.6)emit(pp.x+rnd(-6,6),pp.y-44+rnd(-6,6),1,[...PRISM,'#ffffff'],{sx:1,sy:1,vx:.5,vy:.5,life:500,star:1})});
@@ -2626,13 +2618,12 @@ const WASTE={
   P.pose='hurt';for(let k=0;k<5;k++){P.flash=T;P.flashCol=k%2?'#ffffff':'#8a8aff';sflash(k%2?'#000000':'#c0c8ff',.35,60);await wait(80)}
   P.soot=T;emit(pp.x,pp.y-24,10,['#5a5050','#3a3434'],{sx:8,sy:4,vx:.4,vy:.3,up:.3,life:900});await wait(200);P.pose='idle';
   num('Wasted',pp.x,pp.y-38,'#b0c0ff');say('The Stormglass discharges into you!');await wait(600)},
- 9:async(P,pp,c)=>{const hx=pp.x,hy=pp.y-36;await wait(300);P.item=null;SFX.ignite();shards(hx,hy,10,2,PCOL[9]);for(let k=0;k<18;k++)lk(hx+rnd(-6,6),hy+rnd(-6,6),rnd(-1.2,1.2),-rnd(.2,1.6),rnd(4,8),rnd(260,560)); // the phoenix rises, angry
-  fx('wings',{x:hx,red:1,dur:1500,k:p=>p<.3?outQ(p/.3):p<.9?1:(1-p)*10,yy:p=>lerp(hy+6,hy-18,outQ(Math.min(1,p*3)))+(p>.52&&p<.7?7*Math.sin((p-.52)/.18*Math.PI):0)});SFX.flame();await wait(480);
-  SFX.phxscream(.55);shake(1.2,400); // it glares down at him, then beats its wings in his face
-  await wait(420);SFX.gust();shake(2.5,350);P.pose='hurt';for(let k=0;k<34;k++)lk(hx+rnd(-26,26),hy-18+rnd(-6,8),(Math.random()-.5)*2.2,rnd(1.4,3.2),rnd(4,8),rnd(260,520));
+ 9:async(P,pp,c)=>{const hx=pp.x,hy=pp.y-36;await wait(300);SFX.ignite(); // it boils over in his hands, bursts, and comes down on him
+  await tw(520,p=>{for(let k=0;k<2;k++)lk(hx+rnd(-4,4),hy-4,rnd(-.4,.4),-rnd(.5,1.4)-p*2.2,rnd(3,5)+p*4,rnd(240,460),{back:k>0})});P.item=null;
+  shards(hx,hy,12,2,PCOL[9]);SFX.boom();SFX.flame();sflash('#ff9030',.35,200);shake(3,350);P.pose='hurt';
+  for(let k=0;k<50;k++){const a=rnd(-1,1);lk(hx+a*5,hy+rnd(-5,5),a*rnd(.6,3.4),k%3?-rnd(.4,3.4):rnd(1,3),rnd(4,9),rnd(300,700),{back:k%2===0})}
   P.soot=T;fx('stain',{x:pp.x,y:pp.y+2,r:14,col:'#1a0c08',core:'#0a0404',a:.75,ember:1,dur:3200}); // a scorch mark
-  await wait(430);fx('swoop',{at:p=>[hx+96*p*p,hy-18+10*Math.sin(p*3.1)-(hy+30)*p*p,.42-.1*p],dur:460});SFX.gust();P.pose='idle';
-  num('Wasted',pp.x,pp.y-38,'#ffb030');say('The phoenix spirit scorches you and flies away!');await wait(650)},
+  await wait(420);SFX.fizzle?.();num('Wasted',pp.x,pp.y-38,'#ffb030');say('The Phoenix tears boil over and scorch you!');await wait(450);P.pose='idle';await wait(300)},
  10:async(P,pp,c)=>{const hx=pp.x,hy=pp.y-36;say('The Panacea curdles...');await wait(260); // the shimmer drains away, and with it the colour of the room
   for(const[f,at]of[[784,0],[740,.3],[622,.6],[523,.9],[466,1.2]])tone(f,.5,{type:'sine',vol:.05,at}); // a sorrowful falling chord
   await tween(600,p=>{P.itemGray=p});tone(2400,.08,{type:'square',to:1600,vol:.04});await wait(120);
@@ -3336,7 +3327,7 @@ const SHED={
     const F=loose(E,ew);if(!F)return;const up=ew(400,p=>{const e=outQ(p);F.x=lerp(F.x0,128,e);F.y=lerp(F.y0,PKY,e);F.a=F.a0+Math.PI*4*p;F.s=1-.25*p;F.gs=F.mid*Math.min(1,p*2);if(!E.skip&&Math.random()<.6)bit(F.x,F.y,rnd(-1.4,1.4),rnd(-1,1),STORM,260,{star:1})}).then(()=>{if(!E.skip){for(const d of[-5,4])fx('bolt',{x:128+d,y:PKY,col:'#6ab8ff',dur:320});SFX.thunder();sflash('#c0e8ff',.2,170);shake(2,200);emit(128,PKY,16,STORM,{sx:8,sy:8,vx:2.4,vy:1.8,life:420,star:1})}toCard(E,F.wc,F.col)});
     await up;await ew(60);await peel('down','#ffffff',420,(x,y)=>{bit(x,y,rnd(-1.6,1.6),rnd(-.6,.8),STORM,260,{star:1});if(Math.random()<.5)bit(x,y,rnd(-.6,.6),rnd(.5,1.4),STORM,300,{star:1})});
     if(E.skip)return;SFX.thud(1);noise(.7,{f:200,to:60,q:1,vol:.16});fx('crack',{x:q.x,y:q.y,col:'#6ab8ff',n:8,len:34,dur:900});fx('ring',{x:q.x,y:q.y,r:30,col:'#9ad0ff',dur:420});shake(1.6,200)},
-  // fire: thrown up burning, it opens its wings; the phoenix wheels once round him and burns down to a card, and his own fire goes out from the feet up
+  // fire: thrown up burning, the glaive wheels once round him and burns down to a card, and his own fire goes out from the feet up
   9:async(P,q,ew,peel,E)=>{const A=hold();SFX.ignite();fx('pool',{x:q.x,y:q.y,r:18,col:'#ffb030',dur:1100});ew(300,p=>P.pwing=.5+1.1*p);bkick(1.6);await wmv(ew,{rh:[-2,18],lh:[3,17],a:-.7},230);P.fire=1;await wmv(ew,{rh:[-2,-1],lh:[14,17],a:.1},100,inQ);P.fire=0;bkick(-2.6);SFX.flame();
     const F=loose(E,ew);if(!F)return;const up=(async()=>{await ew(190,p=>{F.y=F.y0-20*outQ(p);F.a=F.a0+.3*p;F.gs=F.mid*p;if(!E.skip)bit(F.x+rnd(-3,3),F.y+rnd(-12,12),rnd(-.4,.4),rnd(-.8,.2),PFIRE,420)});if(E.skip)return;
       SFX.phx();fx('ring',{x:F.x,y:F.y,r:16,col:'#ffb030',fy:1,dur:260});F.bird=1;F.h=[];const x0=F.x,y0=F.y;const at=p=>[lerp(x0,128,p)+44*Math.sin(p*Math.PI*2),lerp(y0,PKY,p)-9*Math.sin(p*Math.PI)];await ew(760,p=>{const u=at(p),w=at(p+.02);F.x=u[0];F.y=u[1];F.hd=Math.atan2(w[1]-u[1],w[0]-u[0]);F.s=1.15-.35*p*p;if(!E.skip)bit(F.x+rnd(-5,5),F.y+rnd(-3,5),rnd(-.4,.4),rnd(-.1,.7),PFIRE,520)})})().then(()=>{if(!E.skip){SFX.flame();pfeath(128,PKY,7,{sx:16,sy:10,vx:1,vy:.6});emit(128,PKY+4,16,PFIRE,{sx:14,sy:10,vx:.6,vy:.9,up:.4,life:600})}toCard(E,F.wc,F.col)});
@@ -3351,7 +3342,7 @@ const SHED={
 const EMPTY=()=>({rh:[1,17],lh:[15,17],a:0,two:0,none:1,raw:1,k:1});
 const handAt=(P,r)=>{const q=proj(P.u,P.d);return[Math.round(q.x-9)+r[0],Math.round(q.y-GY)+r[1]]};
 function drawFly(F){const W=spr(F.wc,Math.floor(T/170)%4),[gx,gy]=GRIP[F.wc.v-2],v=F.wc.v,X=Math.round(F.x),Y=Math.round(F.y);if(F.h.length>5)F.h.shift();F.h.push([F.x,F.y,F.a,F.s]);
-  if(F.bird){burnBird(F.x,F.y,F.hd||0,F.s*.34);return}
+  if(F.bird){for(let k=0;k<3;k++)lk(X+rnd(-7,7),Y+rnd(-7,7),rnd(-.4,.4),-rnd(.1,.8),rnd(4,8),rnd(220,460),{back:k>0})}
   if(F.bm){g.globalCompositeOperation='lighter';g.fillStyle='#ffe8a0';for(const[w,a]of[[34,.07],[24,.09],[14,.12]]){g.globalAlpha=a*F.bm;g.fillRect(X-w/2,0,w,F.by)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
   if(v>=7)pglow(X,Y,F.col,.4,24);
   F.h.forEach(([x,y,a,s],i)=>{const l=i===F.h.length-1;if(!l&&i%2)return;g.save();g.globalAlpha=l?1:.12+.06*i;g.translate(Math.round(x),Math.round(y));g.rotate(a);g.scale(s*(l&&F.sx!=null?(Math.abs(F.sx)<.2?.2:F.sx):1),s);
@@ -3656,7 +3647,7 @@ const WPOSE={
   await ew(110);if(!E.skip){E.sil=T;SFX.thunder();SFX.zap();shake(4,380)}await ew(430);E.sil=0;A.el=1;await wmv(ew,{lh:[15,18]},240,outQ)},
  // phoenix glaive: a wheel of fire, the bird opens its wings behind him and burns away, and he grounds the glaive at his side
  9:async(E,P,ew,o)=>{wrig({rh:[8,7],lh:[9,9],a:0});P.fire=1;trail(1,'#ffc040');if(!E.skip)SFX.ignite();await ew(620,p=>P.anim.a=lerp(0,Math.PI*4.5,ease(p)));trail(0);P.fire=0;P.anim.a=Math.PI/2;
-  if(!E.skip){fx('ring',{x:o.x,y:o.y,r:30,col:'#ffc040',dur:600});fx('swoop',{at:p=>{const a=Math.PI*(1-1.5*p);return[o.x+42*Math.cos(a),o.y-8+13*Math.sin(a)-44*p*p,.3+.08*p,p>.62]},dur:500*SP});SFX.phxcry()}
+  if(!E.skip){fx('ring',{x:o.x,y:o.y,r:30,col:'#ffc040',dur:600});SFX.phxcry()}
   wmv(ew,{rh:[-3,14],lh:[19,14]},260,outQ);tw(E.skip?1:500,p=>P.pwing=1.2*p);await ew(240);await ew(240);E.bird=T;if(!E.skip)SFX.flame();
   await ew(850);E.burn=T;if(!E.skip)SFX.ignite();await ew(520);E.bird=0;
   const A=P.anim;await wmv(ew,{rh:[-3,3],lh:[14,14],a:0},260,outQ);A.el=1;await ew(90);await wmv(ew,{rh:[-5,12],lh:[15,18],a:-.2},95,inQ);bkick(-2.4);
