@@ -178,6 +178,18 @@ function fxBuild(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioCont
 function ac(){if(!fxBuild())return null;
   if(AC.state==='suspended')AC.resume().catch(()=>{});if(MUS.on)musStart();else if(VOL.amb>0)musBuild();if(MC&&MC.state!=='running')MC.resume().catch(()=>{});return AC}
 for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>ac(),true);
+// the phoenix up close: the same far-off cry that follows its kills, and the scream it gives before it strikes
+function phxOut(C,out,t,len,fb){const o=C.createGain(),d=C.createDelay(1),f=C.createGain(),l=C.createBiquadFilter(),w=C.createGain();d.delayTime.value=.29;f.gain.value=fb;w.gain.value=.4;l.type='lowpass';l.frequency.value=1900;o.connect(out);o.connect(d);d.connect(l);l.connect(f).connect(d);l.connect(w).connect(out);
+  const k=C.createOscillator(),z=C.createGain();z.gain.value=0;k.connect(z).connect(out);k.start(t);k.stop(t+len+2);k.onended=()=>{try{o.disconnect();l.disconnect();f.disconnect();w.disconnect()}catch(e){}};return o}
+function phxCry(C,out,t,v=1){const O=phxOut(C,out,t,1.8,.36);for(const[f,a]of[[1,.075],[2.01,.024]]){const o=C.createOscillator(),e=C.createGain(),h=C.createBiquadFilter(),vb=C.createOscillator(),vg=C.createGain(),q=o.frequency;vb.frequency.value=9;vg.gain.value=26;vb.connect(vg).connect(o.detune);h.type='lowpass';h.frequency.value=2600;h.Q.value=.5;
+  o.type='triangle';q.setValueAtTime(880*f,t);q.exponentialRampToValueAtTime(1396*f,t+.16);q.setValueAtTime(1396*f,t+.4);q.exponentialRampToValueAtTime(987*f,t+1.05);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a*v,t+.1);e.gain.setTargetAtTime(0,t+.5,.2);o.connect(h).connect(e).connect(O);o.start(t);vb.start(t);o.stop(t+1.8);vb.stop(t+1.8)}}
+function phxScream(C,out,t,v=1){const O=phxOut(C,out,t,1.4,.42),mix=C.createGain(),sh=C.createWaveShaper(),bp=C.createBiquadFilter(),hp=C.createBiquadFilter(),e=C.createGain(),c=new Float32Array(257);for(let i=0;i<257;i++)c[i]=Math.tanh((i/128-1)*2.6);sh.curve=c;bp.type='peaking';bp.frequency.value=2500;bp.Q.value=1.1;bp.gain.value=8;hp.type='highpass';hp.frequency.value=420;
+  mix.connect(sh).connect(bp).connect(hp).connect(e).connect(O);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.03*v,t+.05);e.gain.linearRampToValueAtTime(.085*v,t+.26);e.gain.setValueAtTime(.085*v,t+.4);e.gain.setTargetAtTime(0,t+.62,.09);
+  // a rasp shakes the note, hardest in the middle
+  const r=C.createOscillator(),rg=C.createGain();r.type='triangle';r.frequency.setValueAtTime(58,t);r.frequency.linearRampToValueAtTime(82,t+.35);r.frequency.linearRampToValueAtTime(44,t+.9);rg.gain.setValueAtTime(40,t);rg.gain.linearRampToValueAtTime(190,t+.3);rg.gain.linearRampToValueAtTime(90,t+.9);r.connect(rg);r.start(t);r.stop(t+1.2);
+  for(const[f,a,ty]of[[1,.5,'sawtooth'],[1.012,.4,'sawtooth'],[.5,.34,'square']]){const o=C.createOscillator(),k=C.createGain(),q=o.frequency;o.type=ty;k.gain.value=a;q.setValueAtTime(1000*f,t);q.exponentialRampToValueAtTime(2050*f,t+.09);q.linearRampToValueAtTime(1900*f,t+.45);q.exponentialRampToValueAtTime(880*f,t+.95);rg.connect(o.detune);o.connect(k).connect(mix);o.start(t);o.stop(t+1.2)}
+  // breath torn out with it
+  const n=C.createBuffer(1,C.sampleRate|0,C.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const b=C.createBufferSource(),bf=C.createBiquadFilter(),bg=C.createGain();b.buffer=n;bf.type='bandpass';bf.Q.value=1.4;bf.frequency.setValueAtTime(2400,t);bf.frequency.exponentialRampToValueAtTime(4600,t+.12);bf.frequency.exponentialRampToValueAtTime(1700,t+.9);bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(.09*v,t+.18);bg.gain.setTargetAtTime(0,t+.55,.1);b.connect(bf).connect(bg).connect(O);b.start(t)}
 function tone(f,dur,o={}){if(muted||!AC||AC.state!=='running')return;const t=AC.currentTime+(o.at||0),os=AC.createOscillator(),gn=AC.createGain();
   os.type=o.type||'square';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+dur);
   gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(o.vol||.07,t+.006);gn.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -215,6 +227,9 @@ const SFX={
   cleave:()=>{noise(.3,{f:1500,to:6000,q:1,vol:.2});tone(140,.2,{type:'sawtooth',to:60,vol:.06})},
   ignite:()=>noise(.4,{ft:'lowpass',f:300,to:3000,vol:.15}),
   phx:()=>{tone(700,.45,{type:'sawtooth',to:1600,vol:.045});tone(1050,.4,{type:'triangle',to:2100,vol:.04});noise(.4,{ft:'bandpass',f:3000,to:1200,vol:.12})},
+  phxcry:()=>{if(!muted&&AC&&AC.state==='running')phxCry(AC,MG,AC.currentTime+.01)},
+  phxscream:()=>{if(!muted&&AC&&AC.state==='running')phxScream(AC,MG,AC.currentTime+.01)},
+  wingbeat:()=>{noise(.34,{ft:'lowpass',f:1300,to:140,vol:.42});tone(74,.34,{type:'sine',to:34,vol:.32});noise(.55,{ft:'bandpass',f:500,to:2600,q:.7,vol:.14,at:.16})},
   flame:()=>{noise(.8,{ft:'lowpass',f:2500,to:300,vol:.3});tone(90,.6,{type:'sawtooth',to:40,vol:.06})},
   boom:()=>{tone(90,.6,{type:'sine',to:28,vol:.4});noise(.5,{ft:'lowpass',f:900,to:100,vol:.35})},
   charge:()=>{tone(220,.9,{type:'triangle',to:1400,vol:.07});tone(330,.9,{type:'square',to:2100,vol:.02});noise(.9,{f:2000,to:9000,q:3,vol:.05})},
@@ -1351,7 +1366,7 @@ const slotPos=i=>proj(LANE[i],SD);
 function resetView(){V.end=null;if(modal&&modal.classList.contains('end'))close();
   V.slots=G.room.map(c=>c?{card:c,st:'idle',t0:T-2000}:null);
   V.wcard=G.weapon;V.wstack=[...G.stack];V.deckN=G.deck.length;V.deckLift=0;V.underN=0;V.disc=G.disc||null;V.discN=discs();V.flyers=[];V.fx=[];V.nums=[];V.parts=[];
-  Object.assign(V.pl,{gone:0,peel:null,front:0,fw:0,turnT:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.hud=1;V.open=0;V.ov=null;V.banner=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
+  Object.assign(V.pl,{gone:0,peel:null,front:0,fw:0,turnT:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.hud=1;V.open=0;V.ov=null;V.banner=null;V.title=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
   if(G.msg)say(G.msg);renderUI();
 }
 
@@ -1449,6 +1464,7 @@ function flameWings(x,y,k,al){if(k<=0)return;g.globalCompositeOperation='lighter
   g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 // Every weapon fights two ways. A SPECIAL spends its power: it blocks as much as the weapon is worth and only overcomes monsters below the last one it slew.
 // A BASIC attack is the same weapon in plain hands: no power, no block.
+let S9V=1; // which finisher the glaive uses: 1 the spin, 0 the backflip (kept for when attacks get random variations)
 const SPN={2:['Cross Cut','Blade Flurry'],3:['Rising Edge','Falling Edge'],4:['Wide Cleave','Cyclone Cleave'],5:['Rune Cleave','Rune Breaker'],6:['Silver Thrust','Silver Charge'],7:['Gale Slash','Thousand Winds'],8:['Thunderclap','Raging Tempest'],9:['Phoenix Rising','Phoenix Ascension'],10:['Holy Smite','Divine Judgment']};
 const special=(w,m)=>SPN[w.v][m.v>=11?1:0];
 const WPC={2:'#cfe6ff',3:'#cfe6ff',4:'#dfe6f0',5:'#ffb840',6:'#ffffff',7:'#9af0c8',8:'#6ab8ff',9:'#ffa030',10:'#fff3a0'};
@@ -1492,13 +1508,22 @@ async function bswing(sl,M,B,big){const o=big?1.35:1;
   if(B.th)fx('stab',{x:M.x,y:M.y,dur:220});else if(B.arc)fx('arc',{x:M.x,y:M.y,r:B.arc[2]*(big?1.25:1),a0:B.arc[0],a1:B.arc[1],fy:B.arc[3],col2:STEEL,th:big?3:2,dur:big?300:230})
   fx('impact',{x:M.x,y:M.y,col:STEEL,dur:200});emit(M.x,M.y,big?16:7,GRIT,{sx:6,sy:6,vx:big?2.2:1.4,vy:big?1.6:1,life:380,gr:.04});
   hitMon(sl,B.k*(big?2:1));shake(big?3:B.hv?1.6:1,big?260:130)}
+// the glaive without its fire is still a fighting pole: a jab, a flat cut back across, and the swing carried round into a chop
+const poke=async(sl,M,glance)=>{const P=V.pl,g2=k=>{if(!glance)return;SFX.clang();fx('ring',{x:M.x+k,y:M.y+2,r:7,col:'#ffffff',dur:200});spk(M.x+k,M.y+2,8)};
+  P.anim.raw=1;await par(rig({rh:[13,15],lh:[10,19],a:.12,k:.85,two:8},130,outQ),moveD(STAND-.01,130));
+  await par(rig({rh:[10,7],a:-.06,k:.8},70,lin),moveD(STAND+.07,70));SFX.stab();fx('stab',{x:M.x,y:M.y,dur:190});emit(M.x,M.y,4,GRIT,{sx:4,sy:4,vx:1.2,vy:1,life:320,gr:.04});g2(0);hitMon(sl,glance?.2:.5);shake(.8,90);await wait(50);
+  await par(rig({rh:[16,12],a:1.35,k:1},85,outQ),moveD(STAND+.05,85));trail(1,'#b8b4ac');SFX.slash();
+  await par(rig({rh:[4,11],a:-1.5},100,lin),moveD(STAND+.08,100));fx('arc',{x:M.x,y:M.y+3,r:17,a0:-.1,a1:-Math.PI+.1,fy:.42,col2:STEEL,th:2,dur:220});fx('impact',{x:M.x,y:M.y+2,col:STEEL,dur:180});emit(M.x,M.y,5,GRIT,{sx:5,sy:4,vx:1.4,vy:1,life:340,gr:.04});g2(-3);hitMon(sl,glance?.3:.6);shake(1,110);await wait(glance?60:30)};
 async function basic(sl,M,P){const v=V.wcard.v,B=BAS[v],S=STANCE[v],boss=sl.card.v>=11,home=async ms=>{if(B.kat){await par(rig({rh:[11,14],lh:[4,17],a:1.15},ms),moveD(STAND,ms));P.anim.sh=1;SFX.sheathe();await wait(90)}else{if(v===5)edge(0,ms);await par(rig(v===10?{...S,two:0}:S,ms),moveD(STAND,ms))}};
   P.basic=1;P.anim=RG(S);if(v===5)edge(1,170);if(B.kat){SFX.draw();Object.assign(P.anim,{sh:0,rh:[12,12],a:.6})}
+  if(v===9&&!boss){await poke(sl,M);SFX.swish();await rig({rh:[13,2],a:.75-Math.PI*2,k:.9},150,lin);await rig({rh:[13,-1],a:.95-Math.PI*2,k:.84},50,outQ);
+    await par(rig({rh:[10,9],a:-.2-Math.PI*2,k:.68},95,lin),moveD(STAND+.11,95));trail(0);SFX.chop();fx('arc',{x:M.x,y:M.y,r:16,a0:-1.4,a1:-4.3,col2:STEEL,th:2,dur:240});fx('impact',{x:M.x,y:M.y,col:STEEL,dur:200});
+    emit(M.x,M.y,9,GRIT,{sx:6,sy:6,vx:1.6,vy:1.2,life:400,gr:.04});hitMon(sl,1);shake(1.5,150);P.anim.a+=Math.PI*2;P.anim.raw=0;await wait(170);return home(230)}
   if(!boss){await par(rig(B.w,B.wt),moveD(STAND+.01,B.wt));await bswing(sl,M,B);await wait(170);return home(230)}
   // a boss takes two: the first blow glances off, so he sets his feet and puts his whole body into the second
-  await par(rig(B.w,B.wt),moveD(STAND+.01,B.wt));trail(1,'#b8b4ac');await par(rig(B.s,B.st,lin),moveD(STAND+B.d*.8,B.st));trail(0);
+  if(v===9){await poke(sl,M,1);P.anim.raw=0}else{await par(rig(B.w,B.wt),moveD(STAND+.01,B.wt));trail(1,'#b8b4ac');await par(rig(B.s,B.st,lin),moveD(STAND+B.d*.8,B.st));trail(0)}
   SFX.clang();SFX.block();fx('ring',{x:M.x,y:M.y+4,r:9,col:'#ffffff',dur:220});spk(M.x,M.y+4,14);hitMon(sl,.3);shake(1.4,130);
-  P.crouch=0;await par(rig({rh:[15,6],a:.7},130,outQ),moveD(STAND-.05,190,outQ));hfeet(3);bkick(-1.4);await wait(170);
+  P.crouch=0;await par(rig(v===9?{rh:[7,9],a:-.9}:{rh:[15,6],a:.7},130,outQ),moveD(STAND-.05,190,outQ));hfeet(3);bkick(-1.4);await wait(170);
   dimTo(.25,260);noise(.3,{f:500,to:900,q:.8,vol:.05});tone(120,.4,{type:'sawtooth',to:210,vol:.04});
   await par(rig(B.w,B.wt*1.35),moveD(STAND-.02,B.wt*1.35));await wait(130);SFX.step();hfeet(2);
   const hop=B.th?0:6;if(hop){SFX.jump();await par(liftH(hop,120,outQ),moveD(STAND+.04,120));liftH(0,110,inQ)}
@@ -1565,7 +1590,7 @@ const ATK={
   noise(.55,{f:5000,to:2500,q:.6,vol:.08});tw(600,p=>{if(Math.random()<.5)emit(M.x+rnd(-6,6),M.y+rnd(-6,6),1,['#ffffff','#d0d8e0','#a0a8b0'],{sx:2,sy:2,vx:.3,vy:.2,up:.45,life:900})});
   await wait(280);await par(rig(STANCE[6],240),moveD(STAND,260))},
  b0:async(sl,M,P)=>{ // wooden staff vs. bosses: LAST-DITCH STRIKE. Everything into one swing: a two-handed raise, a battle cry, a leap, a splintering blow, and a landing on one knee
-  P.stf=1;P.anim=RG(STANCE[1]);say('Everything into one last swing!');
+  P.stf=1;P.anim=RG(STANCE[1]);say('Everything into one last swing!');title('LAST-DITCH STRIKE','#e0b878',1700);
   letterTo(1,300);dimTo(.5,300);const unT=tintScr('#3a1800',.2,300);SFX.heart();
   // brace: feet planted, the staff raised overhead in both hands, bark flaking off it
   await par(rig({rh:[12,-2],a:.1,two:-8},320),moveD(STAND-.02,320),tween(320,()=>{const t=P.tip;if(t&&Math.random()<.5)emit(t.x+rnd(-2,2),t.y+rnd(0,8),1,WOOD,{sx:2,sy:2,vx:.4,vy:0,up:-.3,life:600,gr:.03})}));
@@ -1671,7 +1696,7 @@ const ATK={
   emit(M.x,M.y,14,WIND,{sx:14,sy:10,vx:2.4,vy:1.6,life:420,star:1});leaves(M.x,M.y,24);
   await wait(380);dimTo(0,250);await liftH(0,120)},
  b7:async(sl,M,P)=>{ // wind katana vs. bosses: Iai, THOUSAND WINDS. Tornado lifts the foe, fourteen near-instant cuts, frozen silence, sheathe, everything detonates
-  P.anim=RG(STANCE[7]);say('Thousand Winds!');
+  P.anim=RG(STANCE[7]);say('Thousand Winds!');title('THOUSAND WINDS','#9af0c8',1700);
   letterTo(1,300);dimTo(.8,350);const unT=tintScr('#0a3a28',.28,400);tone(62,2.6,{type:'triangle',vol:.09});SFX.gust();
   fx('gale',{x:M.x,y:M.feet,h:110,r:34,n:10,dur:3000,spin:1.6});
   let blow=1;(async()=>{while(blow){cyclone(M.x,M.feet,100,30,3);if(Math.random()<.4)leaves(M.x+rnd(-20,20),M.feet-rnd(10,80),1);await wait(16)}})();
@@ -1695,7 +1720,6 @@ const ATK={
   fx('ring',{x:M.x,y:M.feet,r:105,col:'#ffffff',dur:700});fx('ring',{x:M.x,y:M.feet,r:66,col:'#9af0c8',dur:600});fx('gale',{x:M.x,y:M.feet,h:150,r:64,n:12,dur:800,spin:3.5});
   sflash('#ffffff',.85,350);shake(7,450);hitMon(sl,4);leaves(M.x,cy,70);emit(M.x,cy,40,WIND,{sx:20,sy:20,vx:3,vy:2.4,life:800,star:1});
   tw(220,p=>{sl.oy=-22*(1-p);sl.rot*=(1-p)},inQ);
-  banner('THOUSAND WINDS','','#9af0c8',1400,8);
   await wait(900);await liftH(0,200);dimTo(0,400);letterTo(0,400);sl.oy=0;sl.rot=0},
  s8:async(sl,M,P)=>{ // storm hammer: Thunderclap. Lightning charges the raised hammer, a leap, and a slam that splits the floor
   P.anim=RG(STANCE[8]);say('Thunderclap!');
@@ -1711,29 +1735,41 @@ const ATK={
   emit(M.x,M.feet,26,STORM,{sx:30,sy:4,vx:2.4,vy:1.8,life:600,star:1});emit(M.x,M.feet,12,['#8a6a5a','#b89a8a'],{sx:20,sy:2,vx:1.6,vy:.5,up:.5,life:600});
   await wait(220);for(let k=0;k<3;k++){const a=rnd(0,Math.PI*2),r=rnd(14,30);fx('bolt',{x:M.x+Math.cos(a)*r,y:M.feet+Math.sin(a)*r*.35,col:'#9ad0ff',dur:240});SFX.zap();await wait(90)}
   await wait(260);P.spark=0;dimTo(0,300);await par(rig(STANCE[8],260),moveD(STAND,260))},
- s9:async(sl,M,P)=>{ // phoenix glaive: Phoenix Rising. Overhead twirl into a fire wheel, sweeping cut, rising cut that looses a phoenix which dives back down
-  P.anim=RG(STANCE[9]);P.fire=1;say('Phoenix Rising!');SFX.ignite();dimTo(.42,250);
-  await rig({rh:[12,3],lh:[3,12],two:0,a:0},150);trail(1,'#ffc040');SFX.swish();
-  await tw(480,p=>{P.anim.raw=1;P.anim.a=p*Math.PI*4;P.pwing=.5+p*.6;const t=P.tip;if(t)emit(t.x,t.y,2,PFIRE,{sx:2,sy:2,vy:.4,life:420})});
-  {const pp=proj(P.u,P.d);fx('pool',{x:pp.x,y:pp.y,r:22,col:'#ffb030',dur:1300});fx('ring',{x:pp.x,y:pp.y,r:20,col:'#fff3c0',dur:450})}
-  await par(moveD(STAND+.08,160),rig({rh:[3,13],a:-1.75,two:8},160));
-  SFX.slash();SFX.flame();await rig({rh:[17,12],a:1.85},110,lin);
-  fx('arc',{x:M.x,y:M.y+6,r:24,a0:-2.9,a1:-.2,fy:.45,col2:'#ffc040',th:4,dur:400});hitMon(sl,1.5);shake(2,180);embers(M.x,M.y,14,PFIRE);
-  await rig({rh:[15,19],a:2.7},90);
-  SFX.slash();SFX.phx();await par(rig({rh:[13,1],a:-.15},120,lin),liftH(12,140,outQ));
-  fx('arc',{x:M.x,y:M.y,r:20,a0:1.3,a1:-1.8,col2:'#fff3c0',th:4,dur:380});hitMon(sl,1.5);
-  const hy=Math.max(6,M.y-58);{const t=P.tip||{x:128,y:120};fx('phoenix',{x0:t.x,y0:t.y,x1:M.x+6,y1:hy,arc:6,dur:360})}await wait(330);
-  sflash('#fff3c0',.25,120);fx('ring',{x:M.x+6,y:hy,r:14,col:'#fff3c0',fy:1,dur:300});fx('phoenix',{x0:M.x+6,y0:hy,x1:M.x,y1:M.y+2,arc:0,s:1.4,dur:240});await wait(240);
-  SFX.boom();SFX.flame();SFX.holy();fx('cpillar',{x:M.x,y:M.feet,col:'#ffc040',w:30,h:150,dur:900});fx('cpillar',{x:M.x,y:M.feet,col:'#ffffff',w:10,h:150,dur:650});
-  fx('ring',{x:M.x,y:M.feet,r:46,col:'#ffc040',dur:650});fx('ring',{x:M.x,y:M.feet,r:26,col:'#ffffff',dur:450});
-  sflash('#ffd070',.45,300);shake(4,450);hitMon(sl,2.6);purify(M.x,M.y,30);
-  await par(liftH(0,200,inQ),tw(400,p=>P.pwing=1.1-p*.6));trail(0);
-  await wait(300);P.fire=0;P.pwing=0;dimTo(0,300);await par(rig(STANCE[9],240),moveD(STAND,240))},
+ // phoenix glaive: Phoenix Rising. Two quick cuts, then either a rising cut that carries him into a backflip, or a sweep that spins him right round.
+ // Both end the same way: the glaive levelled at the monster, and the phoenix comes through as the room's own kill effect.
+ s9:async(sl,M,P)=>{
+  P.anim=RG(STANCE[9]);P.fire=1;say('Phoenix Rising!');dimTo(.3,300);const flip=S9V===0;
+  const lick=(n,z,vy=-.5)=>{const t=P.tip,q=lick.q||t;if(t)for(let k=0;k<n;k++){const e=Math.random();puff(lerp(q.x,t.x,e)+rnd(-2,2),lerp(q.y,t.y,e)+rnd(-2,2),(t.x-q.x)*.05+rnd(-.2,.2),vy*rnd(.4,1.2),z*rnd(.6,1.2),rnd(200,460))}lick.q=t&&{x:t.x,y:t.y}};
+  // one, two
+  await rig({rh:[3,12],lh:[12,14],a:-1.7,two:8},130,outQ);trail(1,'#ffb030');SFX.slash();hfeet(2);
+  await par(moveD(STAND+.07,90,outQ),rig({rh:[17,12],a:1.7},90,lin));fx('arc',{x:M.x,y:M.y+4,r:22,a0:-2.8,a1:-.3,fy:.4,col2:'#ff9020',th:3,dur:240});hitMon(sl,1.1);shake(1.2,120);await wait(50);
+  SFX.slash();await rig({rh:[4,8],a:-1.25},95,lin);fx('arc',{x:M.x,y:M.y-2,r:22,a0:-.2,a1:-2.7,fy:.5,col2:'#ff9020',th:3,dur:240});hitMon(sl,1.1);shake(1.2,120);embers(M.x,M.y,6,PFIRE);await wait(60);
+  if(flip){ // three: up from the floor, and over
+   trail(0);await rig({rh:[14,18],a:2.75},90,outQ);lick.q=null;trail(1,'#ffc040');SFX.cleave();SFX.flame();SFX.jump();
+   await par(rig({rh:[13,-1],a:-.12},100,lin),tw(100,()=>lick(4,6,-1.2)));fx('arc',{x:M.x,y:M.y,r:23,a0:1.3,a1:-1.8,col2:'#fff3c0',th:4,dur:280});hitMon(sl,1.6);shake(2.4,200);hfeet(4);trail(0);
+   const d0=P.d;P.anim={...P.anim,rh:[13,9],lh:[11,14],a:.3,raw:1};
+   await tw(500,p=>{P.flp=p*Math.PI*2;P.h=38*Math.sin(p*Math.PI);P.d=lerp(d0,STAND-.15,outQ(p));P.front=Math.cos(P.flp)<0?1:0;P.fw=P.front;
+    const q=proj(P.u,P.d),c=Math.cos(P.flp);for(let k=0;k<2;k++)puff(q.x+12+rnd(-2,2),q.y-P.h-12-c*rnd(24,32),rnd(-.1,.1),-rnd(.1,.4),rnd(3,6),rnd(160,340))});
+   P.flp=0;P.front=0;P.fw=0;P.h=0;SFX.thud(.6);hfeet(5);shake(1.6,140);
+   await par(rig({rh:[9,10],a:-.16,k:.8,two:9},110,outQ),tw(110,p=>P.crouch=.05*p))
+  }else{ // three: flat across, and right round after it
+   await rig({rh:[3,14],a:-1.95},80,outQ);lick.q=null;trail(1,'#ffc040');SFX.cleave();SFX.flame();let hit=0;
+   const k=a=>.5+.5*Math.abs(Math.sin(a)),d0=P.d;
+   await tw(400,p=>{const a=-1.95+p*(Math.PI*2+1.79),f=p>.42&&p<.76?1:0,s=Math.sin(a),c=Math.cos(a);P.front=f;P.fw=f;P.d=lerp(d0,STAND-.14,p);
+    P.anim={...P.anim,raw:1,rh:[9+7*s,12-2*c],lh:[9+2*s,13],a,k:k(a),two:8};lick(3,6,-.3);
+    if(!hit&&p>.24){hit=1;fx('arc',{x:M.x,y:M.y+4,r:27,a0:-2.9,a1:-.2,fy:.4,col2:'#fff3c0',th:4,dur:280});hitMon(sl,1.7);shake(2.4,200);hfeet(4)}},outQ);
+   P.front=0;P.fw=0;trail(0);hfeet(3);SFX.thud(.5);await par(rig({rh:[9,10],a:-.16,k:.8,two:9},90,outQ),tw(90,p=>P.crouch=.05*p))
+  }
+  // the point, held for a breath
+  tone(1760,.4,{type:'sine',vol:.02});await wait(150);
+  // what happens as the kill effect passes: it crosses the monster a fifth of a second after it sets out
+  const fin=async()=>{dimTo(.06,120);fin.rest=(async()=>{await wait(222/SP);hitMon(sl,3);sflash('#fff0c8',.35,240);shake(5,420);hitStop(70);SFX.boom();P.crouch=0;hfeet(3);emit(M.x,M.y,18,PFIRE,{sx:18,sy:20,vx:2.4,vy:2.2,up:.6,life:800,star:1});
+    await tw(300,p=>P.pwing=.7*Math.sin(p*Math.PI));P.fire=0;P.pwing=0;dimTo(0,300);await par(rig(STANCE[9],260),moveD(STAND,260))})();await wait(240/SP)};return fin},
  8:(sl,M,P)=>sl.card.v>=11?ATK.b8(sl,M,P):ATK.s8(sl,M,P),
  9:(sl,M,P)=>sl.card.v>=11?ATK.b9(sl,M,P):ATK.s9(sl,M,P),
  10:(sl,M,P)=>sl.card.v>=11?ATK.judg(sl,M,P):ATK.smite(sl,M,P),
  b8:async(sl,M,P)=>{ // storm hammer vs. bosses: RAGING TEMPEST. The storm pours into the hammer, a whirling windup, a sky-high leap and a world-splitting slam
-  P.anim=RG(STANCE[8]);say('Raging Tempest!');
+  P.anim=RG(STANCE[8]);say('Raging Tempest!');title('RAGING TEMPEST','#9ad0ff',2300);
   letterTo(1,350);dimTo(.82,450);const unT=tintScr('#0a2050',.32,500);tone(49,2.6,{type:'sawtooth',vol:.08});SFX.rumble&&SFX.rumble(1.4);
   await rig({rh:[10,-2],a:-.15},300);
   for(let k=0;k<5;k++){const t=P.tip||{x:128,y:120};fx('bolt',{x:t.x+rnd(-2,2),y:t.y,col:k%2?'#c0e8ff':'#ffffff',dur:360});const bx=rnd(30,226),by=rnd(120,168);fx('bolt',{x:bx,y:by,col:'#6ab8ff',dur:300});fx('ring',{x:bx,y:by,r:12,col:'#9ad0ff',dur:350});
@@ -1751,35 +1787,39 @@ const ATK={
   fx('beam',{x:M.x,y:M.feet,dur:600});fx('ring',{x:M.x,y:M.feet,r:120,col:'#ffffff',dur:900});fx('ring',{x:M.x,y:M.feet,r:80,col:'#9ad0ff',dur:750});fx('ring',{x:M.x,y:M.feet,r:44,col:'#6ab8ff',dur:600});
   fx('crack',{x:M.x,y:M.feet,col:'#c0e8ff',n:16,len:150,dur:2800});fx('burst',{x:M.x,y:M.y,col:'#6ab8ff',dur:500});
   sflash('#e0f4ff',.9,520);shake(9,850);hitMon(sl,4.2);emit(M.x,M.feet,60,STORM,{sx:50,sy:6,vx:3.2,vy:2.4,life:850,star:1});emit(M.x,M.feet,24,['#8a6a5a','#b89a8a','#5a4040'],{sx:40,sy:3,vx:2.4,vy:.8,up:.6,life:800});
-  banner('RAGING TEMPEST','','#9ad0ff',1400,8);
   await wait(320);for(let k=0;k<5;k++){const a=rnd(0,Math.PI*2),r=rnd(20,90);fx('bolt',{x:M.x+Math.cos(a)*r,y:M.feet+Math.sin(a)*r*.35,col:'#9ad0ff',dur:260});SFX.zap();hitMon(sl,.6);shake(2,120);await wait(110)}
   await wait(380);P.ghost=0;P.spark=0;dimTo(0,400);letterTo(0,400);await par(rig(STANCE[8],260),moveD(STAND,260))},
- b9:async(sl,M,P)=>{ // phoenix glaive vs. bosses: PHOENIX ASCENSION. Fire circle, flame wings unfurl, rise and loose a flight of phoenixes, then dive as the phoenix itself
-  P.anim=RG(STANCE[9]);P.fire=1;say('Phoenix Ascension!');SFX.ignite();
-  letterTo(1,350);dimTo(.8,450);const unT=tintScr('#ffb040',.12,500);tone(110,2.8,{type:'triangle',vol:.06});
-  await rig({rh:[14,14],a:0,two:8},200);
-  const pp=proj(P.u,P.d);fx('pool',{x:pp.x,y:pp.y,r:34,col:'#ffb030',dur:3800});fx('sigil',{x:pp.x,y:pp.y,r:30,col:'#ffd050',n:8,step:3,spin:.8,dur:3800});SFX.charge();
-  await tw(650,p=>{P.pwing=.5+p*1.1;if(Math.random()<.5)pfeath(pp.x,pp.y-14,1,{sx:30,sy:20,life:1200});const t=P.tip;if(t)emit(t.x,t.y,2,PFIRE,{sx:4,sy:4,vy:.8,life:400})},outQ);
-  SFX.flame();SFX.phx();fx('cpillar',{x:pp.x,y:pp.y,col:'#ffc040',w:22,h:140,dur:900});sflash('#ffd070',.3,200);
-  await par(liftH(40,520,outQ),moveD(STAND+.04,520),rig({rh:[12,3],lh:[3,12],two:0,a:0},300));
-  trail(1,'#ffc040');SFX.swish();const sp=tw(760,p=>(P.anim.raw=1,P.anim.a=p*Math.PI*6));const ox=[-14,14,-7,7];
-  for(let k=0;k<4;k++){const t=P.tip||{x:128,y:100};SFX.flame();if(k%2)SFX.phx();fx('phoenix',{x0:t.x,y0:t.y,x1:M.x+ox[k],y1:M.y-2+k*2,arc:26,s:.8,dur:420});await wait(180)}
-  await sp;trail(0);
-  for(let k=0;k<4;k++){SFX.boom();fx('burst',{x:M.x+ox[k],y:M.y,col:'#ffc040',dur:380});hitMon(sl,1.1);shake(2.5,180);purify(M.x+ox[k],M.y,8);await wait(100)}
-  SFX.charge();await par(rig({rh:[13,1],a:-.15,two:8},220),liftH(54,280,outQ),tw(280,p=>P.pwing=1.6+p*.6));
-  sflash('#fff3c0',.4,200);SFX.phx();await wait(160);
-  P.ghost=1;trail(1,'#ffd050');{const q=proj(P.u,P.d);fx('phoenix',{x0:q.x,y0:q.y-P.h-14,x1:M.x,y1:M.y,arc:0,s:2.2,dur:220})}
-  await par(rig({rh:[10,9],a:-.2,k:.62},200,lin),liftH(0,200,inQ),moveD(STAND+.09,200));trail(0);
-  SFX.slash();SFX.boom();SFX.flame();SFX.holy();unT(500);
-  fx('cpillar',{x:M.x,y:M.feet,col:'#ffc040',w:58,h:230,dur:1300});fx('cpillar',{x:M.x,y:M.feet,col:'#ffffff',w:22,h:230,dur:1000});
-  fx('crack',{x:M.x,y:M.feet,col:'#ffd050',n:10,len:80,dur:2600});
-  fx('ring',{x:M.x,y:M.feet,r:100,col:'#ffc040',dur:850});fx('ring',{x:M.x,y:M.feet,r:64,col:'#ff8a20',dur:700});fx('ring',{x:M.x,y:M.feet,r:32,col:'#ffffff',dur:500});
-  sflash('#fff6d0',.9,550);shake(8,800);hitMon(sl,4);purify(M.x,M.y,70);
-  banner('PHOENIX ASCENSION','','#ffc040',1400,8);
-  tw(1500,p=>{if(Math.random()<.55)pfeath(M.x+rnd(-70,70),rnd(10,40),1,{sx:4,sy:4,vy:.1,up:-.2,life:1900,gr:.006})});
-  await wait(300);for(let k=0;k<3;k++){const ex=M.x+rnd(-26,26);fx('cpillar',{x:ex,y:M.feet,col:'#ffc040',w:10,h:60,dur:450});purify(ex,M.feet-10,10);SFX.boom();hitMon(sl,.8);shake(3,160);await wait(140)}
-  await tw(400,p=>P.pwing=2.2-p*1.7);
-  P.ghost=0;P.fire=0;P.pwing=0;dimTo(0,400);letterTo(0,400);await par(rig(STANCE[9],260),moveD(STAND,260))},
+ // phoenix glaive vs. bosses: PHOENIX ASCENSION. The phoenix opens around him and lifts him off the table; it leaves him, tears across the boss from either side,
+ // everything goes out, and it comes home up the lane, straight through him and the boss
+ b9:async(sl,M,P)=>{
+  const A=AMB,i=V.slots.indexOf(sl);P.anim=RG(STANCE[9]);P.fire=1;say('Phoenix Ascension!');title('PHOENIX ASCENSION','#ffc040',2300);letterTo(1,350);dimTo(.62,450);
+  if(A.a>.05){A.open=1;A.openT=T+9000}
+  noise(1,{ft:'bandpass',f:180,to:1900,q:.8,vol:.22});tone(41,1.3,{type:'sine',to:82,vol:.2});
+  const pp=proj(P.u,P.d),ringf=(r,n)=>{for(let k=0;k<n;k++){const a=rnd(0,6.28);puff(pp.x+Math.cos(a)*r,pp.y+Math.sin(a)*r*.36,-Math.sin(a)*1.2,-rnd(.3,1.1),rnd(4,8),rnd(260,560))}};
+  const suck=()=>{const t=P.tip;if(t)for(let k=0;k<3;k++){const a=rnd(0,6.28),r=rnd(40,90),x=t.x+Math.cos(a)*r,y=t.y+Math.sin(a)*r*.7;V.parts.push({x,y,vx:(t.x-x)/17,vy:(t.y-y)/17,nod:0,gr:0,life:0,max:270,col:PFIRE[Math.random()*PFIRE.length|0]})}};
+  {const s=ambSnd();if(s)s.ring9();else SFX.flame()}
+  await par(rig({rh:[13,9],lh:[4,12],a:0,two:8},420),tw(700,p=>{P.crouch=.045*ease(p);suck();ringf(44-22*p,2)}));
+  // the ascension: he goes up inside it
+  P.crouch=0;trail(1,'#ffc040');SFX.jump();SFX.ignite();SFX.flame();sflash('#ffb040',.35,260);shake(3,300);hfeet(6);dimTo(.18,420);
+  for(let k=0;k<40;k++){const a=rnd(-1,1);puff(pp.x+a*24,pp.y-rnd(0,50),a*rnd(.4,1.6),-rnd(1,3),rnd(5,11),rnd(300,760))}
+  await par(liftH(26,520,outQ),rig({rh:[13,-3],lh:[4,2],a:0,two:0},380),tw(520,p=>P.gb=1.3*outQ(p)));trail(0);SFX.phxcry();shake(2,500);
+  await tw(620,p=>{P.h=26+Math.sin(p*6.3)*2;P.gb=1.3+.06*Math.sin(p*9)});
+  // it leaves him and is gone faster than the eye
+  SFX.wingbeat();fx('greatbird',{x0:pp.x,y0:pp.y-46,dur:420});P.gb=0;P.pwing=.8;
+  await par(liftH(0,330,inQ),rig({rh:[17,13],lh:[9,15],a:1.3},330),tw(330,p=>P.pwing=.8-.5*p));SFX.thud(1);hfeet(5);shake(2,160);dimTo(.1,200);await wait(200);
+  // two passes, each leaving its line of fire across the boss
+  const S=.62,lines=[],burn=l=>{for(let k=0;k<5;k++){const e=Math.random();puff(lerp(l[0],l[2],e),lerp(l[1],l[3],e)+rnd(-2,2),rnd(-.3,.3),-rnd(.5,1.7),rnd(4,8),rnd(240,520))}};let on=1;
+  tw(2600,()=>{if(on)lines.forEach(burn)});
+  const pass=async(a,b,l,gap)=>{A.bird={t0:T,dur:300,l,a:{x:a[0],y:a[1],s:a[2]},b:{x:b[0],y:b[1],s:b[2]}};const s=ambSnd();if(s)s.pass(.13);await wait(140/SP);lines.push([a[0],a[1],b[0],b[1]]);
+    hitMon(sl,2.2);sflash('#ffd080',.3,160);shake(4,260);hitStop(50);SFX.slash();fx('arc',{x:M.x,y:M.y+4,r:27,a0:l>0?-2.9:-.2,a1:l>0?-.2:-2.9,fy:.4,col2:'#ffb030',th:3,dur:300});emit(M.x,M.y,16,PFIRE,{sx:16,sy:18,vx:l*3,vy:1.8,up:.4,life:700,star:1});await wait(gap)};
+  await pass([-60,M.feet+34,1.2],[316,M.feet-26,.8],1,330);await pass([316,M.feet+40,1.25],[-60,M.feet-22,.8],-1,240);
+  // and then nothing: every flame goes out
+  on=0;A.fire.forEach(q=>q.max=Math.min(q.max,q.life+160));noise(.3,{ft:'lowpass',f:1500,to:80,vol:.2});dimTo(.66,200);P.fire=0;P.pwing=0;sl.jit=.7;
+  await par(rig({rh:[10,10],a:-.2,k:.66,two:8},380,outQ),moveD(STAND+.02,380),wait(170).then(()=>{SFX.phxscream();shake(1.8,650)}));await wait(480);P.fire=1;
+  const fin=async()=>{dimTo(.04,120);fin.rest=(async()=>{await wait(150/SP);P.gb=1.15;await wait(75/SP);sl.jit=0;hitMon(sl,5);sflash('#fff6d8',.6,340);shake(9,900);hitStop(120);SFX.boom();hfeet(8);
+    fx('cpillar',{x:M.x,y:M.feet,col:'#ffa030',w:34,h:230,dur:1000});fx('ring',{x:M.x,y:M.feet,r:104,col:'#ffc040',dur:850});fx('ring',{x:M.x,y:M.feet,r:58,col:'#ffffff',dur:560});
+    emit(M.x,M.y,50,PFIRE,{sx:24,sy:30,vx:4.4,vy:3.4,up:.8,life:1300,star:1});for(const l of lines)for(let k=0;k<34;k++){const e=k/34;puff(lerp(l[0],l[2],e),lerp(l[1],l[3],e),rnd(-.4,.4),-rnd(1,3),rnd(6,12),rnd(400,900))}
+    await tw(700,p=>P.gb=1.15*(1-p*p));P.gb=0;await wait(700);P.fire=0;dimTo(0,400);letterTo(0,400);await par(rig(STANCE[9],280),moveD(STAND,280))})();await wait(260/SP)};return fin},
  smite:async(sl,M,P)=>{ // holy sword vs. ordinary monsters: Holy Smite
   P.anim=RG(STANCE[10]);say('Holy Smite!');SFX.charge();rig({rh:[10,0],a:.05,two:-3,raw:1},420);P.glow=1;dimTo(.55,300);
   fx('sigil',{x:M.x,y:M.feet,r:36,col:'#fff3a0',n:8,step:3,spin:1,dur:2200});
@@ -1794,7 +1834,7 @@ const ATK={
   await wait(320);P.ghost=0;dimTo(0,400);
   await par(moveD(STAND,300),liftH(0,300),rig({...STANCE[10],two:0},300),tw(300,p=>P.wingK=1.25-.25*p));P.glow=0;P.wingK=1},
  judg:async(sl,M,P)=>{ // holy sword vs. face cards and aces: DIVINE JUDGMENT, the strongest attack in the game
-  P.anim=RG(STANCE[10]);say('Divine Judgment!');P.glow=1;
+  P.anim=RG(STANCE[10]);say('Divine Judgment!');title('DIVINE JUDGMENT','#fff3a0',2300);P.glow=1;
   letterTo(1,400);dimTo(.86,500);SFX.charge();arp([392,523,659,784,1047],.2,{type:'triangle',vol:.05,len:1.8});tone(55,2.4,{type:'sine',vol:.2});
   tw(500,p=>sl.sil=.6*p);
   await par(liftH(22,700,ease),tw(700,p=>P.wingK=1+.45*p),rig({rh:[10,0],a:.05,two:-3,raw:1},500));
@@ -1814,7 +1854,6 @@ const ATK={
   tw(260,p=>P.gbl=1-p);await wait(480);
   for(let k=0;k<6;k++){const lx=M.x+rnd(-15,15);fx('bolt',{x:lx,y:M.feet-rnd(0,6),col:'#fff3a0',dur:320});fx('burst',{x:lx,y:M.y+rnd(-8,8),col:'#fff3a0',dur:300});SFX.zap();hitMon(sl,1.5);shake(3,150);await wait(90)}
   SFX.boom();SFX.holy();fx('cpillar',{x:M.x,y:M.feet,col:'#fff3a0',w:64,h:230,dur:1200});fx('ring',{x:M.x,y:M.y,r:210,col:'#ffffff',fy:.6,dur:950});sflash('#ffffff',1,950);shake(8,850);hitMon(sl,3);
-  banner('DIVINE JUDGMENT','',`#fff3a0`,1600,8);
   await wait(800);P.ghost=0;P.gbl=0;dimTo(0,500);letterTo(0,500);
   await par(moveD(STAND,350),liftH(0,350),rig({...STANCE[10],two:0},350),tw(350,p=>P.wingK=1.45-.45*p));P.glow=0;P.wingK=1}
 };
@@ -1868,6 +1907,14 @@ const banner=(t,sub,col,ms=1800,size=8)=>{const b=V.banner,r={t,sub,col,size};if
 // both Aces in one deal: each waits for the other, and they are announced together
 async function aceBanner(t,sub,col){const D=V.duo;if(!D){banner(t,sub,col,2800,8);return}D.r.push({t,sub,col,size:8});
   if(D.r.length===2){V.banner={duo:1,rows:D.r.sort((a,b)=>b.t.length-a.t.length),t0:T,dur:3400*SP};SFX.gong();SFX.glitch();shake(5,700);D.go()}await Promise.race([D.p,wait(5000)])}
+// an attack's name, in the lower black bar while he winds up. Upright screens have no bars, so a slim one slides up for it
+const title=(t,col,ms)=>{V.title={t,col,t0:T,dur:ms*SP}};
+function drawTitle(){const b=V.title,t=(T-b.t0)/SP,L=b.dur/SP;if(t>=L||t<0){V.title=null;return}const out=Math.min(1,(L-t)/240),q=outQ(Math.min(1,t/420)),n=b.t.length,H=PORT?Math.round(17*Math.min(q,out)):24,top=LH-H,y=PORT?top+6:LH-15;
+  for(let i=TX.length;i--;)if(TX[i].y>=(PORT?top-5:184))TX.splice(i,1);
+  if(PORT){g.fillStyle='#000000';g.fillRect(0,top,LW,H)}
+  g.globalAlpha=out;g.fillStyle=b.col;const w=Math.round((VW/2-10)*q);g.fillRect(128-w,top,w*2,1);g.globalAlpha=1;
+  const sz=Math.min(8,(VW-20)/(n*1.12)),gap=Math.min(lerp(4,1.5,q),(VW-16-n*sz)/(n-1)),W=n*sz+(n-1)*gap;
+  for(let i=0;i<n;i++){const k=Math.max(0,Math.min(1,(t-i*22)/160));if(k>0&&b.t[i]!==' ')txt(b.t[i],128-W/2+i*(sz+gap),y+(1-k)*4,sz,k<1?'#ffffff':b.col,'left',k*out)}}
 function drawBanner(){const b=V.banner,t=T-b.t0;if(t>=b.dur){V.banner=null;return}const R=b.rows,n=R.length,a=Math.max(0,Math.min(1,t/(220*SP),(b.dur-t)/(270*SP))),full=n===1||n===2&&!b.duo,rh=n===1?(R[0].sub?28:20):full?25:14,h=b.duo?53:n===1?rh:n*rh+3,
     y=n===1&&!b.duo?88:Math.round(102-h/2),wv=Math.round(LW*outQ(Math.min(1,t/(560*SP)))),z=r=>Math.min(r.size||8,(VW-12)/r.t.length);
   g.globalAlpha=a*.78;g.fillStyle='#000000';g.fillRect(0,y,LW,h);g.globalAlpha=a;g.fillStyle=R[0].col;g.fillRect(128-wv/2,y,wv,1);g.fillStyle=R[n-1].col;g.fillRect(128-wv/2,y+h-1,wv,1);
@@ -2028,7 +2075,12 @@ const GFX={
       g.fillStyle=f.col;g.fillRect(ix-r,iy-rh,r*2+1,rh*2+1);g.fillStyle='#000000';g.fillRect(ix,iy-rh,1,rh*2+1)}}
 };
 /* effects over the figures */
+const BIRDC=mk(150,120);
 const OFX={
+  // the great phoenix leaving him: it dips, then goes up and away over the enemy's head, faster and faster
+  greatbird(f,p){const b=p<.4?Math.sin(p/.4*Math.PI/2):1-Math.min(1,(p-.4)/.2),up=p>.4?(p-.4)/.6:0,x=f.x0,y=f.y0+b*6-up*up*130,s=1-.45*up,im=(pglow(x,y,'#ff9a30',.55*(1-up*.5),64*s),g.globalAlpha=1,onLayer(()=>fireBird(75,66,1.3,1))),c=BIRDC.getContext('2d');c.clearRect(0,0,150,120);c.drawImage(im,0,0,150,120,0,0,150,120);g.imageSmoothingEnabled=false;
+    if(up)for(let i=5;i>0;i--){g.globalAlpha=.09*(6-i);g.fillStyle=['#fff3c0','#ffc040','#ff8a20','#e85010','#a82008'][i-1];g.fillRect(Math.round(x-2-i),Math.round(y),3+i*2,Math.round(20+i*22*up))}
+    g.globalAlpha=1;g.drawImage(BIRDC,Math.round(x-75*s*(1-.3*up)),Math.round(y-66*s),Math.round(150*s*(1-.3*up)),Math.round(120*s))},
   dome(f,p){const A=Math.min(1,p/.15)*(p>.55?(1-p)/.45:1),r=f.r*(1+.15*Math.min(1,p*5)),cy=f.y-2;
     g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(f.x,cy-r*.5,1,f.x,cy-r*.5,r*1.2);gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(1,f.col);g.globalAlpha=.22*A;
     g.fillStyle=gl;g.beginPath();g.ellipse(f.x,cy,r,r*1.25,0,Math.PI,0);g.fill();g.globalAlpha=A;g.fillStyle=f.col;
@@ -2460,9 +2512,11 @@ async function fightSeq(i,c,useW,o){
   say(useW?`${special(V.wcard,c)}!`:`You strike with your ${V.wcard?name(V.wcard).toLowerCase():'wooden staff'}!`);
   P.pose='atk';
   // bosses (J-A) get each weapon's boss move where it has one (b0-b6 here; 7-10 pick theirs inside ATK[v])
-  {const k=useW?V.wcard.v:0,f=!useW&&V.wcard?basic:c.v>=11&&ATK['b'+k]&&k<7?ATK['b'+k]:ATK[k];try{await f(sl,M,P)}catch(e){console.error(e)}}
-  Object.assign(P,{anim:null,bare:0,stf:0,basic:0,fire:0,spark:0,gbl:0,wingK:1,glow:0,ghost:0,trailOn:0,h:0,pose:'idle'});V.dim=0;P.d=STAND;
-  V.kw=useW?V.wcard.v:0;resetPose(sl);sl.st='die';sl.t0=T;if(useW){const h=ambKill(i);if(h){sl.jit=.9;await wait(h);sl.jit=0}}try{await MX[c.s+c.v].die(sl,mPos(i,c),c)}catch(e){console.error(e)}sl.hid=1;if(judgeLeft())await wait(judgeLeft());
+  let fin;const calm=()=>{Object.assign(P,{anim:null,bare:0,stf:0,basic:0,fire:0,spark:0,gbl:0,wingK:1,glow:0,ghost:0,trailOn:0,h:0,pwing:0,gb:0,flp:0,front:0,fw:0,crouch:0,pose:'idle'});V.dim=0;P.d=STAND};
+  {const k=useW?V.wcard.v:0,f=!useW&&V.wcard?basic:c.v>=11&&ATK['b'+k]&&k<7?ATK['b'+k]:ATK[k];try{fin=await f(sl,M,P)}catch(e){console.error(e)}}
+  if(!fin)calm();
+  V.kw=useW?V.wcard.v:0;resetPose(sl);if(fin)ambKill(i,1);else{sl.st='die';sl.t0=T}
+  if(fin){try{await fin()}catch(e){console.error(e)}sl.st='die';sl.t0=T}else if(useW){const h=ambKill(i);if(h){sl.jit=.9;await wait(h);sl.jit=0}}try{await MX[c.s+c.v].die(sl,mPos(i,c),c)}catch(e){console.error(e)}sl.hid=1;if(judgeLeft())await wait(judgeLeft());if(fin){try{await fin.rest}catch(e){console.error(e)}calm()}
   sl.st='gone';
   if(useW){const k=V.wstack.length+1;await toPile(i,c,{u:WEPP.u+stk(k,k),d:WEPP.d,h:0});V.wstack.push(c)}
   else{await toPile(i,c,{...DISC,h:discH(discs())});V.disc=c;V.discN=discs()}
@@ -3108,7 +3162,7 @@ function draw(){
   if(V.hpShine&&!PORT){const q=(T-V.hpShine.t0)/((V.hpShine.big?1400:800)*SP);if(q>=1)V.hpShine=null;else{g.globalCompositeOperation='lighter';g.globalAlpha=.6*(1-q);g.fillStyle=V.hpShine.col;g.fillRect(178,17,70,6);g.globalAlpha=1;g.fillStyle='#ffffff';g.fillRect(180+Math.round(q*60),19,6,2);g.globalCompositeOperation='source-over'}}
   if(PORT)roomTone();else if(LB>0){const h=Math.round(24*LB);g.fillStyle='#000000';g.fillRect(0,0,LW,h);g.fillRect(0,LH-h,LW,h)}
   if(V.end&&!(V.end.t1&&LB<.05))endTitle();
-  if(V.banner)drawBanner();
+  if(V.banner)drawBanner();if(V.title)drawTitle();
   // upscale
   let shx=0,shy=0;if(V.shake&&LASTF-V.shake.t0<V.shake.dur){const m=V.shake.mag*(1-(LASTF-V.shake.t0)/V.shake.dur);shx=Math.round((Math.random()*2-1)*m);shy=Math.round((Math.random()*2-1)*m)}
   ctx.setTransform(1,0,0,1,-VX*K,0);ctx.imageSmoothingEnabled=false;if((shx||shy)&&!(V.end&&V.end.mb)){if(PORT)ctx.clearRect(0,0,LW*K,LH*K);else{ctx.fillStyle='#000';ctx.fillRect(0,0,LW*K,LH*K)}}if(V.glitch>0){const gl=V.glitch;ctx.fillStyle='#000';ctx.fillRect(0,0,LW*K,LH*K);
@@ -3338,7 +3392,7 @@ async function catchIt(E,to){const P=V.pl,A=P.anim,wc=to||STAFF,ew=endT(E);if(!A
 // the run is about to begin: the staff comes up off the floor, over once, and into both hands
 async function onGuard(E){const P=V.pl,ew=endT(E);if(V.wcard||E.skip){E.gd=1;return}const s=plantRig(),t=frontRig(STANCE[1],STAFF,0),A=P.anim={...s,k:1};E.gd=1;SFX.swish();
   await Promise.all([wmv(ew,{rh:t.rh,lh:[t.rh[0]+Math.sin(t.a)*t.two,t.rh[1]-Math.cos(t.a)*t.two],a:t.a-Math.PI*2},400),ew(400,p=>{A.gs=lerp(s.gs,0,p);if(p>.5)A.el=0;P.h=4*Math.sin(Math.PI*p)})]);P.h=0;if(!E.skip)SFX.wood(.4);bkick(-1.4);P.anim=null}
-function drawPlayer(pp){const P=V.pl;if(P.gone)return;if(P.show<.01)return;if(P.pose!=='idle'||P.anim||P.front||!P.idT)P.idT=T;bphys(P);P.M0=g.getTransform();if(P.bm){g.globalCompositeOperation='lighter';g.fillStyle='#ffe8a0';for(const[w,a]of[[46,.07],[34,.08],[22,.09]]){g.globalAlpha=a*P.bm;g.fillRect(Math.round(pp.x-w/2),0,w,Math.round(pp.y)+1)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}g.save();if(P.sc&&P.sc!==1){g.translate(pp.x,pp.y);g.scale(P.sc,P.sc);g.translate(-pp.x,-pp.y)}if(P.show<1){const y=Math.round(pp.y-P.h-52*P.show);g.beginPath();g.rect(0,y,400,400);g.clip()}try{P.peel?drawPeel(pp):drawHero(pp)}finally{g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
+function drawPlayer(pp){if(V.pl.gb>0){const P=V.pl,X=arguments[0].x,Y=arguments[0].y-(P.h||0)-20;g.save();g.globalCompositeOperation='lighter';g.translate(X,arguments[0].y-10);g.scale(1,.42);const G=g.createRadialGradient(0,0,4,0,0,150),a=Math.min(.36,P.gb*.3);G.addColorStop(0,rgba('#ff8a28',a));G.addColorStop(1,rgba('#ff5a10',0));g.fillStyle=G;g.fillRect(-150,-150,300,300);g.restore();pglow(X,Y,'#ff9a30',Math.min(.6,.5*P.gb),70);fireBird(X,Y,P.gb,1);g.globalAlpha=1}const P=V.pl;if(P.gone)return;if(P.show<.01)return;if(P.pose!=='idle'||P.anim||P.front||!P.idT)P.idT=T;bphys(P);P.M0=g.getTransform();if(P.bm){g.globalCompositeOperation='lighter';g.fillStyle='#ffe8a0';for(const[w,a]of[[46,.07],[34,.08],[22,.09]]){g.globalAlpha=a*P.bm;g.fillRect(Math.round(pp.x-w/2),0,w,Math.round(pp.y)+1)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}g.save();if(P.sc&&P.sc!==1){g.translate(pp.x,pp.y);g.scale(P.sc,P.sc);g.translate(-pp.x,-pp.y)}if(P.show<1){const y=Math.round(pp.y-P.h-52*P.show);g.beginPath();g.rect(0,y,400,400);g.clip()}try{P.peel?drawPeel(pp):drawHero(pp)}finally{g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
 function drawHero(pp){
   const P=V.pl,dead=P.pose==='dead',flat=dead||P.pose==='down',kn=P.pose==='kneel',tier=P.form!=null?P.form:(V.wcard&&V.wcard.v>=7?V.wcard.v:0),vr=P.formPal!=null?P.formPal:(tier||(V.wcard&&(V.wcard.v===5||V.wcard.v===6)?V.wcard.v:0)),
     lev=tier===10&&!flat?(P.levK??1)*(7+Math.sin(T/420)*1.5):0,
@@ -3347,7 +3401,7 @@ function drawHero(pp){
     img=ac?hero('sway',bd.hem+2,vr):hero(bp,P.sp?P.spf||0:bp==='idle'?(br?f:0):bp==='front'||bp==='fclosed'?b:bp==='kneel'||bp==='fkneel'?0:f,vr),x=pp.x,y=pp.y-P.h-lev;
   ARMC=vr===5?'#6a7080':vr===6?'#8a94a4':vr===7?'#1f7a55':vr===8?'#22408a':vr===9?'#8a1a14':vr===10?'#e8e4f0':'#2a6a9a';
   shadow(pp.x,pp.y,Math.max(4,10-(P.h+lev)/3));
-  {const B=P.B,q=flat?0:B.y,r=flat?0:B.r;if(Math.abs(q)>.012||Math.abs(r)>.012){g.translate(pp.x,y);if(Math.abs(r)>.012)g.rotate(r);g.scale(1-q*.75,1+q);g.translate(-pp.x,-y)}if(P.rot&&!flat){g.translate(pp.x,y-10);g.rotate(P.rot);g.translate(-pp.x,10-y)}}
+  {const B=P.B,q=flat?0:B.y,r=flat?0:B.r;if(Math.abs(q)>.012||Math.abs(r)>.012){g.translate(pp.x,y);if(Math.abs(r)>.012)g.rotate(r);g.scale(1-q*.75,1+q);g.translate(-pp.x,-y)}if(P.flp&&!flat){const c=Math.cos(P.flp),k=(c<0?-1:1)*Math.max(.42,Math.abs(c));g.translate(pp.x,y-12);g.scale(1,k);g.translate(-pp.x,12-y)}if(P.rot&&!flat){g.translate(pp.x,y-10);g.rotate(P.rot);g.translate(-pp.x,10-y)}}
   const ox=Math.round(x-img.width/2),oy=Math.round(y-img.height);
   if(tier&&!flat)auraBack(tier,vr,pp,x,y,P);
   if(P.ghost)P.ghosts.push({ox,oy,t:T});P.ghosts=P.ghosts.filter(q=>T-q.t<220);
@@ -3605,13 +3659,17 @@ const WPOSE={
  10:async(E,P,ew,o)=>{wrig({});tw(E.skip?1:900,p=>P.levK=1+1.7*ease(p));tw(E.skip?1:500,p=>P.wingK=lerp(1,.62,ease(p)));await wmv(ew,{rh:[1,-3],lh:[15,12],a:-.2},260,outQ);if(!E.skip)tone(1047,.8,{type:'triangle',vol:.045});await ew(160);
   await wmv(ew,{rh:[7,17],lh:[10,17],a:-Math.PI},420);await ew(120);tw(E.skip?1:420,p=>P.wingK=lerp(.62,1.18,outQ(p)))}};
 // the great phoenix: every feather a lick of flame, the wingbeat rolling out from the shoulder
-function fireBird(x,y,k){if(k<=.02)return;const ln=(x0,y0,x1,y1,w0,w1,c)=>{const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1));g.fillStyle=c;for(let i=0;i<=n;i++){const t=i/n,w=Math.max(1,Math.round(lerp(w0,w1,t)));g.fillRect(Math.round(lerp(x0,x1,t)-w/2),Math.round(lerp(y0,y1,t)-w/2),w,w)}},bt=l=>Math.sin(T/380-l);
+function fireBird(x,y,k,bk){if(k<=.02)return;const ln=(x0,y0,x1,y1,w0,w1,c)=>{const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1));g.fillStyle=c;for(let i=0;i<=n;i++){const t=i/n,w=Math.max(1,Math.round(lerp(w0,w1,t)));g.fillRect(Math.round(lerp(x0,x1,t)-w/2),Math.round(lerp(y0,y1,t)-w/2),w,w)}},bt=l=>Math.sin(T/380-l);
   g.globalAlpha=Math.min(1,k*1.3);
-  for(let i=-2;i<=2;i++){let X=x+i,Y=y+6;for(let j=0;j<5;j++){const nx=x+i*(2+j*1.5)+Math.sin(T/260-j*.8+i)*(j*.7),ny=y+6+(j+1)*4.2*k;ln(X,Y,nx,ny,3-j*.4,2-j*.35,['#c83008','#e85010','#ff8a20','#ffc040','#fff3c0'][j]);X=nx;Y=ny}}
+  const tail=()=>{for(let i=-2;i<=2;i++){let X=x+i,Y=y+6;for(let j=0;j<5;j++){const nx=x+i*(2+j*1.5)+Math.sin(T/260-j*.8+i)*(j*.7),ny=y+6+(j+1)*4.2*k;ln(X,Y,nx,ny,3-j*.4,2-j*.35,['#c83008','#e85010','#ff8a20','#ffc040','#fff3c0'][j]);X=nx;Y=ny}}};if(!bk)tail();
   for(const sd of[-1,1]){const S=[x+sd*3,y-2],a1=.75+.22*bt(0),W=[S[0]+sd*Math.cos(a1)*15*k,S[1]-Math.sin(a1)*15*k],a2=.2+.3*bt(.7),E=[W[0]+sd*Math.cos(a2)*15*k,W[1]-Math.sin(a2)*15*k],N=12,at=t=>t<.5?[lerp(S[0],W[0],t*2),lerp(S[1],W[1],t*2)]:[lerp(W[0],E[0],t*2-1),lerp(W[1],E[1],t*2-1)];
     for(const[lay,m,c0,c1]of[[0,1,'#a82008','#e85010'],[1,.68,'#e85a10','#ff9a28'],[2,.38,'#ffb030','#ffe080']])for(let i=0;i<N;i++){const t=i/(N-1),p=at(.1+t*.9),an=lerp(-1.45,-.02,t**1.2)+.16*bt(1+t*1.6+lay*.2),L=(12+12*t+Math.sin(T/110+i*2.1+sd)*1.5)*m*k,mx=p[0]+sd*Math.cos(an)*L*.6,my=p[1]-Math.sin(an)*L*.6,ex=mx+sd*Math.cos(an+.35)*L*.4,ey=my-Math.sin(an+.35)*L*.4;ln(p[0],p[1],mx,my,3,2,i%2?c0:c1);ln(mx,my,ex,ey,2,1,i%2?c1:lay?'#fff3c0':'#ff9a28')}
     ln(S[0],S[1],W[0],W[1],4,3,'#ffd050');ln(W[0],W[1],E[0],E[1],3,2,'#ffe890');ln(S[0],S[1]-1,W[0],W[1]-1,1,1,'#ffffff');if(Math.random()<.12)emit(E[0],E[1]+4,1,PFIRE,{sx:10,sy:6,vx:.2,vy:.3,up:.2,life:700})}
   pellipse(x,y+1,5,8,'#e85a10');pellipse(x,y,4,7,'#ffa030');pellipse(x,y-1,2,5,'#fff0b0');
+  if(bk){ // from behind: the back of the head, the crest swept towards us, the shoulders crossing over the spine and the tail nearest of all
+    const hx=x+Math.sin(T/900)*1.2;ln(x,y-6,hx,y-12,4,3,'#ff9a28');pellipse(hx,y-13,3,3,'#ffb030');g.fillStyle='#ffe080';g.fillRect(Math.round(hx)-1,Math.round(y)-16,2,2);
+    for(const[a,L,c]of[[-.55,7,'#e85010'],[.55,7,'#e85010'],[0,9,'#ff7a18']]){const w=Math.sin(T/170+a*3)*.15;ln(hx+a*3,y-14,hx+Math.sin(a+w)*L,y-14+Math.cos(a+w)*L,2,1,c)}
+    for(const sd of[-1,1])ln(x+sd*7,y-5,x+sd,y+5,3,2,'#ffd050');ln(x,y-2,x,y+7,2,2,'#fff0b0');tail();g.globalAlpha=1;return}
   const hx=x+Math.sin(T/900)*1.2;ln(x,y-6,hx,y-13,4,3,'#ffb030');pellipse(hx,y-14,3,3,'#ffc850');g.fillStyle='#5a1404';g.fillRect(Math.round(hx)-2,Math.round(y)-15,1,1);g.fillRect(Math.round(hx)+1,Math.round(y)-15,1,1);g.fillStyle='#fff6d0';g.fillRect(Math.round(hx)-1,Math.round(y)-13,2,2);
   for(const[a,L]of[[-.5,6],[0,8],[.5,6]]){const w=Math.sin(T/170+a*3)*.15;ln(hx,y-16,hx+Math.sin(a+w)*L,y-16-Math.cos(a+w)*L,2,1,a?'#ff8a20':'#ffe080')}
   g.globalAlpha=1}
@@ -3886,9 +3944,9 @@ function ambStep(){const A=AMB,dt=Math.max(0,Math.min(60,T-(A.t||T)));A.t=T;A.dt
 // and a kill, which the room answers with the power the weapon had before the blow.
 const powCurve=p=>1-(1-p)**1.7;
 // a special attack has just killed what stood in lane i, and it is starting to die: the room answers in the same moment
-function ambKill(i){const A=AMB;if(!A.w||!V.wcard||V.wcard.v!==A.w)return;const k=powCurve(powOf()),isA=x=>x&&x.card.v===14,ace=V.slots.some(isA);A.at=0;A.big=0;A.kv=Math.max(.3,k);A.kl=T+2600;A.loud=T+2800;
+function ambKill(i,led){const A=AMB;if(!A.w||!V.wcard||V.wcard.v!==A.w)return;const k=powCurve(powOf()),isA=x=>x&&x.card.v===14,ace=V.slots.some(isA);A.at=0;A.big=0;A.kv=Math.max(.3,k);A.kl=T+2600;A.loud=T+2800;
   // beside an Ace the sphere bursts outwards and holds the domain off the whole table until the effect has passed
-  if(ace||isA(V.slots[i])){A.open=1;A.openT=T+({7:2300,8:1500,9:1900}[A.w]||0)}ambBig(k,i);return A.jud?(JD+90)*A.jud.sp/SP:0} // an Ace dies: its hold on the room breaks at once
+  if(ace||isA(V.slots[i])){A.open=1;A.openT=T+({7:2300,8:1500,9:1900}[A.w]||0)}AMB.led=!!led;ambBig(k,i);AMB.led=false;return A.jud?(JD+90)*A.jud.sp/SP:0} // an Ace dies: its hold on the room breaks at once
 function ambPower(dt,pw){const A=AMB;
   if(A.pk>0&&!A.at&&!busy&&!modal){A.pk-=dt;if(A.big&&A.pk<3800&&A.a<.1){A.big=0;ambBig(1)}}
   const up=Math.max(A.pk>0?1:0,T<A.kl?A.kv:0);A.sv=up>A.sv?Math.min(up,A.sv+dt/250):Math.max(up,A.sv-dt/1600);A.pe=Math.max(powCurve(pw),A.sv)}
@@ -4043,7 +4101,7 @@ function flameGust(k=1){const l=Math.random()<.5?1:-1,ms=rnd(1000,1600),n=Math.r
 function fireRing(){const A=AMB,p=V.pl;A.ring={t0:T,u:p.u,d:p.d};A.warm=1;const s=ambSnd();if(s)s.ring()}
 // the great bird is never seen, only the shadow it throws: in from one side, out at the other, faster than its own sound
 // after a kill it comes from our side instead, straight up the lane of the fallen and on up the wall, and the lane burns
-function birdLane(i){const A=AMB,u=LANE[i],a=proj(u,-.42),m=proj(u,1.02),b={x:m.x,y:-70,s:m.s},L1=a.y-m.y,L2=m.y-b.y;A.bird={t0:T,dur:330,l:0,a,m,b,pm:L1/(L1+L2)};A.wake={...A.bird,c:0,lane:u};const s=ambSnd();if(s)s.boom(0)}
+function birdLane(i){const A=AMB,u=LANE[i],a=proj(u,-.42),m=proj(u,1.02),b={x:m.x,y:-70,s:m.s},L1=a.y-m.y,L2=m.y-b.y;A.bird={t0:T,dur:330,l:0,a,m,b,pm:L1/(L1+L2)};A.wake={...A.bird,c:0,lane:u};const s=ambSnd();if(s){if(A.led){s.pass(.225);s.after(.225,u*.5);ambHold(.8,.225,.3);if(MG&&AC){const t=AC.currentTime,v=sfxGain(),q=MG.gain;q.cancelScheduledValues(t);q.setValueAtTime(v,t);q.setTargetAtTime(v*.4,t+.13,.012);q.setTargetAtTime(v,t+.44,.12)}}else s.boom(0)}}
 function flyBird(i){const A=AMB;if(i!==undefined)return birdLane(i);if(A.bird)return;const l=Math.random()<.5?1:-1,at=(x)=>{const d=rnd(.05,.95),q=proj(0,d);return{x,y:q.y,s:q.s}};const a=at(l>0?-70:LW+70),b=at(l>0?LW+70:-70);A.bird={t0:T,dur:330,l,a,b};A.wake={t0:T,a,b,l,dur:330,c:0};const s=ambSnd();if(s)s.boom(l)}
 const birdAt=(B,p)=>B.m?p<B.pm?birdAt({a:B.a,b:B.m},p/B.pm):birdAt({a:B.m,b:B.b},(p-B.pm)/(1-B.pm)):({x:lerp(B.a.x,B.b.x,p),y:lerp(B.a.y,B.b.y,p),s:lerp(B.a.s,B.b.s,p)});
 const BIRD=(()=>{let c=null;return()=>c||(c=(()=>{const t=mk(132,96),x=t.getContext('2d');for(const m of[1,-1]){x.setTransform(1,0,0,m,0,48);let P=new Path2D();P.moveTo(104,0);P.quadraticCurveTo(98,-5,88,-6);P.quadraticCurveTo(80,-22,62,-34);P.quadraticCurveTo(48,-43,26,-47);P.lineTo(39,-39);P.lineTo(22,-39);P.lineTo(39,-32);P.lineTo(25,-30);P.lineTo(44,-25);P.lineTo(33,-22);P.lineTo(52,-17);P.quadraticCurveTo(56,-9,50,-5);P.quadraticCurveTo(30,-7,2,-15);P.quadraticCurveTo(22,-5,34,-2.5);P.lineTo(0,-3);P.lineTo(30,0);P.closePath();x.fill(P);P=new Path2D();P.moveTo(92,0);P.lineTo(94,-5);P.quadraticCurveTo(104,-7,109,-3);P.lineTo(122,0);P.closePath();x.fill(P);P=new Path2D();P.moveTo(101,-4);P.lineTo(86,-11);P.lineTo(95,-3);P.closePath();x.fill(P)}
@@ -4389,9 +4447,20 @@ function ambSound(C,out){const SR=24000,B={},buf=k=>{if(!B[k]){B[k]=C.createBuff
     spark(p,v,t=C.currentTime){if(!live[8])return;src('zap'+(Math.random()*5|0),fl('bandpass',2600+Math.random()*2400,.7,gn(.34*v,pan(p,bus[8]))),{t,rate:.8+Math.random()*.5})},
     far(v,p,wait=1,t=C.currentTime){if(!live[8])return;src('roll'+(Math.random()*3|0),fl('lowpass',520,.5,gn(.36*v,pan(p*.6,bus[8]))),{t:t+wait,rate:.75+Math.random()*.25})},
     // a gust of flame crossing the table from one side to the other
-    flame(k,d,l,t=C.currentTime){const L=live[9];if(!L)return;const e=gn(0,bus[9]),p=pan(-.8*l,e),f=fl('bandpass',330,.45,p),s=src('flame',f,{t,loop:1,off:Math.random()*4,rate:.85+Math.random()*.3}),q=f.frequency,u=d*.42;e.gain.setTargetAtTime(.76*k,t,u*.4);e.gain.setTargetAtTime(0,t+u,d*.3);q.setTargetAtTime(420+520*k,t,u*.5);q.setTargetAtTime(240,t+u,d*.32);p.pan.setValueAtTime(-.8*l,t);p.pan.linearRampToValueAtTime(.8*l,t+d);s.stop(t+d*2.6)},
+    flame(k,d,l,t=C.currentTime,to=bus[9]){const L=live[9];if(!L)return;const e=gn(0,to),p=pan(-.8*l,e),f=fl('bandpass',330,.45,p),s=src('flame',f,{t,loop:1,off:Math.random()*4,rate:.85+Math.random()*.3}),q=f.frequency,u=d*.42;e.gain.setTargetAtTime(.76*k,t,u*.4);e.gain.setTargetAtTime(0,t+u,d*.3);q.setTargetAtTime(420+520*k,t,u*.5);q.setTargetAtTime(240,t+u,d*.32);p.pan.setValueAtTime(-.8*l,t);p.pan.linearRampToValueAtTime(.8*l,t+d);s.stop(t+d*2.6)},
     cry(t,p){for(const[f,v]of[[1,.03],[2.01,.009]]){const o=C.createOscillator(),e=gn(0,pan(p,bus[9])),h=fl('lowpass',2600,.5,e),vb=C.createOscillator(),vg=gn(26,o.detune);vb.frequency.value=9;vb.connect(vg);o.type='triangle';const q=o.frequency;q.setValueAtTime(880*f,t);q.exponentialRampToValueAtTime(1396*f,t+.16);q.setValueAtTime(1396*f,t+.4);q.exponentialRampToValueAtTime(987*f,t+1.05);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.1);e.gain.setTargetAtTime(0,t+.5,.2);o.connect(h);e.connect(ec);o.start(t);vb.start(t);o.stop(t+1.8);vb.stop(t+1.8)}},
     // faster than sound: the crack, the torn air, then the fire it pulls up, and the cry last of all
+    // the phoenix passes right over us: a tearing rush, the two sharp claps of a sonic boom, and the air falling shut behind it
+    pass(h,t=C.currentTime){if(!live[9])return;const b=gn(1.1,out),H=t+h,L=C.createDynamicsCompressor(),o1=gn(1.1,L);L.threshold.value=-6;L.knee.value=2;L.ratio.value=16;L.attack.value=.001;L.release.value=.09;L.connect(b);
+      {const e=gn(0,b),f=fl('bandpass',500,.8,e),s=src('air2',f,{t,loop:1,off:rnd(0,4),rate:1.3});f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(4200,H);f.frequency.exponentialRampToValueAtTime(420,H+.5);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.7,H-.02);e.gain.linearRampToValueAtTime(.16,H+.02);e.gain.linearRampToValueAtTime(.42,H+.16);e.gain.linearRampToValueAtTime(0,H+1.1);s.stop(H+1.2)}
+      if(!B.clap){const n=C.sampleRate*.08|0,z=B.clap=C.createBuffer(1,n,C.sampleRate),d=z.getChannelData(0);for(let i=0;i<n;i++){const x=i/C.sampleRate;d[i]=(Math.random()*2-1)*(Math.exp(-x/.005)+.25*Math.exp(-x/.025))}}
+      for(const[at,a]of[[0,1.1],[.062,.9]]){const z=C.createBufferSource();z.buffer=B.clap;z.connect(fl('highpass',1100,.6,gn(a,o1)));z.start(H+at);src('crack0',fl('highpass',300,.5,gn(a*.6,o1)),{t:H+at,rate:.95});
+        const o=C.createOscillator(),q=gn(0,o1);o.frequency.setValueAtTime(170,H+at);o.frequency.exponentialRampToValueAtTime(40,H+at+.07);q.gain.setValueAtTime(0,H+at);q.gain.linearRampToValueAtTime(a*.75,H+at+.003);q.gain.setTargetAtTime(0,H+at+.05,at?.14:.03);o.connect(q);o.start(H+at);o.stop(H+1.4)}
+      const e2=gn(0,b);e2.gain.setValueAtTime(0,H+.2);e2.gain.linearRampToValueAtTime(.4,H+.32);src('roll0',fl('lowpass',480,.5,e2),{t:H+.2,rate:.7})},
+    // the same gust from both sides at once: a ring of fire closing in
+    ring9(t=C.currentTime){for(const l of[-1,1])S.flame(.95,1.7,l,t,out)},
+    // what follows it when it has made the kill: the fire it pulls up, and its cry from far off
+    after(h,p,t=C.currentTime+h){if(!live[9])return;S.flame(1.25,1.5,1,t+.12);S.cry(t+1.1,p)},
     boom(l,t=C.currentTime+.12){if(!live[9])return;const b=bus[9];src('crack0',fl('lowpass',2600,.5,gn(.3,pan(-.1*l,b))),{t,rate:.62});const o=C.createOscillator(),oe=gn(0,b);o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.3);oe.gain.setValueAtTime(0,t);oe.gain.linearRampToValueAtTime(.3,t+.008);oe.gain.setTargetAtTime(0,t+.03,.11);o.connect(oe);o.start(t);o.stop(t+.9);
       const w=t-.1,e=gn(0,b),p=pan(-l,e),f=fl('bandpass',900,.8,p),s=src('air2',f,{t:w,loop:1,rate:1.3});e.gain.setValueAtTime(0,w);e.gain.linearRampToValueAtTime(.55,w+.16);e.gain.setTargetAtTime(0,w+.24,.22);f.frequency.setValueAtTime(2600,w);f.frequency.exponentialRampToValueAtTime(380,w+.7);p.pan.setValueAtTime(-l,w);p.pan.linearRampToValueAtTime(l,w+.34);s.stop(w+1.8);S.flame(1.25,1.5,l,t+.12);S.cry(t+1.1,l*.7)},
     ring(t=C.currentTime){if(!live[9])return;const e=gn(0,bus[9]),f=fl('lowpass',300,.8,e),s=src('air2',f,{t,loop:1});e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.6,t+.12);e.gain.setTargetAtTime(0,t+.25,.38);f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(2400,t+.3);f.frequency.exponentialRampToValueAtTime(260,t+1.6);s.stop(t+2.6)},
