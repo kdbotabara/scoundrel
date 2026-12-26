@@ -1464,7 +1464,7 @@ function flameWings(x,y,k,al){if(k<=0)return;g.globalCompositeOperation='lighter
 // Every weapon fights two ways. A SPECIAL spends its power: it blocks as much as the weapon is worth and only overcomes monsters below the last one it slew.
 // A BASIC attack is the same weapon in plain hands: no power, no block.
 let S9V=1; // which finisher the glaive uses: 1 the spin, 0 the backflip (kept for when attacks get random variations)
-const SPN={2:['Cross Cut','Blade Flurry'],3:['Rising Edge','Falling Edge'],4:['Wide Cleave','Cyclone Cleave'],5:['Rune Cleave','Rune Breaker'],6:['Silver Thrust','Silver Charge'],7:['Gale Slash','Thousand Winds'],8:['Thunderclap','Raging Tempest'],9:['Phoenix Rising','Phoenix Ascension'],10:['Holy Smite','Divine Judgment']};
+const SPN={2:['Cross Cut','Blade Flurry'],3:['Rising Edge','Falling Edge'],4:['Wide Cleave','Cyclone Cleave'],5:['Rune Cleave','Rune Breaker'],6:['Silver Thrust','Silver Charge'],7:['Gale Slash','Thousand Winds'],8:['Thunderclap','Raging Tempest'],9:['Wildfire Dance','Phoenix Ascension'],10:['Holy Smite','Divine Judgment']};
 const special=(w,m)=>SPN[w.v][m.v>=11?1:0];
 const WPC={2:'#cfe6ff',3:'#cfe6ff',4:'#dfe6f0',5:'#ffb840',6:'#ffffff',7:'#9af0c8',8:'#6ab8ff',9:'#ffa030',10:'#fff3a0'};
 // 1 for a fresh weapon, falling with the last monster its power overcame; it eases down after the kill
@@ -1734,10 +1734,10 @@ const ATK={
   emit(M.x,M.feet,26,STORM,{sx:30,sy:4,vx:2.4,vy:1.8,life:600,star:1});emit(M.x,M.feet,12,['#8a6a5a','#b89a8a'],{sx:20,sy:2,vx:1.6,vy:.5,up:.5,life:600});
   await wait(220);for(let k=0;k<3;k++){const a=rnd(0,Math.PI*2),r=rnd(14,30);fx('bolt',{x:M.x+Math.cos(a)*r,y:M.feet+Math.sin(a)*r*.35,col:'#9ad0ff',dur:240});SFX.zap();await wait(90)}
   await wait(260);P.spark=0;dimTo(0,300);await par(rig(STANCE[8],260),moveD(STAND,260))},
- // phoenix glaive: Phoenix Rising. Two quick cuts, then either a rising cut that carries him into a backflip, or a sweep that spins him right round.
+ // phoenix glaive: Wildfire Dance. Two quick cuts, then either a rising cut that carries him into a backflip, or a sweep that spins him right round.
  // Both end the same way: the glaive levelled at the monster, and the phoenix comes through as the room's own kill effect.
  s9:async(sl,M,P)=>{
-  P.anim=RG(STANCE[9]);P.fire=1;say('Phoenix Rising!');dimTo(.3,300);const flip=S9V===0;
+  P.anim=RG(STANCE[9]);P.fire=1;say('Wildfire Dance!');dimTo(.3,300);const flip=S9V===0;
   const lick=(n,z,vy=-.5)=>{const t=P.tip,q=lick.q||t;if(t)for(let k=0;k<n;k++){const e=Math.random();puff(lerp(q.x,t.x,e)+rnd(-2,2),lerp(q.y,t.y,e)+rnd(-2,2),(t.x-q.x)*.05+rnd(-.2,.2),vy*rnd(.4,1.2),z*rnd(.6,1.2),rnd(200,460))}lick.q=t&&{x:t.x,y:t.y}};
   // one, two
   await rig({rh:[3,12],lh:[12,14],a:-1.7,two:8},130,outQ);trail(1,'#ffb030');SFX.slash();hfeet(2);
@@ -2875,12 +2875,13 @@ const ENTRY={
      if(!E.skip){const q=proj(P.u,P.d),cx=q.x,cy=q.y-P.h-10,s=Math.sin(P.rot),c=Math.cos(P.rot);for(const o of[-6,6])bit(cx-s*14+c*o,cy+c*14+s*o,rnd(-.3,.3),rnd(-.5,.1),PFIRE,420);const n=Math.floor(p*3);if(n!==k){k=n;SFX.swish()}}});
    P.h=0;P.rot=0;P.sp=null;trail(0);P.ghost=0;if(E.skip)return;const st=aim(RG(STANCE[9]),P),q=proj(P.u,P.d);Object.assign(A,{rh:[17,13],lh:[0,11],a:1.5});SFX.stomp();SFX.flame();sflash('#ffd070',.26,220);shake(2.2,220);bkick(-3);puffs(q.x,q.y+1,7);fx('pool',{x:q.x,y:q.y,r:26,col:'#ffb030',dur:700});fx('ring',{x:q.x,y:q.y,r:40,col:'#ffb030',dur:480});pfeath(q.x,q.y-18,12,{sx:44,sy:20,life:1200});emit(q.x,q.y-14,20,PFIRE,{sx:30,sy:16,vx:1.8,vy:1.4,life:520});tw(700,p=>V.tm=1+.9*Math.sin(Math.PI*p));
    await ew(330,p=>P.pwing=2.3*(p<.2?outQ(p/.2):p<.6?1:1-(p-.6)/.4)+.01);P.pwing=0;P.fire=0;if(E.skip)return;await wmv(ew,{rh:st.rh,lh:X.hold(st),a:st.a},220);P.anim=null;bkick(-.8)},{own:9}],
- wheel:['Walks in under a wheel of fire',2300,async X=>{const{E,P,ew,ms}=X,A=X.take(),W=ms-240-210-90-230-HOLD_;SFX.swish();bkick(1.2);await wmv(ew,{rh:[6,2],lh:[11,2],a:-.5},240,outQ);if(E.skip)return;SFX.ignite();P.fire=1;trail(1,'#ffb030');let n=-1; // whirled over his head as he comes, faster and faster, with the flames winding in round him; then he leaps about and brings it down
-   ew(W,p=>{if(E.skip)return;const e=.45*p+.55*p*p,t=e*Math.PI*8;A.a=-.5+t;const q=proj(P.u,P.d);for(let k=0;k<4;k++){const b=t*.6+k*Math.PI/2+rnd(-.25,.25),r=40-18*p,sn=Math.sin(b);lk(q.x+Math.cos(b)*r,q.y+sn*r*.36,-sn*1.2,-rnd(.2,.9)-p*.8,rnd(3,6)+p*3,rnd(240,460),{back:sn<0})}const k=Math.floor(e*8);if(k!==n){n=k;SFX.swish()}});
-   await X.walk(W);if(E.skip)return;const st=aim(RG(STANCE[9]),P);SFX.jump();SFX.flame();P.ghost=1;await ew(210,p=>{P.h=17*outQ(p);if(p>.5)P.front=0;A.a=-.5+Math.PI*8+Math.PI*2*p-.6*p});if(E.skip)return;Object.assign(A,{rh:[14,-1],lh:[8,3],a:-.7});
-   await ew(90,p=>{P.h=17*(1-p*p);A.a=lerp(-.7,1.75,p);A.rh=[lerp(14,18,p),lerp(-1,13,p)];A.lh=[lerp(8,10,p),lerp(3,14,p)]});P.h=0;P.ghost=0;trail(0);if(E.skip)return;const q=proj(P.u,P.d);
-   SFX.stomp();SFX.boom();sflash('#ffd070',.28,220);shake(3,260);hitStop(45);bkick(-3);puffs(q.x,q.y+1,7);fx('pool',{x:q.x,y:q.y,r:26,col:'#ffb030',dur:900});fx('ring',{x:q.x,y:q.y,r:42,col:'#ffb030',dur:480});tw(700,p=>V.tm=1+.9*Math.sin(Math.PI*p));
-   for(let k=0;k<54;k++){const a=rnd(-1,1);lk(q.x+a*22,q.y-rnd(0,8),a*rnd(.6,2.6),-rnd(.8,4),rnd(4,10),rnd(300,700),{back:k%3>0})}P.fire=0;await wmv(ew,{rh:st.rh,lh:X.hold(st),a:st.a},230);P.anim=null;bkick(-.8)},{own:9}],
+ whirl:['Spins into place',2000,async X=>{const{E,P,ew,ms}=X,A=X.take(),W=Math.min(1150,ms-240-90-260-230-HOLD_),pre=ms-W-90-260-230-HOLD_,N=3,a0=-1.95,a1=Math.PI*2*N-.16,k=a=>.5+.5*Math.abs(Math.sin(a)),u0=P.u,d0=P.d; // the flat spin of his Wildfire Dance, three times round, with the fire streaming off the blade, and out of it he stops dead on the point
+   SFX.swish();bkick(1.4);ew(pre,p=>P.crouch=.05*p);await wmv(ew,{rh:[3,14],lh:[7,13],a:a0,k:k(a0)},pre,ease);P.crouch=0;if(E.skip)return;SFX.ignite();SFX.flame();P.fire=1;trail(1,'#ffc040');hfeet(4);bkick(-2);let n=-1,l=null;
+   await ew(W,p=>{const e=1-(1-p)**1.7,a=lerp(a0,a1,e),s=Math.sin(a),c=Math.cos(a),f=c<0?1:0;P.front=f;P.fw=f;P.u=lerp(u0,HOME.u,e);P.d=lerp(d0,HOME.d,e);P.h=4*Math.abs(Math.sin(e*Math.PI*N));Object.assign(A,{rh:[9+7*s,12-2*c],lh:[9+2*s,13],a,k:k(a)});if(E.skip)return;
+     const t=P.tip,q=l||t;if(t){for(let i=0;i<5;i++){const m=Math.random();lk(lerp(q.x,t.x,m)+rnd(-2,2),lerp(q.y,t.y,m)+rnd(-2,2),(t.x-q.x)*.05,-rnd(.1,.6),rnd(4,8),rnd(220,480),{back:!f})}l={x:t.x,y:t.y}}
+     const m=Math.floor(e*N);if(m!==n&&m<N){n=m;const w=proj(P.u,P.d);SFX.cleave();fx('arc',{x:w.x,y:w.y-10,r:30,a0:-2.9,a1:-.2,fy:.4,col2:'#ffb030',th:3,dur:300});hfeet(2)}});
+   P.front=0;P.fw=0;P.h=0;trail(0);if(E.skip)return;const st=aim(RG(STANCE[9]),P),q=proj(P.u,P.d);SFX.thud(.8);shake(2,200);bkick(-2.4);hfeet(5);fx('ring',{x:q.x,y:q.y,r:38,col:'#ffb030',dur:460});tw(700,p=>V.tm=1+.7*Math.sin(Math.PI*p));
+   ew(90,p=>P.crouch=.05*p);await wmv(ew,{rh:[9,10],lh:[9,15],k:.8},90,outQ);tone(1760,.4,{type:'sine',vol:.02});await ew(260);P.fire=0;ew(230,p=>P.crouch=.05*(1-p));await wmv(ew,{rh:st.rh,lh:X.hold(st),a:st.a+Math.PI*2*N,k:1},230);P.crouch=0;P.anim=null},{own:9}],
  // ---- holy sword
  soar:['Flies into place',2300,async X=>{const{E,P,ew,ms}=X,A=X.take(),W=Math.max(700,ms-240-230-130-180-HOLD_),u0=P.u,d0=P.d;SFX.swish();ew(240,p=>P.wingK=1+.5*outQ(p));await wmv(ew,{rh:[8,10],lh:[13,14],a:0},240,outQ);if(E.skip)return;bkick(-1);tone(1320,.6,{type:'triangle',vol:.05});tone(1976,.5,{type:'triangle',vol:.025,at:.06}); // the salute, wings wide; then once round the whole table on the wing
    {const t=P.tip;if(t){fx('burst',{x:t.x,y:t.y,col:'#fff3a0',dur:320});emit(t.x,t.y,6,HOLY,{sx:2,sy:2,vx:.7,vy:.7,life:480,star:1})}}await ew(230);if(E.skip)return;await ew(130,p=>{P.wingK=1.5-.8*ease(p);P.levK=1-.8*ease(p);P.crouch=.08*p});P.crouch=0;if(E.skip)return;
@@ -3647,12 +3648,13 @@ const WPOSE={
   if(!E.skip){SFX.thud(2);shake(5,420);hitStop(70);puffs(o.x-15,o.y+1,10);fx('ring',{x:o.x-15,y:o.y,r:40,col:'#9ad8ff',dur:520});emit(o.x-15,o.y,16,['#5a4038','#8a6a58','#c0e8ff'],{sx:10,sy:2,vx:2,vy:1.6,life:600,gr:.07})}
   await ew(110);if(!E.skip){E.sil=T;SFX.thunder();SFX.zap();shake(4,380)}await ew(430);E.sil=0;A.el=1;await wmv(ew,{lh:[15,18]},240,outQ)},
  // phoenix glaive: a wheel of fire, the bird opens its wings behind him and burns away, and he grounds the glaive at his side
- 9:async(E,P,ew,o)=>{wrig({rh:[8,7],lh:[9,9],a:0});P.fire=1;trail(1,'#ffc040');if(!E.skip)SFX.ignite();await ew(620,p=>P.anim.a=lerp(0,Math.PI*4.5,ease(p)));trail(0);P.fire=0;P.anim.a=Math.PI/2;
-  // a gust of flame leaves the blade, winds twice round him and climbs, and over his head it opens into the phoenix
-  if(!E.skip){fx('ring',{x:o.x,y:o.y,r:30,col:'#ffc040',dur:600});const s=ambSnd();if(s)s.gust9(1);else SFX.flame()}
-  wmv(ew,{rh:[-3,14],lh:[19,14]},260,outQ);
-  await ew(1450,p=>{if(E.skip)return;const e=.75*p+.25*p*p;for(let k=0;k<7;k++){const q=Math.max(0,e-Math.random()*.045),t=.3+q*Math.PI*4.4,r=(54-10*q)*(q>.8?1-((q-.8)/.2)**1.5:1),up=q<.35?4*q:1.4+(q-.35)*68,sn=Math.sin(t);lk(o.x+Math.cos(t)*r+rnd(-3,3),o.y-4-up+sn*r*.34+rnd(-4,4),-sn*1.6,-rnd(.1,.6)+Math.cos(t)*.4,rnd(5,11)*(k?1:1.25),rnd(260,560),{back:sn<0})}});
-  tw(E.skip?1:500,p=>P.pwing=1.2*p);E.bird=T;if(!E.skip){SFX.phxcry();SFX.wingbeat();const s=ambSnd();if(s)s.ring9();else SFX.flame();fx('firering',{u:P.u,d:P.d,dur:1500*SP});sflash('#ffd070',.25,240);shake(2,260);for(let k=0;k<36;k++){const a=rnd(-1,1);lk(o.x+a*16,o.y-46+rnd(-10,8),a*rnd(1,3.4),-rnd(-.4,1.8),rnd(4,9),rnd(260,600),{back:k%2===0})}}
+ 9:async(E,P,ew,o)=>{wrig({rh:[8,7],lh:[9,9],a:0});P.fire=1;trail(1,'#ffc040');
+  // as he spins it a gust of flame winds twice round him and climbs; the moment he stops with the glaive level, it opens over his head into the phoenix
+  if(!E.skip){SFX.ignite();const s=ambSnd();if(s)s.gust9(1);else SFX.flame()}const D=1200;
+  ew(D-240).then(()=>wmv(ew,{rh:[-3,14],lh:[19,14]},240,outQ));
+  await ew(D,p=>{P.anim.a=Math.PI*6.5*(1-(1-p)**1.4);if(E.skip)return;const e=.75*p+.25*p*p;for(let k=0;k<8;k++){const q=Math.max(0,e-Math.random()*.05),t=.3+q*Math.PI*4.4,r=(54-10*q)*(q>.8?1-((q-.8)/.2)**1.5:1),up=q<.35?4*q:1.4+(q-.35)*68,sn=Math.sin(t);lk(o.x+Math.cos(t)*r+rnd(-3,3),o.y-4-up+sn*r*.34+rnd(-4,4),-sn*1.6,-rnd(.1,.6)+Math.cos(t)*.4,rnd(5,11)*(k?1:1.25),rnd(240,480),{back:sn<0})}});
+  trail(0);P.fire=0;P.anim.a=Math.PI/2;if(!E.skip)fx('ring',{x:o.x,y:o.y,r:30,col:'#ffc040',dur:600});
+  tw(E.skip?1:500,p=>P.pwing=1.2*p);E.bird=T-160*SP;if(!E.skip){SFX.phxcry();SFX.wingbeat();const s=ambSnd();if(s)s.ring9();else SFX.flame();fx('firering',{u:P.u,d:P.d,dur:1500*SP});sflash('#ffd070',.25,240);shake(2,260);for(let k=0;k<36;k++){const a=rnd(-1,1);lk(o.x+a*16,o.y-46+rnd(-10,8),a*rnd(1,3.4),-rnd(-.4,1.8),rnd(4,9),rnd(260,600),{back:k%2===0})}}
   await ew(1500);E.burn=T;if(!E.skip)SFX.ignite();await ew(520);E.bird=0;
   const A=P.anim;await wmv(ew,{rh:[-3,3],lh:[14,14],a:0},260,outQ);A.el=1;await ew(90);await wmv(ew,{rh:[-5,12],lh:[15,18],a:-.2},95,inQ);bkick(-2.4);
   if(!E.skip){const X=o.x-10;SFX.thud(1);SFX.flame();shake(2.6,260);hitStop(45);puffs(X,o.y+1,6);fx('ring',{x:X,y:o.y,r:38,col:'#ffc040',dur:600});fx('ring',{x:X,y:o.y,r:24,col:'#ff7020',dur:460});emit(X,o.y,26,PFIRE,{sx:34,sy:5,vx:1.2,vy:1.6,up:.5,life:900})}},
