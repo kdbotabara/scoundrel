@@ -1781,12 +1781,13 @@ const ATK={
  // phoenix glaive vs. bosses: PHOENIX ASCENSION. The phoenix opens around him and lifts him off the table; it leaves him, tears across the boss from either side,
  // everything goes out, and it comes home up the lane, straight through him and the boss
  b9:async(sl,M,P)=>{
-  const A=AMB,i=V.slots.indexOf(sl);P.anim=RG(STANCE[9]);P.fire=1;say('Phoenix Ascension!');letterTo(1,350);dimTo(.62,450);
+  const A=AMB,i=V.slots.indexOf(sl);P.anim=RG(STANCE[9]);P.fire=1;const NM='PHOENIX ASCENSION',NC='#ffc040';if(TSTY===2){SFX.gong();title(NM,NC,950);await wait(860)}else if(TSTY===1)title(NM,NC,2300);else if(TSTY===3){title(NM,NC,9000);SFX.ignite()}letterTo(1,350);dimTo(TSTY===3?.4:.62,450);
   if(A.a>.05){A.open=1;A.openT=T+9000}
   noise(1,{ft:'bandpass',f:180,to:1900,q:.8,vol:.22});tone(41,1.3,{type:'sine',to:82,vol:.2});
   const pp=proj(P.u,P.d),ringf=(r,n)=>{for(let k=0;k<n;k++){const a=rnd(0,6.28);puff(pp.x+Math.cos(a)*r,pp.y+Math.sin(a)*r*.36,-Math.sin(a)*1.2,-rnd(.3,1.1),rnd(4,8),rnd(260,560))}};
   const suck=()=>{const t=P.tip;if(t)for(let k=0;k<3;k++){const a=rnd(0,6.28),r=rnd(40,90),x=t.x+Math.cos(a)*r,y=t.y+Math.sin(a)*r*.7;V.parts.push({x,y,vx:(t.x-x)/17,vy:(t.y-y)/17,nod:0,gr:0,life:0,max:270,col:PFIRE[Math.random()*PFIRE.length|0]})}};
   await par(rig({rh:[13,9],lh:[4,12],a:0,two:8},420),tw(700,p=>{P.crouch=.045*ease(p);suck();ringf(44-22*p,2)}));
+  if(TSTY===3)await wait(380);if(V.title&&TSTY===3)V.title.blow=T;
   // the ascension: he goes up inside it
   P.crouch=0;trail(1,'#ffc040');SFX.jump();SFX.ignite();SFX.flame();sflash('#ffb040',.35,260);shake(3,300);hfeet(6);dimTo(.18,420);
   for(let k=0;k<40;k++){const a=rnd(-1,1);puff(pp.x+a*24,pp.y-rnd(0,50),a*rnd(.4,1.6),-rnd(1,3),rnd(5,11),rnd(300,760))}
@@ -1807,7 +1808,7 @@ const ATK={
   const fin=async()=>{dimTo(.04,120);fin.rest=(async()=>{await wait(150/SP);P.gb=1.15;SFX.birdcry();await wait(75/SP);sl.jit=0;hitMon(sl,5);sflash('#fff6d8',.6,340);shake(9,900);hitStop(120);SFX.boom();hfeet(8);
     fx('cpillar',{x:M.x,y:M.feet,col:'#ffa030',w:34,h:230,dur:1000});fx('ring',{x:M.x,y:M.feet,r:104,col:'#ffc040',dur:850});fx('ring',{x:M.x,y:M.feet,r:58,col:'#ffffff',dur:560});
     emit(M.x,M.y,50,PFIRE,{sx:24,sy:30,vx:4.4,vy:3.4,up:.8,life:1300,star:1});for(const l of lines)for(let k=0;k<34;k++){const e=k/34;puff(lerp(l[0],l[2],e),lerp(l[1],l[3],e),rnd(-.4,.4),-rnd(1,3),rnd(6,12),rnd(400,900))}
-    banner('PHOENIX ASCENSION','','#ffc040',1500,8);await tw(700,p=>P.gb=1.15*(1-p*p));P.gb=0;await wait(700);P.fire=0;dimTo(0,400);letterTo(0,400);await par(rig(STANCE[9],280),moveD(STAND,280))})();await wait(260/SP)};return fin},
+    if(TSTY===4)wait(420).then(()=>{title(NM,NC,1500);SFX.thud(1);shake(2,140)});if(!TSTY)banner(NM,'',NC,1500,8);await tw(700,p=>P.gb=1.15*(1-p*p));P.gb=0;await wait(700);P.fire=0;dimTo(0,400);letterTo(0,400);await par(rig(STANCE[9],280),moveD(STAND,280))})();await wait(260/SP)};return fin},
  smite:async(sl,M,P)=>{ // holy sword vs. ordinary monsters: Holy Smite
   P.anim=RG(STANCE[10]);say('Holy Smite!');SFX.charge();rig({rh:[10,0],a:.05,two:-3,raw:1},420);P.glow=1;dimTo(.55,300);
   fx('sigil',{x:M.x,y:M.feet,r:36,col:'#fff3a0',n:8,step:3,spin:1,dur:2200});
@@ -1896,6 +1897,24 @@ const banner=(t,sub,col,ms=1800,size=8)=>{const b=V.banner,r={t,sub,col,size};if
 // both Aces in one deal: each waits for the other, and they are announced together
 async function aceBanner(t,sub,col){const D=V.duo;if(!D){banner(t,sub,col,2800,8);return}D.r.push({t,sub,col,size:8});
   if(D.r.length===2){V.banner={duo:1,rows:D.r.sort((a,b)=>b.t.length-a.t.length),t0:T,dur:3400*SP};SFX.gong();SFX.glitch();shake(5,700);D.go()}await Promise.race([D.p,wait(5000)])}
+// draft: four ways to show an attack's name. 1 lower bar, 2 title card, 3 burned into the wall, 4 stamped at the end
+let TSTY=1;
+const titleMask=(()=>{const C={};return t=>C[t]||(C[t]=(()=>{const c=mk(t.length*8,8),x=c.getContext('2d',{willReadFrequently:true});x.font='8px "Press Start 2P",monospace';x.textBaseline='top';x.fillStyle='#fff';x.fillText(t,0,0);const d=x.getImageData(0,0,c.width,8).data,o=[];for(let Y=0;Y<8;Y++)for(let X=0;X<c.width;X++)if(d[(Y*c.width+X)*4+3]>120)o.push([X+Math.floor(X/8)*2,Y]);return o})())})();
+const title=(t,col,ms)=>{V.title={t,col,t0:T,dur:ms*SP,sty:TSTY}};
+const titleOff=(ms=260)=>{const b=V.title;if(b)b.dur=Math.min(b.dur,T-b.t0+ms*SP)};
+function drawTitle(){const b=V.title,t=(T-b.t0)/SP,L=b.dur/SP;if(t>=L){V.title=null;return}const out=Math.min(1,(L-t)/240);
+  if(b.sty===1||b.sty===4){for(let i=TX.length;i--;)if(TX[i].y>=184)TX.splice(i,1);
+    const q=outQ(Math.min(1,t/(b.sty===4?130:420))),n=b.t.length,sz=b.sty===4?lerp(14,8,q):8,w=Math.round(118*q),y=LH-15+(b.sty===4?-(sz-8)/2:0);g.globalAlpha=out;g.fillStyle=b.col;g.fillRect(128-w,LH-24,w*2,1);
+    if(b.sty===4){if(t<260){g.globalAlpha=.5*(1-t/260);g.fillRect(0,LH-23,LW,23)}txt(b.t,128,y,sz,t<90?'#ffffff':b.col,'center',out)}
+    else{const gap=lerp(4,1.5,q),W=n*8+(n-1)*gap;for(let i=0;i<n;i++){const k=Math.max(0,Math.min(1,(t-i*22)/160));if(k>0)txt(b.t[i],128-W/2+i*(8+gap),y+(1-k)*4,8,k<1?'#ffffff':b.col,'left',k*out)}}
+    g.globalAlpha=1}
+  if(b.sty===2){const i=Math.min(1,t/150),o=1-out,q=outQ(i),w=b.t.split(' ');for(const r of[...TX.keys()].reverse())TX.splice(r,1);g.globalAlpha=.8*i*out;g.fillStyle='#05030a';g.fillRect(0,0,LW,LH);g.globalAlpha=out;
+    for(let y=0;y<62;y++){const sk=Math.round((31-y)*.5),x0=Math.round(-300*(1-q)+LW*2*o*o);g.fillStyle=y<2||y>59?'#fff3c0':y<5||y>56?b.col:y%4<2?'#7a1c08':'#8a240a';g.fillRect(x0-40+sk,73+y,340,1)}
+    const d=(t-150)*.012;w.forEach((s_,k)=>{const S=k?-1:1;txt(s_,128+S*(-260*(1-q)+Math.max(0,d)-3)+S*o*o*300,k?107:81,18,k?b.col:'#ffffff','center',1)});g.globalAlpha=1}
+  if(b.sty===3){const o=titleMask(b.t),W=b.t.length*10-2,x0=Math.round(128-W/2),y0=29,lit=t/620*(W+14),go=b.blow?(T-b.blow)/SP:0;
+    for(const[X,Y]of o){if(X>lit)continue;const age=lit-X,h=hsh(X,Y,7);if(go){if(go<30&&h<.5)emit(x0+X,y0+Y,1,PFIRE,{sx:2,sy:2,vx:4,vy:1.6,up:.5,life:700,star:h<.12});continue}
+      const f=Math.sin(T/90+X*.7+Y)*.5+.5;g.fillStyle=age<5?'#ffffff':Y>5?'#ff8a20':f>.55?'#ffe890':'#ffc040';g.fillRect(x0+X,y0+Y,1,1);if(Y===0||hsh(X,Y,3)>.8){const L=Math.round((1+3*hsh(X,Math.floor(T/80),9))*(Y?.6:1));for(let k=1;k<=L;k++){g.globalAlpha=.75*(1-k/(L+1));g.fillStyle=k<2?'#ff8a20':'#c83008';g.fillRect(x0+X,y0+Y-k,1,1)}g.globalAlpha=1}}
+    if(!go){pglow(128,y0+4,'#ff7a20',.25*Math.min(1,t/600),90);g.globalAlpha=1;if(lit<W&&Math.random()<.8)emit(x0+lit,y0+4,2,PFIRE,{sx:2,sy:6,vx:.6,vy:.8,life:500})}else if(go>60)V.title=null}}
 function drawBanner(){const b=V.banner,t=T-b.t0;if(t>=b.dur){V.banner=null;return}const R=b.rows,n=R.length,a=Math.max(0,Math.min(1,t/(220*SP),(b.dur-t)/(270*SP))),full=n===1||n===2&&!b.duo,rh=n===1?(R[0].sub?28:20):full?25:14,h=b.duo?53:n===1?rh:n*rh+3,
     y=n===1&&!b.duo?88:Math.round(102-h/2),wv=Math.round(LW*outQ(Math.min(1,t/(560*SP)))),z=r=>Math.min(r.size||8,(VW-12)/r.t.length);
   g.globalAlpha=a*.78;g.fillStyle='#000000';g.fillRect(0,y,LW,h);g.globalAlpha=a;g.fillStyle=R[0].col;g.fillRect(128-wv/2,y,wv,1);g.fillStyle=R[n-1].col;g.fillRect(128-wv/2,y+h-1,wv,1);
@@ -3143,7 +3162,7 @@ function draw(){
   if(V.hpShine&&!PORT){const q=(T-V.hpShine.t0)/((V.hpShine.big?1400:800)*SP);if(q>=1)V.hpShine=null;else{g.globalCompositeOperation='lighter';g.globalAlpha=.6*(1-q);g.fillStyle=V.hpShine.col;g.fillRect(178,17,70,6);g.globalAlpha=1;g.fillStyle='#ffffff';g.fillRect(180+Math.round(q*60),19,6,2);g.globalCompositeOperation='source-over'}}
   if(PORT)roomTone();else if(LB>0){const h=Math.round(24*LB);g.fillStyle='#000000';g.fillRect(0,0,LW,h);g.fillRect(0,LH-h,LW,h)}
   if(V.end&&!(V.end.t1&&LB<.05))endTitle();
-  if(V.banner)drawBanner();
+  if(V.banner)drawBanner();if(V.title)drawTitle();
   // upscale
   let shx=0,shy=0;if(V.shake&&LASTF-V.shake.t0<V.shake.dur){const m=V.shake.mag*(1-(LASTF-V.shake.t0)/V.shake.dur);shx=Math.round((Math.random()*2-1)*m);shy=Math.round((Math.random()*2-1)*m)}
   ctx.setTransform(1,0,0,1,-VX*K,0);ctx.imageSmoothingEnabled=false;if((shx||shy)&&!(V.end&&V.end.mb)){if(PORT)ctx.clearRect(0,0,LW*K,LH*K);else{ctx.fillStyle='#000';ctx.fillRect(0,0,LW*K,LH*K)}}if(V.glitch>0){const gl=V.glitch;ctx.fillStyle='#000';ctx.fillRect(0,0,LW*K,LH*K);
