@@ -931,8 +931,24 @@ const HOODB=['.....LD.....','...LLLDMD...','..LLLMDMMD..','.LLLMMDMMDD.','.LLMMM
   HOODF=['.....LM.....','...LLLMMD...','..LLYGGGMD..','.LLYXXXXGMD.','.LYXXXXXXGD.','.LYXXXXXXGD.','.LYXEssEXGD.','.LYHsSSshGD.','.LYHSSSShGD.','LLMGHSShGMDD','LLMMGGGGMMDD','YGG.MMMM.GGG'],
   HOODW=['.....LM.....','...LLLMMD...','..LLLMMMMD..','.LLLMMMMMDD.','.LLLMMMMMDD.','.LLMMMMMMDD.','.LYMMMMMMGD.','.LYYGGGGGGD.','LLMGXXXXGMDD','LLMMGssGMMDD'],
   HOODN=['LLLG....GMDD','LLMMGGGGMMDD','.YGMMMMMMGG.'];
-function hoodBack(P,b,down){hoodMap(P,(down?8:0)+b,down?HOODD:HOODB)}
-function hoodFront(P,b,pose){if(HOOD===2||pose==='flook')hoodMap(P,pose==='flook'?8:pose==='fbow'?11:8+b,HOODN);else if(pose==='fbow')hoodMap(P,3,HOODW);else hoodMap(P,b,HOODF)}
+// 3: shorter behind, his hair falls out from under it. 4: a golden sun sewn on the back. 5: wide and loose, with a long end that hangs down his back and drifts
+const HOODH=(HK.O='Qo',[...HOODB.slice(0,9),'.LLMMMKKMDD.','LLMMMMMMMMDD','YYYGGGGGGGGG','.iHHhHHhHhj.','..HhHHhHhj..'].map(r=>r.replace(/i/g,'H').replace(/j/g,'h'))),
+  HOODE=['.....LL.....','...LLLLLM...','..LLLOOLMM..','.LLOLOOLOMD.','.LLLOYYOLMD.','.LOOYEEYOOD.','.LLLOYYOLMD.','.LLOLOOLOMD.','.LLLLOOLMDK.','LDDLLLLMKKMD',...HOODB.slice(10)],
+  HOODL=['....LLMM....','..LLLLMMMD..','.LLLLDMMMMD.','LLLLDMMMMMDD','LLLDMMMMMMDD','LLLMMMMMDMDD','LLMMMMMMDMDD','LLMMMMMDMMDD','.LMMMDDMMDD.','.KKMMMMMMKK.','LLLKKKKKKDDD','LLLLMMMMMMDD','YGLLMMMMMDGG','.YGGLMMDGGG.','...YGGGGG...'],
+  HOODG=['....LLMM....','..LLLLMMMD..','.LLLYGGGMMD.','LLLYXXXXGMDD','LLYXXXXXXGMD','LLYXXXXXXGMD','LLYXEssEXGMD','LLYHsSSshGMD','LLMYHSSSGMDD','LLLMYGGGMMDD','LLKLLMMMMKDD','LLLKKLMKKMDD','YGLLMKKMMDGG','.YGGLMMDGGG.'],
+  HOODF3=[...HOODF.slice(0,9),'LLMHHSShGMDD','LLMHHGGhhMDD','YGGHhMMHhGGG','...Hh..Hh...','...H...Hh...','....h...h...'];
+function hoodBack(P,b,down){hoodMap(P,(down?8:0)+b,down?HOODD:HOOD===3?HOODH:HOOD===4?HOODE:HOOD===5?HOODL:HOODB)}
+function hoodFront(P,b,pose){if(HOOD===2||pose==='flook')hoodMap(P,pose==='flook'?8:pose==='fbow'?11:8+b,HOODN);else if(pose==='fbow')hoodMap(P,3,HOODW);else hoodMap(P,b,HOOD===3?HOODF3:HOOD===5?HOODG:HOODF)}
+// what hangs loose from the hood and moves with him: [from the middle, width, length, colours, tip]
+const HCL=['#fff4da','#e0c696','#b48f60'],HHR=['#ffe98a','#eeb93c','#a8721a'],HLOOSE={3:{b:[[-3,3,8,HHR],[0,4,10,HHR],[3,3,7,HHR]],y:13},5:{cape:[13,15],y:11,f:[[-4.2,2,9,HCL,'#e8b840'],[4.2,2,8,HCL,'#e8b840']],fy:12}};
+function hoodLoose(x,oy,P,front){const q=HLOOSE[HOOD],L=q&&(front?q.f:q.b);if(!L&&(front||!q||!q.cape))return;const B=P.B||{},dr=(B.wl||0)*3+(P.hv||0)*1.6,am=P.anim||P.h>2?1.5:1,rise=Math.max(0,Math.min(1,(P.h||0)/60)),y0=oy+(front?q.fy:q.y)+(P.sp==='kneelu'?3:0),R=[];
+  if(!L){const[w0,len]=q.cape,rows=[];for(let i=0;i<len;i++){const t=i/(len-1),W=Math.max(2,Math.round(w0*(1-t**1.7)+1.5*Math.sin(t*3))),sw=Math.sin(T/420-i*.24)*3.2*am*t*t-dr*1.5*t*t;rows.push([Math.round(x+sw-W/2),y0+Math.round(i*(1-.45*rise)),W,i])}
+    g.fillStyle='#2a1c30';for(const[X,Y,W,i]of rows)if(i>0)g.fillRect(X-1,Y,W+2,2);
+    for(const[X,Y,W,i]of rows)for(let c=0;c<W;c++){const e=i>2&&(c===0||c===W-1||i>=len-2),f=Math.sin((c-W/2)*(1.25-.3*i/len)+Math.sin(T/420-i*.24)*.9+i*.12);g.fillStyle=e?(c<W/2?'#ffe680':'#d9a020'):f>.35?HCL[0]:f>-.45?HCL[1]:HCL[2];g.fillRect(X+c,Y,1,1)}
+    return}
+  for(const[dx,w,len,c,tip]of L)for(let i=0;i<len;i++){const t=i/len,sw=Math.sin(T/300-i*.42+dx*.5)*2.4*am*t*t**.3-dr*t+dx*.12*t*4,W=Math.max(1,Math.round(w*(1-t*t*.85)));R.push([Math.round(x+dx+sw-W/2),y0+Math.round(i*(1-.5*rise)),W,c,tip&&i>=len-2?tip:0,i])}
+  g.fillStyle='#2a1c30';for(const[X,Y,W,,,i]of R)if(i>1)g.fillRect(X-1,Y,W+2,2);
+  for(const[X,Y,W,c,tip]of R){g.fillStyle=tip||c[1];g.fillRect(X,Y,W,1);if(!tip&&W>1){g.fillStyle=c[0];g.fillRect(X,Y,W>3?2:1,1);if(W>2){g.fillStyle=c[2];g.fillRect(X+W-1,Y,1,1)}}}}
 function heroDraw0(P,pose,f,vr=0){
   // facing us (while using a potion): face under the hair, collar, tunic and belt from the front. Same palette letters, so his forms recolour it.
   if(pose==='fkick'||pose==='bkick'){heroDraw0(P,pose==='fkick'?'fcape':'cape',0,vr);const L=(x0,y0,x1,y1)=>{for(let o=0;o<3;o++)P.line(x0+o,y0,x1+o,y1,'B')},s=f%2;L(5,18,s?0:2,s?21:23);L(8,18,s?11:13,s?23:20);P.rect(s?0:1,s?22:24,3,1,'k');P.rect(s?11:13,s?24:21,3,1,'k');return}
@@ -983,7 +999,7 @@ const HVAR={5:{C:R('#3a2214','#6a4024','#9a6a3a'),m:R('#4a5058','#9aa4b0','#d8e0
   7:{T:R('#0e4a36','#2a9a6e','#68dcae'),C:R('#0c3a2a','#1f7a55','#48c090'),m:R('#8a9a94','#d8e8e0','#ffffff'),H:R('#0c1618','#1e3438','#3e6068'),Hd:'#0c1618',J:R('#1a6a4a','#3ac890','#b0ffe0'),Jw:'#e8fff4'},
   8:{T:R('#1a2a5a','#3a5aa8','#80a8e8'),C:R('#0e1a3e','#22408a','#4a7ad0'),m:R('#3a4a6a','#8aa8d8','#e0f0ff'),H:R('#34467a','#7aa0e0','#d0e8ff'),Lz:'#9ad8ff'},
   9:{T:R('#5a2008','#c05a1a','#ffb050'),C:R('#3a0808','#8a1a14','#d0402a'),m:R('#6a2a10','#c8702a','#ffc070'),H:R('#a84a10','#ffa030','#fff0a0'),F:'#fff3c0',f:R('#b84a10','#ff9a30','#ffe080')},
-  10:{T:R('#b8b0c8','#e8e4f0','#ffffff'),C:R('#a8a0b8','#f0eef8','#ffffff'),m:R('#8a5a10','#d9a020','#ffe680'),H:R('#b89a58','#f0dc98','#fffbe0'),Hd:'#c8a860',Hw:'#ffffff',Qa:'#fff4da',Qb:'#e0c696',Qc:'#b48f60',Qd:'#86663e',Qg:'#d9a020',Qh:'#ffe680',Qx:'#33222c',Qs:'#e8a07a',Qt:'#a86a56',Qe:'#fff6c0',Qi:'#f8eab0',Qj:'#d8bc78',g:R('#8a5a10','#d9a020','#ffe680')}};
+  10:{T:R('#b8b0c8','#e8e4f0','#ffffff'),C:R('#a8a0b8','#f0eef8','#ffffff'),m:R('#8a5a10','#d9a020','#ffe680'),H:R('#b89a58','#f0dc98','#fffbe0'),Hd:'#c8a860',Hw:'#ffffff',Qa:'#fff4da',Qb:'#e0c696',Qc:'#b48f60',Qd:'#86663e',Qg:'#d9a020',Qh:'#ffe680',Qo:'#b8780c',Qx:'#33222c',Qs:'#e8a07a',Qt:'#a86a56',Qe:'#fff6c0',Qi:'#f8eab0',Qj:'#d8bc78',g:R('#8a5a10','#d9a020','#ffe680')}};
 const WINGS=(()=>{const P=new Px(24,24);
   P.poly([[23,13],[21,6],[16,2],[9,0],[3,0],[0,2],[3,4],[1,7],[5,8],[3,11],[7,12],[6,15],[10,15],[10,18],[14,17],[15,21],[18,18],[23,17]],'W');
   P.poly([[23,13],[21,6],[16,2],[9,1],[5,3],[11,6],[17,9]],'Wl');for(const[x,y]of[[4,4],[5,9],[8,13],[12,16],[16,19]])P.line(20,14,x,y,'Wd');
@@ -3544,8 +3560,8 @@ if(vr===9&&tier&&P.front&&!flat)phxWings(x,oy,b,P);if(tier===10&&P.front&&!flat)
   if(fwd){if(tier===10&&!P.front){ // his back is to us: the wings grow out of it, over his robe and both arms; his hair falls between them. At rest the hilt is under the wing too; in a swing the sword and the hand on it pass over
       const wk=Math.max(0,P.wingK??1),wy=oy+13+b+bC;P._wd=1;const fists=()=>{if(tq<1)return;if(Rg.two)hand(lx,ly,fist0);if(wc&&!Rg.none&&!Rg.gone)hand(hx,hy,fist0)},rest=!P.anim;arms();if(rest){weapon();fists()}if(wk>0){wingsMake(x+bM,wy,wk,P);wingsLay(x+bM,wy,wk)}if(!rest){weapon();fists()}body();if(lev>1&&vr===10)robeTails(x+bM,oy+18+b,P);
       if(wk>0){g.save();g.beginPath();g.rect(Math.round(x)-7+bM,oy+9,14,18);g.clip();wingsLay(x+bM,wy,wk);g.restore()}
-      if(tq>=1){const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img,hb=b;g.drawImage(im,0,0,16,8+hb,ox+bL,oy+bC,16,8+hb);if(HOOD&&vr===10){g.drawImage(im,2,8+hb,12,4,ox+2+bM,oy+8+hb+bC,12,4);g.drawImage(im,4,12+hb,8,6,ox+4+bM,oy+12+hb+bC,8,6)}else g.drawImage(im,5,8+hb,6,8,ox+5+bM,oy+8+hb+bC,6,8)}}
-    else{weapon();arms();body();saya()}}else if(behind){weapon();body();saya()}else{body();if(tier===10&&P.front&&lev>1&&vr===10&&!kn)robeTails(x,oy+18+b,P);saya();if(held){sleeve(ox+13,oy+11+b,lx,ly,Rg.el?1:0);sleeve(ox+4,oy+11+b,hx,hy,Rg.er?-1:0)}weapon()}
+      if(tq>=1){const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img,hb=b;g.drawImage(im,0,0,16,8+hb,ox+bL,oy+bC,16,8+hb);if(HOOD&&vr===10){g.drawImage(im,2,8+hb,12,4,ox+2+bM,oy+8+hb+bC,12,4);g.drawImage(im,4,12+hb,8,6,ox+4+bM,oy+12+hb+bC,8,6);hoodLoose(x+bM,oy+hb+bC,P,0)}else g.drawImage(im,5,8+hb,6,8,ox+5+bM,oy+8+hb+bC,6,8)}}
+    else{weapon();arms();body();saya()}}else if(behind){weapon();body();saya()}else{body();if(tier===10&&P.front&&lev>1&&vr===10&&!kn)robeTails(x,oy+18+b,P);if(HOOD&&vr===10&&P.front&&tq>=1&&P.sp!=='fkneelu')hoodLoose(x,oy+b,P,1);saya();if(held){sleeve(ox+13,oy+11+b,lx,ly,Rg.el?1:0);sleeve(ox+4,oy+11+b,hx,hy,Rg.er?-1:0)}weapon()}
   if(tier&&!flat)auraFront(tier,vr,x,y,ox,oy,b,P);P._wd=0;
   if(P.hglow)pglow(x,y-14,P.hglow.col,P.hglow.a,P.hglow.r||26); // a potion's light around the hero
   if(P.prism){g.globalAlpha=.45;g.drawImage(tint(img,PRISM[Math.floor(T/120)%5]),ox,oy);g.globalAlpha=1}
