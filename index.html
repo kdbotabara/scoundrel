@@ -2113,7 +2113,7 @@ Object.assign(SFX,{
 /* ground-level effects (drawn over the darkness, under the figures) */
 const GFX={
   // one shaft of light out of the dark, straight down on whoever is being judged
-  shaft(f,p){const k=f.off?1-(T-f.off)/(70*SP):Math.min(1,(T-f.t0)/(700*SP));if(k<=0){f.dur=0;return}const w=Math.max(1,Math.round(f.w*ease(k)));g.globalCompositeOperation='lighter';for(const[m,a]of[[1,.1],[.72,.12],[.42,.14]]){const W=Math.max(1,Math.round(w*m));g.globalAlpha=a;g.fillStyle='#fff0b0';g.fillRect(Math.round(f.x-W/2),0,W,Math.round(f.y))}
+  shaft(f,p){const k=f.off&&T>=f.off?1-(T-f.off)/(70*SP):Math.min(1,(T-f.t0)/(700*SP));if(k<=0){f.dur=0;return}const w=Math.max(1,Math.round(f.w*ease(k)));g.globalCompositeOperation='lighter';for(const[m,a]of[[1,.1],[.72,.12],[.42,.14]]){const W=Math.max(1,Math.round(w*m));g.globalAlpha=a;g.fillStyle='#fff0b0';g.fillRect(Math.round(f.x-W/2),0,W,Math.round(f.y))}
     g.globalAlpha=.3;g.fillStyle='#fff0b0';const R=w*.62;for(let y=-Math.round(R*.34);y<=R*.34;y++){const h=Math.round(R*Math.sqrt(Math.max(0,1-(y/(R*.34||1))**2)));g.fillRect(Math.round(f.x-h),Math.round(f.y+y),h*2,1)}g.globalAlpha=1;g.globalCompositeOperation='source-over'},
   firering(f,p){drawRing(f,p);g.globalAlpha=1},
   swoop(f,p){flyFx(f,p,true)},
@@ -2533,12 +2533,15 @@ const WX={
     sl.hid=0;sl.rm='up';sl.rev=0;sl.ta=1;sl.tc='#fff3c0';
     await tw(700,p=>{sl.rev=p;sl.ta=1-p;for(let k=0;k<2;k++){const a=rnd(-1,1);lk(M.x+a*10,M.feet-rnd(0,8),-a*.3,-rnd(.6,2.2)*(1.2-p),rnd(3,7)*(1.15-p*.6),rnd(260,480),{back:k===0})}},outQ);sl.ta=0;
     fx('ring',{x:M.x,y:M.feet,r:24,col:'#ffc040',dur:450});embers(M.x,M.y,16,PFIRE);await wait(250);dimTo(0,400)},
-  10:async(sl,M)=>{dimTo(.62,400);SFX.charge();fx('beam',{x:M.x,y:M.feet,dur:2600});arp([523,659,784,1047],.1,{type:'triangle',vol:.05,len:1});
-    tw(1900,p=>{if(Math.random()<.4)emit(M.x+rnd(-26,26),0,1,['#ffffff','#fff3a0'],{sx:0,sy:0,vx:.4,vy:0,up:-.5,life:2000,gr:.004})});
-    await wait(400);sl.hid=0;sl.oy=-72;sl.ta=1;sl.tc='#ffffff';
-    await tw(1150,p=>{sl.oy=-72*(1-p);sl.ta=1-p;if(Math.random()<.5)emit(M.x,M.feet+sl.oy-15,1,HOLY,{sx:10,sy:20,vy:.3,life:600,star:1})},ease);
-    sl.ta=0;SFX.holy();sflash('#ffffff',.6,400);fx('rays',{x:M.x,y:M.y,dur:1200});fx('ring',{x:M.x,y:M.feet,r:38,col:'#fff3a0',dur:650});emit(M.x,M.y,24,HOLY,{sx:14,sy:20,vx:1.6,vy:1.2,life:900,star:1});
-    await wait(500);dimTo(0,500)}
+  10:async(sl,M)=>{holyBake();dimTo(.66,350);fx('shaft',{x:M.x,y:M.feet+1,w:36,dur:9000}); // the light finds the card first. Then the sword comes down out of it, point first, and stands there; then it draws itself out and turns over
+    const sh=V.fx[V.fx.length-1],dr=holySnd('dread',.17,{hm:musFit(0,2)}),H=M.h,IN=8;tw(900,()=>{if(Math.random()<.35)emit(M.x+rnd(-15,15),M.feet-rnd(4,90),1,['#ffffff','#fff3a0'],{sx:0,sy:0,vx:.2,vy:0,up:-.3,life:900})});await wait(560);holySnd('dive',.32);await wait(170);
+    Object.assign(sl,{hid:0,rot:Math.PI,ox:0,ta:.8,tc:'#fffbe0'});await tw(105,p=>sl.oy=-H-150*(1-p*p));
+    sl.oy=-(H-IN);sl.rm='build';sl.rev=(H-IN)/H;if(dr)dr.stop(.3);holySnd('strike',.7);const c=hcut(M.x,-4,M.x,M.feet-H+4);sflash('#fff6d0',.34,200);hitStop(60);shake(3.2,320);
+    fx('ring',{x:M.x,y:M.feet,r:36,col:'#fff3a0',dur:520});fx('ring',{x:M.x,y:M.feet,r:18,col:'#ffffff',dur:320});fx('crack',{x:M.x,y:M.feet,col:'#ffe8a0',n:6,len:17,dur:900});emit(M.x,M.feet-2,16,HOLY,{sx:10,sy:2,vx:2.2,vy:1.3,up:.4,life:620,star:1});
+    await tw(430,p=>{sl.ta=.8*(1-p)**2;sl.rot=Math.PI+.075*Math.sin(p*32)*(1-p)**2});sl.ta=0;sl.rot=Math.PI;c.snap=T;await wait(260);
+    // out, up and over
+    holySnd('swing',.3,{rate:.8});await tw(150,p=>{sl.rev=(H-IN*(1-p))/H;sl.oy=-(H-IN)-(IN+5)*p},outQ);sl.rev=1;sl.rm=null;
+    await tw(430,p=>{const a=Math.PI*(1-ease(p));sl.rot=a;sl.ox=-H/2*Math.sin(a);sl.oy=H/2*Math.cos(a)-H/2-5+3*p});Object.assign(sl,{rot:0,ox:0});sh.off=T;fx('ring',{x:M.x,y:M.y,r:20,col:'#fff3a0',fy:.4,dur:420});dimTo(0,450);await tw(180,p=>sl.oy=-2*(1-p))}
 };
 const EQX={
   7:async(P,pp,c)=>{const q=pp();dimTo(.55,250);SFX.gust();fx('gale',{x:q.x,y:q.y,h:48,r:20,n:7,dur:1900,spin:1.4});
@@ -2559,18 +2562,19 @@ const EQX={
     for(let k=0;k<44;k++){const a=rnd(-1,1);lk(q.x+a*14,q.y-rnd(0,24),a*rnd(.8,3.4),-rnd(.3,2.6),rnd(4,10),rnd(300,700),{back:k%2===0})}pfeath(q.x,q.y-16,14,{sx:40,sy:20,vx:2.4,vy:1.6});P.flash=T;P.flashCol='#ffe080';
     tw(260,p=>P.gb=1.2*outQ(p)).then(()=>wait(650)).then(()=>tw(420,p=>{P.gb=1.2*(1-p*p);P.pwing=.9*p})).then(()=>tw(300,p=>P.pwing=.9*(1-p))).then(()=>{P.gb=0;P.pwing=0});
     banner('PHOENIX GLAIVE','Reborn in purifying flame','#ffc040',1700,8,142);await wait(1700);dimTo(0,400)},
-  10:async(P,pp,c)=>{const q=pp();letterTo(1,500);dimTo(.75,600);
+  10:async(P,pp,c)=>{const q=pp();holyBake();letterTo(1,500);dimTo(.8,600);
     P.formPal=V.wcard&&V.wcard.v>=7?V.wcard.v:0;P.form=10;P.levK=0;P.wingK=0;P.haloK=0;
-    SFX.charge();await wait(300);fx('beam',{x:q.x,y:q.y,dur:4200});arp([523,659,784,1047],.14,{type:'triangle',vol:.05,len:1.3});
-    tw(3200,p=>{if(Math.random()<.5)emit(q.x+rnd(-34,34),0,1,['#ffffff','#fff3a0','#f0e8d0'],{sx:0,sy:0,vx:.4,vy:0,up:-.5,life:2400,gr:.003})});
-    await tw(1300,p=>{P.levK=p*2.2;if(Math.random()<.6)emit(q.x+rnd(-8,8),q.y-P.levK*7-rnd(0,24),1,HOLY,{sx:0,sy:0,vy:.6,up:.3,life:600,star:1})},ease);
-    SFX.holy();sflash('#ffffff',.9,550);shake(3,400);P.formPal=null;P.flash=T;P.flashCol='#ffffff';
-    fx('rays',{x:q.x,y:q.y-34,dur:1800});fx('ring',{x:q.x,y:q.y,r:64,col:'#fff3a0',dur:850});fx('ring',{x:q.x,y:q.y-26,r:42,col:'#ffffff',fy:.4,dur:650});
-    emit(q.x,q.y-30,44,HOLY,{sx:20,sy:30,vx:2,vy:1.6,life:1100,star:1});
-    noise(.6,{f:800,to:3000,q:.7,vol:.12});await tw(560,p=>P.wingK=p,outB);
-    arp([1047,1319,1568,2093],.08,{type:'triangle',vol:.05,len:.9});await tw(420,p=>P.haloK=p);
-    banner('HOLY SWORD','Blessed by the heavens','#fff3a0',2300,8,142);
-    await tw(950,p=>P.levK=2.2-1.2*p,ease);await wait(650);letterTo(0,600);dimTo(0,700)}
+    await wait(200);fx('shaft',{x:q.x,y:q.y+1,w:42,dur:15000});const sh=V.fx[V.fx.length-1],dr=holySnd('dread',.24,{hm:musFit(0,2)}); // the light is behind him, so he is never lost in it
+    await wait(520);tw(2600,()=>{if(Math.random()<.11)feathers(q.x+rnd(-8,8),q.y-rnd(60,90),1,['#ffffff','#f0e8d0'])}); // lifted off his feet, sword to the sky
+    await tw(1150,p=>{P.levK=p*2.1;P.glow=p>.45;if(Math.random()<.5*p)emit(q.x+rnd(-20,20),q.y-rnd(0,4),1,HOLY,{sx:0,sy:0,vx:.1,vy:.5,up:1,life:640,star:1})},ease);
+    holySnd('swell',.42);await wait(330);if(dr)dr.stop(.08);
+    const O=V.ov={a:0,col:'#fffdf2'};await tw(60,p=>O.a=.92*p);P.formPal=null;P.glow=0;P.flash=T;P.flashCol='#ffffff';shake(4.5,460);sh.w=58;holySnd('verdict',.5,{hm:musFit(0,2)});holySnd('wing',.55,{rate:.75});await wait(90);tw(480,p=>O.a=.92*(1-ease(p))).then(()=>{if(V.ov===O)V.ov=null});
+    fx('ring',{x:q.x,y:q.y,r:96,col:'#fff3a0',dur:900});fx('ring',{x:q.x,y:q.y,r:50,col:'#ffffff',dur:600});
+    // the wings are thrown open all at once, and what they shake loose comes down slowly
+    await tw(330,p=>P.wingK=1.75*p,outB);feathers(q.x-22,q.y-34,9,['#ffffff','#f0e8d0']);feathers(q.x+22,q.y-34,9,['#ffffff','#f0e8d0']);emit(q.x,q.y-32,20,HOLY,{sx:50,sy:22,vx:1.6,vy:1,life:1100,star:1});
+    await wait(150);tw(300,p=>P.haloK=p);await tw(700,p=>P.wingK=1.75-.6*ease(p));
+    banner('HOLY SWORD','Blessed by the heavens','#fff3a0',2100,8,142);
+    await wait(700);sh.off=T+350*SP;await tw(900,p=>{P.levK=2.1-1.1*p;P.wingK=1.15-.15*p},ease);await wait(450);letterTo(0,600);dimTo(0,700)}
 };
 
 async function fightSeq(i,c,useW,o){
@@ -2964,18 +2968,18 @@ const ENTRY={
    P.front=0;P.fw=0;P.h=0;trail(0);if(E.skip)return;const st=aim(RG(STANCE[9]),P),q=proj(P.u,P.d);SFX.thud(.8);shake(2,200);bkick(-2.4);hfeet(5);fx('ring',{x:q.x,y:q.y,r:38,col:'#ffb030',dur:460});tw(700,p=>V.tm=1+.7*Math.sin(Math.PI*p));
    ew(90,p=>P.crouch=.05*p);await wmv(ew,{rh:[9,10],lh:[9,15],k:.8},90,outQ);tone(1760,.4,{type:'sine',vol:.02});await ew(260);P.fire=0;ew(230,p=>P.crouch=.05*(1-p));await wmv(ew,{rh:st.rh,lh:X.hold(st),a:st.a+Math.PI*2*N,k:1},230);P.crouch=0;P.anim=null},{own:9}],
  // ---- holy sword
- soar:['Flies into place',2300,async X=>{const{E,P,ew,ms}=X,A=X.take(),W=Math.max(700,ms-240-230-130-180-HOLD_),u0=P.u,d0=P.d;SFX.swish();ew(240,p=>P.wingK=1+.5*outQ(p));await wmv(ew,{rh:[8,10],lh:[13,14],a:0},240,outQ);if(E.skip)return;bkick(-1);tone(1320,.6,{type:'triangle',vol:.05});tone(1976,.5,{type:'triangle',vol:.025,at:.06}); // the salute, wings wide; then once round the whole table on the wing
+ soar:['Flies into place',2300,async X=>{const{E,P,ew,ms}=X,A=X.take(),W=Math.max(700,ms-240-230-130-180-HOLD_),u0=P.u,d0=P.d;SFX.swish();ew(240,p=>P.wingK=1+.5*outQ(p));await wmv(ew,{rh:[8,10],lh:[13,14],a:0},240,outQ);if(E.skip)return;bkick(-1);holySnd('wing',.35); // the salute, wings wide; then once round the whole table on the wing
    {const t=P.tip;if(t){fx('burst',{x:t.x,y:t.y,col:'#fff3a0',dur:320});emit(t.x,t.y,6,HOLY,{sx:2,sy:2,vx:.7,vy:.7,life:480,star:1})}}await ew(230);if(E.skip)return;await ew(130,p=>{P.wingK=1.5-.8*ease(p);P.levK=1-.8*ease(p);P.crouch=.08*p});P.crouch=0;if(E.skip)return;
-   const q=proj(P.u,P.d);SFX.jump();noise(.5,{f:400,to:1800,q:.7,vol:.16});puffs(q.x,q.y,8);fx('ring',{x:q.x,y:q.y,r:30,col:'#fff3a0',dur:420});pfeath_(q.x,q.y-18,8);let n=-1;P.front=0;P.anim=null;SFX.swish();
+   const q=proj(P.u,P.d);holySnd('wing',.8,{rate:.8});puffs(q.x,q.y,8);fx('ring',{x:q.x,y:q.y,r:30,col:'#fff3a0',dur:420});pfeath_(q.x,q.y-18,8);let n=-1;P.front=0;P.anim=null;SFX.swish();
    await ew(W,p=>{const e=lerp(p,ease(p),.5),t=e*Math.PI*2,back=(1-Math.cos(t))/2;P.u=lerp(u0,HOME.u,e)-.66*Math.sin(t)*(1+.25*back);P.d=lerp(d0,HOME.d,e)+.62*back;P.sc=1-.36*back;P.h=34*Math.sin(Math.PI*Math.min(1,e*1.02))**.55;P.rot=-.3*Math.cos(t)*Math.sin(Math.PI*e);P.levK=1;const f=e>.5&&e<.86?1:0;if(f!==P.front)P.front=f;
-     P.wingK=e<.82?1.15+.38*Math.sin(p*W/1000*Math.PI*2*3.2):lerp(1.35,1.15,(e-.82)/.18);if(!E.skip){const w=proj(P.u,P.d),y=w.y-(P.h+16)*P.sc;if(Math.random()<.8)bit(w.x+rnd(-8,8),y+rnd(-6,8),0,rnd(.05,.3),HOLY,620,{star:1});const k=Math.floor(p*W/1000*3.2);if(k!==n){n=k;noise(.2,{f:450,to:1400,q:.7,vol:.09});pfeath_(w.x,y,1)}}});
-   P.h=0;P.rot=0;P.sc=1;P.front=0;if(E.skip)return;const w=proj(P.u,P.d);puffs(w.x,w.y+1,6);fx('ring',{x:w.x,y:w.y,r:32,col:'#fff3a0',dur:460});tone(1047,.8,{type:'triangle',vol:.045});bkick(-1.8);await ew(180,p=>P.wingK=1.15+.35*Math.sin(Math.PI*p)-.15*p)},{own:10}],
+     P.wingK=e<.82?1.15+.38*Math.sin(p*W/1000*Math.PI*2*3.2):lerp(1.35,1.15,(e-.82)/.18);if(!E.skip){const w=proj(P.u,P.d),y=w.y-(P.h+16)*P.sc;if(Math.random()<.8)bit(w.x+rnd(-8,8),y+rnd(-6,8),0,rnd(.05,.3),HOLY,620,{star:1});const k=Math.floor(p*W/1000*3.2);if(k!==n){n=k;holySnd('wing',.3,{rate:1.1});pfeath_(w.x,y,1)}}});
+   P.h=0;P.rot=0;P.sc=1;P.front=0;if(E.skip)return;const w=proj(P.u,P.d);puffs(w.x,w.y+1,6);fx('ring',{x:w.x,y:w.y,r:32,col:'#fff3a0',dur:460});holySnd('wing',.5,{rate:.85});SFX.thud(.5);bkick(-1.8);await ew(180,p=>P.wingK=1.15+.35*Math.sin(Math.PI*p)-.15*p)},{own:10}],
  above:['Comes down from above',3200,async X=>{const{E,P,ew,ms,wc}=X,q=proj(P.u,P.d),h=proj(HOME.u,HOME.d),A=X.take(),W=Math.max(600,ms-190-400-330-120-90-600-110-190-HOLD_),lo=spr(wc,0).height-GRIP[wc.v-2][1],y=Math.max(9,Math.min(22,GY-lo)),g=GY-y-lo;A.el=1; // he bows his head, looks up, and is gone in a streak of light; then the light brings him back
-   ew(190,p=>{P.levK=1-p;P.wingK=1-.4*p;A.gs=g*p});await wmv(ew,{rh:[-3,y],lh:[12,19],a:-.06},190,inQ);if(E.skip)return;P.pose='kneel';P.sp='fkneelb';SFX.thud(.4);bkick(-1);puffs(q.x,q.y+1,3);tone(523,.9,{type:'triangle',vol:.03});await ew(400);if(E.skip)return;
-   P.sp='fkneelu';P.glow=1;arp([784,988,1175,1568],.07,{type:'triangle',vol:.035,len:.8});await ew(330,p=>{P.wingK=.6+1.05*outQ(p);if(!E.skip&&Math.random()<.5)bit(q.x+rnd(-26,26),q.y-rnd(0,6),0,rnd(-1.4,-.5),HOLY,520,{star:1})});if(E.skip)return;await ew(120,p=>P.wingK=1.65-1*ease(p));if(E.skip)return;
-   P.sp=null;P.pose='idle';P.glow=0;P.anim=null;P.front=0;SFX.holy();noise(.6,{f:900,to:6000,q:.6,vol:.24});sflash('#ffffff',.5,260);shake(3.4,300);for(const[w,c]of[[9,'#ffe080'],[4,'#ffffff']])fx('beamL',{x0:q.x,y0:q.y,x1:q.x,y1:-10,w,col:c,dur:460});for(const[r,d]of[[26,320],[54,520]])fx('ring',{x:q.x,y:q.y,r,col:'#fff3a0',dur:d});puffs(q.x,q.y,12);fx('crack',{x:q.x,y:q.y,col:'#ffe8a0',n:8,len:30,dur:800});pfeath_(q.x,q.y-20,14);
-   await ew(90,p=>{P.h=230*p;P.wingK=.35});if(E.skip)return;P.gone=1;await ew(600,()=>{if(!E.skip&&Math.random()<.05)pfeath_(q.x,rnd(30,q.y-40),1)});if(E.skip)return;P.gone=0;P.h=230;P.u=HOME.u;P.d=HOME.d;P.levK=1;P.wingK=1.5;P.glow=1;tw(260,p=>P.bm=p);fx('sigil',{x:h.x,y:h.y,r:26,col:'#fff3a0',n:8,step:3,spin:.6,dur:W+200});await ew(110);
-   await ew(W,p=>{P.h=190*(1-p)**2.2;P.wingK=1.5-.4*p;if(!E.skip&&Math.random()<.3)bit(h.x+rnd(-20,20),rnd(20,h.y-10),rnd(-.2,.2),rnd(.1,.4),HOLY,900,{star:1});if(!E.skip&&Math.random()<.09)pfeath_(h.x+rnd(-14,14),h.y-P.h-26,1)});P.h=0;if(E.skip)return;fx('ring',{x:h.x,y:h.y,r:34,col:'#fff3a0',dur:520});puffs(h.x,h.y+1,4);bkick(-1.4);await ew(190,p=>{P.wingK=1.1-.1*p;P.bm=1-p});P.glow=0},{own:10}]};
+   ew(190,p=>{P.levK=1-p;P.wingK=1-.4*p;A.gs=g*p});await wmv(ew,{rh:[-3,y],lh:[12,19],a:-.06},190,inQ);if(E.skip)return;P.pose='kneel';P.sp='fkneelb';SFX.thud(1);bkick(-1);puffs(q.x,q.y+1,3);const dr=holySnd('dread',.2,{hm:musFit(0,2)});E.dr=dr;await ew(400);if(E.skip)return;
+   P.sp='fkneelu';holySnd('wing',.6,{rate:.8});pfeath_(q.x,q.y-18,5);await ew(330,p=>{P.wingK=.6+1.25*outQ(p);if(!E.skip&&Math.random()<.5)bit(q.x+rnd(-26,26),q.y-rnd(0,6),0,rnd(-1.4,-.5),HOLY,520,{star:1})});if(E.skip)return;await ew(120,p=>P.wingK=1.85-1.2*ease(p));if(E.skip)return;
+   P.sp=null;P.pose='idle';P.glow=0;P.anim=null;P.front=0;holySnd('launch',.85);if(dr)dr.stop(.1);E.dr=null;sflash('#ffffff',.5,260);shake(3.4,300);for(const[w,c]of[[9,'#ffe080'],[4,'#ffffff']])fx('beamL',{x0:q.x,y0:q.y,x1:q.x,y1:-10,w,col:c,dur:460});for(const[r,d]of[[26,320],[54,520]])fx('ring',{x:q.x,y:q.y,r,col:'#fff3a0',dur:d});puffs(q.x,q.y,12);fx('crack',{x:q.x,y:q.y,col:'#ffe8a0',n:8,len:30,dur:800});pfeath_(q.x,q.y-20,14);
+   await ew(90,p=>{P.h=230*p;P.wingK=.35});if(E.skip)return;P.gone=1;await ew(600,()=>{if(!E.skip&&Math.random()<.05)pfeath_(q.x,rnd(30,q.y-40),1)});if(E.skip)return;P.gone=0;P.h=230;P.u=HOME.u;P.d=HOME.d;P.levK=1;P.wingK=1.5;holySnd('dread',.13,{hm:musFit(0,2)});tw(260,p=>P.bm=p);fx('sigil',{x:h.x,y:h.y,r:26,col:'#fff3a0',n:8,step:3,spin:.6,dur:W+200});await ew(110);
+   await ew(W,p=>{P.h=190*(1-p)**2.2;P.wingK=1.35-.25*p+.22*Math.sin(p*W/1000*6.28*1.5);{const n=Math.floor(p*W/1000*1.5);if(!E.skip&&n!==E.wb){E.wb=n;holySnd('wing',.34-.05*n,{rate:.95})}}if(!E.skip&&Math.random()<.3)bit(h.x+rnd(-20,20),rnd(20,h.y-10),rnd(-.2,.2),rnd(.1,.4),HOLY,900,{star:1});if(!E.skip&&Math.random()<.09)pfeath_(h.x+rnd(-14,14),h.y-P.h-26,1)});P.h=0;if(E.skip)return;fx('ring',{x:h.x,y:h.y,r:34,col:'#fff3a0',dur:520});puffs(h.x,h.y+1,4);SFX.thud(.6);bkick(-1.4);await ew(190,p=>{P.wingK=1.1-.1*p;P.bm=1-p});P.glow=0},{own:10}]};
 const rest7=()=>frontRig(STANCE[7],V.wcard,0),pfeath_=(x,y,n)=>{for(let k=0;k<n;k++)bit(x+rnd(-18,18),y+rnd(-6,6),rnd(-.5,.5),rnd(-.6,.1),['#ffffff','#f0e8d0'],1500,{fe:1,ph:Math.random()*6})};
 // each great weapon has two of its own and keeps to those, by the toss of a coin. Anything else takes one of the shared ones that suits it, and not one of the last few
 const suits=(k,v)=>{const o=ENTRY[k][3]||{};return v>6?o.own===v:!o.own&&!(o.no||[]).includes(v)};
@@ -3423,9 +3427,9 @@ const SHED={
       SFX.flame();fx('ring',{x:F.x,y:F.y,r:16,col:'#ffb030',fy:1,dur:260});F.lit=1;let n=0;const a1=Math.PI*12;F.h=[];const x0=F.x,y0=F.y;const at=p=>[lerp(x0,128,p)+44*Math.sin(p*Math.PI*2),lerp(y0,PKY,p)-9*Math.sin(p*Math.PI)];await ew(760,p=>{const u=at(p);F.x=u[0];F.y=u[1];F.a=lerp(F.a0+Math.PI*2,a1,p);F.s=1.15-.35*p*p;F.sx=p>.7?Math.cos((p-.7)/.3*Math.PI*3.5):1;const k=Math.floor(p*4.5);if(k!==n&&!E.skip){n=k;SFX.swish()}if(!E.skip)bit(F.x+rnd(-5,5),F.y+rnd(-3,5),rnd(-.4,.4),rnd(-.1,.7),PFIRE,520)})})().then(()=>{if(!E.skip){SFX.flame();pfeath(128,PKY,7,{sx:16,sy:10,vx:1,vy:.6});emit(128,PKY+4,16,PFIRE,{sx:14,sy:10,vx:.6,vy:.9,up:.4,life:600})}toCard(E,F.wc,F.col)});
     await ew(160);await Promise.all([up,peel('up','#fff3c0',620,(x,y)=>{for(let k=0;k<2;k++)bit(x+rnd(-3,3),y+rnd(-1,3),rnd(-.4,.4),rnd(-1.5,-.5),PFIRE,520);if(Math.random()<.25)bit(x,y,rnd(-.3,.3),rnd(-.5,-.1),['#4a3a3a','#6a5a58'],900)})])},
   // light: lifted in thanks, not thrown. It rises out of his open hand up the beam it came by, and his wings go after it
-  10:async(P,q,ew,peel,E)=>{const A=hold();tone(1047,1,{type:'triangle',vol:.04});ew(380,p=>{P.levK=1-ease(p);P.wingK=1+.3*Math.sin(p*Math.PI)});await wmv(ew,{rh:[-3,3],a:-.04},380);P.levK=0;
-    const F=loose(E,ew);if(!F)return;SFX.holy();F.bm=0;F.by=Math.round(q.y);
-    const up=ew(760,p=>{const e=p*p*(3-2*p);F.x=lerp(F.x0,128,ease(Math.min(1,p*1.5)));F.y=lerp(F.y0,PKY,e);F.a=F.a0*(1-p);F.sx=Math.cos(p*Math.PI*4);F.bm=Math.min(1,p*5,(1-p)*6);F.s=1-.2*p;F.gs=F.mid*Math.min(1,p*2);if(!E.skip)bit(F.x+rnd(-4,4),F.y+rnd(0,16),0,rnd(.1,.6),HOLY,700,{star:1})}).then(()=>{if(!E.skip){fx('rays',{x:128,y:PKY,dur:620,col:'#fff3a0'});arp([1047,1319,1568],.07,{type:'triangle',vol:.03,len:.6})}toCard(E,F.wc,F.col)});
+  10:async(P,q,ew,peel,E)=>{const A=hold();holySnd('dread',.13);ew(380,p=>{P.levK=1-ease(p);P.wingK=1+.3*Math.sin(p*Math.PI)});await wmv(ew,{rh:[-3,3],a:-.04},380);P.levK=0;
+    const F=loose(E,ew);if(!F)return;holySnd('launch',.45);F.bm=0;F.by=Math.round(q.y);
+    const up=ew(760,p=>{const e=p*p*(3-2*p);F.x=lerp(F.x0,128,ease(Math.min(1,p*1.5)));F.y=lerp(F.y0,PKY,e);F.a=F.a0*(1-p);F.sx=Math.cos(p*Math.PI*4);F.bm=Math.min(1,p*5,(1-p)*6);F.s=1-.2*p;F.gs=F.mid*Math.min(1,p*2);if(!E.skip)bit(F.x+rnd(-4,4),F.y+rnd(0,16),0,rnd(.1,.6),HOLY,700,{star:1})}).then(()=>{if(!E.skip){fx('rays',{x:128,y:PKY,dur:620,col:'#fff3a0'})}toCard(E,F.wc,F.col)});
     for(let k=0;k<3;k++)wait(k*200).then(()=>{if(!E.skip)fx('ring',{x:q.x,y:q.y-2-k*13,r:20-k*3,col:k%2?'#ffffff':'#fff3a0',fy:.35,dur:520})});
     await ew(120);await Promise.all([up,peel('up','#ffffff',680,(x,y)=>{bit(x+rnd(-6,6),y,rnd(-.15,.15),rnd(-1.4,-.6),HOLY,900,{star:1});if(Math.random()<.35)bit(x+rnd(-22,22),y-4,rnd(-.4,.4),rnd(-.7,-.2),['#ffffff','#f0e8d0'],1300,{fe:1,ph:Math.random()*6})})])}
 };
@@ -3528,10 +3532,10 @@ function drawHero(pp){
   const fist0=!!(P.anim&&P.bare);
 if(vr===9&&tier&&P.front&&!flat)phxWings(x,oy,b,P);if(tier===10&&P.front&&!flat){P._wb=1;auraFront(10,0,x,y,ox,oy,b,P);P._wb=0}
   if(fwd){if(tier===10&&!P.front){ // his back is to us: the wings grow out of it, over his robe and both arms; his hair falls between them. At rest the hilt is under the wing too; in a swing the sword and the hand on it pass over
-      const wk=Math.max(0,P.wingK??1),wy=oy+13+b+bC;P._wd=1;const fists=()=>{if(tq<1)return;if(Rg.two)hand(lx,ly,fist0);if(wc&&!Rg.none&&!Rg.gone)hand(hx,hy,fist0)},rest=!P.anim;arms();if(rest){weapon();fists()}if(wk>0){wingsMake(x+bM,wy,wk,P);wingsLay(x+bM,wy,wk)}if(!rest){weapon();fists()}body();if(lev>1)robeTails(x+bM,oy+18+b,P);
+      const wk=Math.max(0,P.wingK??1),wy=oy+13+b+bC;P._wd=1;const fists=()=>{if(tq<1)return;if(Rg.two)hand(lx,ly,fist0);if(wc&&!Rg.none&&!Rg.gone)hand(hx,hy,fist0)},rest=!P.anim;arms();if(rest){weapon();fists()}if(wk>0){wingsMake(x+bM,wy,wk,P);wingsLay(x+bM,wy,wk)}if(!rest){weapon();fists()}body();if(lev>1&&vr===10)robeTails(x+bM,oy+18+b,P);
       if(wk>0){g.save();g.beginPath();g.rect(Math.round(x)-7+bM,oy+9,14,18);g.clip();wingsLay(x+bM,wy,wk);g.restore()}
       if(tq>=1){const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img,hb=b;g.drawImage(im,0,0,16,8+hb,ox+bL,oy+bC,16,8+hb);g.drawImage(im,5,8+hb,6,8,ox+5+bM,oy+8+hb+bC,6,8)}}
-    else{weapon();arms();body();saya()}}else if(behind){weapon();body();saya()}else{body();if(tier===10&&P.front&&lev>1&&!kn)robeTails(x,oy+18+b,P);saya();if(held){sleeve(ox+13,oy+11+b,lx,ly,Rg.el?1:0);sleeve(ox+4,oy+11+b,hx,hy,Rg.er?-1:0)}weapon()}
+    else{weapon();arms();body();saya()}}else if(behind){weapon();body();saya()}else{body();if(tier===10&&P.front&&lev>1&&vr===10&&!kn)robeTails(x,oy+18+b,P);saya();if(held){sleeve(ox+13,oy+11+b,lx,ly,Rg.el?1:0);sleeve(ox+4,oy+11+b,hx,hy,Rg.er?-1:0)}weapon()}
   if(tier&&!flat)auraFront(tier,vr,x,y,ox,oy,b,P);P._wd=0;
   if(P.hglow)pglow(x,y-14,P.hglow.col,P.hglow.a,P.hglow.r||26); // a potion's light around the hero
   if(P.prism){g.globalAlpha=.45;g.drawImage(tint(img,PRISM[Math.floor(T/120)%5]),ox,oy);g.globalAlpha=1}
@@ -3700,7 +3704,7 @@ function pick(i){
    Both play out on the table, with the result in a slim panel beneath. A click or tap skips ahead. */
 const ECOL={0:['#ffb070','#ffffff'],2:['#dfe8f4','#ffffff'],3:['#dfe8f4','#ffffff'],4:['#dfe8f4','#ffffff'],5:['#ffe080','#e8a030'],6:['#e8f4ff','#b8d0e8'],7:['#9af0c8','#e8fff4'],8:['#9ad8ff','#ffffff'],9:['#ffc040','#ff7020'],10:['#fff3a0','#ffffff']};
 const fadeIn=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
-function endSkip(){const E=V.end;if(!E||(E.menu&&!E.going))return;if(E.done&&!E.menu&&!E.going)return leaveEnd();if(E.done&&!E.going)return;E.skip=1;for(const t of tweens)t.t0-=1e5}
+function endSkip(){const E=V.end;if(!E||(E.menu&&!E.going))return;if(E.done&&!E.menu&&!E.going)return leaveEnd();if(E.done&&!E.going)return;E.skip=1;if(E.dr){E.dr.stop(.1);E.dr=null}for(const t of tweens)t.t0-=1e5}
 async function endScene(now){const E=V.end={won:G.over.won,t0:T,w:V.wcard?V.wcard.v:0,wc:V.wcard||STAFF,k:0,ti:0,skip:now?1:0,c:G.over.by,i:G.over.at??-1,dk:0,gl:0,gr:0,so:-1};
   try{await(E.won?winScene(E):loseScene(E,now))}catch(e){console.error(e)}
   if(V.end!==E)return;E.done=1;showOver()}
@@ -3747,8 +3751,8 @@ const WPOSE={
   const A=P.anim;await wmv(ew,{rh:[-3,3],lh:[14,14],a:0},260,outQ);A.el=1;await ew(90);await wmv(ew,{rh:[-5,12],lh:[15,18],a:-.2},95,inQ);bkick(-2.4);
   if(!E.skip){const X=o.x-10;SFX.thud(1);SFX.flame();shake(2.6,260);hitStop(45);puffs(X,o.y+1,6);fx('ring',{x:X,y:o.y,r:38,col:'#ffc040',dur:600});fx('ring',{x:X,y:o.y,r:24,col:'#ff7020',dur:460});emit(X,o.y,26,PFIRE,{sx:34,sy:5,vx:1.2,vy:1.6,up:.5,life:900})}},
  // holy sword: he rises, turns the blade down before him and folds both hands on the hilt
- 10:async(E,P,ew,o)=>{wrig({});tw(E.skip?1:900,p=>P.levK=1+1.7*ease(p));tw(E.skip?1:500,p=>P.wingK=lerp(1,.62,ease(p)));await wmv(ew,{rh:[1,-3],lh:[15,12],a:-.2},260,outQ);if(!E.skip)tone(1047,.8,{type:'triangle',vol:.045});await ew(160);
-  await wmv(ew,{rh:[7,17],lh:[10,17],a:-Math.PI},420);await ew(120);tw(E.skip?1:420,p=>P.wingK=lerp(.62,1.18,outQ(p)))}};
+ 10:async(E,P,ew,o)=>{wrig({});tw(E.skip?1:900,p=>P.levK=1+1.7*ease(p));tw(E.skip?1:500,p=>P.wingK=lerp(1,.62,ease(p)));await wmv(ew,{rh:[1,-3],lh:[15,12],a:-.2},260,outQ);if(!E.skip)holySnd('swing',.4,{rate:.9});await ew(160);
+  await wmv(ew,{rh:[7,17],lh:[10,17],a:-Math.PI},420);if(!E.skip)holySnd('wing',.7,{rate:.8});await ew(120);tw(E.skip?1:420,p=>P.wingK=lerp(.62,1.18,outQ(p)))}};
 // the great phoenix: every feather a lick of flame, the wingbeat rolling out from the shoulder
 function fireBird(x,y,k,bk){if(k<=.02)return;const ln=(x0,y0,x1,y1,w0,w1,c)=>{const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1));g.fillStyle=c;for(let i=0;i<=n;i++){const t=i/n,w=Math.max(1,Math.round(lerp(w0,w1,t)));g.fillRect(Math.round(lerp(x0,x1,t)-w/2),Math.round(lerp(y0,y1,t)-w/2),w,w)}},bt=l=>Math.sin(T/380-l);
   g.globalAlpha=Math.min(1,k*1.3);
@@ -4522,7 +4526,7 @@ function ambBake(){if(AMBB.go)return;AMBB.go=1;const SR=24000,W=n=>{const d=new 
   // fire in moving air: noise torn into flutters
   const flame=()=>{const n=W(SR*6);let a=0,b=0,e=0,f=0;for(let i=0;i<n.length;i++){a+=(n[i]-a)*.12;b+=(n[i]-b)*.5;e+=((Math.random()*2-1)-e)*.0035;f+=(e-f)*.0045;n[i]=(a*1.5+b*.22)*(.12+Math.min(1.5,Math.abs(f)*70))}return norm(loop(n,SR),.85)};
   const J=[['air1',air],['air2',air],['leaf1',()=>loop(ticks(6,150,[2,9],3.2,x=>.35+.65*Math.abs(Math.sin(x*Math.PI*7))),SR)],['leaf2',()=>loop(ticks(6,150,[2,9],3.2,x=>.35+.65*Math.abs(Math.cos(x*Math.PI*5))),SR)],...[0,1,2,3,4].map(i=>['zap'+i,()=>ticks(.12+i*.07,95,[.4,2.2],2.2,x=>(1-x)**.7)]),...[0,1,2].map(i=>['roll'+i,()=>rumble(5.5+i*.8,i)]),['crack0',crack],['crack1',crack],['logs',()=>loop(ticks(8,9,[.5,4],3.4),SR)],['flame',flame]];
-  let i=0;const go=()=>{const[k,f]=J[i++];AMBB[k]=f();if(i<J.length)setTimeout(go,15);else AMBB.ok=1};setTimeout(go,30)}
+  let i=0;const go=()=>{const[k,f]=J[i++];AMBB[k]=f();if(i<J.length)setTimeout(go,15);else{AMBB.ok=1;setTimeout(holyBake,500)}};setTimeout(go,30)}
 function ambSound(C,out){const SR=24000,B={},buf=k=>{if(!B[k]){B[k]=C.createBuffer(1,AMBB[k].length,SR);B[k].getChannelData(0).set(AMBB[k])}return B[k]},gn=(v,to)=>{const n=C.createGain();n.gain.value=v;if(to)n.connect(to);return n},fl=(type,f,q,to)=>{const n=C.createBiquadFilter();n.type=type;n.frequency.value=f;n.Q.value=q;if(to)n.connect(to);return n},pan=(p,to)=>{const n=C.createStereoPanner();n.pan.value=Math.max(-1,Math.min(1,p));n.connect(to);return n};
   const veil=fl('lowpass',14000,.5,out),bus={},live={};let st={7:0,8:0,9:0,10:0};
   // a soft echo for the far-off things
