@@ -40,6 +40,7 @@ node tests/make-test-page.js # build tests/auto.html (game + test hooks)
 node tests/auto.js           # full auto-mode game in Chromium
 node tests/auto2.js          # auto mode without the worker + game-over dialog
 node tests/h2.js             # manual-play smoke test
+node tests/ui.js             # menus, pause, tips and attacks by keyboard, mouse and touch, and fitting on five screens
 node tests/combat.js         # special and basic attacks: menu, damage, weapon in hand
 node tests/start.js 0 4       # from the menu into the fight, one quarter of the runs (0 to 3)
 node debug/build.js          # build debug/test-copy.html (game + debug panel)

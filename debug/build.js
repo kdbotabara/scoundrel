@@ -7,7 +7,7 @@ if (/__D\b|sdtest\./.test(h)) throw Error('index.html contains debug code');
 const R = (a, b) => { const n = h.split(a).length - 1; if (n !== 1) throw Error(`expected one match, found ${n}: ${a.slice(0, 60)}`); h = h.split(a).join(b); };
 h = h.split("'scoundrel.").join("'sdtest."); // own save, best score and settings: the test copy cannot reach the real game's
 if (h.includes('scoundrel.game')) throw Error('a save key was missed');
-R('let G,hist=[],busy=false,', 'const __D={rate:1,step:0,god:0};let G,hist=[],busy=false,');
+R('let G,busy=false,', 'const __D={rate:1,step:0,god:0};let G,busy=false,');
 R('LASTF=now;T=now-LAG;requestAnimationFrame(frame);', 'LAG+=Math.max(0,now-LASTF)*(1-__D.rate);if(__D.step){LAG-=__D.step;__D.step=0}LASTF=now;T=now-LAG;requestAnimationFrame(frame);');
 R('  G.last=c;G.room[i]=null;G.taken++;', '  if(__D.god&&G.hp<1)G.hp=1;\n  G.last=c;G.room[i]=null;G.taken++;');
 R('const weight=i=>', 'const weight=i=>S.solo!=null&&i!==S.solo?0:weight_(i),weight_=i=>'); // listen to one layer alone

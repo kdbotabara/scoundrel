@@ -29,7 +29,7 @@ window.__px = { Px, bake, BASE, R, mk, cardTex, spr, POT }; window.__hero = hero
 window.__pick = i => pick(i);
 window.__dbg = () => ({ busy, modal: !!modal, over: !!(G && G.over), won: !!(G && G.over && G.over.won), hp: G && G.hp, room: G && G.room.map(c => c ? c.s + c.v : null),
   deck: G && G.deck.length, tweens: tweens.length, parts: V.parts.length, fx: V.fx.length, flyers: V.flyers.length, env: { S: ENVS.S, C: ENVS.C },
-  mus: { lvl: MUS.lvl, rest: MUS.rest, hero: MUS.hero }, canAvoid: canAvoid(), wv: G && G.weapon ? G.weapon.v : 0, hist: hist.length, heap: performance.memory ? performance.memory.usedJSHeapSize : 0 });
+  mus: { lvl: MUS.lvl, rest: MUS.rest, hero: MUS.hero }, canAvoid: canAvoid(), wv: G && G.weapon ? G.weapon.v : 0, heap: performance.memory ? performance.memory.usedJSHeapSize : 0 });
 // consistency of what is drawn with the game state, checked whenever the game is idle
 window.__check = () => { const bad = [];
   G.room.forEach((c, i) => { const sl = V.slots[i]; if (!!c !== !!(sl && sl.card)) bad.push('slot ' + (i) + ': game ' + (c ? c.s + c.v : '-') + ' view ' + (sl && sl.card ? sl.card.s + sl.card.v : '-'));

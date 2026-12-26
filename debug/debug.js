@@ -1,14 +1,14 @@
 /* ================= debug tools (test copy only) ================= */
 const TOOL=(()=>{
-const D=__D,SKEY='sdtest.dbg',KEYS=['sdtest.game','sdtest.champ','sdtest.best'];
+const D=__D,SKEY='sdtest.dbg',KEYS=['sdtest.game','sdtest.champ','sdtest.best','sdtest.tips'];
 const raf=()=>new Promise(r=>requestAnimationFrame(r)),card=id=>({s:id[0],v:+id.slice(1),id});
 const calm=()=>V.end?!!V.end.done&&!V.end.going:!busy&&!(G&&G.over);
 // run whatever is playing to its end at once, silently, so a jump never cuts a sequence in half
 async function settle(stop=calm){const m=muted;let n_=0;muted=true;try{for(let n=0;n<900&&!stop();n++){n_=1;for(const t of tweens)t.t0-=1e5;await raf()}if(n_){V.fx=[];V.parts=[];V.nums=[];V.sflash=null}}finally{muted=m}return stop()}
 const snapped=()=>!!store.get(SKEY);
-function snap(){if(snapped())return;store.set(SKEY,{keys:KEYS.map(k=>store.get(k)),run:!V.end&&G?JSON.stringify(G):null,hist:V.end?[]:hist.slice(-20)})}
+function snap(){if(snapped())return;store.set(SKEY,{keys:KEYS.map(k=>store.get(k)),run:!V.end&&G?JSON.stringify(G):null})}
 function wipe(){close();V.end=null;V.lab=null;V.sel=-1;V.pl.stick=null;OM.k=OM.v=OM.tor=0;document.body.classList.remove('menu');busy=false}
-function setRun(o={}){wipe();G=freshGame();hist=[];fill();Object.assign(G,{msg:''},o);resetView();save()}
+function setRun(o={}){wipe();G=freshGame();fill();Object.assign(G,{msg:''},o);resetView();save()}
 const inRun=()=>!V.end&&G&&!G.over;
 const need=()=>{if(!inRun())setRun()};
 // take a card from wherever it is; a card already played is simply made again
@@ -29,7 +29,7 @@ const act={
     if(G.room[1]?.id!==id)await act.slot(1,id);const hp=G.hp,st=[...G.stack],g=G;if(sp&&!canUse(G.room[1])){G.stack=[];note('That special needed more power, so it was filled for this fight.')}
     if(G.hp<=G.room[1].v){G.hp=20}view();play(1,!!sp).then(()=>{if(G===g&&!G.over&&!V.end&&!busy){G.hp=hp;G.stack=st;view()}})},
   table:async()=>{need();const m=[['S','#dbTS'],['C','#dbTC']].map(([k,q])=>$q(q).value&&k+$q(q).value).filter(Boolean),ids=[...m,'H2','H3','D2','D3'].slice(0,4);if(G.deck.length<8)await act.left(12);for(let i=0;i<4;i++)await act.slot(i,ids[i])},
-  menu:async()=>{store.set('sdtest.champ',ui.weapon);store.set('sdtest.game',null);wipe();hist=[];openMenu(0)},
+  menu:async()=>{store.set('sdtest.champ',ui.weapon);store.set('sdtest.game',null);wipe();openMenu(0)},
   newgame:async()=>{await act.menu();await settle();menuGo(0)},
   cont:async v=>{setRun();equip(v);view();store.set('sdtest.champ',ui.weapon);wipe();openMenu(1);await settle();menuGo(1)},
   win:async()=>{setRun({hp:15});equip(ui.weapon);G.deck=[];G.room=[null,card('S5'),null,null];G.taken=1;view();play(1,!!ui.weapon)},
@@ -54,7 +54,7 @@ function note(t){const n=$q('.dbn');n.textContent=t;clearTimeout(msgT);msgT=setT
 async function run(f){if(lock)return;lock=1;box.classList.add('wait');try{if(AUTO.on)setAuto(false);if(V.end||!modal||!busy)V.end||close();await settle();snap();await f()}catch(e){console.error(e);note('That did not work. Press Reset.')}finally{lock=0;box.classList.remove('wait');sync()}}
 async function reset(){if(lock)return;lock=1;box.classList.add('wait');try{D.rate=1;D.god=0;D.step=0;rateOn(0);if(MUS.m)MUS.m.set({solo:null,...Object.fromEntries(MO.map(o=>[o.key,norm(o)]))});$q('#dbTS').value=$q('#dbTC').value='';if(AUTO.on)setAuto(false);V.end||close();await settle();const s=store.get(SKEY);ui.weapon=0;
   if(s){KEYS.forEach((k,i)=>store.set(k,s.keys[i]));store.set(SKEY,null);wipe();const g=s.keys[0];
-    if(s.run){G=JSON.parse(s.run);hist=s.hist||[];resetView();if(G.over)endScene(1)}else if(g&&g.G){G=g.G;hist=g.hist||[];if(G.over){resetView();endScene(1)}else openMenu(1)}else{hist=[];openMenu(0)}}
+    if(s.run){G=JSON.parse(s.run);resetView();if(G.over)endScene(1)}else if(g&&g.G){G=g.G;if(G.over){resetView();endScene(1)}else openMenu(1)}else openMenu(0)}
   for(const[k,v]of Object.entries(DEF))$q('#'+k).value=v;note('Everything is back to normal.')}catch(e){console.error(e)}finally{lock=0;box.classList.remove('wait');sync()}}
 const DEF={dbM:'S5',dbL:'S13',dbC:'5'};
 const nm=c=>`${RANK(c.v)} ${def(c).n}`,opts=(a,none)=>(none?`<option value="">${none}</option>`:'')+a.map(c=>`<option value="${c.id}">${nm(c)}</option>`).join('');

@@ -3,5 +3,5 @@ const {chromium}=require('playwright');
 // simulate async claude.hot like the artifact viewer
 await p.addInitScript(()=>{window.claude={hot:{ready(cb){setTimeout(()=>cb({}),300)},snapshot(){},data:{}}}});
 await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(2500);await p.screenshot({path:__dirname+'/h.png'});
-await p.click('#go');await p.waitForSelector('#rlist .opt:not([disabled])',{timeout:20000});const bt=await p.$('#rlist .opt:not([disabled])');await bt.click();await p.waitForTimeout(400);const dw=await p.$('#dw:not([disabled]),#dh');if(dw)await dw.click();await p.waitForTimeout(4000);
+await p.click('#go');await p.waitForFunction(()=>document.querySelector('#rlist .opt:not([disabled])'),null,{timeout:20000});await p.keyboard.press('1');await p.waitForTimeout(400);const dw=await p.$('#dw:not([disabled]),#dh');if(dw)await dw.click();await p.waitForTimeout(4000);
 await p.screenshot({path:__dirname+'/h2.png'});console.log(errs);await b.close()})();
