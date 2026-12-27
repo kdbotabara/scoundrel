@@ -1668,6 +1668,7 @@ async function basic(sl,M,P){const v=V.wcard.v,B=BAS[v],S=STANCE[v],boss=sl.card
   {const q=proj(P.u,P.d);dust(q.x,q.y,8)}dimTo(0,350);await wait(200);
   if(v!==10&&v!==7){P.pose='kneel';SFX.thud(.6);await wait(260);noise(.3,{f:700,to:300,q:.8,vol:.05});await wait(240);P.pose='atk'}else await wait(260);
   await home(300)}
+const whirl7=(x,y,n,top,r0,r1)=>{const S={x,y,w:1,up:0,top,k:1,a:0},L=Array.from({length:n},(_,i)=>{const r=lerp(r0,r1,Math.random());return{a:i*2.4+rnd(-.4,.4),r,r0:r,h:rnd(2,top),v:rnd(.75,1.25),f:Math.random()*5|0,c:Math.random()*4|0,s:Math.random()<.6?0:1,z:rnd(-1,1)}});S.L=L;for(const back of[1,0])fx('whirl7',{L,S,back,bk:!!back,dur:60000});return S};
 const hcut=(x0,y0,x1,y1,w=1,col='#ffe890')=>{fx('hcut',{x0,y0,x1,y1,w,col,dur:9000});return V.fx[V.fx.length-1]};
 const pfall=(P,n)=>{const q=proj(P.u,P.d);tagBk(V.bk>0);feathers(q.x,q.y-P.h-20,n,['#ffffff','#f0e8d0']);tagBk(false)};
 const judgeIn=()=>AMB.jud?JD*AMB.jud.sp/SP:340; // how long the light takes to gather round the fallen
@@ -1871,7 +1872,7 @@ const ATK={
   for(let k=0;k<7;k++){const e=k/6;emit(lerp(q0.x,M.x,e),lerp(q0.y-8,M.y,e),1,LEAF,{sx:5,sy:4,vx:.3,vy:.1,life:900})}
   await wait(300);await noto(P,260,330);await wait(170);
   const fin=async()=>{click7(P,.5);await wait(195);V.still=0;dimTo(0,260);c.forEach(x=>x.snap=T);holySnd('burst',.72);hitMon(sl,3.4);hitStop(80);shake(5,320);sflash('#e8fff4',.4,160);emit(M.x,M.y,16,WIND,{sx:12,sy:12,vx:2.4,vy:2,life:480,star:1});leaves(M.x,M.y,18);
-   fin.rest=(async()=>{await tw(420,p=>P.crouch=.17*(1-Math.max(0,p*2-1)));await wait(260);P.ghost=1;const a=P.u,b=P.d;holySnd('step',.2,{rate:1.15});await tw(110,p=>{P.u=lerp(a,u0,p);P.d=lerp(b,STAND,p);P.h=10*Math.sin(p*Math.PI)});P.ghost=0;P.h=0;hfeet(4);await tw(140,p=>P.crouch=.09*(1-p))})();await wait(90)};return fin},
+   fin.rest=(async()=>{await tw(420,p=>P.crouch=.17*(1-Math.max(0,p*2-1)));await wait(260);P.ghost=1;const a=P.u,b=P.d;holySnd('step',.2,{rate:1.15});await tw(110,p=>{P.u=lerp(a,u0,p);P.d=lerp(b,STAND,p);P.h=10*Math.sin(p*Math.PI)});P.ghost=0;P.h=0;hfeet(4);await tw(140,p=>P.crouch=.09*(1-p))})();await wait(30)};return fin},
  // wind katana vs. bosses: THOUSAND WINDS. The wind takes the boss off its feet and he is everywhere round it, each pass leaving a cut in the air. He comes to rest facing us with his
  // back to it. The sword goes home, slowly, and on the click every cut opens at once
  b7:async(sl,M,P)=>{const i=V.slots.indexOf(sl),u0=LANE[i],UP=17,cy=M.y-UP;P.anim=RG(STANCE[7]);const A=P.anim;say('Thousand Winds!');title('THOUSAND WINDS','#9af0c8',2300);letterTo(1,350);dimTo(.72,450);const unT=tintScr('#0a3a28',.28,450),wh=holySnd('whirl',.4,{rate:1/Math.max(.7,SP)});
@@ -1889,8 +1890,8 @@ const ATK={
   await noto(P,340,760,1,5,.26);await wait(260);up=0;
   const fin=async()=>{sl.oy=-UP;const J=tw(195,p=>sl.jit=1.4*p);click7(P,.62);await J;V.still=0;unT(500);dimTo(.1,300);holySnd('thousand',.95);
    c.forEach((x,k)=>wait(k*11).then(()=>{x.snap=T;x.fat=2}));hitMon(sl,5);hitStop(120);sflash('#f0fff8',.65,300);shake(8,620);fx('ring',{x:M.x,y:cy,r:46,col:'#ffffff',dur:420});fx('gale',{x:M.x,y:M.feet,h:120,r:46,n:10,dur:700,spin:3.4});leaves(M.x,cy,46);emit(M.x,cy,34,WIND,{sx:18,sy:18,vx:3,vy:2.4,life:760,star:1});
-   await wait(300);await tw(170,p=>{sl.oy=-UP*(1-p*p);sl.jit=1-p});sl.oy=0;sl.jit=0;holySnd('drop',.6);puffs(M.x,M.feet,8);shake(3,220);
-   fin.rest=(async()=>{letterTo(0,500);dimTo(0,400);await tw(500,p=>P.crouch=.16*(1-ease(p)));await wait(300);P.front=0;P.fw=0;P.turnT=T;holySnd('flick',.12,{rate:.8});await moveD(STAND,260)})();await wait(140)};return fin},
+   sl.oy=0;sl.dy=-UP;sl.jit=0; // he falls while he is already dying. This height is apart from the one his death may move him by
+   fin.rest=(async()=>{await tw(190,p=>sl.dy=-UP*(1-p*p));sl.dy=0;holySnd('drop',.6);puffs(M.x,M.feet,8);shake(3,220);await wait(120);letterTo(0,500);dimTo(0,400);await tw(500,p=>P.crouch=.16*(1-ease(p)));await wait(300);P.front=0;P.fw=0;P.turnT=T;holySnd('flick',.12,{rate:.8});await moveD(STAND,260)})();await wait(30)};return fin},
  // storm hammer: Thunderclap. The slam only stuns: the lightning goes to ground through the monster and holds it there. Then the hammer goes up, the sky answers it,
  // and he brings the room's own great bolt down with his second blow
  s8:async(sl,M,P)=>{P.anim=RG(STANCE[8]);say('Thunderclap!');stormBake();dimTo(.4,240);
@@ -2072,7 +2073,7 @@ const bits=(c,M,s,ms,path)=>{const im=spr(c,0),d=PXC.get(im)||(PXC.set(im,im.get
 const join=(sl,c,M,s,ms,R)=>bits(c,M,s,ms,(X,Y,fx0,up)=>{const a=Math.random()*6.283,r=R*rnd(.55,1),sx=X+Math.cos(a)*r,sy=Math.max(58,Math.min(200,M.feet+Math.sin(a)*r*.5)),w=rnd(0,.3)+up*.12,h=rnd(5,16);return(q,p)=>{const k=Math.max(0,Math.min(1,(p-w)/(1-w-.02))),e=k*k*(3-2*k);q.x=sx+(X-sx)*e;q.y=sy+(Y-sy)*e-Math.sin(Math.PI*e)*h;q.al=Math.min(1,p*8)}});
 const part=(sl,c,M,s,ms,cx,cy)=>bits(c,M,s,ms,(X,Y,fx0,up)=>{const dx=X-cx,dy=Y-cy,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx),w=rnd(0,.22),g0=rnd(6,18);return(q,p)=>{const k=Math.max(0,Math.min(1,(p-w)/(.98-w))),o=Math.min(1,k/.45),i=Math.max(0,(k-.45)/.55),R=(r+g0*Math.sin(o*1.57))*(1-i*i),A=a+o*.3+i*i*5;q.x=cx+Math.cos(A)*R;q.y=cy+Math.sin(A)*R*(1-.35*i);q.al=k>=1?0:1}});
 // how the killing blow lingers on a boss: the light of the weapon that did it, then a breath of stillness
-const fell=async(sl,M)=>{const k=V.kw||0,C={7:'#9af0c8',8:'#9ad0ff',9:'#ffb030',10:'#fff3a0'}[k]||'#ffffff';sl.ta=.7;sl.tc=C;if(k===7)leaves(M.x,M.y,10);if(k===8)for(let j=0;j<3;j++)emit(M.x+rnd(-10,10),M.y+rnd(-12,12),5,STORM,{sx:6,sy:6,vx:1.6,vy:1,life:320,star:1});if(k===9)embers(M.x,M.y,16);if(k===10)emit(M.x,M.y,16,HOLY,{sx:20,sy:26,vy:.7,life:800,star:1});await tw(240,p=>sl.ta=.7*(1-p));sl.ta=0;await wait(110)};
+const fell=async(sl,M)=>{const k=V.kw||0,C={7:'#9af0c8',8:'#9ad0ff',9:'#ffb030',10:'#fff3a0'}[k]||'#ffffff';sl.ta=.7;sl.tc=C;if(k===7)leaves(M.x,M.y,10);if(k===8)for(let j=0;j<3;j++)emit(M.x+rnd(-10,10),M.y+rnd(-12,12),5,STORM,{sx:6,sy:6,vx:1.6,vy:1,life:320,star:1});if(k===9)embers(M.x,M.y,16);if(k===10)emit(M.x,M.y,16,HOLY,{sx:20,sy:26,vy:.7,life:800,star:1});if(sl.dy){await tw(190,p=>sl.ta=.7*(1-p));sl.ta=0;return}await tw(240,p=>sl.ta=.7*(1-p));sl.ta=0;await wait(110)};
 const settle=M=>{for(const q of V.parts)if(!q.im&&q.gr&&!q.fl&&Math.abs(q.x-M.x)<50)q.fl=M.feet+rnd(-3,4)}; // loose bits bounce on the table instead of falling through it
 const embers=(x,y,n,c=FIRE)=>emit(x,y,n,c,{sx:16,sy:16,vx:1.2,vy:1.4,up:.4,life:900});
 const gore=(x,y,n)=>emit(x,y,n,['#c83a62','#742c72','#6ab020','#ff8aa8'],{sx:12,sy:12,vx:2.4,vy:1.8,up:.6,life:800,gr:.08});
@@ -2136,11 +2137,14 @@ const PARRY={
   6:async({P,bx,by})=>{ // silver lance: a flick of the gleaming point turns the blow in a flash of moonlight
     await rig({rh:[13,12],a:-.4},80);SFX.clang();tone(2600,.2,{type:'sine',vol:.035});fx('ring',{x:bx,y:by,r:11,col:'#e8f4ff',dur:320});fx('ring',{x:bx,y:by,r:6,col:'#ffffff',dur:200});
     spk(bx,by,14,['#ffffff','#e8f4ff','#c8d0dc'],2.4);await rig({rh:[14,13],a:.6},120);await rig(STANCE[6],180)},
-  7:async({P,pp,bx,by})=>{ // wind katana: a half-draw too fast to see, the blow scattered into wind, and the blade already home
-    await wait(30);Object.assign(P.anim,{sh:0,rh:[12,9],a:-1.0});SFX.cut();
-    fx('beamL',{x0:bx-20,y0:by+5,x1:bx+20,y1:by-6,col:'#ffffff',w:1,dur:200});spk(bx,by,6,['#ffffff','#e8fff4'],2.8);
-    fx('gale',{x:pp.x,y:pp.y,h:26,r:14,n:4,dur:480,spin:3});leaves(bx,by,12);
-    await rig({rh:[15,7],a:1.4},60,lin);await wait(140);await rig({rh:[11,14],lh:[4,17],a:1.15},110);P.anim.sh=1;SFX.sheathe();await wait(120)},
+  7:async({P,d0,pp})=>{const A=P.anim,u0=P.u,sd=u0>0?-1:1; // wind katana: he slips to the side and leaves the blade slanted over the place where he stood. The blow runs off down the length of it, into nothing but leaves
+    const H=sd>0?[5,3]:[15,3],a0=-sd*2.05;holySnd('step',.34);holySnd('unsheathe',.16,{rate:1.6});
+    Object.assign(A,{sh:0,raw:1,rh:H,lh:sd>0?[10,2]:[10,3],a:a0+sd*.35});P.ghost=1;await tw(70,p=>{const e=outQ(p);P.u=u0+.21*sd*e;P.d=d0-.03*p;P.crouch=.1*p;A.a=a0+sd*.35*(1-e)});P.ghost=0;hfeet(2);
+    holySnd('turned',.5);shake(1.1,110);
+    const q=proj(P.u,P.d),x0=q.x-sd*7,y0=q.y-25;fx('ring',{x:x0,y:y0,r:7,col:'#ffffff',dur:180});let x=x0,y=y0,n=0;
+    await tw(230,p=>{const t=P.tip||{x:x0-sd*24,y:y0+13};for(;n<14&&p>=(n+1)/14;n++){const e=(n+1)/14;x=lerp(x0,t.x,e);y=lerp(y0,t.y,e);emit(x,y,2,['#ffffff','#ffe070','#9af0c8'],{sx:1,sy:1,vx:1.2,vy:.8,life:260,star:1});if(n>4)fx('tleaf',{x,y,vx:-sd*rnd(.5,3.4),vy:rnd(-1.7,.8),dur:rnd(520,820),c:n%4,f:rnd(0,9)})}A.a=a0-sd*.14*p});
+    for(let k=0;k<9;k++)bit(x,y,-sd*rnd(1,2.8),rnd(-.2,1.2),k%3?['#e8fff4','#c8d8d4']:LEAF,420,{gr:.03});await wait(130);
+    await par(noto(P,170,150,0,5,.14),tw(300,p=>{const e=ease(p);P.u=lerp(u0+.21*sd,u0,e);P.d=lerp(d0-.03,d0,e);P.crouch=.1*(1-e)}));P.u=u0;P.d=d0;P.crouch=0;click7(P,.3);await wait(90)},
   8:async({P,pp,bx,by,o})=>{ // storm hammer: slams the floor; a crackling shockwave throws the blow back, then a bolt answers it
     await rig({rh:[10,-1],a:-.2},90);await rig({rh:[12,15],a:2.7},90,lin);P.spark=1;
     stormBake();holySnd('slam',.38,{rate:1.25});fx('static',{x:bx,y:by+4,w:13,h:11,n:5,dur:320});const fy=pp.y-4;
@@ -2285,6 +2289,13 @@ const OFX={
     g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(x,y,0,x,y,s*3);gl.addColorStop(0,rgba(f.col,.75));gl.addColorStop(1,rgba(f.col,0));g.fillStyle=gl;g.fillRect(x-s*3,y-s*3,s*6,s*6);g.globalCompositeOperation='source-over';
     g.fillStyle=f.col;g.fillRect(Math.round(x-s/2),Math.round(y-s/2),s,s);g.fillStyle=f.col2||'#ffffff';const h=Math.max(1,s>>1);g.fillRect(Math.round(x-h/2),Math.round(y-h/2),h,h)},
   // lightning caught in a body: it crawls over it from edge to edge
+  // leaves circling a point: f.L is shared by the half behind him and the half in front. They turn at S.w, hang still at 0, and once S.cut is set each one falls in two
+  whirl7(f){const S=f.S;if(S.t!==T){const dt=Math.min(50,T-(S.t??T))/1000;S.t=T;for(const q of f.L){q.a+=S.w*q.v*dt;q.h+=S.up*q.v*dt*S.w;if(q.h>S.top){q.h-=S.top+4;q.r=q.r0}}}
+    const c=S.cut?(T-S.cut)/SP:0;if(c>1500){f.dur=0;return}for(const q of f.L){const back=Math.sin(q.a)<0;if(back!==!!f.back)continue;const x=S.x+Math.cos(q.a)*q.r*S.k,y=S.y-q.h+Math.sin(q.a)*q.r*S.k*.3,al=Math.min(1,S.a*1.4)*(back?.75:1);
+      if(!c){drawLeaf(x,y,q.s,Math.floor(q.f+(S.w>.3?T/70*q.v:0)),q.c,al);continue}
+      const e=c/1000,v=q.h/60*.5+.5,dx=(Math.cos(q.a)*26+q.z*8)*(1-Math.exp(-e*3)),fy=Math.min(S.y+8+q.r*.1,y+34*e*e*v+5*e);const S0=LEAFS[q.s][q.f%LEAFS[q.s].length],P=LEAFP[q.c],w=Math.max(...S0.map(z=>z.length))/2,o=1+6*(1-Math.exp(-e*3.5));g.globalAlpha=Math.min(1,(1500-c)/500)*al;for(const m of[-1,1]){const X=Math.round(x+dx+m*o),Y=Math.round(fy+(m>0?1.5*Math.min(1,e*5):0));S0.forEach((z,n)=>{for(let i=0;i<z.length;i++){const k='abc'.indexOf(z[i]);if(k<0||(i<w)!==(m<0))continue;g.fillStyle=P[k];g.fillRect(X+i-1,Y+n-1,1,1)}})}}g.globalAlpha=1},
+  tleaf(f,p){const t=(T-f.t0)/SP/16.7;drawLeaf(f.x+f.vx*28*(1-Math.exp(-t/28)),f.y+f.vy*t*.5+.012*t*t,p<.12?1:0,Math.floor(f.f+t*.14),f.c,Math.min(1,(1-p)*3));g.globalAlpha=1},
+  drift7(f,p){for(const q of f.L){const t=(T-f.t0)/SP/2300+q.t;if(t<0||t>1.25)continue;const e=Math.min(1,t),w=Math.sin(q.f+t*9);drawLeaf(f.x+q.x+13*w*(1-.6*e),lerp(f.y0,f.y1+3,e)+(e<1?2.5*Math.cos((q.f+t*9)*2):0),q.s,e<1?Math.floor(2+2*w):0,q.c,Math.min(1,(1.25-t)*5))}g.globalAlpha=1},
   static(f,p){if(f.off&&T>=f.off){f.dur=0;return}const fr=Math.floor(T/55),a=p>.8?(1-p)*5:1,x=f.at?f.at().x:f.x,y=f.at?f.at().y:f.y;for(let j=0;j<(f.n||4);j++){if(hsh(j,fr,61)<.3)continue;const q=hsh(j,fr,62)*6.283,r=q+1.1+1.6*hsh(j,fr,63),P=zig(x+Math.cos(q)*f.w,y+Math.sin(q)*f.h,x+Math.cos(r)*f.w,y+Math.sin(r)*f.h,f.am||5,fr*9+j,3);
     for(const[w,c,al]of[[3,'#3858ff',.35],[1,j%2?'#ffffff':'#8ac0ff',1]]){g.globalAlpha=a*al;for(let i=1;i<P.length;i++)pline(P[i-1][0]+.5,P[i-1][1]+.5,P[i][0]+.5,P[i][1]+.5,w,c)}}g.globalAlpha=1},
   // a forked bolt from the clouds to a point, flickering as it goes
@@ -2628,10 +2639,13 @@ SFX.draw=()=>{noise(.2,{f:6000,to:9500,q:4,vol:.12});tone(3200,.3,{type:'triangl
 SFX.cut=()=>{noise(.06,{f:7500,to:3000,q:1,vol:.22});tone(5200,.03,{type:'square',vol:.02})};
 SFX.sheathe=()=>{noise(.22,{f:3200,to:1600,q:3,vol:.07});tone(2400,.05,{type:'square',vol:.045,at:.22});tone(3600,.04,{type:'square',vol:.03,at:.24})};
 const WX={
-  7:async(sl,M)=>{dimTo(.38,200);SFX.gust();fx('gale',{x:M.x,y:M.feet,h:52,r:16,n:7,dur:1500,spin:1.2});
-    await tween(600,p=>cyclone(M.x,M.feet,50*p+4,16,3));
-    sl.hid=0;sl.oy=-30;sl.ta=1;sl.tc='#e8fff4';await tw(650,p=>{sl.oy=-30*(1-p);sl.sx=Math.max(.06,Math.abs(Math.cos(p*Math.PI*5)));sl.ta=1-p;cyclone(M.x,M.feet,40,14,2)},outQ);
-    sl.sx=1;sl.ta=0;SFX.swish();SFX.sheathe();fx('beamL',{x0:M.x-32,y0:M.y+2,x1:M.x+32,y1:M.y-4,col:'#e8fff4',w:2,dur:280});fx('ring',{x:M.x,y:M.feet,r:26,col:'#9af0c8',dur:450});leaves(M.x,M.y,16);dimTo(0,400)},
+  7:async(sl,M)=>{dimTo(.4,400);const br=holySnd('breath',.24,{rate:.75}),H=M.h; // it weighs nothing. It comes down the way a leaf does, from side to side with a few real ones for company, and stands itself up without a sound
+    const put=(X,Y,a)=>{sl.rot=a;sl.ox=X-Math.sin(a)*H/2;sl.oy=Y-H/2+Math.cos(a)*H/2},L=Array.from({length:7},(_,i)=>({x:rnd(-30,30),t:-.12+.06*i,f:rnd(0,6.3),c:i%4,s:i%3?0:1})),top=M.feet+6;let on=1;
+    fx('drift7',{L,x:M.x,y0:-14,y1:M.feet,dur:4200,bk:true});sl.hid=0;const D=1750,A=p=>1.42+.5*Math.cos(p*Math.PI*3.4),X=p=>30*Math.sin(p*Math.PI*3.4)*(1-.55*p);let n=0;
+    await tw(D,p=>{const dip=5*Math.cos(p*Math.PI*6.8)*(1-p*.5);put(X(p),-(top-H/2)*(1-p)-14*p+dip,A(p));const k=Math.floor(p*3.4+.5);if(k>n){n=k;holySnd('flick',.1+.03*k,{rate:.55+.08*k})}});
+    // the last breath of air turns it upright
+    const x0=X(1),y0=-14+5*Math.cos(Math.PI*6.8)*.5,a0=A(1);holySnd('flick',.24,{rate:.8});if(br)br.stop(.4);await tw(330,p=>{const e=ease(p);put(x0*(1-e),y0+(-4-y0)*e,lerp(a0,Math.PI*2,e))});await tw(200,p=>put(0,-4*(1-p*p),0));Object.assign(sl,{rot:0,ox:0,oy:0});
+    holySnd('click',.3);fx('ring',{x:M.x,y:M.feet,r:24,col:'#e8fff4',dur:420});fx('ring',{x:M.x,y:M.feet,r:40,col:'#9af0c8',dur:640});for(let k=0;k<9;k++)bit(M.x+rnd(-4,4),M.feet-rnd(0,2),(k%2?1:-1)*rnd(.6,2),-rnd(.1,.5),k%3?LEAF:WIND,700,{gr:.012});dimTo(0,420);await wait(120)},
   8:async(sl,M)=>{stormBake();dimTo(.5,350);fx('eye',{x:M.x,z:.62,dur:9000,bk:true}); // the storm gathers over the one card, and the hammer is what it lets go of: head first, in a single bolt. It rebounds, turns over and stands
     const eye=V.fx[V.fx.length-1],I=V.slots.indexOf(sl),H=M.h;holySnd('growl',.24);await wait(330);AMB.fl.push({x:M.x+14,t0:T,dur:200,k:1});fx('static',{x:M.x-6,y:27,w:16,h:6,n:4,dur:170,bk:true});await wait(250);eye.hot=1;fx('static',{x:M.x+4,y:27,w:18,h:7,n:5,dur:200,bk:true});holySnd('fall',.3,{rate:1.15});await wait(300);
     Object.assign(sl,{hid:0,rot:Math.PI,ox:0,ta:1,tc:'#e8f6ff'});await tw(95,p=>{sl.oy=-H-150*(1-p*p)});
@@ -2660,10 +2674,17 @@ const WX={
     await tw(430,p=>{const a=Math.PI*(1-ease(p));sl.rot=a;sl.ox=-H/2*Math.sin(a);sl.oy=H/2*Math.cos(a)-H/2-5+3*p});Object.assign(sl,{rot:0,ox:0});sh.off=T;fx('ring',{x:M.x,y:M.y,r:20,col:'#fff3a0',fy:.4,dur:420});dimTo(0,450);await tw(180,p=>sl.oy=-2*(1-p))}
 };
 const EQX={
-  7:async(P,pp,c)=>{const q=pp();dimTo(.55,250);SFX.gust();fx('gale',{x:q.x,y:q.y,h:48,r:20,n:7,dur:1900,spin:1.4});
-    await tween(1100,p=>{cyclone(q.x,q.y,46*p+6,18,3);if(Math.random()<.3)leaves(q.x,q.y-rnd(4,30),1)});
-    P.form=7;SFX.swish();SFX.sheathe();fx('ring',{x:q.x,y:q.y,r:48,col:'#9af0c8',dur:650});fx('ring',{x:q.x,y:q.y-14,r:30,col:'#ffffff',fy:.4,dur:450});sflash('#e8fff4',.4,250);shake(3,300);leaves(q.x,q.y-12,40);P.flash=T;P.flashCol='#9af0c8';
-    banner('WIND KATANA','The four winds guide your blade','#9af0c8',1700,8,142);await wait(1150);dimTo(0,400)},
+  // every leaf in the room comes to it and goes round him, faster and faster. They stop, all at once, in the air. One cut, one click, and each of them falls in two
+  7:async(P,pp,c)=>{const q=pp(),S=whirl7(q.x,q.y,42,62,19,50),wh=holySnd('whirl',.42);letterTo(1,450);dimTo(.68,600);
+    await tw(1750,p=>{const e=p*p;S.a=Math.min(1,p*2.2);S.k=1.5-.5*ease(p);S.w=.8+8.4*e;S.up=1.5;P.h=2.5*e});
+    // still
+    if(wh)wh.stop(.07);V.still=1;ambHold(1,2.6*SP,.15);dimTo(.84,140);const w0=S.w;await tw(90,p=>S.w=w0*(1-p));S.w=0;for(const l of S.L)if(Math.sin(l.a)>0&&Math.abs(Math.cos(l.a)*l.r)<14)l.a=-l.a;await wait(620);
+    // the cut is over before it is seen. He is already standing at the end of it
+    P.item=null;P.hw=c;P.form=7;P.h=0;P.pose='idle';P.fw=1;const A=P.anim={...RG(STANCE[7]),sh:0,raw:1,two:0,rh:[-1,6],lh:[13,16],a:-1.2};holySnd('unsheathe',.3,{rate:1.3});holySnd('slice',.62);holySnd('slice2',.4,{rate:.8,at:.03});sflash('#e8fff4',.5,150);shake(1.6,120);bkick(-1.4);
+    const C=[hcut(-8,q.y-4,264,q.y-22,1,'#9af0c8')];await tw(90,p=>{A.rh=[lerp(-1,-3,p),lerp(6,9,p)];A.a=lerp(-1.2,-1.55,outQ(p))});await wait(430);
+    await noto(P,280,560,1,5,.24);await wait(240);
+    click7(P,.62);V.still=0;await wait(110);S.cut=T;C.forEach(x=>x.snap=T);holySnd('burst',.6);sflash('#e8fff4',.3,200);shake(3,300);for(const[r,d]of[[34,420],[74,700],[118,950]])fx('ring',{x:q.x,y:q.y,r,col:r<40?'#ffffff':'#9af0c8',dur:d});fx('gale',{x:q.x,y:q.y,h:58,r:30,n:6,dur:520,spin:3});if(AMB.w===7)startGust(1.4,2400);dimTo(.45,500);
+    await wait(260);banner('WIND KATANA','The four winds guide your blade','#9af0c8',1900,8,142);P.anim=null;await wait(1500);letterTo(0,500);dimTo(0,500)},
   // held up to the sky, and the storm comes down into him
   8:async(P,pp,c)=>{stormBake();const q=pp(),H=P.item.height,top=()=>q.y-P.h-25-H+5,I=V.slots.findIndex(x=>x&&x.card===c);letterTo(1,450);dimTo(.78,650);
     fx('eye',{x:q.x,z:1.15,dur:15000,bk:true});const eye=V.fx[V.fx.length-1],zz=holySnd('crackle',.2),wd=holySnd('wind',.3);await wait(420);holySnd('growl',.32);
@@ -3050,21 +3071,23 @@ const ENTRY={
    const q=proj(P.u,P.d);SFX.stomp();SFX.thud(1);shake(3,260);bkick(-3);puffs(q.x+8,q.y,8);for(const[r,d]of[[22,340],[44,520],[70,700]])fx('ring',{x:q.x,y:q.y,r,col:X.col,dur:d});tw(700,p=>V.tm=1+.9*Math.sin(Math.PI*p));tw(240,p=>V.deckLift=4*Math.sin(Math.PI*p));
    await ew(240);if(E.skip)return;await wmv(ew,{rh:st.rh,lh:X.hold(st),a:st.a},200);P.anim=null;bkick(-1);v?SFX.clang():SFX.wood(.5)},{no:[2,3,6]}],
  // ---- wind katana
- gust:['Gone with the wind',1950,async X=>{const{E,P,ew,ms,col}=X,q=proj(P.u,P.d),h=proj(HOME.u,HOME.d),W=ms-140-300-150-230-260-HOLD_,st=STANCE[7];SFX.gust();fx('gale',{x:q.x,y:q.y,h:62,r:20,n:7,dur:620,spin:1.5});await ew(140,p=>P.crouch=.05*p);P.crouch=0; // the wind takes him apart as leaves, and puts him together again with the cut already made
-   await ew(300,p=>{P.show=1-p;if(!E.skip)for(let k=0;k<3;k++)bit(q.x+rnd(-9,9),q.y-46*(1-p)+rnd(-3,3),rnd(-1.6,1.6),rnd(-.8,.3),Math.random()<.7?LEAF:WIND,700,{gr:.006})});if(E.skip)return;P.gone=1;P.show=1;SFX.swish();
-   await ew(W,p=>{const e=ease(p),x=q.x+46*Math.sin(p*Math.PI*2),y=lerp(q.y,h.y,e)-14-10*Math.sin(p*Math.PI*2);if(!E.skip)for(let k=0;k<4;k++)bit(x+rnd(-7,7),y+rnd(-6,6),rnd(-.7,.7),rnd(-.4,.4),Math.random()<.7?LEAF:WIND,520,{gr:.004})});if(E.skip)return;
-   P.u=HOME.u;P.d=HOME.d;P.front=0;P.gone=0;SFX.draw();SFX.slash();P.ghost=1;const A=P.anim={...RG(st),sh:0,raw:1,a:-1.1,rh:[4,14]};fx('gale',{x:h.x,y:h.y,h:56,r:24,n:6,dur:520,spin:1.7});sflash('#e8fff4',.16,160);trail(1,col);for(let k=0;k<16;k++)bit(h.x+rnd(-8,8),h.y-rnd(4,30),rnd(-2.4,2.4),rnd(-1.4,.2),Math.random()<.7?LEAF:WIND,900,{gr:.01});
-   await wmv(ew,{rh:[16,9],a:1.55},150,outQ);trail(0);P.ghost=0;bkick(-1.6);await ew(230);if(E.skip)return;await wmv(ew,{rh:[...st.rh],a:-.5},260);P.anim=null;await plant(E)},{own:7}],
+ gust:['Gone with the wind',2050,async X=>{const{E,P,ew,ms,col}=X,q=proj(P.u,P.d),h=proj(HOME.u,HOME.d),W=ms-120-300-150-110-140-250-150-HOLD_,st=STANCE[7]; // the wind takes him apart as leaves, carries them to his place and puts him together again with the cut already made. They fall in two when it clicks
+   const S=whirl7(q.x,q.y,30,40,4,15);S.w=8;S.up=1;S.a=0;try{if(!E.skip)E.dr=holySnd('whirl',.3,{rate:1.5});await ew(120,p=>P.crouch=.05*p);P.crouch=0;
+   await ew(300,p=>{P.show=1-p;S.a=Math.min(1,p*1.6);S.k=1+.5*p});if(E.skip)return;P.gone=1;P.show=1;holySnd('step',.3);
+   await ew(W,p=>{const e=ease(p);S.x=lerp(q.x,h.x,e)+50*Math.sin(p*Math.PI*2);S.y=lerp(q.y,h.y,e)-9*Math.sin(p*Math.PI)-6*Math.sin(p*Math.PI*2);S.k=1.5-.75*e});if(E.skip)return;
+   P.u=HOME.u;P.d=HOME.d;P.front=0;P.gone=0;if(E.dr){E.dr.stop(.12);E.dr=null}holySnd('unsheathe',.26,{rate:1.2});holySnd('slice',.5);P.ghost=1;const A=P.anim={...RG(st),sh:0,raw:1,a:-1.1,rh:[4,14]};S.w=0;sflash('#e8fff4',.2,160);trail(1,col);tw(150,p=>S.k=.75+1.5*outQ(p));
+   await wmv(ew,{rh:[16,9],a:1.55},150,outQ);trail(0);P.ghost=0;bkick(-1.6);await ew(110);if(E.skip)return;await wmv(ew,{rh:HOME7(0,19),lh:[5,16],a:-1.84+Math.PI*2},140);if(E.skip)return;holySnd('slide',.2,{rate:2.4});await ew(250,p=>{const l=lerp(19,5,p<.7?.8*ease(p/.7):.8+.2*(p-.7)/.3);A.rh=HOME7(0,l);A.cl=l+1});if(E.skip)return;
+   Object.assign(A,{...RG(st),sh:1,cl:null,raw:0});holySnd('click',.5);S.cut=T;fx('ring',{x:h.x,y:h.y,r:30,col,dur:420});fx('ring',{x:h.x,y:h.y,r:54,col,dur:640});bkick(-1.2);await ew(150)}finally{if(!S.cut)S.cut=T-1e4;P.anim=null}},{own:7}],
  kata:['Bow and kata',2650,async X=>{const{E,P,ew,ms,col}=X,st=rest7(),A=P.anim={...RG(st),lh:[14,17],raw:1,k:1}; // a short bow, three cuts that carry him to his place, and the blade goes home slowly. He is ready when it clicks
    await ew(110,p=>P.crouch=.03*p);if(E.skip)return;P.sp='fbow';await ew(300);if(E.skip)return;P.sp=null;await ew(90,p=>P.crouch=.03*(1-p));P.crouch=0;if(E.skip)return;
    const rest=ms-500-150-190-200-HOLD_,C=Math.min(230,rest*.15),slow=rest-C*3-150,u0=P.u,d0=P.d,path=[[u0+.13,.36],[u0-.11,.72],[HOME.u,1]];let pu=u0,pd=d0;
-   const cut=async(k,from,to,h)=>{if(E.skip)return;const[u,f]=path[k],d=lerp(d0,HOME.d,f),a=pu,b=pd;Object.assign(A,{sh:0,k:1,...from});SFX.swish();SFX.slash();hfeet(2);P.ghost=1;trail(1,k===2?'#ffffff':col);
+   const cut=async(k,from,to,h)=>{if(E.skip)return;const[u,f]=path[k],d=lerp(d0,HOME.d,f),a=pu,b=pd;Object.assign(A,{sh:0,k:1,...from});holySnd(k===2?'slice2':'slice',.4+.08*k,{rate:1.06-.06*k});hfeet(2);P.ghost=1;trail(1,k===2?'#ffffff':col);
      ew(C*.6,p=>{P.u=lerp(a,u,outQ(p));P.d=lerp(b,d,outQ(p));P.h=h*Math.sin(Math.PI*p)});await wmv(ew,to,C*.6,outQ);trail(0);P.ghost=0;P.h=0;pu=u;pd=d;bkick(-1.2);if(!E.skip)for(let i=0;i<5;i++){const q=proj(u,d);bit(q.x+rnd(-12,12),q.y-rnd(4,26),rnd(-1.4,1.4),rnd(-.8,.2),Math.random()<.5?LEAF:WIND,600,{gr:.008})}await ew(C*.4)};
-   SFX.draw();await cut(0,{rh:[13,15],a:1.9},{rh:[-1,6],lh:[14,17],a:-1.15},0);P.front=0;
+   holySnd('unsheathe',.3);await cut(0,{rh:[13,15],a:1.9},{rh:[-1,6],lh:[14,17],a:-1.15},0);P.front=0;
    await cut(1,{rh:[3,14],lh:[2,17],a:-1.2},{rh:[17,10],a:1.6},2);P.front=1;await cut(2,{rh:[8,0],lh:[10,2],a:.35},{rh:[3,13],lh:[6,15],a:-1.25},8);if(E.skip)return;SFX.stomp();const q=proj(P.u,P.d);puffs(q.x,q.y+1,5);
-   await ew(150);if(E.skip)return;const at=s=>[6.2-.96*s,14.4-.27*s];await wmv(ew,{rh:at(17),lh:[13,17],a:1.84},190);A.cl=23;if(E.skip)return;noise(slow/1000*.9,{f:2600,to:4200,q:5,vol:.022});
+   await ew(150);if(E.skip)return;const at=s=>[6.2-.96*s,14.4-.27*s];await wmv(ew,{rh:at(17),lh:[13,17],a:1.84},190);A.cl=23;if(E.skip)return;holySnd('slide',.24,{rate:Math.max(.5,Math.min(2.6,760/(slow*SP)))});
    await ew(slow,p=>{const e=p<.8?.9*ease(p/.8):p<.9?.9:.9+.1*inQ((p-.9)/.1);A.rh=at(17*(1-e));A.a=1.84;A.cl=6+17*(1-e)});A.sh=1;A.cl=null;if(E.skip)return;
-   tone(2350,.05,{type:'square',vol:.05});tone(1500,.16,{type:'triangle',vol:.07,at:.015});noise(.03,{f:5200,q:2,vol:.12});bkick(-1.6);const[x,y]=handAt(P,[8,14]);emit(x,y,7,['#ffffff',col],{sx:3,sy:3,vx:.8,vy:.6,life:380,star:1});fx('ring',{x:q.x,y:q.y,r:26,col,dur:420});for(let i=0;i<12;i++)bit(q.x+rnd(-10,10),q.y-rnd(0,8),rnd(-2,2),rnd(-.5,0),LEAF,800,{gr:.006});SFX.gust();await about(E);bkick(-1.4)},{own:7}],
+   holySnd('click',.55);bkick(-1.6);const[x,y]=handAt(P,[8,14]);emit(x,y,7,['#ffffff',col],{sx:3,sy:3,vx:.8,vy:.6,life:380,star:1});fx('ring',{x:q.x,y:q.y,r:26,col,dur:420});for(let i=0;i<12;i++)bit(q.x+rnd(-10,10),q.y-rnd(0,8),rnd(-2,2),rnd(-.5,0),LEAF,800,{gr:.006});holySnd('step',.18,{rate:.8});await about(E);bkick(-1.4)},{own:7}],
  // ---- storm hammer
  bolt:['Rides the lightning',1750,async X=>{const{E,P,ew,ms}=X,q=proj(P.u,P.d),h=proj(HOME.u,HOME.d),st=aim(RG(STANCE[8]),P),W=170,A=X.take();stormBake();holySnd('heave',.4,{rate:1.3});await wmv(ew,{rh:[1,0],lh:[14,16],a:.12},280,outQ);if(E.skip)return;P.spark=1;E.dr=holySnd('crackle',.26);fx('static',{at:()=>P.tip?{x:P.tip.x,y:P.tip.y+6}:q,x:q.x,y:q.y,w:12,h:9,n:5,dur:ms-280-W-330-250-HOLD_});
    await ew(ms-280-W-330-250-HOLD_,()=>{const t=P.tip;if(t&&!E.skip&&Math.random()<.5)emit(t.x,t.y,1,STORM,{sx:12,sy:10,vx:1.8,vy:1.4,life:260,star:1})});if(E.skip)return;const strike=(x,y,n)=>{for(let k=0;k<n;k++)fx('sky',{x:x+(k-(n-1)/2)*2,y,lean:(k-(n-1)/2)*20,dur:360+30*k});if(E.dr)E.dr.stop(.05);holySnd(n>3?'sky':'leap',n>3?.42:.45,{rate:1.15});sflash('#c0e8ff',.32,190);emit(x,y-10,20,STORM,{sx:12,sy:22,vx:2.6,vy:2,life:460,star:1})};
@@ -3357,7 +3380,7 @@ function draw(){
   ctx.setTransform(1,0,0,1,-VX*K,0);ctx.imageSmoothingEnabled=false;if((shx||shy)&&!(V.end&&V.end.mb)){if(PORT)ctx.clearRect(0,0,LW*K,LH*K);else{ctx.fillStyle='#000';ctx.fillRect(0,0,LW*K,LH*K)}}if(V.glitch>0){const gl=V.glitch;ctx.fillStyle='#000';ctx.fillRect(0,0,LW*K,LH*K);
     for(let y=0;y<LH;y+=4){const o=Math.random()<gl*.5?Math.round((Math.random()*2-1)*gl*10):0;ctx.drawImage(scr,0,y,LW,4,(shx+o)*K,(shy+y)*K,LW*K,4*K)}
     ctx.globalCompositeOperation='lighter';ctx.globalAlpha=gl*.3;ctx.drawImage(scr,(shx+2)*K,shy*K,LW*K,LH*K);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
-  else{ctx.globalAlpha=1-(V.end&&V.end.mb||0);ctx.drawImage(scr,shx*K,shy*K,LW*K,LH*K);ctx.globalAlpha=1}
+  else{ctx.globalAlpha=1-(V.end&&V.end.mb||0);ctx.drawImage(scr,shx*K,shy*K,LW*K,LH*K);ctx.globalAlpha=1}if(V.slc)cutPic(shx,shy);
   if(V.gray>0){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=Math.min(1,V.gray);ctx.fillStyle='#808080';ctx.fillRect(0,0,LW*K,LH*K);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   if(V.sflash&&LASTF-V.sflash.t0<V.sflash.dur){ctx.globalAlpha=V.sflash.a*(1-(LASTF-V.sflash.t0)/V.sflash.dur);ctx.fillStyle=V.sflash.col;ctx.fillRect(0,0,LW*K,LH*K);ctx.globalAlpha=1}
   // text overlay
@@ -3369,6 +3392,9 @@ function draw(){
   for(const n of V.nums){const p=(T-n.t0)/(n.d||1300),b=p<.25?-Math.sin(p/.25*Math.PI)*10:p<.4?-Math.sin((p-.25)/.15*Math.PI)*3:0;
     ctx.globalAlpha=p>.8?(1-p)/.2:1;ctx.font=`${(n.sz||8)*K}px "Press Start 2P",monospace`;ctx.textAlign='center';ctx.fillStyle='#05061a';if(n.ol)for(let k=0;k<8;k++)ctx.fillText(n.txt,(n.x+[1,1,0,-1,-1,-1,0,1][k])*K,(n.y+b+[0,1,1,1,0,-1,-1,-1][k])*K);ctx.fillText(n.txt,(n.x+.8)*K,(n.y+b+.8)*K);ctx.fillStyle=n.col;ctx.fillText(n.txt,n.x*K,(n.y+b)*K);ctx.globalAlpha=1}
 }
+function cutPic(sx,sy){const c=V.slc,t=(T-c.t0)/SP;if(t>1150){V.slc=null;return}const L=y=>c.y+(y-c.x)*c.k,d=t<110?12*outQ(t/110):t<720?12:12*(1-inQ(Math.min(1,(t-720)/150))),n=Math.hypot(1,c.k),dx=Math.round(d/n),dy=Math.round(d*c.k/n);ctx.save();
+  if(d>0){ctx.beginPath();ctx.moveTo(-20*K,-20*K);ctx.lineTo((LW+20)*K,-20*K);for(let x=LW+20;x>=-20;x-=2)ctx.lineTo(x*K,Math.round(L(x))*K);ctx.closePath();ctx.clip();ctx.fillStyle='#050308';ctx.fillRect(-20*K,-20*K,(LW+40)*K,(LH+40)*K);ctx.drawImage(scr,(dx+sx)*K,(dy+sy)*K,LW*K,LH*K);ctx.restore();ctx.save()}
+  const q=Math.min(1,t/70),a=t<720?1:Math.max(0,1-(t-720)/330);for(const[o,w,col,al]of[[0,t<90?3:1,'#ffffff',1],[t<90?3:1,1,'#9af0c8',.8]]){ctx.globalAlpha=a*al;ctx.fillStyle=col;for(let x=0;x<LW*q;x+=2)ctx.fillRect(x*K,(Math.round(L(x))+o)*K,2*K,w*K)}ctx.restore();ctx.globalAlpha=1}
 function bmSmall(s,X,Y){const col=s==='D'||s==='H'?'#ff6a6a':'#e8e8ff';g.fillStyle=col;SUITBM[s].forEach((r,j)=>{if(j%1===0)[...r].forEach((ch,i)=>{if(ch==='#'&&i%1===0)g.fillRect(X+Math.floor(i*5/7),Y+Math.floor(j*5/7),1,1)})})}
 // marks new effects and particles as the dying monster's own (or not); what is already marked stays as it is
 const tagBk=v=>{for(const L of[V.fx,V.parts])for(let i=L.length;i--;)if(L[i].bk===undefined)L[i].bk=v};
@@ -3541,8 +3567,8 @@ const peelAt=(q,W)=>W.dir==='x'?[lerp(q.x-30,q.x+32,W.k),q.y-rnd(1,27)]:[q.x+rnd
 const bit=(x,y,vx,vy,cols,max,o)=>V.parts.push({x,y,vx,vy,life:0,max:max*(.6+Math.random()*.6),col:cols[(Math.random()*cols.length)|0],...o});
 const SHED={
   // wind: drawn in one sweep and let go; the gale carries the blade up round and round, and strips the green off him as leaves
-  7:async(P,q,ew,peel,E)=>{const at=l=>[12-.9636*l,16-.2675*l],A=hold({sh:0,rh:at(6),lh:[12,16],a:1.84-Math.PI*2,cl:7});SFX.gust();await ew(60);SFX.swish();await ew(100,p=>{const l=lerp(6,22,p);A.rh=at(l);A.cl=l+1});A.cl=null;trail(1,'#e8fff4');await wmv(ew,{rh:[-3,5],a:.1-Math.PI*2},150,outQ);trail(0);bkick(-1.4);await ew(110);
-    const F=loose(E,ew);if(!F)return;fx('gale',{x:q.x,y:q.y,h:80,r:22,n:7,dur:1000,spin:1.5});SFX.swish();
+  7:async(P,q,ew,peel,E)=>{const at=l=>[12-.9636*l,16-.2675*l],A=hold({sh:0,rh:at(6),lh:[12,16],a:1.84-Math.PI*2,cl:7});if(!E.skip)holySnd('whirl',.3,{rate:1.7});await ew(60);if(!E.skip)holySnd('unsheathe',.3);await ew(100,p=>{const l=lerp(6,22,p);A.rh=at(l);A.cl=l+1});A.cl=null;trail(1,'#e8fff4');await wmv(ew,{rh:[-3,5],a:.1-Math.PI*2},150,outQ);trail(0);bkick(-1.4);await ew(110);
+    const F=loose(E,ew);if(!F)return;fx('gale',{x:q.x,y:q.y,h:80,r:22,n:7,dur:1000,spin:1.5});if(!E.skip)holySnd('step',.36,{rate:.8});
     const up=ew(720,p=>{const e=ease(p),t=-1.9+p*Math.PI*4.2,r=20*Math.sin(Math.PI*Math.min(1,p*.9+.1));F.x=lerp(F.x0,128,Math.min(1,p*1.3))+Math.cos(t)*r*Math.min(1,p*5);F.y=lerp(F.y0,PKY,e)+Math.sin(t)*r*.3*Math.min(1,p*5);F.a=F.a0+Math.PI*7*e;F.s=1-.25*p;F.gs=F.mid*Math.min(1,p*3);cyclone(q.x,q.y,lerp(30,84,p),16,1);if(!E.skip)bit(F.x,F.y,rnd(-1,1),rnd(-.4,.4),Math.random()<.6?LEAF:WIND,700,{gr:.01})}).then(()=>toCard(E,F.wc,F.col));
     await ew(130);await Promise.all([up,peel('x','#e8fff4',560,(x,y)=>{for(let k=0;k<2;k++)bit(x+rnd(-2,2),y+rnd(-2,2),rnd(1.2,3),rnd(-.9,.2),Math.random()<.7?LEAF:WIND,1000,{gr:.008})})])},
   // storm: whirled round by the end of its handle and hurled at the clouds, which strike it out of the air
@@ -3855,13 +3881,14 @@ const WPOSE={
   await wmv(ew,{rh:[-3,4],lh:[16,14]},130,outQ);await wmv(ew,{rh:[-3,14]},90,inQ);if(!E.skip){SFX.thud(1);shake(1.4,150);puffs(o.x-11,o.y,4);tone(1568,.7,{type:'triangle',vol:.045})}
   await ew(150);P.pose='kneel';wmv(ew,{rh:[-3,16],lh:[14,20]},180);await ew(260)},
  // wind katana: one draw, a flick to clean the blade, a slow sheathing, and only when it clicks shut does the air fall apart
- 7:async(E,P,ew,o)=>{wrig({rh:[1,12],lh:[13,15],a:-2.2});if(!E.skip)SFX.swish();trail(1,'#9af0c8');await ew(150,p=>P.anim.a=lerp(-2.2,1.2,p));trail(0);await ew(300);
-  await wmv(ew,{rh:[3,5],a:.35},240,outQ);await ew(70);if(!E.skip)SFX.swish();trail(1,'#e8fff4');await wmv(ew,{rh:[-4,14],a:-2.25},80,inQ);trail(0);bkick(-1.5,-.3); // the chiburi
-  if(!E.skip){const t=P.tip||o;for(let k=0;k<14;k++)V.parts.push({x:t.x+rnd(-1,8),y:t.y-rnd(-1,7),vx:-1.2-Math.random()*1.8,vy:-.2+Math.random()*.9,gr:.07,fl:o.y+rnd(2,9),life:0,max:900,col:k%4?'#a01828':'#ff8a90'});tone(2637,.12,{type:'triangle',vol:.03})}
-  await ew(460);const at=(L)=>[12+Math.sin(-1.3)*L,16-Math.cos(-1.3)*L];
-  ew(420,p=>{if(p>.7)P.anim.cl=lerp(38,25,(p-.7)/.3)});await wmv(ew,{rh:at(24),lh:[13,16],a:1.84-Math.PI*2},420);if(!E.skip)noise(.6,{f:3200,q:6,vol:.025});await ew(640,p=>{const l=lerp(24,6,ease(p));P.anim.rh=at(l);P.anim.cl=l+1}); // the blade slides home in front of him, and what is in the sheath is out of sight
-  P.anim={rh:[1,12],lh:[15,17],a:0,sh:1,raw:1};bkick(-1.6);if(!E.skip)tone(2093,.25,{type:'triangle',vol:.06});await ew(330);
-  E.cut=T;if(!E.skip){SFX.swish();hitStop(50);noise(.5,{f:1400,q:.7,vol:.09});emit(o.x,o.y-14,26,LEAF,{sx:60,sy:22,vx:2.4,vy:.8,life:1700,gr:.004})}await ew(120)},
+ // wind katana: one flick to clean the blade and the long way home into the sheath. When it clicks, the picture itself turns out to have been cut
+ 7:async(E,P,ew,o)=>{const at=l=>HOME7(1,l);wrig({rh:[1,12],lh:[13,15],a:-2.2});if(!E.skip)holySnd('unsheathe',.3);trail(1,'#9af0c8');await ew(150,p=>P.anim.a=lerp(-2.2,1.2,p));trail(0);await ew(300);
+  await wmv(ew,{rh:[3,5],a:.35},240,outQ);await ew(70);if(!E.skip)holySnd('flick',.34);trail(1,'#e8fff4');await wmv(ew,{rh:[-4,14],a:-2.25},80,inQ);trail(0);bkick(-1.5,-.3); // the chiburi
+  if(!E.skip){const t=P.tip||o;for(let k=0;k<14;k++)V.parts.push({x:t.x+rnd(-1,8),y:t.y-rnd(-1,7),vx:-1.2-Math.random()*1.8,vy:-.2+Math.random()*.9,gr:.07,fl:o.y+rnd(2,9),life:0,max:900,col:k%4?'#a01828':'#ff8a90'})}
+  await ew(420);if(!E.skip){dimTo(.55,700);ambHold(1,2.5*SP,.3)}
+  ew(420,p=>{if(p>.7)P.anim.cl=lerp(38,25,(p-.7)/.3)});await wmv(ew,{rh:at(24),lh:[13,16],a:1.84-Math.PI*2},420);if(!E.skip)holySnd('slide',.26,{rate:.8/SP});await ew(940,p=>{const l=lerp(24,6,p<.7?.8*ease(p/.7):.8+.2*(p-.7)/.3);P.anim.rh=at(l);P.anim.cl=l+1});await ew(330); // and what is in the sheath is out of sight
+  P.anim={rh:[1,12],lh:[15,17],a:0,sh:1,raw:1};bkick(-1.6);if(!E.skip)holySnd('click',.7);await ew(260);
+  if(!E.skip){V.slc={t0:T,x:o.x,y:o.y-37,k:-.2};holySnd('slice',.7);holySnd('burst',.7,{at:.02});hitStop(60);shake(2,140);emit(o.x,o.y-14,26,LEAF,{sx:60,sy:22,vx:2.4,vy:.8,life:1700,gr:.004})}await ew(760);if(!E.skip)holySnd('drop',.3,{rate:1.3});dimTo(0,E.skip?800:400);await ew(140)},
  // storm hammer: hauled up with both hands and dropped on its pommel; the storm strikes all round him, last of all at his back, and he only leans on it
  8:async(E,P,ew,o)=>{stormBake();wrig({rh:[2,17],lh:[6,18],a:-1.9});let eye;if(!E.skip){fx('eye',{x:o.x,z:1.1,dur:9000,bk:true});eye=V.fx[V.fx.length-1];E.dr=holySnd('growl',.3);dimTo(.5,1000)}await ew(200);bkick(-3);if(!E.skip)holySnd('heave',.42);
   await wmv(ew,{rh:[1,2],lh:[4,5],a:0},480,p=>p*p*(3-2*p));bkick(1.6);await ew(130);
@@ -3925,7 +3952,7 @@ function poseFx(pp,front){const E=V.end;if(!E.hold&&E.cut==null&&!E.bird&&!E.stk
   if(w===6&&k>0&&front&&V.pl.tip){const X=Math.round(V.pl.tip.x),Y=Math.round(V.pl.tip.y)+12,L=Math.round(20*outQ(k));for(let i=0;i<L;i++){const o=Math.round(Math.sin(T/190-i*.42)*i*.13),h=9-(i>12?0:0),t=i>13?i-13:0,sh=Math.cos(T/190-i*.42);
       for(let j=0;j<h;j++){if(t&&Math.abs(j-4)<t*.75)continue;const ed=j===0||j===h-1||i===L-1;g.fillStyle=ed?'#e8f0fa':Math.abs(j-4)<1||i===6?'#ffffff':sh>.3?'#5a7ec8':sh<-.4?'#2c4684':'#4060a4';g.fillRect(X-2-i,Y+j+o,1,1)}}
     const q=(T%2600)/900;if(q<1){g.fillStyle='#ffffff';g.fillRect(X-1,Math.round(lerp(y-2,V.pl.tip.y,q)),3,2)}}
-  if(w===7){if(E.cut!=null&&front){const q=(T-E.cut)/(520*SP);if(q<1){const L=Math.min(1,q*5)*120,a=1-q;for(const[d,tk,c]of[[0,2,'#ffffff'],[2,1,'#9af0c8'],[-2,1,'#e8fff4']]){g.globalAlpha=d?a*.7:a;pline(x-L,y-14+L*.26+d,x+L,y-14-L*.26+d,tk,c)}g.globalAlpha=1}}
+  if(w===7){
     if(k>0)for(let i=0;i<30;i++){const t=(T/3400+i/30)%1,a=T/520+i*2.4,s=Math.sin(a);if((s>0)!==!!front)continue;const R=13+t*13,X=Math.round(x+Math.cos(a)*R),Y=Math.round(y-t*44+s*R*.3),al=k*Math.min(1,t*6)*Math.min(1,(1-t)*3);g.globalAlpha=al;if(i%3){g.fillStyle='#17402a';g.fillRect(X,Y+1,3,1);g.fillStyle=LEAF[i%4];g.fillRect(X,Y,2,1);g.fillRect(X+(i%2),Y-1,1,1)}else for(let j=0;j<14;j++){const b=a-j*.1;g.fillStyle=j<3?'#ffffff':'#9af0c8';g.globalAlpha=al*(1-j/15);g.fillRect(Math.round(x+Math.cos(b)*R),Math.round(y-t*44+Math.sin(b)*R*.3),1,1)}g.globalAlpha=1}}
   if(w===8&&k>0&&front){ // leftover static, leaping from place to place
     if(!E.arc||T>E.arcT){E.arcT=T+rnd(45,95);E.arc=[];const n=Math.random()<.3?0:1+(Math.random()*2.4|0);for(let i=0;i<n;i++){const a=Math.random()*6.28,r0=rnd(8,24),gnd=Math.random()<.4;let X=x+Math.cos(a)*r0,Y=gnd?y+Math.sin(a)*r0*.3:y-rnd(4,34),d=rnd(0,6.28);const q=[[X,Y]];for(let j=0;j<4+Math.random()*3;j++){d+=rnd(-1,1);X+=Math.cos(d)*rnd(3,6);Y+=Math.sin(d)*rnd(2,gnd?2.5:5);q.push([X,Y])}E.arc.push(q);if(Math.random()<.5)emit(X,Y,2,['#ffffff','#9ad8ff'],{sx:2,sy:2,vx:1.2,vy:.9,life:220,star:1})}}
@@ -3945,7 +3972,7 @@ async function winScene(E){const P=V.pl,ew=endT(E),w=E.w,C=ECOL[w],at=()=>proj(P
   await(WPOSE[w]||WPOSE.up)(E,P,ew,o);P.trailOn=0;P.fire=0;
   if(V.end!==E)return;
   const tp=P.tip||{x:o.x,y:o.y-34};E.burst=T;
-  if(!E.skip){SFX.win();if(w!==8)V.sflash={t0:LASTF,dur:260,a:.35,col:C[1]};if(w!==8&&w!==5)V.fx.push({type:'rays',x:w>=8?o.x:tp.x,y:w===4||w===7?o.y-16:w===8?o.y-50:w>=9?o.y-24:tp.y,t0:T,dur:900,col:C[0]});fx('ring',{x:o.x,y:o.y,r:34,col:C[0],dur:700});
+  if(!E.skip){SFX.win();if(w!==8&&w!==7)V.sflash={t0:LASTF,dur:260,a:.35,col:C[1]};if(w!==8&&w!==5&&w!==7)V.fx.push({type:'rays',x:w>=8?o.x:tp.x,y:w===4||w===7?o.y-16:w===8?o.y-50:w>=9?o.y-24:tp.y,t0:T,dur:900,col:C[0]});fx('ring',{x:o.x,y:o.y,r:34,col:C[0],dur:700});
     if(w===4){SFX.thud(2);shake(2.5,260);puffs(o.x-11,o.y,8)}
     if(w===9){pfeath(o.x,o.y-20,12,{sx:30,sy:12,vx:1.4,vy:1,life:1900})}
     if(w===10)feathers(o.x,o.y-24,10,['#ffffff','#fff3a0']);
@@ -4223,19 +4250,19 @@ function windStep(dt,A){rushStep(dt);if(V.still)dt*=.06;const s=dt/1000,hush=amb
 const leafAt=l=>{if(l.orb){const la=.12+Math.sin(l.ph*5)*.52,c=Math.cos(la),y0=Math.sin(la),z0=c*Math.cos(l.oa*1.3),e=ease(l.orb),R=BARR*1.05,q=proj(l.u,l.d),z=z0*.94+y0*.34;return{x:lerp(q.x,AMB.x+c*Math.sin(l.oa*1.3)*R,e),y:lerp(q.y-l.h,AMB.y-BARY-(y0*.94-z0*.34)*R,e),s:.75,back:z<0,hide:z>0&&Math.hypot(c*Math.sin(l.oa*1.3),y0*.94-z0*.34)<.62}}const q=proj(l.u,l.d);return{x:q.x,y:q.y-l.h,s:q.s,g:q.y}};
 function drawLeaf(x,y,big,f,c,a){const F=LEAFS[big],S=F[(f%F.length+F.length)%F.length],P=LEAFP[c];a*=ambAt(x,y);if(a<.04)return;g.globalAlpha=Math.min(1,a);x=Math.round(x);y=Math.round(y);S.forEach((r,j)=>{for(let i=0;i<r.length;i++){const k='abc'.indexOf(r[i]);if(k<0)continue;g.fillStyle=P[k];g.fillRect(x+i-1,y+j-1,1,1)}})}
 // the blade's own wind: one straight blast up the lane of the fallen, from our side to the far wall and up it
-function laneRush(i,k){V.still=0;const A=AMB,u=LANE[i],L=[],F=[];for(let j=0;j<Math.round(30+22*k);j++)L.push({o:rnd(-.135,.135),h:Math.random()**1.5*38,t:Math.random()**1.4*430,dur:rnd(210,330),len:rnd(.22,.5),w:Math.random()<.4?2:1,a:rnd(.55,1),fr:j%3===0});for(let j=0;j<8+8*k;j++)F.push({o:rnd(-.12,.12),h:rnd(4,34),t:rnd(20,480),dur:rnd(380,560),ph:rnd(0,6.3),c:Math.random()*3|0});
-  const m=proj(u,1.0),y0=proj(u,-.4).y,l1=y0-m.y,l2=m.y+30;A.rush={t0:T,k,u,L,F,m,y0,pm:l1/(l1+l2),c:0};A.streak=A.streak.filter(f=>f.ring);const s=ambSnd();if(s)s.rush(k,LANE[i]*.7)}
+function laneRush(i,k){V.still=0;const A=AMB,u=LANE[i],L=[],F=[],sl=V.slots[i],x=sl&&sl.card&&sl.card.v>10?900:0,at=j=>x&&j%2?rnd(300,430+x):Math.random()**1.4*430;for(let j=0;j<Math.round((30+22*k)*(x?1.9:1));j++)L.push({o:rnd(-.135,.135),h:Math.random()**1.5*38,t:at(j),dur:rnd(210,330),len:rnd(.22,.5),w:Math.random()<.4?2:1,a:rnd(.55,1),fr:j%3===0});for(let j=0;j<(8+8*k)*(x?2:1);j++)F.push({o:rnd(-.12,.12),h:rnd(4,34),t:rnd(20,480+x),dur:rnd(380,560),ph:rnd(0,6.3),c:Math.random()*3|0});
+  const m=proj(u,1.0),y0=proj(u,-.4).y,l1=y0-m.y,l2=m.y+30;A.rush={t0:T,x,k,u,L,F,m,y0,pm:l1/(l1+l2),c:0};A.streak=A.streak.filter(f=>f.ring);const s=ambSnd();if(s)s.rush(k,LANE[i]*.7,x/1000)}
 const rushAt=(R,o,h,p)=>{const y=p<R.pm?lerp(R.y0,R.m.y,p/R.pm):lerp(R.m.y,-30,(p-R.pm)/(1-R.pm)),s=(Math.max(y,R.m.y)-HZ)/SPAN;return{x:128+(R.u+o)*HALF*s,y:y-h*s,s}};
 function drawRush(fr){const A=AMB,R=A.rush;if(!R)return;const t=T-R.t0,al=A.k*(.6+.4*R.k);
   if(!fr){ // the cloth pales where the air presses on it, and the front of the blast runs ahead as a bow
-    const e=Math.min(1,t/60)*Math.max(0,1-(t-380)/420);if(e>0){g.globalCompositeOperation='lighter';g.fillStyle='#b8f0d8';const top=Math.max(R.m.y,lerp(R.y0,R.m.y,Math.min(1,t/170)));for(let y=Math.round(top);y<LH;y+=1){const s=(y-HZ)/SPAN,w=.15*HALF*s,x=128+R.u*HALF*s;g.globalAlpha=(y&1?.17:.1)*e*al;g.fillRect(Math.round(x-w),y,Math.round(2*w),1)}g.globalCompositeOperation='source-over'}
+    const e=Math.min(1,t/60)*Math.max(0,1-(t-380-R.x)/420);if(e>0){g.globalCompositeOperation='lighter';g.fillStyle='#b8f0d8';const top=Math.max(R.m.y,lerp(R.y0,R.m.y,Math.min(1,t/170)));for(let y=Math.round(top);y<LH;y+=1){const s=(y-HZ)/SPAN,w=.15*HALF*s,x=128+R.u*HALF*s;g.globalAlpha=(y&1?.17:.1)*e*al;g.fillRect(Math.round(x-w),y,Math.round(2*w),1)}g.globalCompositeOperation='source-over'}
     for(let b=0;b<3;b++){const p=(t-b*105)/270;if(p<=0||p>=1)continue;let l=null;for(let i=-8;i<=8;i++){const f=i/8,q=rushAt(R,f*.17,2,Math.max(0,p-.075*f*f)),x=Math.round(q.x),y=Math.round(q.y);g.globalAlpha=al*(1-.55*Math.abs(f))*Math.min(1,(1-p)*4);if(l){pline(l[0]+.5,l[1]+.5,x+.5,y+.5,b?1:2,'#ffffff');pline(l[0]+.5,l[1]+2.5,x+.5,y+2.5,1,'#8ae0c0')}l=[x,y]}}}
   for(const f of R.L){if(f.fr!==fr)continue;const p=(t-f.t)/f.dur;if(p<=0||p>=1+f.len)continue;const N=6;let l=null;for(let i=0;i<=N;i++){const b=i/N,v=p-b*f.len;if(v<0||v>1){l=null;continue}const q=rushAt(R,f.o,f.h,v),x=Math.round(q.x),y=Math.round(q.y);if(l){g.globalAlpha=al*f.a*(1-b*.85);pline(l[0]+.5,l[1]+.5,x+.5,y+.5,b<.5&&q.s>.6?f.w:1,b<.4?'#ffffff':'#c4f8e0')}l=[x,y]}}
   if(fr)for(const f of R.F){const p=(t-f.t)/f.dur;if(p<=0||p>=1)continue;const q=rushAt(R,f.o+.03*Math.sin(f.ph+p*9),f.h,p);drawLeaf(q.x,q.y,lsz(q.s),Math.floor(T/55+f.ph),f.c,al*Math.min(1,(1-p)*4))}
   g.globalAlpha=1}
-function rushStep(dt){const R=AMB.rush;if(!R)return;const t=T-R.t0;if(t>1150){AMB.rush=null;return}
+function rushStep(dt){const R=AMB.rush;if(!R)return;const t=T-R.t0;if(t>1150+R.x){AMB.rush=null;return}
   for(;R.c<30&&t>R.c*11;R.c++){const q=rushAt(R,0,0,Math.min(R.pm,R.c/30*R.pm*1.02));for(const m of[-1,1])if(Math.random()<.85)ambPar({x:q.x+m*.13*HALF*q.s,y:q.y-rnd(0,3),vx:m*rnd(.4,1.7)*q.s,vy:-rnd(.5,1.8)*q.s,gr:.03,max:rnd(350,800),col:['#e8d8b0','#c0a884','#d8f0e0'][Math.random()*3|0],a:.85,w:Math.random()<.6?2:1})}
-  if(t<520&&Math.random()<.8*dt/16.7){const q=proj(R.u+rnd(-.12,.12),rnd(-.05,.95));ambPar({x:q.x,y:q.y-rnd(0,6),vx:rnd(-.2,.2),vy:-rnd(3,6)*q.s,max:rnd(160,320),col:'#f0fff8',a:.8,h:3})}}
+  if(t<520+R.x&&Math.random()<.8*dt/16.7){const q=proj(R.u+rnd(-.12,.12),rnd(-.05,.95));ambPar({x:q.x,y:q.y-rnd(0,6),vx:rnd(-.2,.2),vy:-rnd(3,6)*q.s,max:rnd(160,320),col:'#f0fff8',a:.8,h:3})}}
 function windUnder(){const A=AMB;for(const l of A.leaf){l.p=leafAt(l);const al=Math.min(1,A.k*2)*(l.life>12?Math.max(0,(14-l.life)/2):1);if(l.rest)drawLeaf(l.p.x,l.p.y,lsz(l.p.s),Math.floor(l.ph*3),l.c,al);else if(!l.orb&&inTable(l.u,l.d)&&l.h<50){g.globalAlpha=.3*(1-l.h/50)*al;g.fillStyle='#000000';g.fillRect(Math.round(l.p.x)-1,Math.round(l.p.g),3,1)}else if(l.orb&&l.p.back)drawLeaf(l.p.x,l.p.y,1,Math.floor(T/110+l.ph*3),l.c,al)}g.globalAlpha=1}
 function windOver(){const A=AMB;drawRush(true);A.streak=A.streak.filter(f=>T-f.t0<f.dur);
   for(const f of A.streak){const p=(T-f.t0)/f.dur,N=f.ring?26:44,al=f.a*Math.min(1,A.k)*Math.min(1,.45+A.s);g.fillStyle='#e6fff0';let lx=null,ly;
@@ -4543,20 +4570,22 @@ const aboveCloth=(y,z)=>y*.94+z*.34+.45,high=(v,r)=>(v[1]*.94+v[2]*.34)*r+.45,fo
 // a direction given by its bearing and its rise, turned the way we look at the table
 const onDome=(az,la)=>{const c=Math.cos(la),y=Math.sin(la),z=c*Math.cos(az);return[c*Math.sin(az),y*.94-z*.34,z*.94+y*.34]};
 const SPIN=[.12,.93,.34];
-function barStep(dt){const A=AMB,B=BARS,f=dt/16.7,R=holeR();B.r=R;B.x=A.x;B.y=A.y-BARY;B.on=Math.max(0,Math.min(1,(A.a-.4)/.45))*Math.min(1,A.k*1.3);const cx=B.x,cy=B.y,pw=.4+.6*A.s;
+// a Jack, Queen or King presses on it too, though less than an Ace: as strongly as their fog has spread
+const courtOn=()=>FOG.src.reduce((m,q)=>q.v<14?Math.max(m,ease(Math.min(1,q.e*1.4))*[.5,.65,.85][q.v-11]):m,0);
+function barStep(dt){const A=AMB,B=BARS,f=dt/16.7;let R=holeR();B.x=A.x;B.y=A.y-BARY;const ct=courtOn(),ac=Math.max(0,Math.min(1,(A.a-.4)/.45));if(ct>.01&&FOG.hr>2)R=Math.min(R,FOG.hr);B.r=R;B.on=Math.max(ac,ct)*Math.min(1,A.k*1.3);const thin=Math.max(.35,B.on);const cx=B.x,cy=B.y,pw=.4+.6*A.s;
   // the Ace's own drifting motes stay outside
   if(R>4)for(const q of V.parts)if(q.max>1500){const dx=q.x-cx,dy=q.y-cy,r=Math.hypot(dx,dy)||1;if(r<R+1){if(A.w===10)barRip(dx/r,-dy/r);const o=Math.min(R+1-r,3*f);q.x+=dx/r*o;q.y+=dy/r*o}}
   // wind blows in from the side and embers rise from below. Both part at the sphere, slide past and meet again behind it
   const add=(ux,uy,v,max,C,w,tl)=>{const o=(Math.random()+Math.random()-1)*1.4*BARR,d=BARR+rnd(4,26);if(cy-uy*d+ux*o>cy+BARY+9)return;B.p.push({x:cx-ux*d-uy*o,y:cy-uy*d+ux*o,ux,uy,v,life:0,max,c:C[Math.random()*4|0],w,tl,tr:[]})};
-  if(B.on>.05&&B.p.length<120){if(A.w===7){const d=T/5200,ux=Math.cos(d)>0?1:-1;if(Math.random()<.5*f*pw)add(ux*.97,.22*Math.sin(T/1700),rnd(1.5,2.4),rnd(750,1100),WINDC,1,30)}
-    else if(A.w===9&&Math.random()<1.1*f*pw){const sd=Math.random()<.5?-1:1,a=rnd(-.12,.3)*-sd;B.p.push({x:cx+sd*BARR*rnd(.97,1.5),y:cy+BARY+rnd(-9,9),ux:Math.sin(a),uy:-Math.cos(a),v:rnd(.6,1.15),life:0,max:rnd(1100,1900),c:EMBC[Math.random()*4|0],w:Math.random()<.4?2:1,tl:10,tr:[]})}
+  if(B.on>.05&&B.p.length<120){if(A.w===7){const d=T/5200,ux=Math.cos(d)>0?1:-1;if(Math.random()<.5*f*pw*thin)add(ux*.97,.22*Math.sin(T/1700),rnd(1.5,2.4),rnd(750,1100),WINDC,1,30)}
+    else if(A.w===9&&Math.random()<1.1*f*pw*thin){const sd=Math.random()<.5?-1:1,a=rnd(-.12,.3)*-sd;B.p.push({x:cx+sd*BARR*rnd(.97,1.5),y:cy+BARY+rnd(-9,9),ux:Math.sin(a),uy:-Math.cos(a),v:rnd(.6,1.15),life:0,max:rnd(1100,1900),c:EMBC[Math.random()*4|0],w:Math.random()<.4?2:1,tl:10,tr:[]})}
     else if(A.w===10&&B.p.length<9&&Math.random()<.02*f){const a=rnd(-.3,.3);add(Math.sin(a),Math.cos(a),rnd(.4,.65),rnd(2600,3600),DUSTC,1,5)}}
   for(const p of B.p){p.life+=dt;let dx=p.x-cx,dy=p.y-cy,r=Math.hypot(dx,dy)||1,nx=dx/r,ny=dy/r;const q=Math.min(1,(R/r)**2),un=p.ux*nx+p.uy*ny;let vx=p.ux*(1+q)-2*q*un*nx,vy=p.uy*(1+q)-2*q*un*ny;const sl=Math.hypot(vx,vy);if(sl<.5){const m=(p.ux*ny-p.uy*nx)>0?1:-1;vx+=ny*m*.5;vy-=nx*m*.5}
     p.x+=vx*p.v*f;p.y+=vy*p.v*f;dx=p.x-cx;dy=p.y-cy;r=Math.hypot(dx,dy)||1;const lim=R+1;if(r<lim){if(A.w===10&&!p.hit){p.hit=1;barRip(dx/r,-dy/r)}const o=Math.min(lim-r,9*f);p.x+=dx/r*o;p.y+=dy/r*o}
     p.tr.push(p.x,p.y);if(p.tr.length>p.tl)p.tr.splice(0,2)}
   B.p=B.p.filter(p=>p.life<p.max);
-  if(A.w===7){if(B.on>.1&&T>(B.n.b||0)&&B.band.length<16){B.n.b=T+rnd(60,170)/pw;barBand()}B.band=B.band.filter(q=>T-q.t0<q.dur)}
-  else if(A.w===8){if(B.on>.1&&T>(B.n.a||0)){B.n.a=T+rnd(18,85)/pw;Math.random()<.2?barGround():barArc(rnd(0,6.283))}}
+  if(A.w===7){if(B.on>.1&&T>(B.n.b||0)&&B.band.length<16){B.n.b=T+rnd(60,170)/pw/thin;barBand()}B.band=B.band.filter(q=>T-q.t0<q.dur)}
+  else if(A.w===8){if(B.on>.1&&T>(B.n.a||0)){B.n.a=T+rnd(18,85)/pw/thin;Math.random()<.2?barGround():barArc(rnd(0,6.283))}}
   else if(A.w===9&&B.on>.1)for(let n=3*f*pw*B.on;n>0;n--)if(Math.random()<n&&B.fl.length<190)B.fl.push({az:rnd(0,6.283),up:Math.random()<.8,la:rnd(-.35,.6),v:rnd(.01,.024),r:1.02+.4*Math.random()**1.7,z:(Math.random()<.35?rnd(3,5):rnd(1.2,2.2))*(.6+.4*pw),sp:rnd(.02,.045),life:0,max:rnd(1000,2000),ph:rnd(0,6.3)});for(const q of B.fl)if(q.up){q.up=0;q.la=footLa(q.r)+rnd(0,.06)}
   // the sword's quiet signs. No order and no beat: each wait, kind, place, size and strength is drawn anew, and now and then nothing shows for long
   if(A.w===10&&B.on>.3){if(!B.n.s||T-B.n.s>4000)B.n.s=T+rnd(200,3500);if(T>B.n.s){const wait=()=>-Math.log(1-Math.random()*.97),q=Math.random();
@@ -4680,7 +4709,7 @@ function ambSound(C,out){const SR=24000,B={},buf=k=>{if(!B[k]){B[k]=C.createBuff
     gust(k,d,t=C.currentTime){const L=live[7];if(!L)return;const up=d*.38,m=t+up;for(const[p,lo,hi]of[[L.low.gain,.1,.1+.34*k],[L.whi.gain,0,.1*k],[L.lv.gain,.02,.02+.3*k]]){p.cancelScheduledValues(t);p.setTargetAtTime(hi,t,up*.45);p.setTargetAtTime(lo,m,d*.24)}
       L.f.forEach((f,i)=>{const p=f.frequency;p.cancelScheduledValues(t);p.setTargetAtTime(330+340*k+i*50,t,up*.5);p.setTargetAtTime(330,m,d*.26)});L.w.forEach((f,i)=>{const p=f.frequency,b=[659.3,880][i];p.cancelScheduledValues(t);p.setTargetAtTime(b*(.98+.05*k),t,up*.4);p.setTargetAtTime(b*.84,m,d*.3)})},
     // one hard blast that goes away from us
-    rush(k,p,t=C.currentTime){if(!live[7])return;const b=pan(p,bus[7]);for(const[n,f0,f1,f2,v,q]of[['air2',500,2600,520,1.9,.7],['air1',160,420,140,1.5,.5]]){const e=gn(0,b),f=fl('bandpass',f0,q,e),s=src(n,f,{t,loop:1,off:rnd(0,4),rate:1.25}),F=f.frequency;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*(.6+.4*k),t+.05);e.gain.setTargetAtTime(0,t+.16,.17);F.setValueAtTime(f0,t);F.exponentialRampToValueAtTime(f1,t+.09);F.exponentialRampToValueAtTime(f2,t+.7);s.stop(t+1.6)}
+    rush(k,p,x=0,t=C.currentTime){if(!live[7])return;const b=pan(p,bus[7]);for(const[n,f0,f1,f2,v,q]of[['air2',500,2600,520,1.9,.7],['air1',160,420,140,1.5,.5]]){const e=gn(0,b),f=fl('bandpass',f0,q,e),s=src(n,f,{t,loop:1,off:rnd(0,4),rate:1.25}),F=f.frequency;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*(.6+.4*k),t+.05);if(x)e.gain.setTargetAtTime(v*.45*(.6+.4*k),t+.16,.17);e.gain.setTargetAtTime(0,t+.16+x,.17+x*.2);F.setValueAtTime(f0,t);F.exponentialRampToValueAtTime(f1,t+.09);F.exponentialRampToValueAtTime(f2,t+.7+x);s.stop(t+1.6+x*2)}
       const o=C.createOscillator(),e=gn(0,b);o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.2);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.22*k,t+.01);e.gain.setTargetAtTime(0,t+.04,.09);o.connect(e);o.start(t);o.stop(t+.8)},
     knock(f,t,v,p){const o=C.createOscillator(),o2=C.createOscillator(),e=gn(0),e2=gn(0),q=pan(p,bus[7]);o.frequency.value=f;o2.frequency.value=f*2.74;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.003);e.gain.setTargetAtTime(0,t+.01,.11);e2.gain.setValueAtTime(0,t);e2.gain.linearRampToValueAtTime(v*.5,t+.002);e2.gain.setTargetAtTime(0,t+.006,.022);o.connect(e).connect(q);o2.connect(e2).connect(q);e.connect(ec);o.start(t);o2.start(t);o.stop(t+.8);o2.stop(t+.25)},
     chime(t=C.currentTime+.03){if(!live[7])return;const N=[440,523.25,587.33,659.26,783.99,880];let k=Math.random()*4|0;for(let i=0,n=2+(Math.random()*3|0);i<n;i++){S.knock(N[k],t,.055*(1-i*.14),rnd(-.5,.5));k=Math.max(0,Math.min(5,k+[-2,-1,1,2][Math.random()*4|0]));t+=.17+Math.random()*.34}},
