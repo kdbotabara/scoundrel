@@ -2137,10 +2137,14 @@ const PARRY={
   6:async({P,bx,by})=>{ // silver lance: a flick of the gleaming point turns the blow in a flash of moonlight
     await rig({rh:[13,12],a:-.4},80);SFX.clang();tone(2600,.2,{type:'sine',vol:.035});fx('ring',{x:bx,y:by,r:11,col:'#e8f4ff',dur:320});fx('ring',{x:bx,y:by,r:6,col:'#ffffff',dur:200});
     spk(bx,by,14,['#ffffff','#e8f4ff','#c8d0dc'],2.4);await rig({rh:[14,13],a:.6},120);await rig(STANCE[6],180)},
-  7:async({P,d0,bx,by})=>{ // wind katana: one cut, straight through the blow. The sword is on its way home before the two halves of it have gone by on either side
-    P.crouch=.05;await wait(20);P.crouch=0;holySnd('unsheathe',.2,{rate:1.5});holySnd('turned',.42);Object.assign(P.anim,{sh:0,raw:1,rh:[17,8],lh:[4,15],a:1.6});
-    const c=hcut(bx-19,by+7,bx+19,by-8,1,'#9af0c8');spk(bx,by,8,['#ffffff','#e8fff4'],2.6);shake(1.2,100);for(let k=0;k<12;k++){const m=k%2?1:-1;bit(bx+m*2,by+rnd(-4,3),m*rnd(1.1,2.6),rnd(-.5,.7),k%3?['#e8fff4','#c8d8d4']:LEAF,420,{gr:.02})}
-    await par(noto(P,130,150,0,5,.14),nudge(P,d0,-.012,260));click7(P,.34);c.snap=T;fx('ring',{x:bx,y:by+16,r:16,col:'#9af0c8',dur:300});await wait(120)},
+  7:async({P,d0,pp})=>{const A=P.anim,u0=P.u,sd=u0>0?-1:1; // wind katana: he slips to the side and leaves the blade slanted over the place where he stood. The blow runs off down the length of it, into nothing but leaves
+    const H=sd>0?[5,3]:[15,3],a0=-sd*2.05;holySnd('step',.34);holySnd('unsheathe',.16,{rate:1.6});
+    Object.assign(A,{sh:0,raw:1,rh:H,lh:sd>0?[10,2]:[10,3],a:a0+sd*.35});P.ghost=1;await tw(70,p=>{const e=outQ(p);P.u=u0+.21*sd*e;P.d=d0-.03*p;P.crouch=.1*p;A.a=a0+sd*.35*(1-e)});P.ghost=0;hfeet(2);
+    holySnd('turned',.5);shake(1.1,110);
+    const q=proj(P.u,P.d),x0=q.x-sd*7,y0=q.y-25;fx('ring',{x:x0,y:y0,r:7,col:'#ffffff',dur:180});let x=x0,y=y0;
+    await tw(230,p=>{const t=P.tip||{x:x0-sd*24,y:y0+13};x=lerp(x0,t.x,p);y=lerp(y0,t.y,p);emit(x,y,2,['#ffffff','#ffe070','#9af0c8'],{sx:1,sy:1,vx:1.2,vy:.8,life:260,star:1});if(p>.35)fx('tleaf',{x,y,vx:-sd*rnd(.5,3.4),vy:rnd(-1.7,.8),dur:rnd(520,820),c:Math.random()*4|0,f:rnd(0,9)});A.a=a0-sd*.14*p});
+    for(let k=0;k<9;k++)bit(x,y,-sd*rnd(1,2.8),rnd(-.2,1.2),k%3?['#e8fff4','#c8d8d4']:LEAF,420,{gr:.03});await wait(130);
+    await par(noto(P,170,150,0,5,.14),tw(300,p=>{const e=ease(p);P.u=lerp(u0+.21*sd,u0,e);P.d=lerp(d0-.03,d0,e);P.crouch=.1*(1-e)}));P.u=u0;P.d=d0;P.crouch=0;click7(P,.3);await wait(90)},
   8:async({P,pp,bx,by,o})=>{ // storm hammer: slams the floor; a crackling shockwave throws the blow back, then a bolt answers it
     await rig({rh:[10,-1],a:-.2},90);await rig({rh:[12,15],a:2.7},90,lin);P.spark=1;
     stormBake();holySnd('slam',.38,{rate:1.25});fx('static',{x:bx,y:by+4,w:13,h:11,n:5,dur:320});const fy=pp.y-4;
@@ -2290,6 +2294,7 @@ const OFX={
     const c=S.cut?(T-S.cut)/SP:0;if(c>1500){f.dur=0;return}for(const q of f.L){const back=Math.sin(q.a)<0;if(back!==!!f.back)continue;const x=S.x+Math.cos(q.a)*q.r*S.k,y=S.y-q.h+Math.sin(q.a)*q.r*S.k*.3,al=Math.min(1,S.a*1.4)*(back?.75:1);
       if(!c){drawLeaf(x,y,q.s,Math.floor(q.f+(S.w>.3?T/70*q.v:0)),q.c,al);continue}
       const e=c/1000,v=q.h/60*.5+.5,dx=(Math.cos(q.a)*26+q.z*8)*(1-Math.exp(-e*3)),fy=Math.min(S.y+8+q.r*.1,y+34*e*e*v+5*e);const S0=LEAFS[q.s][q.f%LEAFS[q.s].length],P=LEAFP[q.c],w=Math.max(...S0.map(z=>z.length))/2,o=1+6*(1-Math.exp(-e*3.5));g.globalAlpha=Math.min(1,(1500-c)/500)*al;for(const m of[-1,1]){const X=Math.round(x+dx+m*o),Y=Math.round(fy+(m>0?1.5*Math.min(1,e*5):0));S0.forEach((z,n)=>{for(let i=0;i<z.length;i++){const k='abc'.indexOf(z[i]);if(k<0||(i<w)!==(m<0))continue;g.fillStyle=P[k];g.fillRect(X+i-1,Y+n-1,1,1)}})}}g.globalAlpha=1},
+  tleaf(f,p){const t=(T-f.t0)/SP/16.7;drawLeaf(f.x+f.vx*28*(1-Math.exp(-t/28)),f.y+f.vy*t*.5+.012*t*t,p<.12?1:0,Math.floor(f.f+t*.14),f.c,Math.min(1,(1-p)*3));g.globalAlpha=1},
   drift7(f,p){for(const q of f.L){const t=(T-f.t0)/SP/2300+q.t;if(t<0||t>1.25)continue;const e=Math.min(1,t),w=Math.sin(q.f+t*9);drawLeaf(f.x+q.x+13*w*(1-.6*e),lerp(f.y0,f.y1+3,e)+(e<1?2.5*Math.cos((q.f+t*9)*2):0),q.s,e<1?Math.floor(2+2*w):0,q.c,Math.min(1,(1.25-t)*5))}g.globalAlpha=1},
   static(f,p){if(f.off&&T>=f.off){f.dur=0;return}const fr=Math.floor(T/55),a=p>.8?(1-p)*5:1,x=f.at?f.at().x:f.x,y=f.at?f.at().y:f.y;for(let j=0;j<(f.n||4);j++){if(hsh(j,fr,61)<.3)continue;const q=hsh(j,fr,62)*6.283,r=q+1.1+1.6*hsh(j,fr,63),P=zig(x+Math.cos(q)*f.w,y+Math.sin(q)*f.h,x+Math.cos(r)*f.w,y+Math.sin(r)*f.h,f.am||5,fr*9+j,3);
     for(const[w,c,al]of[[3,'#3858ff',.35],[1,j%2?'#ffffff':'#8ac0ff',1]]){g.globalAlpha=a*al;for(let i=1;i<P.length;i++)pline(P[i-1][0]+.5,P[i-1][1]+.5,P[i][0]+.5,P[i][1]+.5,w,c)}}g.globalAlpha=1},
