@@ -2115,13 +2115,13 @@ async function blockReact(o){const P=V.pl,pp=proj(P.u,P.d),v=V.wcard?V.wcard.v:0
   const X={P,d0:P.d,pp,bx:pp.x+((o.mx??pp.x)-pp.x)*.12,by:pp.y-24,o};
   if(o.gd)tagBk(true);else P.anim=RG(STANCE[v]||GUARD);V.bk=0;V.grd=0;
   try{await(PARRY[v]||PARRY.d)(X)}catch(e){console.error(e)}
-  Object.assign(P,{anim:null,root:null,spark:0,fire:0,glow:0,trailOn:0,wf:0,trn:0,wingK:1,gone:0,crouch:0,pose:'idle'});P.d=X.d0}
+  Object.assign(P,{anim:null,root:null,sq:0,spark:0,fire:0,glow:0,trailOn:0,wf:0,trn:0,wingK:1,gone:0,crouch:0,pose:'idle'});P.d=X.d0}
 const spk=(x,y,n,c=['#ffffff','#ffe070','#ffb030'],sp=2.4)=>emit(x,y,n,c,{sx:2,sy:2,vx:sp,vy:sp*.8,life:320,star:1});
 const nudge=(P,d0,k,ms)=>tween(ms,p=>P.d=d0+k*Math.sin(p*Math.PI));
 // ready for it: what he does as the monster draws back. G is handed on to the block itself
 const TUCK=(P,k)=>{P.wf=k;P.trn=k;P.wingK=1;P.crouch=.07*k};
 const GUP={
-  8:async(P,G,pp)=>{V.grd=9;P.root={u:P.u,d:P.d,h:0,rot:0};stormBake();P.anim=RG(STANCE[8]);await par(rig({rh:[17,14],lh:[-1,14],a:2.6,raw:1,two:0},170),tw(170,p=>P.crouch=.13*ease(p)));if(!G.hit){holySnd('thud',.3,{rate:1.3});hfeet(3)}},
+  8:async P=>{V.grd=9;P.root={u:P.u,d:P.d,h:0,rot:0};stormBake();P.anim=RG(STANCE[8])},
   9:async P=>{V.grd=12;P.anim=RG(STANCE[9])},
   10:async P=>{V.grd=20;P.anim=RG({...STANCE[10],two:0})}
 };
@@ -2152,15 +2152,15 @@ const PARRY={
     await tw(230,p=>{const t=P.tip||{x:x0-sd*24,y:y0+13};for(;n<14&&p>=(n+1)/14;n++){const e=(n+1)/14;x=lerp(x0,t.x,e);y=lerp(y0,t.y,e);emit(x,y,2,['#ffffff','#ffe070','#9af0c8'],{sx:1,sy:1,vx:1.2,vy:.8,life:260,star:1});if(n>4)fx('tleaf',{x,y,vx:-sd*rnd(.5,3.4),vy:rnd(-1.7,.8),dur:rnd(520,820),c:n%4,f:rnd(0,9)})}A.a=a0-sd*.14*p});
     for(let k=0;k<9;k++)bit(x,y,-sd*rnd(1,2.8),rnd(-.2,1.2),k%3?['#e8fff4','#c8d8d4']:LEAF,420,{gr:.03});await wait(130);
     await par(noto(P,170,150,0,5,.14),tw(300,p=>{const e=ease(p);P.u=lerp(u0+.21*sd,u0,e);P.d=lerp(d0-.03,d0,e);P.crouch=.1*(1-e)}));P.u=u0;P.d=d0;P.crouch=0;click7(P,.3);await wait(90)},
-  8:async({P,d0,pp,o})=>{const G=o.gd||{},x=pp.x-3,y=pp.y-21;G.hit=1; // storm hammer: he does not block it, he takes it. He is the one thing that does not move: the floor breaks, the monster is thrown back, and all the force of the blow runs through him into the hammer
-    P.anim=RG({rh:[17,14],lh:[-1,14],a:2.6,raw:1});P.crouch=.13;holySnd('glance',.75,{rate:.55});holySnd('slam',.45,{rate:1.1});if(G.sl){G.sl.kb=T;G.sl.kbm=9}
-    fx('split',{x:pp.x,y:pp.y,sd:Math.random()*99|0,dur:1700,bk:true});fx('dring',{x:pp.x,y:pp.y,dur:380,bk:true});for(const m of[-9,9])puffs(pp.x+m,pp.y,6);spk(x,y,18,['#ffffff','#d8ecff','#9ad0ff'],3);fx('burst',{x,y,col:'#d8ecff',dur:240});fx('ring',{x,y,r:14,col:'#ffffff',dur:230});hitStop(110);shake(3.2,230);
+  8:async({P,d0,pp,o})=>{const G=o.gd||{},x=pp.x-3,y=pp.y-21; // storm hammer: he does not block it, he takes it. The blow drives him down into his knees and the hammer into the floor, all in one beat, and that is as far as it gets: the floor breaks, the monster is thrown back, and all the force of the blow runs through him into the hammer
+    P.anim=RG({...STANCE[8],raw:1,two:0,lh:[4,14]});if(G.sl){G.sl.kb=T;G.sl.kbm=9}await par(rig({rh:[17,14],lh:[-1,14],a:2.6,raw:1},50,lin),tw(50,p=>{P.sq=5*p;const B=P.B;if(B){B.y=-.13*p;B.vy=0}}));
+    holySnd('glance',.75,{rate:.55});holySnd('slam',.45,{rate:1.1});
+    fx('split',{x:pp.x,y:pp.y,sd:Math.random()*99|0,dur:1700,bk:true});fx('dring',{x:pp.x,y:pp.y,dur:380,bk:true});for(const m of[-9,9])puffs(pp.x+m,pp.y,6);spk(x,y+4,20,['#ffffff','#d8ecff','#9ad0ff'],3.4);fx('ring',{x,y:y+4,r:15,col:'#ffffff',dur:230});hitStop(110);shake(3.2,230);
     for(let k=0;k<7;k++){const m=k%2?1:-1;V.parts.push({x:pp.x+m*rnd(6,16),y:pp.y+rnd(-2,2),vx:m*rnd(.2,.9),vy:-rnd(1.2,2.3),gr:.11,nod:0,life:0,max:rnd(380,560),col:['#4a3a44','#6a5660','#2a1e28'][k%3]})}
-    await wait(190);
-    const tip=()=>P.tip||{x:pp.x+18,y:pp.y+4};holySnd('crackle',.6,{rate:.95});P.spark=1;fx('crawl',{pt:()=>{const t=tip();return[[x,y],[pp.x+1,pp.y-16],[pp.x+8,pp.y-10],[t.x,t.y]]},dur:330});await wait(270);
+    const tip=()=>P.tip||{x:pp.x+18,y:pp.y+4};holySnd('crackle',.6,{rate:.95});P.spark=1;fx('crawl',{pt:()=>{const t=tip();return[[x,y+4],[pp.x+1,pp.y-13],[pp.x+8,pp.y-7],[t.x,t.y]]},dur:300});await wait(250);
     holySnd('snap',.6,{rate:.85});const e=tip();spk(e.x,e.y,14,STORM,2.6);sflash('#9ad0ff',.16,110);fx('charge',{at:tip,dur:1500});fx('static',{x:e.x,y:e.y,at:tip,w:11,h:9,n:6,dur:1300});shake(1.2,110);
     await rig({rh:[18,10],lh:[-2,12],a:2.35,raw:1},110);await rig({rh:[15,15],lh:[1,15],a:2.7,raw:1},120); // rolls the shoulder: is that all?
-    await par(rig({...STANCE[8],raw:1},210),tw(210,p=>P.crouch=.13*(1-ease(p))));P.anim=RG(STANCE[8]);P.root=null},
+    await par(rig({...STANCE[8],raw:1},210),tw(210,p=>P.sq=5*(1-ease(p))));P.anim=RG(STANCE[8]);P.root=null},
   9:async({P,d0,pp})=>{const A=P.anim; // phoenix glaive: spun so fast that it is a solid wheel of fire, and the blow burns up on it
     Object.assign(A,{rh:[10,7],lh:[8,9],two:0,raw:1,a:0});P.fire=1;const c={x:pp.x+1,y:pp.y-19},W={x:c.x,y:c.y,r:27,a:0,k:0,sd:Math.random()*99|0,dur:5000,bk:true};fx('fwheel',W);const w=V.fx[V.fx.length-1];
     SFX.flame();for(let k=0;k<3;k++)noise(.12,{f:500,to:1500,q:1.2,vol:.13-.02*k,at:.11*k});spk(c.x,c.y-14,12,['#ffffff','#ffe690','#ff9420'],2.8);hitStop(45);shake(1.6,140);tw(60,p=>w.k=p);
@@ -2763,7 +2763,7 @@ async function fightSeq(i,c,useW,o){
   say(useW?`${special(V.wcard,c)}!`:`You strike with your ${V.wcard?name(V.wcard).toLowerCase():'wooden staff'}!`);
   P.pose='atk';
   // bosses (J-A) get each weapon's boss move where it has one (b0-b6 here; 7-10 pick theirs inside ATK[v])
-  let fin;const calm=()=>{Object.assign(P,{anim:null,root:null,bare:0,stf:0,basic:0,fire:0,spark:0,gbl:0,wingK:1,glow:0,ghost:0,trailOn:0,h:0,pwing:0,gb:0,flp:0,front:0,fw:0,crouch:0,sp:null,gone:0,wf:0,trn:0,levK:1,pose:'idle'});V.dim=0;P.d=STAND;P.u=LANE[i];V.still=0};
+  let fin;const calm=()=>{Object.assign(P,{anim:null,root:null,sq:0,bare:0,stf:0,basic:0,fire:0,spark:0,gbl:0,wingK:1,glow:0,ghost:0,trailOn:0,h:0,pwing:0,gb:0,flp:0,front:0,fw:0,crouch:0,sp:null,gone:0,wf:0,trn:0,levK:1,pose:'idle'});V.dim=0;P.d=STAND;P.u=LANE[i];V.still=0};
   {const k=useW?V.wcard.v:0,f=!useW&&V.wcard?basic:c.v>=11&&ATK['b'+k]&&k<7?ATK['b'+k]:ATK[k];try{fin=await f(sl,M,P)}catch(e){console.error(e)}}
   if(!fin)calm();
   V.kw=useW?V.wcard.v:0;resetPose(sl);if(fin){if(!fin.plain)ambKill(i,1)}else{sl.st='die';sl.t0=T}
@@ -3581,7 +3581,7 @@ function auraFront(t,vr,x,y,ox,oy,b,P){const pw=Math.min(P.basic?.25:1,V.pow??1)
 function bodyLean(P){const A=P.anim,dt=Math.min(50,T-(P.lnT||T)),k=1-Math.exp(-dt/45),tx=Math.max(-2.4,Math.min(2.4,(A.rh[0]-10)/3));P.lnT=T;
   if(P.hx0==null)P.hx0=A.rh[0];P.ln=(P.ln||0)+(tx-(P.ln||0))*k;const v=dt>0?(A.rh[0]-P.hx0)/dt*28:0;P.hx0=A.rh[0];P.hv=(P.hv||0)+(Math.max(-2.4,Math.min(2.4,-v))-(P.hv||0))*(1-Math.exp(-dt/70));
   if(P.h>3)P.air=1;else if(P.air&&P.h<.6){P.air=0;P.land=T}const l=P.land?T-P.land:999;
-  return{lean:Math.round(P.ln),hem:Math.max(-2,Math.min(2,Math.round(P.hv))),crouch:l<130?2:l<230?1:0}}
+  return{lean:Math.round(P.ln),hem:Math.max(-2,Math.min(2,Math.round(P.hv))),crouch:Math.max(l<130?2:l<230?1:0,Math.round(P.sq||0))}}
 // a swing leaves a crescent: white along the edge of the blade, breaking up into loose pixels as it fades
 function smear(P){const L=170,q=P.trail,col=P.trailCol||'#ffffff',dk=rgba(col,.55);
   for(let k=1;k<q.length;k++){const a=q[k-1],c=q[k],age=(T-c.t)/L;if(age>=1||Math.abs(c.a-a.a)>2.4)continue;const n=Math.max(1,Math.ceil(1.5*Math.max(Math.hypot(c.x-a.x,c.y-a.y),Math.abs(c.a-a.a)*c.r))),wd=Math.max(1,Math.min(9,c.r*.36)*(1-age));
