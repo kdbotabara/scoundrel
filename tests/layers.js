@@ -11,9 +11,11 @@ const { chromium } = require('playwright'), path = require('path'), Q = []; for 
         // whatever exists when the picture starts and was not there before the death began is the monster's (what the room itself gives off is made later, while drawing)
         __ev(`G.hp=V.hp=99;busy=false;window.__late=0;window.__seen=0;if(!window.__of){window.__of=overFx;const ALL=()=>[...V.fx,...V.parts];
           overFx=bk=>{const own=[...V.fx.filter(f=>!GFX[f.type]),...V.parts].filter(q=>q.dd&&!!q.bk===bk);if(bk)window.__seen+=own.length;else window.__late+=own.length;return window.__of(bk)};
-          window.__mark=()=>{const on=V.slots.some(x=>x&&x.st==='die');for(const q of ALL())if(q.dd===undefined&&q.bk===undefined)q.dd=on;}}0`);
+          window.__mark=()=>{const on=V.slots.some(x=>x&&x.st==='die');for(const q of ALL())if(q.dd===undefined&&q.bk===undefined)q.dd=on;};
+          // looked at as each picture begins, before the game sorts what is new: looking every few ms from outside could miss all of it on a busy computer
+          const __am=ambMid;ambMid=()=>{window.__mark();return __am()}}0`);
         const go = __play(1, true), t0 = performance.now(); let end = 0; Promise.resolve(go).then(() => end = 1); let died = 0;
-        while (performance.now() - t0 < 15000) { __ev('window.__mark();0'); if (__ev("V.slots.some(x=>x&&x.st==='die')")) died = 1; else if (died && !__ev('busy')) break; await new Promise(r => setTimeout(r, 4)) }
+        while (performance.now() - t0 < 15000) { if (__ev("V.slots.some(x=>x&&x.st==='die')")) died = 1; else if (died && !__ev('busy')) break; await new Promise(r => setTimeout(r, 4)) }
         window.__done = died;
         const o = [window.__done, window.__seen, window.__late]; __ev('V.letter=0;V.dim=0;V.banner=null;V.ov=null;V.tm=1;V.glitch=0;V.fx=[];V.parts=[];busy=false;0'); return o }, c);
       const ok = r[0] && r[1] > 0 && !r[2]; if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + c, r.join(' '));
