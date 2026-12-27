@@ -2141,8 +2141,8 @@ const PARRY={
     const H=sd>0?[5,3]:[15,3],a0=-sd*2.05;holySnd('step',.34);holySnd('unsheathe',.16,{rate:1.6});
     Object.assign(A,{sh:0,raw:1,rh:H,lh:sd>0?[10,2]:[10,3],a:a0+sd*.35});P.ghost=1;await tw(70,p=>{const e=outQ(p);P.u=u0+.21*sd*e;P.d=d0-.03*p;P.crouch=.1*p;A.a=a0+sd*.35*(1-e)});P.ghost=0;hfeet(2);
     holySnd('turned',.5);shake(1.1,110);
-    const q=proj(P.u,P.d),x0=q.x-sd*7,y0=q.y-25;fx('ring',{x:x0,y:y0,r:7,col:'#ffffff',dur:180});let x=x0,y=y0;
-    await tw(230,p=>{const t=P.tip||{x:x0-sd*24,y:y0+13};x=lerp(x0,t.x,p);y=lerp(y0,t.y,p);emit(x,y,2,['#ffffff','#ffe070','#9af0c8'],{sx:1,sy:1,vx:1.2,vy:.8,life:260,star:1});if(p>.35)fx('tleaf',{x,y,vx:-sd*rnd(.5,3.4),vy:rnd(-1.7,.8),dur:rnd(520,820),c:Math.random()*4|0,f:rnd(0,9)});A.a=a0-sd*.14*p});
+    const q=proj(P.u,P.d),x0=q.x-sd*7,y0=q.y-25;fx('ring',{x:x0,y:y0,r:7,col:'#ffffff',dur:180});let x=x0,y=y0,n=0;
+    await tw(230,p=>{const t=P.tip||{x:x0-sd*24,y:y0+13};for(;n<14&&p>=(n+1)/14;n++){const e=(n+1)/14;x=lerp(x0,t.x,e);y=lerp(y0,t.y,e);emit(x,y,2,['#ffffff','#ffe070','#9af0c8'],{sx:1,sy:1,vx:1.2,vy:.8,life:260,star:1});if(n>4)fx('tleaf',{x,y,vx:-sd*rnd(.5,3.4),vy:rnd(-1.7,.8),dur:rnd(520,820),c:n%4,f:rnd(0,9)})}A.a=a0-sd*.14*p});
     for(let k=0;k<9;k++)bit(x,y,-sd*rnd(1,2.8),rnd(-.2,1.2),k%3?['#e8fff4','#c8d8d4']:LEAF,420,{gr:.03});await wait(130);
     await par(noto(P,170,150,0,5,.14),tw(300,p=>{const e=ease(p);P.u=lerp(u0+.21*sd,u0,e);P.d=lerp(d0-.03,d0,e);P.crouch=.1*(1-e)}));P.u=u0;P.d=d0;P.crouch=0;click7(P,.3);await wait(90)},
   8:async({P,pp,bx,by,o})=>{ // storm hammer: slams the floor; a crackling shockwave throws the blow back, then a bolt answers it
@@ -3888,7 +3888,7 @@ const WPOSE={
   await ew(420);if(!E.skip){dimTo(.55,700);ambHold(1,2.5*SP,.3)}
   ew(420,p=>{if(p>.7)P.anim.cl=lerp(38,25,(p-.7)/.3)});await wmv(ew,{rh:at(24),lh:[13,16],a:1.84-Math.PI*2},420);if(!E.skip)holySnd('slide',.26,{rate:.8/SP});await ew(940,p=>{const l=lerp(24,6,p<.7?.8*ease(p/.7):.8+.2*(p-.7)/.3);P.anim.rh=at(l);P.anim.cl=l+1});await ew(330); // and what is in the sheath is out of sight
   P.anim={rh:[1,12],lh:[15,17],a:0,sh:1,raw:1};bkick(-1.6);if(!E.skip)holySnd('click',.7);await ew(260);
-  if(!E.skip){V.slc={t0:T,x:o.x,y:o.y-37,k:-.2};holySnd('slice',.7);holySnd('burst',.7,{at:.02});hitStop(60);shake(2,140);emit(o.x,o.y-14,26,LEAF,{sx:60,sy:22,vx:2.4,vy:.8,life:1700,gr:.004})}await ew(760);if(!E.skip){holySnd('drop',.3,{rate:1.3});dimTo(0,400)}await ew(140)},
+  if(!E.skip){V.slc={t0:T,x:o.x,y:o.y-37,k:-.2};holySnd('slice',.7);holySnd('burst',.7,{at:.02});hitStop(60);shake(2,140);emit(o.x,o.y-14,26,LEAF,{sx:60,sy:22,vx:2.4,vy:.8,life:1700,gr:.004})}await ew(760);if(!E.skip)holySnd('drop',.3,{rate:1.3});dimTo(0,E.skip?800:400);await ew(140)},
  // storm hammer: hauled up with both hands and dropped on its pommel; the storm strikes all round him, last of all at his back, and he only leans on it
  8:async(E,P,ew,o)=>{stormBake();wrig({rh:[2,17],lh:[6,18],a:-1.9});let eye;if(!E.skip){fx('eye',{x:o.x,z:1.1,dur:9000,bk:true});eye=V.fx[V.fx.length-1];E.dr=holySnd('growl',.3);dimTo(.5,1000)}await ew(200);bkick(-3);if(!E.skip)holySnd('heave',.42);
   await wmv(ew,{rh:[1,2],lh:[4,5],a:0},480,p=>p*p*(3-2*p));bkick(1.6);await ew(130);
