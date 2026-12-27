@@ -2115,14 +2115,15 @@ async function blockReact(o){const P=V.pl,pp=proj(P.u,P.d),v=V.wcard?V.wcard.v:0
   const X={P,d0:P.d,pp,bx:pp.x+((o.mx??pp.x)-pp.x)*.12,by:pp.y-24,o};
   if(o.gd)tagBk(true);else P.anim=RG(STANCE[v]||GUARD);V.bk=0;V.grd=0;
   try{await(PARRY[v]||PARRY.d)(X)}catch(e){console.error(e)}
-  Object.assign(P,{anim:null,spark:0,fire:0,glow:0,trailOn:0,wf:0,wingK:1,gone:0,crouch:0,scr:null,pose:'idle'});P.d=X.d0}
+  Object.assign(P,{anim:null,spark:0,fire:0,glow:0,trailOn:0,wf:0,trn:0,wingK:1,gone:0,crouch:0,scr:null,pose:'idle'});P.d=X.d0}
 const spk=(x,y,n,c=['#ffffff','#ffe070','#ffb030'],sp=2.4)=>emit(x,y,n,c,{sx:2,sy:2,vx:sp,vy:sp*.8,life:320,star:1});
 const nudge=(P,d0,k,ms)=>tween(ms,p=>P.d=d0+k*Math.sin(p*Math.PI));
 // ready for it: what he does as the monster draws back. G is handed on to the block itself
+const TUCK=(P,k)=>{P.wf=k;P.trn=k;P.wingK=1+.4*k;P.crouch=.07*k};
 const GUP={
-  8:async(P,G,pp)=>{V.grd=24;stormBake();P.anim=RG(STANCE[8]);G.s=P.scr={x:pp.x,y:pp.y-20,t0:T+60*SP,sd:Math.random()*99|0};holySnd('crackle',.4,{rate:.8});await rig({rh:[10,7],a:0,two:-7,raw:1},90);P.crouch=.06;P.spark=1;holySnd('thud',.35,{rate:1.4});hfeet(3)},
+  8:async(P,G,pp)=>{V.grd=24;stormBake();P.anim=RG(STANCE[8]);G.s=P.scr={x:pp.x,y:pp.y-23,t0:T+60*SP,sd:Math.random()*99|0};holySnd('crackle',.4,{rate:.8});await rig({rh:[10,7],a:0,two:-7,raw:1},90);P.crouch=.06;P.spark=1;holySnd('thud',.35,{rate:1.4});hfeet(3)},
   9:async P=>{V.grd=12;P.anim=RG(STANCE[9])},
-  10:async(P,G,pp)=>{V.grd=26;G.on=1;P.anim=RG({...STANCE[10],two:0});holySnd('wing',.45,{rate:1.3});await tw(230,p=>{if(G.on){P.wf=.98*ease(p);P.wingK=1+.2*p}})}
+  10:async(P,G,pp)=>{V.grd=20;G.on=1;P.anim=RG({...STANCE[10],two:0});holySnd('wing',.45,{rate:1.3});await tw(240,p=>{if(G.on)TUCK(P,ease(p))})}
 };
 const PARRY={
   d:async({P,d0,bx,by})=>{SFX.block();SFX.clang();fx('ring',{x:bx,y:by,r:9,col:'#ffffff',dur:220});spk(bx,by,16);shake(1,120);await nudge(P,d0,-.01,220)},
@@ -2151,9 +2152,9 @@ const PARRY={
     await tw(230,p=>{const t=P.tip||{x:x0-sd*24,y:y0+13};for(;n<14&&p>=(n+1)/14;n++){const e=(n+1)/14;x=lerp(x0,t.x,e);y=lerp(y0,t.y,e);emit(x,y,2,['#ffffff','#ffe070','#9af0c8'],{sx:1,sy:1,vx:1.2,vy:.8,life:260,star:1});if(n>4)fx('tleaf',{x,y,vx:-sd*rnd(.5,3.4),vy:rnd(-1.7,.8),dur:rnd(520,820),c:n%4,f:rnd(0,9)})}A.a=a0-sd*.14*p});
     for(let k=0;k<9;k++)bit(x,y,-sd*rnd(1,2.8),rnd(-.2,1.2),k%3?['#e8fff4','#c8d8d4']:LEAF,420,{gr:.03});await wait(130);
     await par(noto(P,170,150,0,5,.14),tw(300,p=>{const e=ease(p);P.u=lerp(u0+.21*sd,u0,e);P.d=lerp(d0-.03,d0,e);P.crouch=.1*(1-e)}));P.u=u0;P.d=d0;P.crouch=0;click7(P,.3);await wait(90)},
-  8:async({P,d0,pp,o})=>{const G=o.gd||{};if(!G.s){GUP[8](P,G,pp);await wait(90)} // storm hammer: a sphere of lightning grows out of the hammer head. Where the blow lands it gives, and the shock of it runs right round the sphere
+  8:async({P,d0,pp,o})=>{const G=o.gd||{};if(!G.s){GUP[8](P,G,pp);await wait(90)} // storm hammer: half a dome of lightning opens out of the hammer head before him. Where the blow lands it gives, and the shock of it runs through the whole shield
     const s=G.s,hx=s.x+1,hy=s.y-26;s.hit=T;holySnd('crackle',.5,{rate:1.15});holySnd('snap',.45);holySnd('thud',.4,{rate:.9});spk(hx,hy,18,STORM,3);hitStop(60);shake(2.2,180);sflash('#9ad0ff',.14,90);fx('static',{x:pp.x,y:pp.y-36,at:()=>P.tip||{x:hx,y:hy},w:10,h:7,n:5,dur:380});
-    await tw(170,p=>{P.d=d0-.03*outQ(p);s.y=proj(P.u,P.d).y-20;P.crouch=.06+.08*Math.sin(p*Math.PI)});await wait(330);
+    await tw(170,p=>{P.d=d0-.03*outQ(p);s.y=proj(P.u,P.d).y-23;P.crouch=.06+.08*Math.sin(p*Math.PI)});await wait(330);
     s.off=T;const q=proj(P.u,P.d);holySnd('slam',.25,{rate:1.4});await wait(110);fx('earth',{x:q.x,y:q.y-1,n:8,r:44,sd:Math.random()*99|0,dur:380,bk:true});P.spark=0;
     await par(rig(STANCE[8],230),tw(260,p=>{const e=ease(p);P.d=lerp(d0-.03,d0,e);P.crouch=.06*(1-e)}))},
   9:async({P,d0,pp})=>{const A=P.anim; // phoenix glaive: spun so fast that it is a solid wheel of fire, and the blow burns up on it
@@ -2161,12 +2162,11 @@ const PARRY={
     SFX.flame();for(let k=0;k<3;k++)noise(.12,{f:500,to:1500,q:1.2,vol:.13-.02*k,at:.11*k});spk(c.x,c.y-14,12,['#ffffff','#ffe690','#ff9420'],2.8);hitStop(45);shake(1.6,140);tw(60,p=>w.k=p);
     let n=0;const tn=ms=>2*Math.PI*ms/215;await tw(430,p=>{A.a=w.a=tn(430)*p;for(;n<16&&p>n/16;n++){const an=w.a-1.57,x=c.x+Math.cos(an)*w.r,y=c.y+Math.sin(an)*w.r;bit(x,y,-Math.sin(an)*1.9,Math.cos(an)*1.9,PFIRE,520,{gr:.03});if(n<9)emit(c.x+rnd(-7,7),c.y-rnd(6,18),1,['#2a1a2a','#4a2a3a','#ffb030'],{sx:3,sy:3,vx:.6,vy:1,up:.6,life:620})}});
     noise(.3,{f:900,to:260,q:.7,vol:.14});const a1=A.a;tw(260,p=>{w.r=27+13*outQ(p);w.k=1-p;w.a=a1+4*p}).then(()=>w.dur=0);P.fire=0;const e0=Math.ceil(a1/6.2832)*6.2832+STANCE[9].a;await rig({...STANCE[9],a:e0,raw:1},230);Object.assign(P,{anim:RG(STANCE[9])});await wait(40)},
-  10:async({P,d0,pp,o})=>{const G=o.gd||{};if(!G.on){GUP[10](P,G,pp);await wait(90)} // holy sword: his wings are reared up before him and take the blow, then one great downbeat throws it off to both sides. He has not lifted the sword
-    G.on=0;const x=pp.x,y=pp.y-46;P.wf=.98;P.wingK=1.2;holySnd('shut',.6,{rate:.8});hitStop(60);shake(1.8,150);emit(x,y,14,HOLY,{sx:8,sy:6,vx:2.4,vy:1.4,life:420,star:1});fx('ring',{x,y,r:12,col:'#ffffff',dur:220});feathers(x,y,3,['#ffffff','#f0e8d0']);
-    await tw(170,p=>{const e=Math.sin(p*Math.PI);P.d=d0-.025*e;P.wf=.98-.2*e});await wait(110);
-    holySnd('wing',.7,{rate:.85});let n=0;await tw(170,p=>{P.wf=lerp(.98,-.42,ease(p));P.wingK=1.2+.15*p;P.d=d0+.02*p;for(;n<14&&p>n/14;n++)for(const m of[-1,1])bit(x+m*rnd(2,16),y+rnd(0,24),m*rnd(2,4.2),rnd(-.4,.9),HOLY,420,{star:n%3===0})});
-    bkick(-1.6);shake(1.2,110);feathers(x-14,y+16,3,['#ffffff','#fff3a0']);feathers(x+14,y+16,3,['#ffffff','#fff3a0']);const q=proj(P.u,P.d);for(const m of[-7,7])puffs(q.x+m,q.y,3);
-    await tw(330,p=>{const e=ease(p);P.wf=-.42*(1-e);P.wingK=1.35-.35*e;P.d=d0+.02*(1-e)})}
+  10:async({P,d0,pp,o})=>{const G=o.gd||{};if(!G.on){GUP[10](P,G,pp);await wait(90)} // holy sword: he turns his shoulder in behind his left wing, which curls round before him, while the right one trails behind. The blow lands on the feathers and is swept aside as the wing opens
+    G.on=0;const x=pp.x+2,y=pp.y-40;TUCK(P,1);holySnd('shut',.6,{rate:.8});hitStop(60);shake(1.8,150);emit(x,y,14,HOLY,{sx:8,sy:6,vx:2.4,vy:1.4,life:420,star:1});fx('ring',{x,y,r:11,col:'#ffffff',dur:220});feathers(x,y,4,['#ffffff','#f0e8d0']);
+    await tw(200,p=>{const e=Math.sin(p*Math.PI);P.d=d0-.03*e;P.wf=1+.07*e;P.crouch=.07+.05*e});await wait(170);
+    holySnd('wing',.65,{rate:.88});let n=0;await tw(300,p=>{const e=ease(p);TUCK(P,1-e);P.wingK=1.4-.15*p;for(;n<14&&p>n/14;n++)bit(x+14-34*e+rnd(-4,4),y+rnd(-4,14),-rnd(1.4,3.4),rnd(-.8,.4),HOLY,440,{star:n%3===0})});
+    bkick(-1.2);feathers(x-18,y+10,4,['#ffffff','#fff3a0']);await tw(220,p=>P.wingK=1.25-.25*ease(p));P.trn=0}
 };
 SFX.grunt=k=>{tone(200-k*6,.1+k*.015,{type:'sawtooth',to:95,vol:.04+k*.006});noise(.08+k*.01,{f:700,to:300,q:1,vol:.06+k*.008})};
 SFX.thud=k=>{tone(75,.3,{type:'sine',to:32,vol:.3+k*.02});noise(.25,{f:400,to:120,ft:'lowpass',vol:.22})};
@@ -2748,7 +2748,7 @@ async function fightSeq(i,c,useW,o){
   say(useW?`${special(V.wcard,c)}!`:`You strike with your ${V.wcard?name(V.wcard).toLowerCase():'wooden staff'}!`);
   P.pose='atk';
   // bosses (J-A) get each weapon's boss move where it has one (b0-b6 here; 7-10 pick theirs inside ATK[v])
-  let fin;const calm=()=>{Object.assign(P,{anim:null,bare:0,stf:0,basic:0,fire:0,spark:0,gbl:0,wingK:1,glow:0,ghost:0,trailOn:0,h:0,pwing:0,gb:0,flp:0,front:0,fw:0,crouch:0,sp:null,gone:0,wf:0,scr:null,levK:1,pose:'idle'});V.dim=0;P.d=STAND;P.u=LANE[i];V.still=0};
+  let fin;const calm=()=>{Object.assign(P,{anim:null,bare:0,stf:0,basic:0,fire:0,spark:0,gbl:0,wingK:1,glow:0,ghost:0,trailOn:0,h:0,pwing:0,gb:0,flp:0,front:0,fw:0,crouch:0,sp:null,gone:0,wf:0,trn:0,scr:null,levK:1,pose:'idle'});V.dim=0;P.d=STAND;P.u=LANE[i];V.still=0};
   {const k=useW?V.wcard.v:0,f=!useW&&V.wcard?basic:c.v>=11&&ATK['b'+k]&&k<7?ATK['b'+k]:ATK[k];try{fin=await f(sl,M,P)}catch(e){console.error(e)}}
   if(!fin)calm();
   V.kw=useW?V.wcard.v:0;resetPose(sl);if(fin){if(!fin.plain)ambKill(i,1)}else{sl.st='die';sl.t0=T}
@@ -3353,7 +3353,7 @@ function draw(){
   V.slots.forEach((sl,i)=>{if(sl&&sl.st!=='gone')items.push({y:slotPos(i).y,i,f:()=>drawFig(sl,i)})});
   if(AMB.pil&&!V.end){const y=slotPos(AMB.pil.i).y;items.push({y:y-.02,f:()=>drawPillar(false)},{y:y+.02,f:()=>drawPillar(true)})}if(AMB.jud&&!V.end){const y=slotPos(AMB.jud.i).y;items.push({y:y-.02,f:()=>drawJudge(false)},{y:y+.02,f:()=>drawJudge(true)})}
   if(anyBk)items.push({y:slotPos(0).y+.03,f:()=>{overFx(true);tagBk(true)}});
-  const pp=proj(V.pl.u,V.pl.d);items.push({y:pp.y+.1,f:()=>V.end&&!V.end.won&&V.end.sink?pitClip(pp,()=>drawPlayer(pp)):(stormOrb(0),wade(pp,()=>drawPlayer(pp)),stormOrb(1))});
+  const pp=proj(V.pl.u,V.pl.d);items.push({y:pp.y+.1,f:()=>V.end&&!V.end.won&&V.end.sink?pitClip(pp,()=>drawPlayer(pp)):(stormOrb(),wade(pp,()=>drawPlayer(pp)))});
   if(V.end&&V.end.won){winLight(V.end.menu?proj(0,.25):pp);if(V.end.sil)items[items.length-1].f=()=>silHero(pp)}
   if(V.end&&!V.end.won){const E=V.end,P0=V.pl;items.push({y:pp.y+2,f:()=>P0.gone||pitClip(pp,()=>drawGrave(pp))});items.sort((a,b)=>a.y-b.y);items.filter(o=>o.i!==undefined&&o.i!==E.i).forEach(o=>o.f());
     if(E.dk>0){g.fillStyle=`rgba(5,2,12,${E.dk})`;g.fillRect(0,0,LW,LH)}loseLight(pp);drawPit(pp);items.filter(o=>o.i===undefined||o.i===E.i).forEach(o=>o.f());drawReach(pp,1);if(!P0.gone)drawSoul(pp);if(E.fl){const c=proj(0,.25);floatCards(c,0);floatCards(c,1)}}
@@ -3520,26 +3520,25 @@ function auraBack(t,vr,pp,x,y,P){const pw=Math.min(P.basic?.3:1,V.pow??1);g.glob
   g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 const WC=mk(96,108),WCx=WC.getContext('2d'),WO=mk(96,108),WOx=WO.getContext('2d');
 function wingsDraw(x,y,wk,P){wingsMake(x,y,wk,P);wingsLay(x,y,wk)}
-// the hammer's sphere, shaded as a real ball: its far half is drawn behind him and its near half in front. Bright at the rim, nearly clear in the middle
+// the hammer's shield: the front half of a small dome of lightning, standing between him and the monster. It has no edge: it thins out into loose sparks on every side
 const ORB=mk(76,76),ORX=ORB.getContext('2d'),ORD=ORX.createImageData(76,76);
-function stormOrb(near){const f=V.pl.scr;if(!f)return;const t=(T-f.t0)/SP;if(t<0)return;const dn=f.off?Math.min(1,(T-f.off)/(230*SP)):0;if(dn>=1){V.pl.scr=null;return}
-  const gr=outQ(Math.min(1,t/150)),R=31*gr,ht=f.hit?(T-f.hit)/SP:-1,h=ht<0?0:Math.max(0,1-ht/480),cy=f.y-15*(1-gr),D=ORD.data,fr=Math.floor(T/55),H=[0,-.8,-.6],dent=h>0?8*Math.sin(Math.min(1,ht/260)*Math.PI)*h+1.5*Math.sin(ht/38)*h:0,wv=ht/115;D.fill(0);
+function stormOrb(){const f=V.pl.scr;if(!f)return;const t=(T-f.t0)/SP;if(t<0)return;const dn=f.off?Math.min(1,(T-f.off)/(230*SP)):0;if(dn>=1){V.pl.scr=null;return}
+  const gr=outQ(Math.min(1,t/150)),R=27*gr,ht=f.hit?(T-f.hit)/SP:-1,h=ht<0?0:Math.max(0,1-ht/480),cy=f.y-12*(1-gr),D=ORD.data,fr=Math.floor(T/70),H=[0,-.8,-.6],dent=h>0?7*Math.sin(Math.min(1,ht/260)*Math.PI)*h+1.5*Math.sin(ht/38)*h:0,wv=ht/115;D.fill(0);
   const PAL=[[30,52,170],[58,104,235],[110,170,255],[190,226,255],[255,255,255]];
-  if(R>3)for(let y=0;y<76;y++)for(let x=0;x<76;x++){const dx=x-37.5,dy=y-37.5,l=Math.hypot(dx,dy),ca=l?-dy/l:0,r0=R-dent*Math.max(0,ca)**5+(h>0?1.2*h*Math.sin(ca*7-ht/40):0);if(l>r0)continue;const nx=dx/r0,ny=dy/r0,nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny))*(near?1:-1);
-    if(dn&&ny<-1+2.1*dn+.12*Math.sin(x*1.7+fr))continue; // it drains away from the top down
-    const rim=1-Math.abs(nz);let v=.05+.62*rim**2.2;
-    const lo=Math.atan2(nx,nz)+T/900,w1=Math.sin(lo*3+Math.sin(ny*5+T/210)*1.1+Math.sin(lo*7+ny*9-T/150)*.5),w2=Math.sin(ny*7+Math.sin(lo*4-T/260)*1.3+Math.sin(lo*9+T/170)*.4);if(Math.abs(w1)<.07)v+=near?.38:.5;if(Math.abs(w2)<.08)v+=near?.26:.4;
-    if(h>0){const an=Math.acos(Math.max(-1,Math.min(1,nx*H[0]+ny*H[1]+nz*H[2]))),q=Math.abs(an-wv);if(q<.3)v+=(1-q/.3)*.95*(.35+.65*h);v+=Math.max(0,1-an/.75)*h*.8}
-    if(v<.09&&(x+y&1))continue;const c=PAL[v>.92?4:v>.68?3:v>.42?2:v>.2?1:0],i=(y*76+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255*Math.min(.95,(near?.1:.2)+v*.85)*(1-dn*.4)}
-  ORX.putImageData(ORD,0,0);if(!near)pglow(f.x,cy,'#5a90ff',.3+.35*h,R*1.5);g.drawImage(ORB,Math.round(f.x-38),Math.round(cy-38));if(near&&h>.55)pglow(f.x,cy-R+dent,'#cfe6ff',h*.7,15)}
+  if(R>3)for(let y=0;y<76;y++)for(let x=0;x<76;x++){const dx=x-37.5,dy=y-37.5,l=Math.hypot(dx,dy),ca=l?-dy/l:0,r0=R-dent*Math.max(0,ca)**5+(h>0?1.2*h*Math.sin(ca*7-ht/40):0);if(l>r0)continue;const nx=dx/r0,ny=dy/r0,nz=-Math.sqrt(Math.max(0,1-nx*nx-ny*ny));
+    const n=hsh(x,y,3),n2=hsh(x>>1,y>>1,fr);let e=Math.min(1,(1-l/r0)*4.2)*Math.max(0,Math.min(1,(.42-ny)*1.5));e*=1-dn;if(e<=.02)continue; // how solid it is here: nothing at the brim, nothing behind him
+    let v=.37+.18*(-ny);const lo=Math.atan2(nx,-nz)+T/1100,w1=Math.sin(lo*4+Math.sin(ny*5+T/210)*1.1+Math.sin(lo*7+ny*9-T/150)*.5),w2=Math.sin(ny*7+Math.sin(lo*4-T/260)*1.3+Math.sin(lo*9+T/170)*.4);let arc=0;if(Math.abs(w1)<.08)arc=.3;if(Math.abs(w2)<.08)arc=Math.max(arc,.24);v+=arc;
+    if(h>0){const an=Math.acos(Math.max(-1,Math.min(1,nx*H[0]+ny*H[1]+nz*H[2]))),q=Math.abs(an-wv);if(q<.3){v+=(1-q/.3)*.95*(.35+.65*h);e=Math.min(1,e*(1+1.6*(1-q/.3)*h))}v+=Math.max(0,1-an/.75)*h*.8}
+    if(e<.75&&n*.6+n2*.4>e*1.25+(arc?.12:0))continue;const c=PAL[v>.92?4:v>.7?3:v>.5?2:v>.36?1:0],i=(y*76+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255*Math.min(.95,(.24+v*.8)*(.4+.6*e))}
+  ORX.putImageData(ORD,0,0);pglow(f.x,cy-8,'#5a90ff',(.32+.35*h)*gr*(1-dn),R*1.5);g.drawImage(ORB,Math.round(f.x-38),Math.round(cy-38));if(h>.55)pglow(f.x,cy-R+dent+3,'#cfe6ff',h*.7,14)}
 function wingsMake(x,y,wk0,P){const q=WCx,B=P.B||{y:0,vy:0},hs=(P.hsm=lerp(P.hsm||0,P.h||0,.12)),lift=Math.max(-1,Math.min(1,((P.h||0)-hs)*.16)),drift=(B.wl||0)*.12;q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,96,108);q.translate(0,24);
   const ln0=(x0,y0,x1,y1,w0,w1,c)=>{const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)));q.fillStyle=c;for(let k=0;k<=n;k++){const t=k/(n||1),w=Math.max(1,Math.round(lerp(w0,w1,t*t)));q.fillRect(Math.round(lerp(x0,x1,t)-w/2),Math.round(lerp(y0,y1,t)-w/2),w,w)}};
-  // reared up or beaten down: the same wings, every feather where it was, swung about the shoulders
-  const wf=P.wf||0,cs=Math.cos(wf),sn=Math.sin(wf),ln=(x0,y0,x1,y1,a,b,c,sd=0)=>{if(wf&&sd){const o=48+sd*3,f=(x,y)=>[o+(x-o)*cs+sd*(y-44)*sn,44+(y-44)*cs-sd*(x-o)*sn];[x0,y0]=f(x0,y0);[x1,y1]=f(x1,y1)}ln0(x0,y0,x1,y1,a,b,c)};
+  // curled round him: the same wings, every feather where it was, but the plane they lie in is bent. The left one runs forward from his shoulder and round across his front; the right one trails back towards us
+  const wf=P.wf||0,ln=(x0,y0,x1,y1,a,b,c,sd=0)=>{if(wf&&sd){const o=48+sd*3,A0=(sd<0?.25:-.4)*wf,A1=(sd<0?.125:-.012)*wf,s1=sd<0?21:99,f=(x,y)=>{const d=sd*(x-o),c=Math.min(d,s1),q=A0+A1*c,e=d-c;return[o+sd*((Math.sin(q)-Math.sin(A0))/A1+e*Math.cos(q))+(sd<0?2:-1)*wf,y-((Math.cos(A0)-Math.cos(q))/A1+e*Math.sin(q))*.5+(sd<0?1:2)*wf]};[x0,y0]=f(x0,y0);[x1,y1]=f(x1,y1)}ln0(x0,y0,x1,y1,a,b,c)};
   for(const sd of[-1,1]){const wk=wk0,beat=l=>Math.sin(T/420-l)*(1-Math.min(1,Math.abs(wf))*.7),up=.2*beat(0)-lift*.5,S=[48+sd*3,44],dr=sd*drift; // the shoulder leads, the wrist follows, the tips come last
-    const a1=.95+up+dr,W=[S[0]+sd*Math.cos(a1)*11*wk,S[1]-Math.sin(a1)*11*wk],a2=.3+.24*beat(.7)-lift*.5+dr,E=[W[0]+sd*Math.cos(a2)*9*wk,W[1]-Math.sin(a2)*9*wk];
-    const N=11,at=t=>t<.5?[lerp(S[0],W[0],t*2),lerp(S[1],W[1],t*2)]:[lerp(W[0],E[0],t*2-1),lerp(W[1],E[1],t*2-1)];
-    for(const[layer,k0,c0,c1]of[[0,1,'#b9a9cf','#e9e0f2'],[1,.6,'#dccfe6','#ffffff'],[2,.32,'#fff6d8','#ffffff']])for(let i=0;i<N;i++){const t=i/(N-1),p=at(.12+t*.88),lag=beat(1+t*1.5+layer*.2),an=lerp(-1.5,-.1,t**1.15)+.17*lag*(.35+t)-lift*.55*t+dr,L=(9+10*t-3*t*t*t)*k0*Math.min(1.2,wk),bend=.24*lag+.2;
+    const a1=.95+up+dr+(sd<0?.05:-.35)*wf,lf=sd<0?wf:0,W=[S[0]+sd*Math.cos(a1)*11*wk,S[1]-Math.sin(a1)*11*wk],a2=lerp(.3+.24*beat(.7)-lift*.5+dr,.06*beat(.7),lf),hl=9+12*lf,E=[W[0]+sd*Math.cos(a2)*hl*wk,W[1]-Math.sin(a2)*hl*wk];
+    const N=11+Math.round(7*lf),kn=.5-.2*lf,at=t=>t<kn?[lerp(S[0],W[0],t/kn),lerp(S[1],W[1],t/kn)]:[lerp(W[0],E[0],(t-kn)/(1-kn)),lerp(W[1],E[1],(t-kn)/(1-kn))];
+    for(const[layer,k0,c0,c1]of[[0,1,'#b9a9cf','#e9e0f2'],[1,.6,'#dccfe6','#ffffff'],[2,.32,'#fff6d8','#ffffff']])for(let i=0;i<N;i++){const t=i/(N-1),p=at(.12+t*.88),lag=beat(1+t*1.5+layer*.2),an=lerp(lerp(-1.5,-.1,t**1.15),-1.6+.75*t*t,lf)+.17*lag*(.35+t)-lift*.55*t+dr,L=lerp(9+10*t-3*t*t*t,17-3*t,lf)*k0*Math.min(1.2,wk),bend=.24*lag+.2;
       const mx=p[0]+sd*Math.cos(an)*L*.55,my=p[1]-Math.sin(an)*L*.55,ex=mx+sd*Math.cos(an-bend)*L*.45,ey=my-Math.sin(an-bend)*L*.45;ln(p[0],p[1],mx,my,3,2,i%2?c0:c1,sd);ln(mx,my,ex,ey,2,1,i%2?c0:c1,sd);if(!layer)ln(ex,ey,ex,ey,1,1,'#e8c860',sd)}
     ln(S[0],S[1],W[0],W[1],3,3,'#ffffff',sd);ln(W[0],W[1],E[0],E[1],3,2,'#ffffff',sd);ln(S[0],S[1]-1,W[0],W[1]-1,1,1,'#fff3c0',sd);
     if(Math.random()<.006)feathers(x+E[0]-48,y+E[1]-44+6,1,['#ffffff','#fff3a0'])}
@@ -3714,7 +3713,7 @@ if(vr===9&&tier&&P.front&&!flat)phxWings(x,oy,b,P);if(tier===10&&P.front&&!flat)
   if(fwd){if(tier===10&&!P.front){ // his back is to us: the wings grow out of it, over his robe and both arms; his hair falls between them. At rest the hilt is under the wing too; in a swing the sword and the hand on it pass over
       const wk=Math.max(0,P.wingK??1),wy=oy+13+b+bC;P._wd=1;const fists=()=>{if(tq<1)return;if(Rg.two)hand(lx,ly,fist0);if(wc&&!Rg.none&&!Rg.gone)hand(hx,hy,fist0)},rest=!P.anim;arms();if(rest){weapon();fists()}if(wk>0){wingsMake(x+bM,wy,wk,P);wingsLay(x+bM,wy,wk)}if(!rest){weapon();fists()}body();if(lev>1&&vr===10)robeTails(x+bM,oy+18+b,P);
       if(wk>0){g.save();g.beginPath();g.rect(Math.round(x)-7+bM,oy+9,14,18);g.clip();wingsLay(x+bM,wy,wk);g.restore()}
-      if(tq>=1){const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img,hb=b;g.drawImage(im,0,0,16,8+hb,ox+bL,oy+bC,16,8+hb);if(vr===10){g.drawImage(im,2,8+hb,12,4,ox+2+bM,oy+8+hb+bC,12,4);g.drawImage(im,4,12+hb,8,6,ox+4+bM,oy+12+hb+bC,8,6);hoodSun(x+bL,oy+hb+bC,P)}else g.drawImage(im,5,8+hb,6,8,ox+5+bM,oy+8+hb+bC,6,8)}}
+      if(tq>=1){const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img,hb=b;g.drawImage(im,0,0,16,8+hb,ox+bL,oy+bC,16,8+hb);if(vr===10){g.drawImage(im,2,8+hb,12,4,ox+2+bM,oy+8+hb+bC,12,4);g.drawImage(im,4,12+hb,8,6,ox+4+bM,oy+12+hb+bC,8,6);hoodSun(x+bL-2*(P.trn||0),oy+hb+bC,P)}else g.drawImage(im,5,8+hb,6,8,ox+5+bM,oy+8+hb+bC,6,8)}}
     else{weapon();arms();body();saya()}}else if(behind){weapon();body();saya()}else{body();if(tier===10&&P.front&&lev>1&&vr===10&&!kn)robeTails(x,oy+18+b,P);saya();if(held){sleeve(ox+13,oy+11+b,lx,ly,Rg.el?1:0);sleeve(ox+4,oy+11+b,hx,hy,Rg.er?-1:0)}weapon()}
   if(tier&&!flat)auraFront(tier,vr,x,y,ox,oy,b,P);P._wd=0;
   if(P.hglow)pglow(x,y-14,P.hglow.col,P.hglow.a,P.hglow.r||26); // a potion's light around the hero
