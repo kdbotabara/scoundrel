@@ -2145,25 +2145,21 @@ const PARRY={
     await tw(230,p=>{const t=P.tip||{x:x0-sd*24,y:y0+13};for(;n<14&&p>=(n+1)/14;n++){const e=(n+1)/14;x=lerp(x0,t.x,e);y=lerp(y0,t.y,e);emit(x,y,2,['#ffffff','#ffe070','#9af0c8'],{sx:1,sy:1,vx:1.2,vy:.8,life:260,star:1});if(n>4)fx('tleaf',{x,y,vx:-sd*rnd(.5,3.4),vy:rnd(-1.7,.8),dur:rnd(520,820),c:n%4,f:rnd(0,9)})}A.a=a0-sd*.14*p});
     for(let k=0;k<9;k++)bit(x,y,-sd*rnd(1,2.8),rnd(-.2,1.2),k%3?['#e8fff4','#c8d8d4']:LEAF,420,{gr:.03});await wait(130);
     await par(noto(P,170,150,0,5,.14),tw(300,p=>{const e=ease(p);P.u=lerp(u0+.21*sd,u0,e);P.d=lerp(d0-.03,d0,e);P.crouch=.1*(1-e)}));P.u=u0;P.d=d0;P.crouch=0;click7(P,.3);await wait(90)},
-  8:async({P,pp,bx,by,o})=>{ // storm hammer: slams the floor; a crackling shockwave throws the blow back, then a bolt answers it
-    await rig({rh:[10,-1],a:-.2},90);await rig({rh:[12,15],a:2.7},90,lin);P.spark=1;
-    stormBake();holySnd('slam',.38,{rate:1.25});fx('static',{x:bx,y:by+4,w:13,h:11,n:5,dur:320});const fy=pp.y-4;
-    fx('ring',{x:bx,y:fy,r:26,col:'#9ad0ff',dur:420});fx('ring',{x:bx,y:fy,r:14,col:'#ffffff',dur:300});fx('crack',{x:bx,y:fy,col:'#6ab8ff',n:6,len:22,dur:700});
-    fx('dome',{x:pp.x,y:pp.y,r:18,col:'#6ab8ff',jag:1,dur:420});spk(bx,by,14,STORM);sflash('#9ad0ff',.15,100);shake(2,180);
-    await wait(170);holySnd('snap',.34);if(o.mx!=null){fx('sky',{x:o.mx,y:o.my+14,lean:12,dur:300});spk(o.mx,o.my,10,STORM)}
-    await wait(260);P.spark=0;await rig(STANCE[8],200)},
-  9:async({P,pp,bx,by})=>{ // phoenix glaive: the flame wings flare, the glaive spins a wheel of fire and the blow burns away
-    P.fire=1;await par(rig({rh:[12,3],lh:[3,12],two:0,a:0},90),tw(120,p=>P.pwing=.5+p*1.2));
-    SFX.flame();SFX.ignite();trail(1,'#ffc040');const sp=tw(280,p=>(P.anim.raw=1,P.anim.a=p*Math.PI*2));
-    fx('dome',{x:pp.x,y:pp.y,r:20,col:'#ffc040',dur:650});fx('pool',{x:pp.x,y:pp.y,r:22,col:'#ffb030',dur:700});
-    fx('arc',{x:bx,y:by+4,r:16,a0:-2.8,a1:-.3,fy:.5,col2:'#ffc040',th:3,dur:300});
-    purify(bx,by,14);pfeath(pp.x,pp.y-14,10,{sx:30,sy:16,vx:2,vy:1});sflash('#ffd070',.18,140);shake(1.5,150);
-    await sp;trail(0);await wait(240);await tw(200,p=>P.pwing=1.7-p*1.2);P.pwing=0;P.fire=0;await rig(STANCE[9],180)},
-  10:async({P,pp,bx,by})=>{ // holy sword: the hero doesn't even flinch; a golden aegis of light turns the blow
-    P.glow=1;await rig({rh:[9,2],a:0},110);SFX.holy();arp([1047,1319,1568],.06,{type:'triangle',vol:.04,len:.6});
-    tw(420,p=>P.wingK=1+.4*Math.sin(p*Math.PI));fx('dome',{x:pp.x,y:pp.y,r:21,col:'#fff3a0',hex:1,dur:850});fx('rays',{x:bx,y:by,col:'#fff3a0',dur:500});
-    emit(bx,by,18,HOLY,{sx:4,sy:4,vx:1.6,vy:1.3,life:600,star:1});
-    await wait(480);P.glow=0;P.wingK=1;await rig({...STANCE[10],two:0},180)}
+  8:async({P,d0,pp})=>{const A=P.anim; // storm hammer: the blow stops dead on the iron. He is shoved back on his heels, and all the force of it goes down through him and out along the floor
+    Object.assign(A,{rh:[10,7],a:0,two:-7,raw:1});P.crouch=.07;P.spark=1;stormBake();holySnd('glance',.6,{rate:.8});holySnd('thud',.4,{rate:1.2});const hx=pp.x+1,hy=pp.y-34;
+    fx('ring',{x:hx,y:hy,r:10,col:'#ffffff',dur:200});spk(hx,hy,16,STORM,3);fx('static',{x:hx,y:hy,at:()=>P.tip||{x:hx,y:hy},w:11,h:8,n:6,dur:430});hitStop(70);shake(2.4,170);
+    let n=0;await tw(170,p=>{P.d=d0-.055*outQ(p);P.crouch=.07+.09*outQ(p);A.rh[1]=7+2*p;const q=proj(P.u,P.d);for(;n<5&&p>n/5;n++)for(const m of[-4,4])emit(q.x+m,q.y,1,['#b89a8a','#8a6a5a','#d0c0b0'],{sx:2,sy:1,vx:.7,vy:.5,up:.2,life:480})});
+    const q=proj(P.u,P.d);holySnd('snap',.4,{rate:.85});holySnd('slam',.3,{rate:1.35});fx('earth',{x:q.x,y:q.y-1,n:9,r:50,sd:Math.random()*99|0,dur:420,bk:true});fx('crack',{x:q.x,y:q.y,col:'#6ab8ff',n:6,len:18,dur:800});sflash('#9ad0ff',.14,100);shake(1.6,140);hfeet(5);
+    await wait(240);P.spark=0;await par(rig(STANCE[8],230),tw(260,p=>{const e=ease(p);P.d=lerp(d0-.055,d0,e);P.crouch=.16*(1-e)}));P.crouch=0},
+  9:async({P,d0,pp})=>{const A=P.anim; // phoenix glaive: spun so fast that it is a solid wheel of fire, and the blow burns up on it
+    Object.assign(A,{rh:[10,7],lh:[8,9],two:0,raw:1,a:0});P.fire=1;const c={x:pp.x+1,y:pp.y-19},W={x:c.x,y:c.y,r:27,a:0,k:0,sd:Math.random()*99|0,dur:5000,bk:true};fx('fwheel',W);const w=V.fx[V.fx.length-1];
+    SFX.flame();for(let k=0;k<3;k++)noise(.12,{f:500,to:1500,q:1.2,vol:.13-.02*k,at:.11*k});spk(c.x,c.y-14,12,['#ffffff','#ffe690','#ff9420'],2.8);hitStop(45);shake(1.6,140);tw(60,p=>w.k=p);
+    let n=0;const tn=ms=>2*Math.PI*ms/215;await tw(430,p=>{A.a=w.a=tn(430)*p;for(;n<16&&p>n/16;n++){const an=w.a-1.57,x=c.x+Math.cos(an)*w.r,y=c.y+Math.sin(an)*w.r;bit(x,y,-Math.sin(an)*1.9,Math.cos(an)*1.9,PFIRE,520,{gr:.03});if(n<9)emit(c.x+rnd(-7,7),c.y-rnd(6,18),1,['#2a1a2a','#4a2a3a','#ffb030'],{sx:3,sy:3,vx:.6,vy:1,up:.6,life:620})}});
+    noise(.3,{f:900,to:260,q:.7,vol:.14});const a1=A.a;tw(260,p=>{w.r=27+13*outQ(p);w.k=1-p;w.a=a1+4*p}).then(()=>w.dur=0);P.fire=0;const e0=Math.ceil(a1/6.2832)*6.2832+STANCE[9].a;await rig({...STANCE[9],a:e0,raw:1},230);Object.assign(P,{anim:RG(STANCE[9])});await wait(40)},
+  10:async({P,d0,pp})=>{ // holy sword: his wings close before him, the blow breaks on the feathers, and they open again. He has not lifted the sword
+    P.wf=0;const x=pp.x,y=pp.y-26;holySnd('wing',.5,{rate:1.25});await tw(60,p=>{P.wf=outQ(p);P.wingK=1+.6*p});holySnd('shut',.6,{rate:.8});hitStop(60);shake(1.8,150);emit(x,y,12,HOLY,{sx:8,sy:8,vx:2.2,vy:1.6,life:420,star:1});fx('ring',{x,y,r:12,col:'#ffffff',dur:220});feathers(x,y,5,['#ffffff','#f0e8d0']);
+    await tw(200,p=>{P.d=d0-.022*Math.sin(p*Math.PI);P.wingK=1.6-.16*Math.sin(p*Math.PI)});await wait(170);
+    holySnd('wing',.55,{rate:.85});tw(140,p=>P.glow=p);feathers(x,y-4,4,['#ffffff','#fff3a0']);emit(x,y,16,HOLY,{sx:26,sy:18,vx:1.6,vy:1.1,life:700,star:1});await tw(260,p=>{const e=outQ(p);P.wf=1-e;P.wingK=1.6-.15*p});await tw(180,p=>P.wingK=1.45-.45*ease(p));P.wf=0;P.wingK=1;P.glow=0}
 };
 SFX.grunt=k=>{tone(200-k*6,.1+k*.015,{type:'sawtooth',to:95,vol:.04+k*.006});noise(.08+k*.01,{f:700,to:300,q:1,vol:.06+k*.008})};
 SFX.thud=k=>{tone(75,.3,{type:'sine',to:32,vol:.3+k*.02});noise(.25,{f:400,to:120,ft:'lowpass',vol:.22})};
@@ -2296,6 +2292,12 @@ const OFX={
       const e=c/1000,v=q.h/60*.5+.5,dx=(Math.cos(q.a)*26+q.z*8)*(1-Math.exp(-e*3)),fy=Math.min(S.y+8+q.r*.1,y+34*e*e*v+5*e);const S0=LEAFS[q.s][q.f%LEAFS[q.s].length],P=LEAFP[q.c],w=Math.max(...S0.map(z=>z.length))/2,o=1+6*(1-Math.exp(-e*3.5));g.globalAlpha=Math.min(1,(1500-c)/500)*al;for(const m of[-1,1]){const X=Math.round(x+dx+m*o),Y=Math.round(fy+(m>0?1.5*Math.min(1,e*5):0));S0.forEach((z,n)=>{for(let i=0;i<z.length;i++){const k='abc'.indexOf(z[i]);if(k<0||(i<w)!==(m<0))continue;g.fillStyle=P[k];g.fillRect(X+i-1,Y+n-1,1,1)}})}}g.globalAlpha=1},
   tleaf(f,p){const t=(T-f.t0)/SP/16.7;drawLeaf(f.x+f.vx*28*(1-Math.exp(-t/28)),f.y+f.vy*t*.5+.012*t*t,p<.12?1:0,Math.floor(f.f+t*.14),f.c,Math.min(1,(1-p)*3));g.globalAlpha=1},
   drift7(f,p){for(const q of f.L){const t=(T-f.t0)/SP/2300+q.t;if(t<0||t>1.25)continue;const e=Math.min(1,t),w=Math.sin(q.f+t*9);drawLeaf(f.x+q.x+13*w*(1-.6*e),lerp(f.y0,f.y1+3,e)+(e<1?2.5*Math.cos((q.f+t*9)*2):0),q.s,e<1?Math.floor(2+2*w):0,q.c,Math.min(1,(1.25-t)*5))}g.globalAlpha=1},
+  // a blow's force let into the floor: bolts run out along the cloth from his feet
+  earth(f,p){const L=f.r*outQ(Math.min(1,p*2.2)),a=p>.45?(1-p)/.55:1,fr=Math.floor(T/50);for(let j=0;j<f.n;j++){const q=(j+hsh(j,f.sd,31)*.7)/f.n*6.283,l=L*(.6+.4*hsh(j,f.sd,32));shock(zig(f.x,f.y,f.x+Math.cos(q)*l,f.y+Math.sin(q)*l*.42,4,f.sd+j*7+fr,3),a*(.6+.4*hsh(j,fr,33)),1)}},
+  // the spinning glaive: two arms of flame that trail off into each other until the disc is solid
+  fwheel(f){const R=f.r,C=['#a82008','#e85010','#ff8a20','#ffc040','#fff3c0'],fr=Math.floor(T/50);if(f.k<=0)return;pglow(f.x,f.y,'#ff8a20',.35*f.k,R*1.4);const M=Math.ceil(R+4);for(let y=-M;y<=M;y++)for(let x=-M;x<=M;x++){const d=Math.hypot(x,y),ri=Math.round(d/1.5),r=d/R;if(r<.3)continue;const an=Math.atan2(y,x),u=((f.a-1.571-an)/Math.PI%1+1)%1;
+      // every ring of the disc has streaks of its own length, and the rim licks outwards
+      if(d>R-1+3*hsh(Math.floor((an+3.2)*13),fr,35)*(1-u*.8)-2*u)continue;const len=.45+.55*hsh(ri,f.sd,34),v=(1-u/len)*(.45+.6*r)+(r>.86?.22:0);if(v<.1)continue;const q=Math.min(r>.97?2:4,v*4.6|0);if(q<1&&(x+y&1))continue;g.globalAlpha=f.k*Math.min(.95,.25+v);g.fillStyle=C[q];g.fillRect(Math.round(f.x)+x,Math.round(f.y)+y,1,1)}g.globalAlpha=1},
   static(f,p){if(f.off&&T>=f.off){f.dur=0;return}const fr=Math.floor(T/55),a=p>.8?(1-p)*5:1,x=f.at?f.at().x:f.x,y=f.at?f.at().y:f.y;for(let j=0;j<(f.n||4);j++){if(hsh(j,fr,61)<.3)continue;const q=hsh(j,fr,62)*6.283,r=q+1.1+1.6*hsh(j,fr,63),P=zig(x+Math.cos(q)*f.w,y+Math.sin(q)*f.h,x+Math.cos(r)*f.w,y+Math.sin(r)*f.h,f.am||5,fr*9+j,3);
     for(const[w,c,al]of[[3,'#3858ff',.35],[1,j%2?'#ffffff':'#8ac0ff',1]]){g.globalAlpha=a*al;for(let i=1;i<P.length;i++)pline(P[i-1][0]+.5,P[i-1][1]+.5,P[i][0]+.5,P[i][1]+.5,w,c)}}g.globalAlpha=1},
   // a forked bolt from the clouds to a point, flickering as it goes
@@ -3511,11 +3513,11 @@ const WC=mk(96,84),WCx=WC.getContext('2d'),WO=mk(96,84),WOx=WO.getContext('2d');
 function wingsDraw(x,y,wk,P){wingsMake(x,y,wk,P);wingsLay(x,y,wk)}
 function wingsMake(x,y,wk,P){const q=WCx,B=P.B||{y:0,vy:0},hs=(P.hsm=lerp(P.hsm||0,P.h||0,.12)),lift=Math.max(-1,Math.min(1,((P.h||0)-hs)*.16)),drift=(B.wl||0)*.12;q.clearRect(0,0,96,84);
   const ln=(x0,y0,x1,y1,w0,w1,c)=>{const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)));q.fillStyle=c;for(let k=0;k<=n;k++){const t=k/(n||1),w=Math.max(1,Math.round(lerp(w0,w1,t*t)));q.fillRect(Math.round(lerp(x0,x1,t)-w/2),Math.round(lerp(y0,y1,t)-w/2),w,w)}};
-  for(const sd of[-1,1]){const beat=l=>Math.sin(T/420-l),up=.2*beat(0)-lift*.5,S=[48+sd*3,44],dr=sd*drift; // the shoulder leads, the wrist follows, the tips come last
-    const a1=.95+up+dr,W=[S[0]+sd*Math.cos(a1)*11*wk,S[1]-Math.sin(a1)*11*wk],a2=.3+.24*beat(.7)-lift*.5+dr,E=[W[0]+sd*Math.cos(a2)*9*wk,W[1]-Math.sin(a2)*9*wk];
+  for(const sd of[-1,1]){const wf=P.wf||0,beat=l=>Math.sin(T/420-l)*(1-wf),up=.2*beat(0)-lift*.5,S=[48+sd*3,44],dr=sd*drift; // the shoulder leads, the wrist follows, the tips come last
+    const a1=lerp(.95+up+dr,.62,wf),W=[S[0]+sd*Math.cos(a1)*11*wk,S[1]-Math.sin(a1)*11*wk],a2=lerp(.3+.24*beat(.7)-lift*.5+dr,2.62,wf),E=[W[0]+sd*Math.cos(a2)*9*wk,W[1]-Math.sin(a2)*9*wk];
     const N=11,at=t=>t<.5?[lerp(S[0],W[0],t*2),lerp(S[1],W[1],t*2)]:[lerp(W[0],E[0],t*2-1),lerp(W[1],E[1],t*2-1)];
-    for(const[layer,k0,c0,c1]of[[0,1,'#b9a9cf','#e9e0f2'],[1,.6,'#dccfe6','#ffffff'],[2,.32,'#fff6d8','#ffffff']])for(let i=0;i<N;i++){const t=i/(N-1),p=at(.12+t*.88),lag=beat(1+t*1.5+layer*.2),an=lerp(-1.5,-.1,t**1.15)+.17*lag*(.35+t)-lift*.55*t+dr,L=(9+10*t-3*t*t*t)*k0*Math.min(1.2,wk),bend=.24*lag+.2;
-      const mx=p[0]+sd*Math.cos(an)*L*.55,my=p[1]-Math.sin(an)*L*.55,ex=mx+sd*Math.cos(an-bend)*L*.45,ey=my-Math.sin(an-bend)*L*.45;ln(p[0],p[1],mx,my,3,2,i%2?c0:c1);ln(mx,my,ex,ey,2,1,i%2?c0:c1);if(!layer){q.fillStyle='#e8c860';q.fillRect(Math.round(ex),Math.round(ey),1,1)}}
+    for(const[layer,k0,c0,c1]of[[0,1,'#b9a9cf','#e9e0f2'],[1,.6,'#dccfe6','#ffffff'],[2,.32,'#fff6d8','#ffffff']])for(let i=0;i<N;i++){const t=i/(N-1),p=at(.12+t*.88),lag=beat(1+t*1.5+layer*.2),an=lerp(lerp(-1.5,-.1,t**1.15)+.17*lag*(.35+t)-lift*.55*t+dr,lerp(-1.2,-1.75,t),wf),L=(9+10*t-3*t*t*t)*k0*Math.min(1.2,wk),bend=.24*lag+.2;
+      const mx=p[0]+sd*Math.cos(an)*L*.55,my=p[1]-Math.sin(an)*L*.55,ex=mx+sd*Math.cos(an-bend)*L*.45,ey=my-Math.sin(an-bend)*L*.45;if(wf>.3&&layer>1&&i%2)continue;const cc=wf>.3?(i%2?layer?'#bba6d6':'#8d79b4':layer?'#f4ecff':'#e4d8f0'):i%2?c0:c1;ln(p[0],p[1],mx,my,wf>.3?2:3,2,cc);ln(mx,my,ex,ey,2,1,cc);if(!layer){q.fillStyle='#e8c860';q.fillRect(Math.round(ex),Math.round(ey),1,1)}}
     ln(S[0],S[1],W[0],W[1],3,3,'#ffffff');ln(W[0],W[1],E[0],E[1],3,2,'#ffffff');ln(S[0],S[1]-1,W[0],W[1]-1,1,1,'#fff3c0');
     if(Math.random()<.006)feathers(x+E[0]-48,y+E[1]-44+6,1,['#ffffff','#fff3a0'])}
   WOx.globalCompositeOperation='copy';WOx.drawImage(WC,0,0);WOx.globalCompositeOperation='source-in';WOx.fillStyle='#3a2a4a';WOx.fillRect(0,0,96,84)}
@@ -3687,7 +3689,7 @@ function drawHero(pp){
   const fist0=!!(P.anim&&P.bare);
 if(vr===9&&tier&&P.front&&!flat)phxWings(x,oy,b,P);if(tier===10&&P.front&&!flat){P._wb=1;auraFront(10,0,x,y,ox,oy,b,P);P._wb=0}
   if(fwd){if(tier===10&&!P.front){ // his back is to us: the wings grow out of it, over his robe and both arms; his hair falls between them. At rest the hilt is under the wing too; in a swing the sword and the hand on it pass over
-      const wk=Math.max(0,P.wingK??1),wy=oy+13+b+bC;P._wd=1;const fists=()=>{if(tq<1)return;if(Rg.two)hand(lx,ly,fist0);if(wc&&!Rg.none&&!Rg.gone)hand(hx,hy,fist0)},rest=!P.anim;arms();if(rest){weapon();fists()}if(wk>0){wingsMake(x+bM,wy,wk,P);wingsLay(x+bM,wy,wk)}if(!rest){weapon();fists()}body();if(lev>1&&vr===10)robeTails(x+bM,oy+18+b,P);
+      const wk=Math.max(0,P.wingK??1),wy=oy+13+b+bC;P._wd=1;const fists=()=>{if(tq<1)return;if(Rg.two)hand(lx,ly,fist0);if(wc&&!Rg.none&&!Rg.gone)hand(hx,hy,fist0)},rest=!P.anim;arms();if(rest){weapon();fists()}if(wk>0){const wq=wy-9*(P.wf||0);wingsMake(x+bM,wq,wk,P);wingsLay(x+bM,wq,wk)}if(!rest){weapon();fists()}body();if(lev>1&&vr===10)robeTails(x+bM,oy+18+b,P);
       if(wk>0){g.save();g.beginPath();g.rect(Math.round(x)-7+bM,oy+9,14,18);g.clip();wingsLay(x+bM,wy,wk);g.restore()}
       if(tq>=1){const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img,hb=b;g.drawImage(im,0,0,16,8+hb,ox+bL,oy+bC,16,8+hb);if(vr===10){g.drawImage(im,2,8+hb,12,4,ox+2+bM,oy+8+hb+bC,12,4);g.drawImage(im,4,12+hb,8,6,ox+4+bM,oy+12+hb+bC,8,6);hoodSun(x+bL,oy+hb+bC,P)}else g.drawImage(im,5,8+hb,6,8,ox+5+bM,oy+8+hb+bC,6,8)}}
     else{weapon();arms();body();saya()}}else if(behind){weapon();body();saya()}else{body();if(tier===10&&P.front&&lev>1&&vr===10&&!kn)robeTails(x,oy+18+b,P);saya();if(held){sleeve(ox+13,oy+11+b,lx,ly,Rg.el?1:0);sleeve(ox+4,oy+11+b,hx,hy,Rg.er?-1:0)}weapon()}
