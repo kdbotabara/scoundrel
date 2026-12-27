@@ -2123,7 +2123,7 @@ const TUCK=(P,k)=>{P.wf=k;P.trn=k;P.wingK=1;P.crouch=.07*k};
 const GUP={
   8:async(P,G,pp)=>{V.grd=20;stormBake();P.anim=RG(STANCE[8]);G.s=P.scr={x:pp.x,y:pp.y-17,t0:T+50*SP,sd:Math.random()*99|0};holySnd('crackle',.4,{rate:.8});hfeet(3);P.spark=1;await tw(150,p=>{P.crouch=.1*ease(p)})},
   9:async P=>{V.grd=12;P.anim=RG(STANCE[9])},
-  10:async(P,G,pp)=>{V.grd=20;G.on=1;P.anim=RG({...STANCE[10],two:0});holySnd('wing',.45,{rate:1.3});await tw(240,p=>{if(G.on)TUCK(P,ease(p))})}
+  10:async P=>{V.grd=20;P.anim=RG({...STANCE[10],two:0})}
 };
 const PARRY={
   d:async({P,d0,bx,by})=>{SFX.block();SFX.clang();fx('ring',{x:bx,y:by,r:9,col:'#ffffff',dur:220});spk(bx,by,16);shake(1,120);await nudge(P,d0,-.01,220)},
@@ -2162,11 +2162,12 @@ const PARRY={
     SFX.flame();for(let k=0;k<3;k++)noise(.12,{f:500,to:1500,q:1.2,vol:.13-.02*k,at:.11*k});spk(c.x,c.y-14,12,['#ffffff','#ffe690','#ff9420'],2.8);hitStop(45);shake(1.6,140);tw(60,p=>w.k=p);
     let n=0;const tn=ms=>2*Math.PI*ms/215;await tw(430,p=>{A.a=w.a=tn(430)*p;for(;n<16&&p>n/16;n++){const an=w.a-1.57,x=c.x+Math.cos(an)*w.r,y=c.y+Math.sin(an)*w.r;bit(x,y,-Math.sin(an)*1.9,Math.cos(an)*1.9,PFIRE,520,{gr:.03});if(n<9)emit(c.x+rnd(-7,7),c.y-rnd(6,18),1,['#2a1a2a','#4a2a3a','#ffb030'],{sx:3,sy:3,vx:.6,vy:1,up:.6,life:620})}});
     noise(.3,{f:900,to:260,q:.7,vol:.14});const a1=A.a;tw(260,p=>{w.r=27+13*outQ(p);w.k=1-p;w.a=a1+4*p}).then(()=>w.dur=0);P.fire=0;const e0=Math.ceil(a1/6.2832)*6.2832+STANCE[9].a;await rig({...STANCE[9],a:e0,raw:1},230);Object.assign(P,{anim:RG(STANCE[9])});await wait(40)},
-  10:async({P,d0,pp,o})=>{const G=o.gd||{};if(!G.on){GUP[10](P,G,pp);await wait(90)} // holy sword: he turns his shoulder in behind his left wing, which curls round before him, while the right one trails behind. The blow lands on the feathers and is swept aside as the wing opens
-    G.on=0;const x=pp.x+2,y=pp.y-40;TUCK(P,1);holySnd('shut',.6,{rate:.8});hitStop(60);shake(1.8,150);emit(x,y,14,HOLY,{sx:8,sy:6,vx:2.4,vy:1.4,life:420,star:1});fx('ring',{x,y,r:11,col:'#ffffff',dur:220});feathers(x,y,4,['#ffffff','#f0e8d0']);
-    await tw(200,p=>{const e=Math.sin(p*Math.PI);P.d=d0-.03*e;P.wf=1-.1*e;P.crouch=.07+.05*e});await wait(170);
-    holySnd('wing',.65,{rate:.88});let n=0;await tw(300,p=>{const e=ease(p);TUCK(P,1-e);for(;n<14&&p>n/14;n++)bit(x+14-34*e+rnd(-4,4),y+rnd(-4,14),-rnd(1.4,3.4),rnd(-.8,.4),HOLY,440,{star:n%3===0})});
-    bkick(-1.2);feathers(x-18,y+10,4,['#ffffff','#fff3a0']);await tw(240,p=>P.wingK=1+.2*Math.sin(p*Math.PI));P.trn=0}
+  10:async({P,d0,pp})=>{const x=pp.x+2,y=pp.y-40; // holy sword: as the blow arrives he snaps his shoulder in behind his left wing, which whips round before him, while the right one hangs easy behind. It lands on the feathers and is swept aside
+    P.anim=RG({...STANCE[10],two:0});holySnd('wing',.55,{rate:1.7});await tw(65,p=>TUCK(P,outQ(p)));
+    holySnd('shut',.6,{rate:.8});hitStop(70);shake(2,150);emit(x,y,14,HOLY,{sx:8,sy:6,vx:2.4,vy:1.4,life:420,star:1});fx('ring',{x,y,r:11,col:'#ffffff',dur:220});feathers(x,y,4,['#ffffff','#f0e8d0']);
+    await tw(150,p=>{const e=Math.sin(p*Math.PI);P.d=d0-.035*e;P.wf=1-.12*e;P.crouch=.07+.05*e});await wait(140);
+    holySnd('wing',.65,{rate:1});let n=0;await tw(190,p=>{const e=ease(p);TUCK(P,1-e);for(;n<14&&p>n/14;n++)bit(x+14-34*e+rnd(-4,4),y+rnd(-4,14),-rnd(1.4,3.4),rnd(-.8,.4),HOLY,440,{star:n%3===0})});
+    bkick(-1.2);feathers(x-18,y+10,4,['#ffffff','#fff3a0']);await tw(170,p=>P.wingK=1+.2*Math.sin(p*Math.PI));P.trn=0}
 };
 SFX.grunt=k=>{tone(200-k*6,.1+k*.015,{type:'sawtooth',to:95,vol:.04+k*.006});noise(.08+k*.01,{f:700,to:300,q:1,vol:.06+k*.008})};
 SFX.thud=k=>{tone(75,.3,{type:'sine',to:32,vol:.3+k*.02});noise(.25,{f:400,to:120,ft:'lowpass',vol:.22})};
@@ -3534,7 +3535,7 @@ function stormOrb(near){const f=V.pl.scr;if(!f)return;const t=(T-f.t0)/SP;if(t<0
     if(e<.05||(e<.16&&(x+y&1)))continue;const c=PAL[v>.92?4:v>.72?3:v>.55?2:v>.42?1:0],i=(y*64+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255*Math.min(.95,e)}
   ORX.putImageData(ORD,0,0);if(!near)pglow(f.x,f.y-4,'#5a90ff',(.3+.35*h)*up*(1-dn),36);g.drawImage(ORB,Math.round(f.x-32),Math.round(f.y-40));if(near&&h>.55)pglow(f.x,f.y-RY+dent,'#cfe6ff',h*.6,13)}
 // his guard, laid out by hand: e is the bone from the shoulder, t the line the feather tips follow, e0 and t0 the same with the wing open. The left wing comes round before him, the right one hangs easy behind
-const GWING=[{n:21,e0:[[45,44],[41,37],[37,33],[29,31]],t0:[[44,53],[40,58],[26,57],[13,35]],e:[[45,45],[24,43],[24,23],[62,26]],t:[[40,58],[18,68],[17,51],[69,40]]},
+const GWING=[{n:21,e0:[[45,44],[41,37],[37,33],[29,31]],t0:[[44,53],[40,58],[26,57],[13,35]],e:[[45,45],[28,43],[28,26],[59,28]],t:[[40,57],[23,63],[21,50],[65,40]]},
  {n:15,e0:[[51,44],[55,37],[59,33],[67,31]],t0:[[52,53],[56,58],[70,57],[83,35]],e:[[51,46],[56,38],[64,40],[68,48]],t:[[54,56],[58,60],[65,62],[76,59]]}];
 function wingBy(ln,q,c,T){const bz=(B,t)=>{const u=1-t,a=u*u*u,b=3*u*u*t,d=3*u*t*t,e=t*t*t;return[a*B[0][0]+b*B[1][0]+d*B[2][0]+e*B[3][0],a*B[0][1]+b*B[1][1]+d*B[2][1]+e*B[3][1]]},N=c.n||15,tt=[];{const M=40,A=[0];let o=null;for(let i=0;i<=M;i++){const a=bz(c.e,i/M),b=bz(c.t,i/M),m=[a[0]+b[0]*2,a[1]+b[1]*2];if(o)A.push(A[i-1]+Math.hypot(m[0]-o[0],m[1]-o[1]));o=m}for(let i=0,k=0;i<N;i++){const w=A[M]*i/(N-1);while(k<M-1&&A[k+1]<w)k++;tt.push(Math.min(1,(k+(w-A[k])/((A[k+1]-A[k])||1))/M))}} // evenly spaced, however the curve runs
   for(const[layer,k0,c0,c1]of[[0,1,'#9a86ba','#d8cce8'],[1,.64,'#b9a8d2','#ece4f5'],[2,.34,'#dccbd8','#fbf6f4']])for(let i=0;i<N;i++){const t=tt[i],p=bz(c.e,.06+.94*t),z=bz(c.t,t),lag=.5*Math.sin(T/420-t*1.5-layer*.2),ex=p[0]+(z[0]-p[0])*k0+lag*t,ey=p[1]+(z[1]-p[1])*k0,mx=(p[0]+ex)/2+(c.b||0)*k0,my=(p[1]+ey)/2;ln(p[0],p[1],mx,my,3,2,i%2?c0:c1);ln(mx,my,ex,ey,2,1,i%2?c0:c1);if(!layer)ln(ex,ey,ex,ey,1,1,'#e8c860')}
@@ -3723,7 +3724,7 @@ function drawHero(pp){
   const fist0=!!(P.anim&&P.bare);
 if(vr===9&&tier&&P.front&&!flat)phxWings(x,oy,b,P);if(tier===10&&P.front&&!flat){P._wb=1;auraFront(10,0,x,y,ox,oy,b,P);P._wb=0}
   if(fwd){if(tier===10&&!P.front){ // his back is to us: the wings grow out of it, over his robe and both arms; his hair falls between them. At rest the hilt is under the wing too; in a swing the sword and the hand on it pass over
-      const wk=Math.max(0,P.wingK??1),wy=oy+13+b+bC;P._wd=1;const fists=()=>{if(tq<1)return;if(Rg.two)hand(lx,ly,fist0);if(wc&&!Rg.none&&!Rg.gone)hand(hx,hy,fist0)},rest=!P.anim;arms();if(rest){weapon();fists()}if(wk>0){wingsMake(x+bM,wy,wk,P);wingsLay(x+bM,wy,wk)}if(!rest){weapon();fists()}body();if(lev>1&&vr===10)robeTails(x+bM,oy+18+b,P);
+      const wk=Math.max(0,P.wingK??1),wy=oy+13+b+bC;P._wd=1;const fists=()=>{if(tq<1)return;if(Rg.two)hand(lx,ly,fist0);if(wc&&!Rg.none&&!Rg.gone)hand(hx,hy,fist0)},rest=!P.anim||P.trn>.4;arms();if(rest){weapon();fists()}if(wk>0){wingsMake(x+bM,wy,wk,P);wingsLay(x+bM,wy,wk)}if(!rest){weapon();fists()}body();if(lev>1&&vr===10)robeTails(x+bM,oy+18+b,P);
       if(wk>0){g.save();g.beginPath();g.rect(Math.round(x)-7+bM,oy+9,14,18);g.clip();wingsLay(x+bM,wy,wk);g.restore()}
       if(tq>=1){const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img,hb=b;g.drawImage(im,0,0,16,8+hb,ox+bL,oy+bC,16,8+hb);if(vr===10){g.drawImage(im,2,8+hb,12,4,ox+2+bM,oy+8+hb+bC,12,4);g.drawImage(im,4,12+hb,8,6,ox+4+bM,oy+12+hb+bC,8,6);hoodSun(x+bL-2*(P.trn||0),oy+hb+bC,P)}else g.drawImage(im,5,8+hb,6,8,ox+5+bM,oy+8+hb+bC,6,8)}}
     else{weapon();arms();body();saya()}}else if(behind){weapon();body();saya()}else{body();if(tier===10&&P.front&&lev>1&&vr===10&&!kn)robeTails(x,oy+18+b,P);saya();if(held){sleeve(ox+13,oy+11+b,lx,ly,Rg.el?1:0);sleeve(ox+4,oy+11+b,hx,hy,Rg.er?-1:0)}weapon()}
