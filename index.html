@@ -1120,21 +1120,16 @@ const kind=c=>c.s==='D'?'w':c.s==='H'?'p':'m';
 const def=c=>kind(c)==='m'?(c.s==='S'?SPADES:CLUBS)[c.v-2]:kind(c)==='w'?WEP[c.v-2]:POT[c.v-2];
 const name=c=>{const d=def(c);return Array.isArray(d.n)?d.n[c.s==='C'?1:0]:d.n};
 function spr(c,f){const key=c.s+c.v+':'+f;let s=SC.get(key);if(!s){const d=def(c),P=new Px(d.w,d.h),v=c.s==='C'?1:0;d.d(P,f,v);s=bake(P,{...BASE,...(kind(c)==='m'?(c.s==='S'?INF:ABY):{}),...(d.pal||{})});SC.set(key,s)}return s}
-// the knight in the air, seen from behind. LC: coiled, one knee up, his right shoulder drawn back to us. LT: everything thrown forward behind the point. Two frames each, for the cape
-function leapDraw(P,pose,f){const X=6,Y=2,q={set:(x,y,c)=>P.set(x+X,y+Y,c),rect:(x,y,w,h,c)=>P.rect(x+X,y+Y,w,h,c),ell:(x,y,a,b,c)=>P.ell(x+X,y+Y,a,b,c),line:(a,b,c,d,k)=>P.line(a+X,b+Y,c+X,d+Y,k),poly:(L,c)=>P.poly(L.map(([a,b])=>[a+X,b+Y]),c)},
-  leg=(L,w)=>{for(let i=1;i<L.length;i++)for(let o=0;o<w;o++)q.line(L[i-1][0]+o,L[i-1][1],L[i][0]+o,L[i][1],'Sv')};
-  if(pose==='LC'){ // the knee drives up on the left, the other leg is still kicking off behind him
-    leg([[5,18],[0,20],[1,24]],3);q.ell(1.5,20,2,1.8,'Sv');q.rect(0,24,4,2,'k');leg([[9,18],[11,23],[14,27]],3);q.rect(14,27,4,3,'k');
-    q.poly([[3.4,10],[13.4,11.6],[12.4,16],[11.6,20],[4.6,20],[4,16]],'Sv');q.ell(2.6,10.4,2.2,2.2,'Sv');
-    q.poly(f?[[3.6,10],[12.6,11],[14,14],[18,15.6],[19.6,18.6],[15,18.4],[11.6,20.6],[8,18.8],[3.6,20],[-1,17.4],[2.4,13.6]]:[[3.6,10],[12.6,11],[14,14],[19.4,14.6],[18.8,17.6],[15,19.6],[11.6,19.8],[8,20],[2.4,18.8],[-1.6,16],[2.4,13.6]],'C');
-    q.line(5,12,2,17,'Cd');q.line(11,13,14,18,'Cd');q.line(8,13,9,19,'Sv');q.line(6,15,11,16,'Sv');q.rect(5,9,7,1,'Sv');q.ell(13.4,12.6,2.7,2.4,'Sv');q.set(13,11,'Wt');
-    q.ell(7,5,4.2,4.3,'Sv');q.line(3,7,10,7,'Ma');q.rect(4,8,6,1,'St');q.poly([[6,0],[8.4,-.6],[10,1.6],[10.6,5],[9.6,9],[8,9],[7,4]],'Rd');q.line(7,1,8,8,'Ch');return}
-  // stretched: right shoulder forward, back flat, both legs left behind
-  leg([[5,18],[3,23],[1,28]],3);q.rect(0,28,4,2,'k');leg([[9,18],[10,23],[12,27]],3);q.rect(12,27,4,2,'k');
-  q.poly([[4,9.6],[12.6,8.4],[12.4,14],[11.4,20],[4.6,20],[3.8,14]],'Sv');q.ell(13,9.6,2.6,2.3,'Sv');q.set(13,8,'Wt');
-  q.poly(f?[[4,10],[12,9.4],[13,15],[14.6,21],[13.6,25.4],[11,22.6],[8.6,27],[6,23.6],[3,26],[2,21],[3,15]]:[[4,10],[12,9.4],[13,15],[13.4,21],[15.4,24.4],[10.6,24],[8,25.4],[5.6,24.6],[1.4,25],[1.6,20.6],[3,15]],'C');
-  q.line(5,12,4,22,'Cd');q.line(11,12,12,22,'Cd');q.line(8,12,8,20,'Sv');q.line(6,15,10,14,'Sv');q.rect(4,9,8,1,'Sv');q.ell(2.8,11.6,2.3,2.2,'Sv');
-  q.ell(7.6,5,4,4,'Sv');q.line(4,7,11,6,'Ma');q.rect(5,8,6,1,'St');q.poly([[6.6,.4],[9,0],[9.6,3],[9.2,7],[8.6,11],[7.2,11],[6.8,5]],'Rd');q.line(8,2,8,9,'Ch')}
+// the knight in the air, seen from behind, made of the same helmet, shoulders and square of cape as when he stands. LC: gathered up small and wide, legs tucked under him, his right shoulder back. LT: stretched long behind the point. Two frames each, for the cape
+function leapDraw(P,pose,f){const X=6,Y=2,c1=pose==='LC',part=(d,dx,dy)=>{const T=new Px(16,25);d(T);const o=P.id+1;for(let y=0;y<25;y++)for(let x=0;x<16;x++){const c=T.get(x,y),a=x+X+dx,b=y+Y+dy;if(c&&a>=0&&a<P.w&&b>=0&&b<P.h){P.m[b*P.w+a]=c;P.ids[b*P.w+a]=T.ids[y*16+x]+o}}P.id=o+T.id},
+  R=(x,y,w,h,c)=>P.rect(x+X,y+Y,w,h,c),L=(a,b,c,d,k)=>P.line(a+X,b+Y,c+X,d+Y,k),G=(l,c)=>P.poly(l.map(([a,b])=>[a+X,b+Y]),c),E=(x,y,a,b,c)=>P.ell(x+X,y+Y,a,b,c),
+  pad=(x,y)=>{E(x,y,2.5,2.2,'Sv');P.set(x+X+(x<8?-.2:-3.2),y+Y-2,'Wt')},cape=(l,cx,y0,y1,by,w)=>{G(l,'C');L(cx,y0,cx,y1,'Sv');L(cx-w,by,cx+w,by,'Sv')};
+  if(c1){R(4,19,4,4,'Sv');R(9,19,4,6,'Sv');
+    cape(f?[[3,10],[13,10],[13.8,14],[15,21],[2,21],[2,14]]:[[3,10],[13,10],[13.8,14],[14,21],[1,21],[2,14]],8,12,19,15,2);
+    R(f?2:1,20,13,1,'Sv');L(5,12,4,19,'Cd');L(11,12,12,19,'Cd');R(4,9,8,1,'Sv');pad(2.6,10.6);pad(13.8,12);part(T=>headDraw(T,'back',LOOK[6]),0,2);return}
+  R(4,20,4,7,'Sv');R(9,19,4,6,'Sv');
+  cape(f?[[4,10],[12,10],[12.8,14],[14,23],[2,23],[3.2,14]]:[[4,10],[12,10],[12.8,14],[15,23],[3,23],[3.2,14]],8,12,21,15,2);
+  R(f?2:3,22,12,1,'Sv');L(6,12,5,21,'Cd');L(10,12,11,21,'Cd');R(4,9,8,1,'Sv');pad(2.6,11.4);pad(13.4,9.6);part(T=>headDraw(T,'back',LOOK[6]),0,-1)}
 function hero(pose,f,vr=0){const key='hero:'+pose+f+':'+vr;let s=SC.get(key);if(!s){const lp=pose[0]==='L',P=lp?new Px(28,34):pose==='dead'||pose==='down'?new Px(25,10):new Px(16,25);lp?leapDraw(P,pose,f):heroDraw(P,pose,f,vr);s=bake(P,vr<7&&!['dead','down','fkick','bkick'].includes(pose)?HPAL:{...HPAL,...HVAR[vr]});SC.set(key,s)}return s}
 const daggerImg=(()=>{const P=new Px(DAGGER.w,DAGGER.h);DAGGER.d(P);return bake(P,{...BASE,g:R('#8a5a10','#e8b030','#fff0a0'),r:'#ff4050',B:R('#2a1420','#5a2a3a','#8a4a5a'),M:R('#5a6478','#b8c4d8','#ffffff'),m:'#7a86a0',w:'#ffffff'})})();
 // q 0: hanging over x,y point down. q 1: lying flat, point to the right
@@ -1968,16 +1963,16 @@ const ATK={
   P.crouch=.14;await wait(40);letterTo(.3,190);SFX.jump();hfeet(7);shake(1.8,130);P.crouch=-.09;
   // he coils on the way up: a knee driven forward, the free hand out at it, the lance hauled back behind his shoulder
   A.raw=1;A.two=0;const x0=A.rh[0];P.sp='LC';
-  await tw(260,p=>{const e=outQ(p),b=ease(Math.min(1,p*1.25));P.h=h0*e;P.d=lerp(dj,lerp(dj,d1,.72),p);P.u=lerp(uj,lerp(uj,ue,.72),p);A.rh[0]=lerp(x0,18,b);A.rh[1]=lerp(y0,15,b);A.lh[0]=lerp(8,3,b);A.lh[1]=lerp(12,1,b);A.gs=3*b;A.k=lerp(k0,.58,b);A.a=lerp(a0,-.36,b)});
-  const dm=P.d,um=P.u;await tw(150,p=>{P.h=h0+1.5*Math.sin(p*Math.PI);A.rh[0]=18+1.6*p;A.rh[1]=15+3*p;A.k=.58-.06*p;A.gs=3+2*p});
+  await tw(260,p=>{const e=outQ(p),b=ease(Math.min(1,p*1.25));P.h=h0*e;P.d=lerp(dj,lerp(dj,d1,.72),p);P.u=lerp(uj,lerp(uj,ue,.72),p);A.rh[0]=lerp(x0,18,b);A.rh[1]=lerp(y0,15,b);A.lh[0]=lerp(8,-.5,b);A.lh[1]=lerp(12,16,b);A.gs=3*b;A.k=lerp(k0,.58,b);A.a=lerp(a0,-.36,b)});
+  const dm=P.d,um=P.u;await tw(150,p=>{P.h=h0+1.5*Math.sin(p*Math.PI);A.rh[0]=18+.6*p;A.rh[1]=15+2*p;A.k=.58-.06*p;A.gs=3+2*p});
   // and at the last moment all of him goes after the point
   const hy=q1.y-h1-27+2,kk=Math.max(.56,(hy-ty)/40),ax=-.16;SFX.swish();trail(1,'#d8d4cc');
-  await tw(85,p=>{const e=p*p;if(p>.2)P.sp='LT';P.h=lerp(h0,h1,e);P.d=lerp(dm,d1,e);P.u=lerp(um,ue,e);A.rh[0]=lerp(19.6,13,e);A.rh[1]=lerp(18,2,e);A.lh[0]=lerp(3,-3,e);A.lh[1]=lerp(1,18,e);A.gs=5*(1-e);A.k=lerp(.52,kk,e);A.a=lerp(-.36,ax,e)});P.sp='LT';trail(0);
+  await tw(85,p=>{const e=p*p;if(p>.2)P.sp='LT';P.h=lerp(h0,h1,e);P.d=lerp(dm,d1,e);P.u=lerp(um,ue,e);A.rh[0]=lerp(18.6,13,e);A.rh[1]=lerp(17,3,e);A.lh[0]=lerp(-.5,1,e);A.lh[1]=lerp(16,18,e);A.gs=5*(1-e);A.k=lerp(.52,kk,e);A.a=lerp(-.36,ax,e)});P.sp='LT';trail(0);
   // through the crown
   SFX.stab();SFX.clang();SFX.bigPunch();SFX.bonk();noise(.35,{f:900,to:160,q:.7,vol:.26});fx('impact',{x:M.x,y:ty,col:'#ffffff',dur:280});fx('burst',{x:M.x,y:ty,col:STEEL,dur:300});spk(M.x,ty,24,['#ffffff','#e0dcd0','#c8a878'],3.2);emit(M.x,ty,24,GRIT,{sx:5,sy:5,vx:2.6,vy:2,life:520,gr:.05});
   hitMon(sl,4);hitStop(140);shake(4.6,360);dimTo(.55,60);await tw(150,p=>{const e=outQ(p);sl.oy=-9*e;P.d=d1+.035*e;P.h=h1+4*e;A.k=kk+.12*e});await tw(110,()=>{sl.jit=.8});sl.jit=0;
   // all of it comes down together: him, the lance, and what is on the end of it
-  const h2=P.h,d2=P.d,k2=A.k;await tw(105,p=>{const e=p*p;P.h=h2*(1-e);P.d=lerp(d2,d1-.02,e);sl.oy=-9*(1-e);A.rh[1]=lerp(2,9,e);A.k=lerp(k2,.72,e)});P.sp=null;A.lh=[6,17];P.crouch=.15;hitMon(sl,2);sl.flash=0;tone(60,.75,{type:'sine',to:24,vol:.38});noise(.5,{f:700,to:120,q:.7,vol:.26});SFX.thud(1.6);
+  const h2=P.h,d2=P.d,k2=A.k;await tw(105,p=>{const e=p*p;P.h=h2*(1-e);P.d=lerp(d2,d1-.02,e);sl.oy=-9*(1-e);A.rh[1]=lerp(3,9,e);A.k=lerp(k2,.72,e)});P.sp=null;A.lh=[6,17];P.crouch=.15;hitMon(sl,2);sl.flash=0;tone(60,.75,{type:'sine',to:24,vol:.38});noise(.5,{f:700,to:120,q:.7,vol:.26});SFX.thud(1.6);
   fx('crack',{x:M.x,y:M.feet,col:'#5a4a50',n:11,len:54,dur:2400,bk:true});fx('dring',{x:M.x,y:M.feet,dur:600,bk:true});puffs(M.x,M.feet,9);hfeet(5);shake(5.4,420);hitStop(80);await tw(160,p=>{const q=Math.sin(p*Math.PI);sl.sy=1-.26*q;sl.sx=1+.17*q});await wait(230);
   // he springs back, and the lance comes out with him
   SFX.jump();SFX.swish();dimTo(.12,500);P.crouch=0;A.raw=1;A.two=0;trail(1,'#d8d4cc');const db=P.d,ub=P.u,r0=[...A.rh],ab=A.a,kb=A.k;
@@ -3856,7 +3851,7 @@ if(vr===9&&tier&&P.front&&!flat)phxWings(x,oy,b,P);if(tier===10&&P.front&&!flat)
       const wk=Math.max(0,P.wingK??1),wy=oy+13+b+bC;P._wd=1;const fists=()=>{if(tq<1)return;if(Rg.two)hand(lx,ly,fist0);if(wc&&!Rg.none&&!Rg.gone)hand(hx,hy,fist0)},rest=!P.anim||P.trn>.4;arms();if(rest){weapon();fists()}if(wk>0){wingsMake(x+bM,wy,wk,P);wingsLay(x+bM,wy,wk)}if(!rest){weapon();fists()}body();if(lev>1&&vr===10)robeTails(x+bM,oy+18+b,P);
       if(wk>0){g.save();g.beginPath();g.rect(Math.round(x)-7+bM,oy+9,14,18);g.clip();wingsLay(x+bM,wy,wk);g.restore()}
       if(tq>=1){const im=flashing?tint(img,P.flashCol||'#ff5a5a'):img,hb=b;g.drawImage(im,0,0,16,8+hb,ox+bL,oy+bC,16,8+hb);if(vr===10){g.drawImage(im,2,8+hb,12,4,ox+2+bM,oy+8+hb+bC,12,4);g.drawImage(im,4,12+hb,8,6,ox+4+bM,oy+12+hb+bC,8,6);hoodSun(x+bL-2*(P.trn||0),oy+hb+bC,P)}else g.drawImage(im,5,8+hb,6,8,ox+5+bM,oy+8+hb+bC,6,8)}}
-    else if(lp==='LC'){arm(ox+3,oy+10,lx,ly,0,-1,0);body();weapon();arm(ox+14,oy+13,hx,hy,0,1,0)}else if(lp){weapon();arm(ox+13,oy+10,hx,hy,0,1,0);body();arm(ox+3,oy+12,lx,ly,0,-1,0)}
+    else if(lp==='LC'){arm(ox+3,oy+11,lx,ly,0,-1,0);body();weapon();arm(ox+14,oy+13,hx,hy,0,1,0)}else if(lp){weapon();arm(ox+13,oy+10,hx,hy,0,1,0);body();arm(ox+3,oy+12,lx,ly,0,-1,0)}
     else{weapon();arms();body();saya()}}else if(behind){weapon();body();saya()}else{body();if(tier===10&&P.front&&lev>1&&vr===10&&!kn)robeTails(x,oy+18+b,P);saya();if(held){sleeve(ox+13,oy+11+b,lx,ly,Rg.el?1:0);sleeve(ox+4,oy+11+b,hx,hy,Rg.er?-1:0)}weapon()}
   if(tier&&!flat)auraFront(tier,vr,x,y,ox,oy,b,P);P._wd=0;
   if(P.hglow)pglow(x,y-14,P.hglow.col,P.hglow.a,P.hglow.r||26); // a potion's light around the hero
