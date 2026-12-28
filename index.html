@@ -1647,7 +1647,7 @@ const slotPos=i=>proj(LANE[i],SD);
 function resetView(){V.end=null;if(modal&&modal.classList.contains('end'))close();
   V.slots=G.room.map(c=>c?{card:c,st:'idle',t0:T-2000}:null);
   V.wcard=G.weapon;V.wstack=[...G.stack];V.deckN=G.deck.length;V.deckLift=0;V.underN=0;V.disc=G.disc||null;V.discN=discs();V.flyers=[];V.fx=[];V.fl=[];V.nums=[];V.parts=[];
-  Object.assign(V.pl,{jx:0,jy:0,run:0,wr:0,wk:0,gone:0,gv:null,drop:null,sp:null,spf:0,fd:0,peel:null,front:0,fw:0,turnT:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.hud=1;V.open=0;V.ov=null;V.banner=null;V.title=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
+  V.pk=null;V.noW=0;Object.assign(V.pl,{jx:0,jy:0,run:0,wr:0,wk:0,gone:0,gv:null,drop:null,sp:null,spf:0,fd:0,peel:null,front:0,fw:0,turnT:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.hud=1;V.open=0;V.ov=null;V.banner=null;V.title=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
   if(G.msg)say(G.msg);renderUI();
 }
 
@@ -1686,7 +1686,7 @@ async function dealNew(){
   if(names.length)say(names.length===1?`${/^The /.test(names[0])?names[0]:(/^[AEIOU]/.test(names[0])?'An ':'A ')+names[0]} appears!`:`${names.slice(0,-1).join(', ')} and ${names[names.length-1]} appear!`);
   else say('Treasure fills the room.');
 }
-async function toPile(i,c,dest,face=true){const sl=V.slots[i];V.slots[i]=null;SFX.deal();await fly(c,{u:LANE[i],d:SD,h:0},dest,320,{face});return sl}
+async function toPile(i,c,dest,face=true,o={}){const sl=V.slots[i];V.slots[i]=null;SFX.deal();await fly(c,{u:LANE[i],d:SD,h:0},dest,320,{face,...o});return sl}
 
 /* ---------- attack choreography ---------- */
 const GRIP=[[5,17.5],[7,27],[9,34],[11,30],[8,40],[6.5,27],[9.5,26],[7.5,33],[9,25]];
@@ -3002,7 +3002,7 @@ const EQX={
     tw(260,p=>P.gb=1.2*outQ(p)).then(()=>wait(650)).then(()=>tw(420,p=>{P.gb=1.2*(1-p*p);P.pwing=.9*p})).then(()=>tw(300,p=>P.pwing=.9*(1-p))).then(()=>{P.gb=0;P.pwing=0});
     banner('PHOENIX GLAIVE','Reborn in purifying flame','#ffc040',1700,8,142);await wait(1700);dimTo(0,400)},
   10:async(P,pp,c)=>{const q=pp();holyBake();letterTo(1,500);dimTo(.8,600);
-    P.formPal=V.wcard&&V.wcard.v>=7?V.wcard.v:0;P.form=10;P.levK=0;P.wingK=0;P.haloK=0;
+    P.formPal=V.wcard?V.wcard.v:1;P.form=10;P.levK=0;P.wingK=0;P.haloK=0;
     await wait(200);fx('shaft',{x:q.x,y:q.y+1,w:42,dur:15000});const sh=V.fx[V.fx.length-1],dr=holySnd('dread',.24,{hm:musFit(0,2)}); // the light is behind him, so he is never lost in it
     await wait(520);tw(2600,()=>{if(Math.random()<.11)feathers(q.x+rnd(-8,8),q.y-rnd(60,90),1,['#ffffff','#f0e8d0'])}); // lifted off his feet, sword to the sky
     await tw(1150,p=>{P.levK=p*2.1;P.glow=p>.45;if(Math.random()<.5*p)emit(q.x+rnd(-20,20),q.y-rnd(0,4),1,HOLY,{sx:0,sy:0,vx:.1,vy:.5,up:1,life:640,star:1})},ease);
@@ -3041,7 +3041,44 @@ async function fightSeq(i,c,useW,o){
   else{await toPile(i,c,{...DISC,h:discH(discs())});V.disc=c;V.discN=discs()}
   say(G.msg);
 }
+/* ================= picking up weapons 2-6 =================
+   One move: the new weapon jumps out of its card and hangs turning in the air, the old one goes away, he whirls round into the new outfit
+   (or his legendary form leaves him), and he catches what comes down. Each is caught the way its weight asks for. */
+const GOT={
+  // short sword: snatched out of the air, spun on the wrist, pointed
+  2:async(P,A,ew,end,q)=>{holySnd('nick',.4);bkick(1.2);trail(1,'#e8f0ff');SFX.swish();await wmv(ew,{rh:[-3,9],lh:[13,15],a:end.a-Math.PI*4},330,p=>p);trail(0);holySnd('nick2',.4,{rate:1.15});bkick(-1.4);await wmv(ew,{rh:[-5,10],lh:[14,13],a:-1.5},90,outQ);await ew(200)},
+  // long sword: brought down before his face, held there, and lowered
+  3:async(P,A,ew,end,q)=>{holySnd('bind',.34);await wmv(ew,{rh:[7,12],lh:[8,15],a:0},210,outQ);bkick(-1.6);P.crouch=.05;{const t=P.tip;if(t)fx('burst',{x:t.x,y:t.y+3,col:'#ffffff',dur:260})}await ew(330);P.crouch=0;trail(1,'#e8f0ff');SFX.swish();await wmv(ew,{rh:[-3,13],lh:[13,16],a:-1.35},130,inQ);trail(0);await ew(110)},
+  // great sword: far heavier than he expected. It drives itself into the table and he has to wrench it out
+  4:async(P,A,ew,end,q)=>{SFX.swish();ew(150,p=>P.crouch=.17*p);await wmv(ew,{rh:[-1,14],lh:[3,13],a:Math.PI-.12},150,inQ);A.gs=0;holySnd('drop',.6);hitStop(60);shake(3,260);const t=P.tip||{x:q.x-10,y:q.y+18};puffs(t.x,t.y,9);fx('crack',{x:t.x,y:t.y-1,col:'#3a2a30',n:6,len:12,dur:1300});emit(t.x,t.y,8,AXDUST,{sx:5,sy:2,vx:1.5,vy:1.1,life:450,gr:.06});await ew(170);
+    for(const k of[1,1.6]){SFX.grunt(3);await wmv(ew,{rh:[-1,14-k]},80,outQ);await wmv(ew,{rh:[-1,14]},60)}holySnd('haul',.55);puffs(t.x,t.y,5);trail(1,'#b8b4ac');ew(230,p=>P.crouch=.17*(1-p));await wmv(ew,{rh:end.rh,lh:end.lh,a:end.a},260,ease);trail(0);bkick(-2.4);SFX.thud(.8);hfeet(3)},
+  // war axe: the head drags his arm down to the table, and one swing brings it round onto him
+  5:async(P,A,ew,end,q)=>{SFX.swish();ew(130,p=>P.crouch=.13*p);await wmv(ew,{rh:[-3,17],lh:[12,15],a:-2.3},130,inQ);SFX.thud(2);shake(2.2,200);puffs(q.x-20,q.y+1,7);emit(q.x-20,q.y,8,AXDUST,{sx:6,sy:2,vx:1.4,vy:1,life:450,gr:.06});await ew(190);SFX.grunt(4);holySnd('hew',.4,{rate:1.1});trail(1,'#d8d4cc');ew(240,p=>P.crouch=.13*(1-p));await wmv(ew,{rh:[4,3],lh:[9,8],a:.5},210,p=>p*p);trail(0);await wmv(ew,{rh:end.rh,lh:end.lh,a:end.a},130,outQ);SFX.thud(1);hfeet(4);bkick(-2.4)},
+  // lance: it comes down straight, stands in the table beside him, and he only has to close his hand
+  6:async(P,A,ew,end,q)=>{await ew(240);SFX.wood(.6);await wmv(ew,{rh:[-3,12]},120,outQ);await ew(170);for(let k=0;k<2;k++){await ew(70,p=>A.gs=-3*p);await ew(60,p=>A.gs=-3*(1-p));A.gs=0;SFX.thud(.9);puffs(q.x-12,q.y+1,3)}await ew(120)}};
+async function takeSeq(i,c){const sl=V.slots[i],P=V.pl,v=c.v,was=V.wcard,E=V.pk={skip:0,pick:1},ew=endT(E),q=proj(P.u,P.d),D=proj(DISC.u,DISC.d),m=slotPos(i);E.tx=Math.max(18,D.x);E.ty=D.y-10;
+  await turnHero(1,1);
+  // it leaps off its card and hangs there, turning
+  const W=spr(c,0),mid=GRIP[v-2][1]-W.height/2,F=E.nw={wc:c,x:m.x,y:m.y-W.height/2,a:0,s:1,gs:mid,col:WPC[v],h:[]},x0=F.x,y0=F.y,x1=q.x-11,y1=q.y-74;sl.st='gone';SFX.swish();puffs(m.x,m.y,4);say(`Got ${the(c)}!`);
+  let hold=1,t0=T;const up=ew(380,p=>{const e=outQ(p);F.x=lerp(x0,x1,p);F.y=lerp(y0,y1,e)});tween(1e5,()=>{if(V.pk===E&&hold)F.a=v===6?.25*Math.sin((T-t0)/170):(T-t0)/(v===4||v===5?150:105)});
+  // the old one goes, and the cards that went with it
+  const old=[was,...V.wstack].filter(Boolean),clear=async()=>{if(!old.length)return;const jobs=old.map((x,k)=>fly(x,{u:WEPP.u+stk(k,old.length-1),d:WEPP.d,h:0},{...DISC,h:discH(discs())},360));V.noW=1;V.wstack=[];await Promise.all(jobs);V.disc=old[old.length-1];V.discN=discs()};
+  await ew(120);const gone=clear();
+  if(was&&was.v>=7)await shed(E,c);
+  else{await toss(E,was||STAFF); // a whirl: his back to us in the old clothes, his face in the new
+    SFX.swish();bkick(1.4);P.turnT=T;P.front=0;await ew(110);V.noW=1;V.wcard=c;P.turnT=T;P.front=1;P.anim=EMPTY();hfeet(3);emit(q.x,q.y-12,7,GRIT,{sx:10,sy:14,vx:1.4,vy:.5,life:380})}
+  await Promise.all([up,gone,E.out]);
+  // down it comes
+  const A=P.anim=EMPTY(),r=frontRig(FSTANCE[v],c,0),end={rh:r.rh,a:r.a,lh:r.two?[r.rh[0]+Math.sin(r.a)*r.two,r.rh[1]-Math.cos(r.a)*r.two]:r.lh},at=v===6?[-3,15]:[-1,1],[hx,hy]=handAt(P,at),a1=v===6?0:v===4||v===5?.3:-.5,pile=toPile(i,c,{...WEPP,h:0},true,{under:1});
+  wmv(ew,{rh:v===6?[-1,14]:at,lh:v===4||v===5?[4,2]:[14,16]},200,outQ);hold=0;const a0=F.a%(Math.PI*2);
+  await ew(v===6?210:260,p=>{const e=p*p;F.x=lerp(x1,hx,p);F.y=lerp(y1,hy,e);F.a=lerp(a0-Math.PI*2*(v===6?0:1),a1,p);F.gs=mid*(1-e)});
+  E.nw=null;Object.assign(A,{none:0,a:a1,rh:[...at]});bkick(v>3?-2.6:-1.8);
+  if(v===6){SFX.thud(2);SFX.wood(1);shake(2,200);puffs(q.x-12,q.y+1,7);emit(q.x-12,q.y,6,GRIT,{sx:5,sy:2,vx:1.4,vy:1,life:420,gr:.06});A.er=0}else SFX.wood(.5);
+  try{await GOT[v](P,A,ew,end,q)}catch(e){console.error(e)}
+  await pile;V.noW=0;await wmv(ew,{rh:end.rh,lh:end.lh,a:end.a},150);await ew(120);
+  V.pk=null;P.crouch=0;P.anim=null;P.hw=null;P.pose='idle';P.fw=1;P.form=P.formPal=null;P.levK=P.wingK=P.haloK=1}
 async function equipSeq(i,c){
+  if(c.v<7){try{await takeSeq(i,c)}finally{V.pk=null;V.noW=0}return}
   const sl=V.slots[i],P=V.pl,pp=()=>proj(P.u,P.d);
   await turnHero(1); // face us, to show off what he found
   P.pose='raise';SFX.jump();await tween(260,p=>P.h=Math.sin(Math.PI*p)*9);
@@ -3609,7 +3646,7 @@ function draw(){
       const p=proj(DECK.u,DECK.d-.1);txt(String(dn+un),p.x,Math.round(p.y+2-lb),6,'#ffffff','center')}}
   if(!(V.end&&V.end.fl&&V.end.won)||V.end.laid){if(V.disc)drawDisc();
   // weapon area
-  if(V.wcard){drawCard(cardTex(V.wcard),WEPP.u,WEPP.d);V.wstack.forEach((c,k)=>drawCard(cardTex(c),WEPP.u+stk(k+1,V.wstack.length),WEPP.d,k+1));
+  if(V.wcard&&!V.noW){drawCard(cardTex(V.wcard),WEPP.u,WEPP.d);V.wstack.forEach((c,k)=>drawCard(cardTex(c),WEPP.u+stk(k+1,V.wstack.length),WEPP.d,k+1));
     const lk=V.wstack[V.wstack.length-1],p=proj(WEPP.u,WEPP.d-.1);
     if(!PORT){const x=Math.round(p.x),y=196;txt(RANK(V.wcard.v),x,y,6,'#9ad8ff','left');if(lk)txt('<'+RANK(lk.v),x+36,y,6,'#ffb0a0','right');
     if(!V.end){g.fillStyle='#08060c';g.fillRect(x-2,y+7,41,4);for(let v=2;v<=14;v++){g.fillStyle=!lk||v<lk.v?WPC[V.wcard.v]:'#4a4454';g.fillRect(x-1+(v-2)*3,y+8,2,2)}}NUMS.push([x-2,y-1,40,13])}}}
@@ -3637,7 +3674,7 @@ function draw(){
   if(AMB.pil&&!V.end){const y=slotPos(AMB.pil.i).y;items.push({y:y-.02,f:()=>drawPillar(false)},{y:y+.02,f:()=>drawPillar(true)})}if(AMB.jud&&!V.end){const y=slotPos(AMB.jud.i).y;items.push({y:y-.02,f:()=>drawJudge(false)},{y:y+.02,f:()=>drawJudge(true)})}
   if(anyBk)items.push({y:slotPos(0).y+.03,f:()=>{overFx(true);tagBk(true)}});
   if(V.pl.root)Object.assign(V.pl,V.pl.root); // the hammer's block: nothing drags him or lifts him
-  const pp=proj(V.pl.u,V.pl.d);items.push({y:pp.y+.1,f:()=>V.end&&!V.end.won&&V.end.sink?pitClip(pp,()=>drawPlayer(pp)):wade(pp,()=>drawPlayer(pp))});
+  const pp=proj(V.pl.u,V.pl.d);if(V.pk)items.push({y:pp.y+.3,f:()=>{if(V.pk.fly)drawFly(V.pk.fly);if(V.pk.nw)drawFly(V.pk.nw)}});items.push({y:pp.y+.1,f:()=>V.end&&!V.end.won&&V.end.sink?pitClip(pp,()=>drawPlayer(pp)):wade(pp,()=>drawPlayer(pp))});
   if(V.end&&V.end.won){winLight(V.end.menu?proj(0,.25):pp);if(V.end.sil)items[items.length-1].f=()=>silHero(pp)}
   if(V.end&&!V.end.won){const E=V.end,P0=V.pl;items.push({y:pp.y+2,f:()=>P0.gone||pitClip(pp,()=>drawGrave(pp))});items.sort((a,b)=>a.y-b.y);items.filter(o=>o.i!==undefined&&o.i!==E.i).forEach(o=>o.f());
     if(E.dk>0){g.fillStyle=`rgba(5,2,12,${E.dk})`;g.fillRect(0,0,LW,LH)}loseLight(pp);drawPit(pp);items.filter(o=>o.i===undefined||o.i===E.i).forEach(o=>o.f());drawReach(pp,1);if(!P0.gone)drawSoul(pp);if(E.fl){const c=proj(0,.25);floatCards(c,0);floatCards(c,1)}}
@@ -3907,7 +3944,7 @@ const TOSS={1:{d:{rh:[-2,15],a:-.6},dm:150,u:{rh:[-2,1],a:.2},um:90,sp:2,fm:360}
   5:{d:{rh:[2,20],lh:[7,21],a:-1.7},dm:320,u:{rh:[3,-1],lh:[7,1],a:.1},um:130,sp:1,fm:500,hv:1},
   6:{d:{rh:[-2,17],lh:[10,9],a:.12},dm:270,u:{rh:[0,-2],lh:[14,17],a:.12},um:80,sp:0,fm:260}};
 // at the top it is a card again, and the storm takes it
-function toCard(E,wc,col){E.fly=null;if(E.skip)return;SFX.deal();
+function toCard(E,wc,col){const f0=E.fly;E.fly=null;if(E.skip)return;if(E.pick){if(wc.v<7){puffs(E.tx,E.ty+4,4);SFX.thud(wc.v>3?1.2:.5)}else if(f0){fx('ring',{x:f0.x,y:f0.y,r:20,col,fy:1,dur:380});emit(f0.x,f0.y,16,['#ffffff',col],{sx:10,sy:14,vx:1.2,vy:.8,life:650,star:1})}return}SFX.deal();
   if(wc.v>1){const C=E.flc={c:wc,x:128,y:PKY,yaw:0,rl:0,w:24,g:1,col};endT(E)(620,p=>{const q=Math.max(0,(p-.35)/.65),e=q*q;C.w=lerp(24,17,p);C.g=1-p;C.yaw=e*Math.PI*3;C.rl=.35*Math.sin(p*5)*q;const t=e*4.6;C.x=128+Math.sin(t)*62*Math.sin(Math.PI*Math.min(1,q*.55+.0001));C.y=PKY-3*Math.sin(p*6)+(1-Math.cos(t))*13*q}).then(()=>{if(E.flc===C)E.flc=null})}
   fx('burst',{x:128,y:PKY,col,dur:300});fx('ring',{x:128,y:PKY,r:24,col,fy:1,dur:420});emit(128,PKY,14,['#ffffff',col],{sx:14,sy:16,vx:1,vy:.7,life:600,star:1})}
 // the great weapons: taken into the hand for the throw, then let go. The sheath stays on his hip until the form goes
@@ -3920,6 +3957,7 @@ async function toss(E,wc){const P=V.pl,v=wc.v,K=TOSS[v],r=v===1?plantRig():front
   if(E.skip){A.none=1;return}
   const[x,y]=handAt(P,A.rh),a=A.a,F=E.fly={wc,x,y,a,s:1,gs:0,col,h:[]};A.none=1;const gy=GRIP[v-2][1],mid=gy-WEP_H(wc)/2;
   wmv(ew,{rh:[1,17],lh:[15,17]},420);if(v===6)emit(x,y,10,['#ffffff','#c8d8e8'],{sx:3,sy:10,vx:.3,vy:.6,life:500,star:1});
+  if(E.pick){const X=E.tx,Y=E.ty;E.out=ew(K.fm+60,p=>{F.x=lerp(x,X,p);F.y=lerp(y,Y,p*p)-20*Math.sin(Math.PI*p)*(K.hv?.6:1);F.a=a-K.sp*Math.PI*2*p-(v===6?1.4*p:0);F.s=1-.25*p;F.gs=mid*Math.min(1,p*2)}).then(()=>toCard(E,wc,col));return ew(150)}
   await ew(K.fm,p=>{const e=v===6?p*p*.4+p*.6:outQ(p);F.x=lerp(x,128,e);F.y=lerp(y,PKY,e);F.a=a+K.sp*Math.PI*2*p*(1-.15*p)/.85;F.s=1-.3*p;F.gs=mid*Math.min(1,p*2)});
   toCard(E,wc,col)}
 const WEP_H=wc=>spr(wc,0).height;
