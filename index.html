@@ -1938,7 +1938,7 @@ const ATK={
   await axe5.bury(sl,M,P,sl.oy||0,2.9,.1,1);dimTo(0,400);await wait(330);await axe5.wrench(P,M);await axe5.wrench(P,M);
   await par(rig({...STANCE[5],two:0},280),moveD(STAND,280),edge(0,240),tw(240,p=>P.crouch=.12*(1-p)))},
  b6:async(sl,M,P)=>{ // silver lance vs. bosses: CROWNBREAKER. Two hops back, never taking his eyes off it. The lance sweeps out low as he lands, and for a breath only his cape moves. Then the point comes up, he runs, and he comes down on it out of the air
-  title('CROWNBREAKER','#e8e0d0',2200);letterTo(1,350);dimTo(.42,500);const d0=.13,u1=P.u,u0=u1*.5,A=P.anim=RG(STANCE[6]),sd=u1>0?-1:1;
+  title('CROWNBREAKER','#e8e0d0',2200);letterTo(1,350);dimTo(.42,500);const d0=.13,u1=P.u,u0=u1*(Math.abs(u1)>.4?.55:.85),A=P.anim=RG(STANCE[6]);
   const hop=async(d,u,h,ms,mid)=>{const da=P.d,ua=P.u;P.crouch=.13;await wait(55);SFX.jump();hfeet(3);P.crouch=-.06;let done=0;await tw(ms,p=>{P.d=lerp(da,d,p);P.u=lerp(ua,u,p);P.h=4*h*p*(1-p);if(mid&&!done&&p>.3){done=1;mid()}});P.h=0;P.crouch=.12;SFX.thud(.5);hfeet(4)};
   rig({rh:[13,11],a:.12,k:.95},110,outQ);await hop(.29,lerp(u1,u0,.45),9,190);await wait(35);
   // the second hop is where the lance comes round
@@ -1947,20 +1947,23 @@ const ATK={
   P.crouch=.1;await wait(640);
   // there
   SFX.swish();trail(1,'#d8d4cc');await tw(130,p=>{const e=outQ(p);A.rh[0]=lerp(18,13,e);A.rh[1]=lerp(16,13,e);A.a=lerp(2.08,0,e);A.k=lerp(.86,.72,e);A.lh[0]=lerp(0,11,e);A.lh[1]=lerp(15,18,e)});trail(0);A.raw=0;A.two=-6;noise(.05,{f:2400,q:2,vol:.09});bkick(-.8);await wait(150);
-  const dj=.4;await lance6.run(P,M,u0,lerp(u0,u1,.9),d0,dj,360,1);
-  // up. He hangs over it with the lance turned down, and then does not hang any more
-  const q1=proj(u1,STAND+.1),X=M.x+sd*15,uj=P.u,ue=u1*(X-128)/((q1.x-128)||1),top=M.y-9,h1=q1.y-top,h0=Math.max(h1+5,Math.min(h1+19,q1.y-38));P.crouch=.14;await wait(45);letterTo(.3,190);SFX.jump();hfeet(7);shake(1.8,130);P.crouch=-.09;A.raw=1;A.two=0;
-  const ang=sd*(Math.PI-.62)*-1,a0=A.a,rh=sd>0?[7,12]:[10,12];
-  tw(210,p=>{const e=ease(p);A.rh[0]=lerp(13,rh[0],e);A.rh[1]=lerp(13,4,e);A.a=lerp(a0,ang,e);A.k=lerp(.6,.8,e);A.lh[0]=lerp(8,sd>0?11:6,e);A.lh[1]=lerp(16,2,e)});
-  await tw(250,p=>{const e=outQ(p);P.h=h0*e;P.d=lerp(dj,STAND+.1,p);P.u=lerp(uj,ue,p)});await tw(130,p=>{P.h=h0+1.5*Math.sin(p*Math.PI);A.rh[1]=4-2*p});
-  await tw(75,p=>{const e=p*p;P.h=lerp(h0,h1,e);A.rh[1]=lerp(2,14,e);A.lh[1]=lerp(1,11,e);A.k=lerp(.8,.9,e)});
+  // one straight line from here to the far side of it: the run, the leap and the thrust all follow the point
+  const d1=STAND+.12,dj=.33,f=(dj-d0)/(d1-d0),ue=u1*(M.x-128)/((proj(u1,d1).x-128)||1);await lance6.run(P,M,u0,lerp(u0,ue,f),d0,dj,330,1);
+  const q1=proj(ue,d1),ty=M.y-M.h*.26,h1=Math.max(9,Math.min(20,q1.y-39-ty)),h0=Math.max(h1+5,Math.min(h1+20,q1.y-38)),uj=P.u,a0=A.a,k0=A.k,y0=A.rh[1];
+  P.crouch=.14;await wait(40);letterTo(.3,190);SFX.jump();hfeet(7);shake(1.8,130);P.crouch=-.09;
+  // drawn back on the way up, the point never leaving it
+  await tw(250,p=>{const e=outQ(p);P.h=h0*e;P.d=lerp(dj,lerp(dj,d1,.72),p);P.u=lerp(uj,lerp(uj,ue,.72),p);A.rh[1]=lerp(y0,11,e);A.k=lerp(k0,.58,e);A.a=lerp(a0,-.12,e)});const dm=P.d,um=P.u;await tw(135,p=>{P.h=h0+1.5*Math.sin(p*Math.PI);A.rh[1]=11+4*p;A.k=.58-.08*p});
+  const hy=q1.y-h1-24+9,kk=Math.max(.5,(hy-ty)/40),ax=-Math.atan2(5,hy-ty);
+  trail(1,'#d8d4cc');await tw(80,p=>{const e=p*p;P.h=lerp(h0,h1,e);P.d=lerp(dm,d1,e);P.u=lerp(um,ue,e);A.rh[1]=lerp(15,9,e);A.k=lerp(.5,kk,e);A.a=lerp(-.12,ax,e)});trail(0);
   // through the crown
-  SFX.stab();SFX.clang();SFX.bigPunch();SFX.bonk();tone(60,.75,{type:'sine',to:24,vol:.38});noise(.5,{f:800,to:120,q:.7,vol:.26});const Y=M.y;fx('impact',{x:M.x,y:Y,col:'#ffffff',dur:280});fx('burst',{x:M.x,y:Y,col:STEEL,dur:300});spk(M.x,Y,24,['#ffffff','#e0dcd0','#c8a878'],3.2);emit(M.x,Y,24,GRIT,{sx:5,sy:5,vx:2.6,vy:2,life:520,gr:.05});
-  fx('crack',{x:M.x,y:M.feet,col:'#5a4a50',n:11,len:54,dur:2400,bk:true});fx('dring',{x:M.x,y:M.feet,dur:600,bk:true});puffs(M.x,M.feet,9);hitMon(sl,4.6);hitStop(140);shake(5.4,440);dimTo(.55,60);
-  await tw(170,p=>{const q=Math.sin(p*Math.PI);sl.sy=1-.26*q;sl.sx=1+.17*q;sl.oy=3*outQ(p);P.h=h1-3*q});await tw(330,()=>{sl.jit=.9});sl.jit=0;
-  // he kicks off it, and the lance comes out with him
-  hitMon(sl,1.4);sl.flash=0;SFX.punch();SFX.swish();trail(1,'#d8d4cc');dimTo(.12,500);const hb=P.h,db=P.d,ub=P.u,r0=[...A.rh],l0=[...A.lh],ab=A.a>0?A.a:A.a+Math.PI*2;tw(150,p=>{sl.oy=3-3*p;sl.rot=-sd*.07*Math.sin(p*Math.PI)});
-  await tw(270,p=>{const e=ease(p);P.d=lerp(db,STAND-.06,p);P.u=lerp(ub,u1,p);P.h=hb*(1-p)+13*Math.sin(p*Math.PI);A.rh[0]=lerp(r0[0],18,e);A.rh[1]=lerp(r0[1],16,e);A.lh[0]=lerp(l0[0],0,e);A.lh[1]=lerp(l0[1],15,e);A.a=lerp(ab,2.08,e);A.k=lerp(.9,.86,e)});trail(0);
+  SFX.stab();SFX.clang();SFX.bigPunch();SFX.bonk();noise(.35,{f:900,to:160,q:.7,vol:.26});fx('impact',{x:M.x,y:ty,col:'#ffffff',dur:280});fx('burst',{x:M.x,y:ty,col:STEEL,dur:300});spk(M.x,ty,24,['#ffffff','#e0dcd0','#c8a878'],3.2);emit(M.x,ty,24,GRIT,{sx:5,sy:5,vx:2.6,vy:2,life:520,gr:.05});
+  hitMon(sl,4);hitStop(140);shake(4.6,360);dimTo(.55,60);await tw(150,p=>{const e=outQ(p);sl.oy=-9*e;P.d=d1+.035*e;P.h=h1+4*e;A.k=kk+.12*e});await tw(110,()=>{sl.jit=.8});sl.jit=0;
+  // all of it comes down together: him, the lance, and what is on the end of it
+  const h2=P.h,d2=P.d;await tw(105,p=>{const e=p*p;P.h=h2*(1-e);P.d=lerp(d2,d1-.02,e);sl.oy=-9*(1-e);A.rh[1]=lerp(9,13,e)});P.crouch=.15;hitMon(sl,2);sl.flash=0;tone(60,.75,{type:'sine',to:24,vol:.38});noise(.5,{f:700,to:120,q:.7,vol:.26});SFX.thud(1.6);
+  fx('crack',{x:M.x,y:M.feet,col:'#5a4a50',n:11,len:54,dur:2400,bk:true});fx('dring',{x:M.x,y:M.feet,dur:600,bk:true});puffs(M.x,M.feet,9);hfeet(5);shake(5.4,420);hitStop(80);await tw(160,p=>{const q=Math.sin(p*Math.PI);sl.sy=1-.26*q;sl.sx=1+.17*q});await wait(230);
+  // he springs back, and the lance comes out with him
+  SFX.jump();SFX.swish();dimTo(.12,500);P.crouch=0;A.raw=1;A.two=0;trail(1,'#d8d4cc');const db=P.d,ub=P.u,r0=[...A.rh],ab=A.a,kb=A.k;
+  await tw(270,p=>{const e=ease(p);P.d=lerp(db,STAND-.06,p);P.u=lerp(ub,u1,p);P.h=11*Math.sin(p*Math.PI);A.rh[0]=lerp(r0[0],18,e);A.rh[1]=lerp(r0[1],16,e);A.lh[0]=lerp(11,0,e);A.lh[1]=lerp(18,15,e);A.a=lerp(ab,2.08,e);A.k=lerp(kb,.86,e)});trail(0);
   P.h=0;P.crouch=.12;P.swy=T;SFX.thud(1);hfeet(6);shake(1.5,140);await Promise.all([wait(260),letterTo(0,250)]);
   const fin=async()=>{};fin.plain=1;return fin},
  7:(sl,M,P)=>sl.card.v>=11?ATK.b7(sl,M,P):ATK.s7(sl,M,P),
