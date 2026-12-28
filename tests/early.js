@@ -1,7 +1,7 @@
 // The staff and weapons 2 to 6: every attack, ordinary and boss, at both speeds and in the outer places. Each one lands, leaves him as it found him, uses the
 // weapon's own sounds, and the force grows from weapon to weapon. node tests/make-test-page.js && node tests/early.js
 const{chromium}=require('playwright'),F='file://'+__dirname+'/auto.html';let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+n)};
-const T=[1,2,3,4,5,6],SP_={},BO={},SND={1:['knock','whack','split'],2:['nick','nick2','drive'],3:['bind','answer','plunge'],4:['sweep','quake','drop'],5:['hew','fell'],6:['skewer','impale','crash']};
+const T=[1,2,3,4,5,6],SP_={},BO={},SND={1:['knock','split'],2:['nick','nick2','drive'],3:['bind','answer','plunge'],4:['sweep','quake','drop'],5:['hew','fell'],6:['skewer','impale','crash']};
 // card, place, with the weapon, fast
 const K=[['S9',0,1,0],['C13',3,1,1],['S7',3,1,1],['C5',3,0,1],['S12',0,0,1],['C14',1,1,1]];
 (async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});await Promise.all([0,1].map(async()=>{let v;while(v=T.shift()){const p=await b.newPage({viewport:v%2?{width:1100,height:760}:{width:390,height:844}}),errs=[],used=new Set();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));

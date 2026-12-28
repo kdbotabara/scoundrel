@@ -255,7 +255,7 @@ const HOLYS={b:{},on:{},now:{}},HOLYD={dread:3.4,wing:1.1,launch:2.8,dive:.9,str
   // the great sword's: a lot of iron, slow to start and impossible to stop
   GSWD={haul:.6,sweep:1.4,drop:1.3,quake:2.4},
   // the staff's: a farm tool, and what it sounds like when it is all you have
-  STFD={knock:.45,whack:.7,split:1.9},
+  STFD={knock:.45,split:1.9},
   BAKED={1:STFD,2:SSWD,3:SWDD,4:GSWD,5:AXED,6:LANCED,7:KATD,8:STORMD,9:PHXD,10:HOLYD},BFIRST={7:['unsheathe','slice','click','slide'],8:['growl','fall','sky','sling','thud']};
 const stormBake=()=>holyBake(8);
 // each one stops the picture for a moment, so they are made while nothing is moving, unless the weapon is in play or about to be
@@ -297,6 +297,8 @@ function holyDraw(C,k){
     crack=(o,t,v)=>{const q=grit(3,gn(v,o));air(gn(2,q),t,.09,[[0,2600]],[[0,0],[.0008,1],[.02,.4],[.08,0]],'highpass',.6);air(gn(1.6,q),t+.004,.3,[[0,5200],[.25,700]],[[0,0],[.002,1],[.07,.4],[.28,0]],'bandpass',.6);air(gn(.9,q),t+.07,.16,[[0,3600],[.14,900]],[[0,0],[.001,1],[.14,0]],'bandpass',.7)};
   // a thin blade: the edge itself, very high and very short, and a whisper of the steel behind it. Noise all the way through, so it cannot turn into a note
   const edge=(t,v,d)=>{const o=grit(2.4,gn(.8*v,to(.5)));air(gn(2.4,o),t,.05,[[0,5200]],[[0,0],[.0008,1],[.012,.4],[.045,0]],'highpass',.5);air(gn(1.7,o),t+.002,.16,[[0,8600],[.13,3300]],[[0,0],[.002,1],[.04,.5],[.15,0]],'bandpass',.9);for(const[f,a,l]of[[3350,.5,.7],[5180,.6,1],[7720,.45,.8]])air(gn(a*v*1.3,o),t+.003,d*l+.02,[[0,f*1.1],[d*l,f*.93]],[[0,0],[.002,1],[d*l*.4,.3],[d*l,0]],'bandpass',6)},
+    // hollow wood: a hard click, then a steady ring
+    tak=(o,t,v,f,d)=>{osc(gn(0.620*v,o),'sine',t,d+.03,f*1,f*1,.02,[[0,0],[.0008,1],[d*0.300,0.42],[d*1.000,0]]);osc(gn(0.341*v,o),'sine',t,d+.03,f*1.51,f*1.51,.02,[[0,0],[.0008,1],[d*0.244,0.42],[d*0.781,0]]);osc(gn(0.136*v,o),'sine',t,d+.03,f*2.9,f*2.9,.02,[[0,0],[.0008,1],[d*0.176,0.42],[d*0.528,0]]);air(gn(2.6*v,o),t,d*.8,[[0,f]],[[0,0],[.0006,1],[d*.25,.35],[d*.75,0]],'bandpass',13);air(gn(1.3*v,o),t,.02,[[0,3400]],[[0,0],[.0004,1],[.004,.5],[.014,0]],'bandpass',.8)},
     // lacquered wood, knocked once
     wood=(o,t,v)=>{air(gn(3.2*v,o),t,.07,[[0,1250],[.05,980]],[[0,0],[.0008,1],[.016,.35],[.06,0]],'bandpass',4);air(gn(2.2*v,o),t,.08,[[0,430]],[[0,0],[.001,1],[.07,0]],'bandpass',2.5)};
   const D1=36.71,D2=73.42,A2=110,D3=146.83,A3=220,D4=293.66,A4=440;
@@ -330,11 +332,9 @@ function holyDraw(C,k){
       for(let i=0;i<10;i++)air(grit(3,gn(.9*(1-i*.07),o)),.04+i*.017+.009*Math.random(),.05,[[0,340+700*Math.random()]],[[0,0],[.0015,1],[.04,0]],'bandpass',1.3);thump(.075,.5,.26);air(gn(.35,to(.8)),.06,1.2,[[0,700],[1.1,90]],[[0,0],[.03,1],[1.15,0]],'lowpass',.7)},
     fell(){const o=to(.5);air(gn(1.8,grit(3,gn(.85,o))),0,.06,[[0,2900]],[[0,0],[.001,1],[.016,.45],[.055,0]],'highpass',.5);thump(.006,1.1,.44);blow(.02,.4,1);crack(o,.004,.4);air(grit(4,gn(1,o)),.004,.42,[[0,1700],[.38,150]],[[0,0],[.002,1],[.1,.6],[.4,0]],'bandpass',.6);steel(.004,.35,.22,130);stone(o,.03,.9,30);
       for(let i=0;i<14;i++)air(grit(3,gn(1*(1-i*.055),o)),.05+i*.02+.01*Math.random(),.06,[[0,260+620*Math.random()]],[[0,0],[.0015,1],[.05,0]],'bandpass',1.2);thump(.11,.7,.4);air(gn(.5,to(1)),.1,2.1,[[0,900],[1.8,70]],[[0,0],[.05,1],[2.05,0]],'lowpass',.7)},
-    // ---- the staff. Ash wood on something solid
-    knock(){const o=to(.3);wood(o,0,.9);thump(.001,.5,.12);air(grit(2.4,gn(.6,o)),0,.1,[[0,1100],[.09,300]],[[0,0],[.0015,1],[.095,0]],'bandpass',.9)},
-    whack(){const o=to(.35);wood(o,0,1);wood(o,.012,.5);thump(.001,.8,.2);air(grit(3,gn(.8,o)),0,.17,[[0,1300],[.15,220]],[[0,0],[.0015,1],[.05,.5],[.165,0]],'bandpass',.8);air(gn(.2,to(.7)),.03,.6,[[0,700],[.5,120]],[[0,0],[.02,1],[.58,0]],'lowpass',.7)},
-    // the same with all of him behind it, and the grain giving
-    split(){const o=to(.45);wood(o,0,1);thump(.001,1,.34);air(grit(3.6,gn(.9,o)),0,.28,[[0,1700],[.25,180]],[[0,0],[.0015,1],[.07,.5],[.27,0]],'bandpass',.7);crack(o,.004,.35);for(let i=0;i<9;i++)wood(o,.03+i*.021+.012*Math.random(),.5-.045*i);thump(.06,.5,.28);air(gn(.35,to(.9)),.06,1.7,[[0,700],[1.5,80]],[[0,0],[.04,1],[1.65,0]],'lowpass',.7)},
+    // ---- the staff. A dry, hollow tok: a farm hand hitting demons with a stick. Both ends knock at the same pitch, and so does the last-ditch blow, which rings
+    knock(){const o=to(.06);tak(o,0,.6,683,.09)},
+    split(){const o=to(.12);tak(o,0,1.1,683,.42);thump(.001,.8,.32);for(let i=0;i<7;i++)wood(o,.2+i*.035+.014*Math.random(),.24-.028*i);air(gn(.16,to(.15)),.05,.6,[[0,500],[.5,80]],[[0,0],[.04,1],[.58,0]],'lowpass',.7)},
     // ---- the great sword. The point dragged over the boards
     haul(){const o=to(.3);air(grit(2.4,gn(.7,o)),0,.5,[[0,420],[.3,900],[.48,500]],[[0,0],[.08,.7],[.3,1],[.49,0]],'bandpass',1.1);air(gn(.7,o),0,.5,[[0,120],[.4,260]],[[0,0],[.1,1],[.48,0]],'lowpass',.8);for(let i=0;i<20;i++)air(grit(2,gn(.55*(.5+.5*Math.random()),o)),.03+i*.02+.01*Math.random(),.03,[[0,700+1300*Math.random()]],[[0,0],[.0015,1],[.024,0]],'bandpass',2)},
     // the air goes first, a lot of it, then the width of the blade
@@ -422,7 +422,7 @@ function holyDraw(C,k){
     drop(){const o=to(.4);thump(0,1.2,.3);stone(o,.004,.6,12);air(gn(.4,o),.03,.9,[[0,500],[.8,90]],[[0,0],[.03,1],[.88,0]],'lowpass',.7)}
   })[k]()}
 // play one of them; tuned ones move to the music's chord. Until it is ready an ordinary boom stands in
-function holySnd(k,v=1,o={}){holyBake(LANCED[k]?6:AXED[k]?5:SWDD[k]?3:STFD[k]?1:SSWD[k]?2:GSWD[k]?4:KATD[k]?7:STORMD[k]?8:PHXD[k]?9:10);if(muted||!AC||AC.state!=='running')return;const b=HOLYS.b[k];if(!b){if(k==='wheel'){SFX.flame();return}if(STFD[k]){SFX.wood(k==='knock'?1.1:1.8);SFX.punch();return}if(SSWD[k]||k==='bind'||k==='answer'){SFX.slash();SFX.chop();return}if(LANCED[k]||AXED[k]||SWDD[k]||GSWD[k]){k==='lunge'||k==='haul'?SFX.swish():(SFX.chop(),SFX.boom());return}if(KATD[k]){const q={slice:'cut',slice2:'cut',unsheathe:'draw',click:'sheathe',step:'swish',pass:'cut',turned:'clang',burst:'slash',thousand:'boom',drop:'thud'}[k];if(q)SFX[q]();return}if(v>.5&&!'dread swell wind heave fall pull growl'.includes(k))SFX['wing swing sling fold'.includes(k)?'swish':'crackle snap drain'.includes(k)?'zap':'boom']();return}
+function holySnd(k,v=1,o={}){holyBake(LANCED[k]?6:AXED[k]?5:SWDD[k]?3:STFD[k]?1:SSWD[k]?2:GSWD[k]?4:KATD[k]?7:STORMD[k]?8:PHXD[k]?9:10);if(muted||!AC||AC.state!=='running')return;const b=HOLYS.b[k];if(!b){if(k==='wheel'){SFX.flame();return}if(STFD[k]){SFX.wood(k==='knock'?1.1:1.8);if(k==='split')SFX.punch();return}if(SSWD[k]||k==='bind'||k==='answer'){SFX.slash();SFX.chop();return}if(LANCED[k]||AXED[k]||SWDD[k]||GSWD[k]){k==='lunge'||k==='haul'?SFX.swish():(SFX.chop(),SFX.boom());return}if(KATD[k]){const q={slice:'cut',slice2:'cut',unsheathe:'draw',click:'sheathe',step:'swish',pass:'cut',turned:'clang',burst:'slash',thousand:'boom',drop:'thud'}[k];if(q)SFX[q]();return}if(v>.5&&!'dread swell wind heave fall pull growl'.includes(k))SFX['wing swing sling fold'.includes(k)?'swish':'crackle snap drain'.includes(k)?'zap':'boom']();return}
   const t=AC.currentTime+(o.at||0),n=AC.createBufferSource(),e=AC.createGain();let r=1;if(o.hm){let d=((o.hm.r-2)%12+12)%12;if(d>6)d-=12;r=2**(d/12)}n.buffer=b;n.playbackRate.value=r*(o.rate||1);e.gain.value=v*b.g;n.connect(e).connect(MG);n.start(t);
   return{stop:(s=.1)=>{const q=AC.currentTime;e.gain.setValueAtTime(e.gain.value,q);e.gain.linearRampToValueAtTime(0,q+s);n.stop(q+s+.02)}}}
 
@@ -1898,7 +1898,7 @@ const ATK={
   fx('arc',{x:M.x,y:M.y,r:14,a0:-.94,a1:-3.3,col2:'#d8bc90',th:2,dur:210});fx('impact',{x:M.x-3,y:M.y,col:'#d8bc90',dur:180});emit(M.x,M.y,4,WOOD,{sx:5,sy:5,vx:1.3,vy:1,life:380,gr:.05});hitMon(sl,.45);
   await wait(60);await par(rig({rh:[6,12],a:-1.3,two:-9},110),moveD(STAND+.04,110));
   trail(1,'#c8a878');await par(rig({rh:[15,11],a:1.35,two:-9},105,lin),moveD(STAND+.09,105));trail(0);
-  holySnd('whack',.62);fx('arc',{x:M.x,y:M.y,r:16,a0:Math.PI+.2,a1:-.2,fy:.42,col2:'#d8bc90',th:2,dur:230});fx('impact',{x:M.x,y:M.y,col:'#ffffff',dur:200});emit(M.x,M.y,8,WOOD,{sx:6,sy:6,vx:1.6,vy:1.2,life:500,gr:.05});hitMon(sl,.85);shake(1,120);
+  holySnd('knock',.6);fx('arc',{x:M.x,y:M.y,r:16,a0:Math.PI+.2,a1:-.2,fy:.42,col2:'#d8bc90',th:2,dur:230});fx('impact',{x:M.x,y:M.y,col:'#ffffff',dur:200});emit(M.x,M.y,8,WOOD,{sx:6,sy:6,vx:1.6,vy:1.2,life:500,gr:.05});hitMon(sl,.85);shake(1,120);
   await wait(150);SFX.swish();const a0=A.a,a1=STANCE[1].a+Math.PI*2;A.two=0;await par(moveD(STAND,300),tween(300,p=>{A.raw=1;A.a=lerp(a0,a1,ease(p));A.rh[0]=lerp(15,STANCE[1].rh[0],p);A.rh[1]=lerp(11,STANCE[1].rh[1],p)}));
   A.raw=0;A.a=STANCE[1].a;A.two=-9;SFX.wood(.35);bkick(-.8);await wait(90)},
  2:async(sl,M,P)=>{ // short sword: CROSS CUT. Low, in, across it one way and straight back across the other before it has turned its head, and out
