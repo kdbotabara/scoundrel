@@ -244,7 +244,9 @@ const HOLYS={b:{},on:{},now:{}},HOLYD={dread:3.4,wing:1.1,launch:2.8,dive:.9,str
   KATD={unsheathe:.7,slice:.8,slice2:.8,flick:.35,turned:.9,slide:.8,click:1.5,step:.8,pass:.5,breath:1.1,whirl:3.4,burst:2.2,thousand:4.4,drop:1.3},
   // the Phoenix glaive's block: fire going round and round
   PHXD={wheel:1.4},
-  BAKED={7:KATD,8:STORMD,9:PHXD,10:HOLYD},BFIRST={7:['unsheathe','slice','click','slide'],8:['growl','fall','sky','sling','thud']};
+  // the lance's: a rush of air, a point going through plate and out the other side, and the floor. Nothing in it rings
+  LANCED={skewer:1.3,impale:2.4,crash:2.1,lunge:.4},
+  BAKED={6:LANCED,7:KATD,8:STORMD,9:PHXD,10:HOLYD},BFIRST={7:['unsheathe','slice','click','slide'],8:['growl','fall','sky','sling','thud']};
 const stormBake=()=>holyBake(8);
 // each one stops the picture for a moment, so they are made while nothing is moving, unless the weapon is in play or about to be
 const bakeNow=w=>{if(HOLYS.now[w]||V.wcard&&V.wcard.v===w)return 1;if(V.end)return V.end.menu&&!V.end.going;return!busy||!!G&&[...G.room,...G.deck.slice(0,8)].some(c=>c&&c.s==='D'&&c.v===w)};
@@ -313,6 +315,16 @@ function holyDraw(C,k){
     fold(){const o=to(.25);air(grit(2.2,gn(1.1,o)),0,.17,[[0,420],[.07,2600],[.16,600]],[[0,0],[.06,1],[.1,.4],[.165,0]],'bandpass',.8);air(gn(.9,o),0,.2,[[0,150],[.07,620],[.18,130]],[[0,0],[.06,1],[.19,0]],'lowpass',1)},
     // the blow goes into deep feathers: all weight and no edge, then the quills settling
     ward(){const o=to(.4);thump(0,1,.24);air(grit(1.8,gn(1.2,o)),0,.4,[[0,1500],[.3,170]],[[0,0],[.004,1],[.09,.5],[.38,0]],'lowpass',.6);steel(.004,.28,.16,210);for(let i=0;i<14;i++)air(gn(.3*(1-i*.055),o),.05+i*.028+.012*Math.random(),.05,[[0,1300+1100*Math.random()]],[[0,0],[.008,1],[.045,0]],'bandpass',1);air(gn(.4,to(.7)),.03,1.05,[[0,700],[.9,100]],[[0,0],[.03,1],[1,0]],'lowpass',.7)},
+    // ---- the lance. Plate gives, then what was behind it, with all his weight still coming
+    skewer(){const o=to(.4);thump(.034,.8,.28);stab(.03,1.1,1.2);air(grit(4,gn(.55,o)),.03,.2,[[0,1500],[.17,260]],[[0,0],[.002,1],[.05,.55],[.18,0]],'bandpass',.6);steel(.032,.25,.16,185);
+      for(let i=0;i<11;i++)air(grit(3,gn(.7*(1-i*.07),o)),.055+i*.014+.006*Math.random(),.035,[[0,520+900*Math.random()]],[[0,0],[.0012,1],[.028,0]],'bandpass',1.4);thump(.115,.5,.24);air(gn(.35,to(.8)),.08,1.1,[[0,1100],[1,110]],[[0,0],[.03,1],[1.05,0]],'lowpass',.7)},
+    // out of the air, through the crown: the edge, the crack of it, everything behind it, and out through the back
+    impale(){const o=to(.5);thump(.036,.8,.36);blow(.05,.42,1);stab(.03,1.2,1.3);crack(o,.03,.5);steel(.034,.3,.2,150);air(grit(4,gn(.6,o)),.034,.34,[[0,2100],[.3,190]],[[0,0],[.002,1],[.09,.6],[.32,0]],'bandpass',.6);
+      for(let i=0;i<18;i++)air(grit(3,gn(.85*(1-i*.045),o)),.07+i*.016+.008*Math.random(),.045,[[0,380+950*Math.random()]],[[0,0],[.0012,1],[.036,0]],'bandpass',1.3);stab(.15,.75,1);thump(.155,.6,.32);air(gn(.4,to(1)),.12,2.2,[[0,1500],[1.9,90]],[[0,0],[.05,1],[2.15,0]],'lowpass',.7)},
+    // the landing: two bodies and a suit of plate
+    crash(){const o=to(.45);thump(0,1.3,.42);thump(.05,.8,.36);stone(o,.004,1.15,34);steel(.012,.35,.2,170);air(grit(2.4,gn(1,o)),0,1,[[0,2600],[.2,520],[.95,80]],[[0,0],[.003,1],[.16,.5],[.98,0]],'lowpass',.7);air(gn(.5,to(.8)),.08,1.9,[[0,460],[1.7,70]],[[0,0],[.05,1],[1.85,0]],'lowpass',.7)},
+    // air split by something heavy and fast, loudest as it arrives
+    lunge(){const o=to(.25);air(grit(2.6,gn(1.1,o)),0,.26,[[0,300],[.09,2900],[.25,700]],[[0,0],[.085,1],[.13,.3],[.25,0]],'bandpass',.8);air(gn(1,o),0,.26,[[0,110],[.09,560],[.24,130]],[[0,0],[.085,1],[.25,0]],'lowpass',1)},
     // ---- the glaive's wheel: the blow goes into it, the fire beats past four times, and it is flung wide
     wheel(){const o=to(.4);thump(.01,.8,.2);air(grit(2.4,gn(.9,o)),.01,.3,[[0,2600],[.26,420]],[[0,0],[.004,1],[.08,.45],[.28,0]],'bandpass',.7);for(let i=0;i<5;i++){const a=i*.107,z=pan(i%2?-.35:.35,o);air(grit(2,gn(.95-.06*i,z)),a,.17,[[0,240],[.07,980+60*i],[.16,260]],[[0,0],[.06,1],[.165,0]],'bandpass',.9);air(gn(.8,z),a,.17,[[0,110],[.07,360],[.16,120]],[[0,0],[.06,1],[.165,0]],'lowpass',1)}
       air(grit(2,gn(.6,o)),0,1,[[0,300],[.4,620],[.95,140]],[[0,0],[.06,.7],[.5,1],[.97,0]],'lowpass',.8);air(grit(2,gn(.9,o)),.5,.75,[[0,380],[.14,1700],[.7,240]],[[0,0],[.1,1],[.3,.4],[.73,0]],'bandpass',.7);for(let i=0;i<22;i++)air(gn(.4*Math.random(),o),.1+1.05*Math.random(),.02,[[0,1400+2200*Math.random()]],[[0,0],[.001,1],[.014,0]],'bandpass',1.6)},
@@ -371,7 +383,7 @@ function holyDraw(C,k){
     drop(){const o=to(.4);thump(0,1.2,.3);stone(o,.004,.6,12);air(gn(.4,o),.03,.9,[[0,500],[.8,90]],[[0,0],[.03,1],[.88,0]],'lowpass',.7)}
   })[k]()}
 // play one of them; tuned ones move to the music's chord. Until it is ready an ordinary boom stands in
-function holySnd(k,v=1,o={}){holyBake(KATD[k]?7:STORMD[k]?8:PHXD[k]?9:10);if(muted||!AC||AC.state!=='running')return;const b=HOLYS.b[k];if(!b){if(k==='wheel'){SFX.flame();return}if(KATD[k]){const q={slice:'cut',slice2:'cut',unsheathe:'draw',click:'sheathe',step:'swish',pass:'cut',turned:'clang',burst:'slash',thousand:'boom',drop:'thud'}[k];if(q)SFX[q]();return}if(v>.5&&!'dread swell wind heave fall pull growl'.includes(k))SFX['wing swing sling fold'.includes(k)?'swish':'crackle snap drain'.includes(k)?'zap':'boom']();return}
+function holySnd(k,v=1,o={}){holyBake(LANCED[k]?6:KATD[k]?7:STORMD[k]?8:PHXD[k]?9:10);if(muted||!AC||AC.state!=='running')return;const b=HOLYS.b[k];if(!b){if(k==='wheel'){SFX.flame();return}if(LANCED[k]){k==='lunge'?SFX.swish():(SFX.chop(),SFX.boom());return}if(KATD[k]){const q={slice:'cut',slice2:'cut',unsheathe:'draw',click:'sheathe',step:'swish',pass:'cut',turned:'clang',burst:'slash',thousand:'boom',drop:'thud'}[k];if(q)SFX[q]();return}if(v>.5&&!'dread swell wind heave fall pull growl'.includes(k))SFX['wing swing sling fold'.includes(k)?'swish':'crackle snap drain'.includes(k)?'zap':'boom']();return}
   const t=AC.currentTime+(o.at||0),n=AC.createBufferSource(),e=AC.createGain();let r=1;if(o.hm){let d=((o.hm.r-2)%12+12)%12;if(d>6)d-=12;r=2**(d/12)}n.buffer=b;n.playbackRate.value=r*(o.rate||1);e.gain.value=v*b.g;n.connect(e).connect(MG);n.start(t);
   return{stop:(s=.1)=>{const q=AC.currentTime;e.gain.setValueAtTime(e.gain.value,q);e.gain.linearRampToValueAtTime(0,q+s);n.stop(q+s+.02)}}}
 
@@ -1808,8 +1820,8 @@ const lance6={y:13,
    if(p>.45&&Math.random()<.5){const q=proj(P.u,P.d);emit(q.x+rnd(-7,7),q.y+1,1,AXDUST,{sx:3,sy:1,vx:.5,vy:.3,up:.2,life:460})}});
   P.run=0;P.pose='atk';P.wk=0},
  // the point goes in where he meant it to; what it hits is lifted off its feet and carried on with him
- strike:async(sl,M,P,k,lift,on,big)=>{const q=proj(P.u,P.d),A=P.anim,d=P.d,kk=Math.max(.5,Math.min(1.05,(q.y-24+13-(M.y-3))/40));const a0=A.a,a1=-Math.atan2(7,q.y-24+13-(M.y-3));await tw(38,p=>{A.k=lerp(.55,kk,p);A.a=lerp(a0,a1,p)});
-  SFX.stab();SFX.clang();SFX.bigPunch();noise(.2,{f:900,to:180,q:.7,vol:.24});const X=P.tip?P.tip.x:M.x,Y=M.y-3;fx('impact',{x:X,y:Y,col:'#ffffff',dur:260});fx('burst',{x:X,y:Y,col:STEEL,dur:260});spk(X,Y,big?22:14,['#ffffff','#e0dcd0','#c8a878'],3);emit(X,Y,big?20:12,GRIT,{sx:4,sy:4,vx:2.4,vy:1.8,life:460,gr:.05});
+ strike:async(sl,M,P,k,lift,on,big)=>{const q=proj(P.u,P.d),A=P.anim,d=P.d,kk=Math.max(.5,Math.min(1.05,(q.y-24+13-(M.y-3))/40));const a0=A.a,a1=-Math.atan2(7,q.y-24+13-(M.y-3));holySnd('skewer',.85,{at:Math.max(0,.038*SP-.024)});await tw(38,p=>{A.k=lerp(.55,kk,p);A.a=lerp(a0,a1,p)});
+  const X=P.tip?P.tip.x:M.x,Y=M.y-3;fx('impact',{x:X,y:Y,col:'#ffffff',dur:260});fx('burst',{x:X,y:Y,col:STEEL,dur:260});spk(X,Y,big?22:14,['#ffffff','#e0dcd0','#c8a878'],3);emit(X,Y,big?20:12,GRIT,{sx:4,sy:4,vx:2.4,vy:1.8,life:460,gr:.05});
   hitMon(sl,k);hitStop(big?130:95);shake(big?4.4:3,big?320:240);P.crouch=.08;
   await tw(big?190:140,p=>{const e=outQ(p);P.d=d+on*e;sl.oy=-lift*e;sl.ox=(big?4:3)*e;sl.rot=-(big?.05:.09)*e;A.k=kk+.12*e});hfeet(big?6:4);return lift}};
 const ATK={
@@ -1966,13 +1978,13 @@ const ATK={
   await tw(260,p=>{const e=outQ(p),b=ease(Math.min(1,p*1.25));P.h=h0*e;P.d=lerp(dj,lerp(dj,d1,.72),p);P.u=lerp(uj,lerp(uj,ue,.72),p);A.rh[0]=lerp(x0,18,b);A.rh[1]=lerp(y0,15,b);A.lh[0]=lerp(8,-.5,b);A.lh[1]=lerp(12,16,b);A.gs=3*b;A.k=lerp(k0,.58,b);A.a=lerp(a0,-.36,b)});
   const dm=P.d,um=P.u;await tw(150,p=>{P.h=h0+1.5*Math.sin(p*Math.PI);A.rh[0]=18+.6*p;A.rh[1]=15+2*p;A.k=.58-.06*p;A.gs=3+2*p});
   // and at the last moment all of him goes after the point
-  const hy=q1.y-h1-27+2,kk=Math.max(.56,(hy-ty)/40),ax=-.16;SFX.swish();trail(1,'#d8d4cc');
+  const hy=q1.y-h1-27+2,kk=Math.max(.56,(hy-ty)/40),ax=-.16;holySnd('lunge',.55);holySnd('impale',.95,{at:Math.max(0,.085*SP-.024)});trail(1,'#d8d4cc');
   await tw(85,p=>{const e=p*p;if(p>.2)P.sp='LT';P.h=lerp(h0,h1,e);P.d=lerp(dm,d1,e);P.u=lerp(um,ue,e);A.rh[0]=lerp(18.6,13,e);A.rh[1]=lerp(17,3,e);A.lh[0]=lerp(-.5,1,e);A.lh[1]=lerp(16,18,e);A.gs=5*(1-e);A.k=lerp(.52,kk,e);A.a=lerp(-.36,ax,e)});P.sp='LT';trail(0);
   // through the crown
-  SFX.stab();SFX.clang();SFX.bigPunch();SFX.bonk();noise(.35,{f:900,to:160,q:.7,vol:.26});fx('impact',{x:M.x,y:ty,col:'#ffffff',dur:280});fx('burst',{x:M.x,y:ty,col:STEEL,dur:300});spk(M.x,ty,24,['#ffffff','#e0dcd0','#c8a878'],3.2);emit(M.x,ty,24,GRIT,{sx:5,sy:5,vx:2.6,vy:2,life:520,gr:.05});
+  fx('impact',{x:M.x,y:ty,col:'#ffffff',dur:280});fx('burst',{x:M.x,y:ty,col:STEEL,dur:300});spk(M.x,ty,24,['#ffffff','#e0dcd0','#c8a878'],3.2);emit(M.x,ty,24,GRIT,{sx:5,sy:5,vx:2.6,vy:2,life:520,gr:.05});
   hitMon(sl,4);hitStop(140);shake(4.6,360);dimTo(.55,60);await tw(150,p=>{const e=outQ(p);sl.oy=-9*e;P.d=d1+.035*e;P.h=h1+4*e;A.k=kk+.12*e});await tw(110,()=>{sl.jit=.8});sl.jit=0;
   // all of it comes down together: him, the lance, and what is on the end of it
-  const h2=P.h,d2=P.d,k2=A.k;await tw(105,p=>{const e=p*p;P.h=h2*(1-e);P.d=lerp(d2,d1-.02,e);sl.oy=-9*(1-e);A.rh[1]=lerp(3,9,e);A.k=lerp(k2,.72,e)});P.sp=null;A.lh=[6,17];P.crouch=.15;hitMon(sl,2);sl.flash=0;tone(60,.75,{type:'sine',to:24,vol:.38});noise(.5,{f:700,to:120,q:.7,vol:.26});SFX.thud(1.6);
+  const h2=P.h,d2=P.d,k2=A.k;await tw(105,p=>{const e=p*p;P.h=h2*(1-e);P.d=lerp(d2,d1-.02,e);sl.oy=-9*(1-e);A.rh[1]=lerp(3,9,e);A.k=lerp(k2,.72,e)});P.sp=null;A.lh=[6,17];P.crouch=.15;hitMon(sl,2);sl.flash=0;holySnd('crash',.6);
   fx('crack',{x:M.x,y:M.feet,col:'#5a4a50',n:11,len:54,dur:2400,bk:true});fx('dring',{x:M.x,y:M.feet,dur:600,bk:true});puffs(M.x,M.feet,9);hfeet(5);shake(5.4,420);hitStop(80);await tw(160,p=>{const q=Math.sin(p*Math.PI);sl.sy=1-.26*q;sl.sx=1+.17*q});await wait(230);
   // he springs back, and the lance comes out with him
   SFX.jump();SFX.swish();dimTo(.12,500);P.crouch=0;A.raw=1;A.two=0;trail(1,'#d8d4cc');const db=P.d,ub=P.u,r0=[...A.rh],ab=A.a,kb=A.k;
@@ -4357,7 +4369,7 @@ const ambHush=()=>(busy||!!modal)&&T>AMB.loud; // something is happening: no new
 function ambClear(){Object.assign(AMB,{k:0,s:0,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,pulse:[],ext:0,grow:0,tw:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,open:0,big:0,vol:[],rush:null,pil:null,jud:null,sg:0,off:0,fast:0})}
 // how much of a spot is still ours: everything, or only the circle around the hero while an Ace is out
 const ambAt=(x,y)=>AMB.a<.02?1:Math.max(0,Math.min(1,(AMB.R-Math.hypot(x-AMB.x,(y-AMB.y+9)*1.35))/9));
-function ambStep(){const A=AMB,dt=Math.max(0,Math.min(60,T-(A.t||T)));A.t=T;A.dt=dt;const w=!V.end&&V.wcard&&AMBW[V.wcard.v]?V.wcard.v:0,snd=ambSnd();if((w===10||w===8||w===7)&&!HOLYS.on[w]&&!HOLYS.on['d'+w])HOLYS.on['d'+w]=setTimeout(()=>holyBake(w),600);
+function ambStep(){const A=AMB,dt=Math.max(0,Math.min(60,T-(A.t||T)));A.t=T;A.dt=dt;const w=!V.end&&V.wcard&&AMBW[V.wcard.v]?V.wcard.v:0,snd=ambSnd();if((w===10||w===8||w===7)&&!HOLYS.on[w]&&!HOLYS.on['d'+w])HOLYS.on['d'+w]=setTimeout(()=>holyBake(w),600);if(!w&&!V.end&&V.wcard&&V.wcard.v===6&&!HOLYS.on[6]&&!HOLYS.on.d6)HOLYS.on.d6=setTimeout(()=>holyBake(6),600);
   if(w!==A.w){if(A.w&&A.k>0){A.k=Math.max(0,A.k-dt/900);if(A.k<=0&&snd)snd.off(A.w)}else{ambClear();A.sqz=A.srg=null;A.sn=0;A.w=w;A.a=Math.max(ENVS.S,ENVS.C);if(w){A.at=T+500;if(w!==10&&!V.wstack.length){A.pk=6000;A.big=1}if(snd)snd.on(w)}}}
   else if(w)A.k=Math.min(1,A.k+dt/1500);
   if(!A.w)return;const pw=Math.max(.0,Math.min(1,V.pow??1)),pp=proj(V.pl.u,V.pl.d);A.x+=(pp.x-A.x)*Math.min(1,dt/120);A.y+=(pp.y-A.y)*Math.min(1,dt/120);
