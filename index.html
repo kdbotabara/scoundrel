@@ -254,7 +254,9 @@ const HOLYS={b:{},on:{},now:{}},HOLYD={dread:3.4,wing:1.1,launch:2.8,dive:.9,str
   SSWD={nick:.45,nick2:.45,drive:.95},
   // the great sword's: a lot of iron, slow to start and impossible to stop
   GSWD={haul:.6,sweep:1.4,drop:1.3,quake:2.4},
-  BAKED={2:SSWD,3:SWDD,4:GSWD,5:AXED,6:LANCED,7:KATD,8:STORMD,9:PHXD,10:HOLYD},BFIRST={7:['unsheathe','slice','click','slide'],8:['growl','fall','sky','sling','thud']};
+  // the staff's: a farm tool, and what it sounds like when it is all you have
+  STFD={knock:.45,whack:.7,split:1.9},
+  BAKED={1:STFD,2:SSWD,3:SWDD,4:GSWD,5:AXED,6:LANCED,7:KATD,8:STORMD,9:PHXD,10:HOLYD},BFIRST={7:['unsheathe','slice','click','slide'],8:['growl','fall','sky','sling','thud']};
 const stormBake=()=>holyBake(8);
 // each one stops the picture for a moment, so they are made while nothing is moving, unless the weapon is in play or about to be
 const bakeNow=w=>{if(HOLYS.now[w]||V.wcard&&V.wcard.v===w)return 1;if(V.end)return V.end.menu&&!V.end.going;return!busy||!!G&&[...G.room,...G.deck.slice(0,8)].some(c=>c&&c.s==='D'&&c.v===w)};
@@ -328,6 +330,11 @@ function holyDraw(C,k){
       for(let i=0;i<10;i++)air(grit(3,gn(.9*(1-i*.07),o)),.04+i*.017+.009*Math.random(),.05,[[0,340+700*Math.random()]],[[0,0],[.0015,1],[.04,0]],'bandpass',1.3);thump(.075,.5,.26);air(gn(.35,to(.8)),.06,1.2,[[0,700],[1.1,90]],[[0,0],[.03,1],[1.15,0]],'lowpass',.7)},
     fell(){const o=to(.5);air(gn(1.8,grit(3,gn(.85,o))),0,.06,[[0,2900]],[[0,0],[.001,1],[.016,.45],[.055,0]],'highpass',.5);thump(.006,1.1,.44);blow(.02,.4,1);crack(o,.004,.4);air(grit(4,gn(1,o)),.004,.42,[[0,1700],[.38,150]],[[0,0],[.002,1],[.1,.6],[.4,0]],'bandpass',.6);steel(.004,.35,.22,130);stone(o,.03,.9,30);
       for(let i=0;i<14;i++)air(grit(3,gn(1*(1-i*.055),o)),.05+i*.02+.01*Math.random(),.06,[[0,260+620*Math.random()]],[[0,0],[.0015,1],[.05,0]],'bandpass',1.2);thump(.11,.7,.4);air(gn(.5,to(1)),.1,2.1,[[0,900],[1.8,70]],[[0,0],[.05,1],[2.05,0]],'lowpass',.7)},
+    // ---- the staff. Ash wood on something solid
+    knock(){const o=to(.3);wood(o,0,.9);thump(.001,.5,.12);air(grit(2.4,gn(.6,o)),0,.1,[[0,1100],[.09,300]],[[0,0],[.0015,1],[.095,0]],'bandpass',.9)},
+    whack(){const o=to(.35);wood(o,0,1);wood(o,.012,.5);thump(.001,.8,.2);air(grit(3,gn(.8,o)),0,.17,[[0,1300],[.15,220]],[[0,0],[.0015,1],[.05,.5],[.165,0]],'bandpass',.8);air(gn(.2,to(.7)),.03,.6,[[0,700],[.5,120]],[[0,0],[.02,1],[.58,0]],'lowpass',.7)},
+    // the same with all of him behind it, and the grain giving
+    split(){const o=to(.45);wood(o,0,1);thump(.001,1,.34);air(grit(3.6,gn(.9,o)),0,.28,[[0,1700],[.25,180]],[[0,0],[.0015,1],[.07,.5],[.27,0]],'bandpass',.7);crack(o,.004,.35);for(let i=0;i<9;i++)wood(o,.03+i*.021+.012*Math.random(),.5-.045*i);thump(.06,.5,.28);air(gn(.35,to(.9)),.06,1.7,[[0,700],[1.5,80]],[[0,0],[.04,1],[1.65,0]],'lowpass',.7)},
     // ---- the great sword. The point dragged over the boards
     haul(){const o=to(.3);air(grit(2.4,gn(.7,o)),0,.5,[[0,420],[.3,900],[.48,500]],[[0,0],[.08,.7],[.3,1],[.49,0]],'bandpass',1.1);air(gn(.7,o),0,.5,[[0,120],[.4,260]],[[0,0],[.1,1],[.48,0]],'lowpass',.8);for(let i=0;i<20;i++)air(grit(2,gn(.55*(.5+.5*Math.random()),o)),.03+i*.02+.01*Math.random(),.03,[[0,700+1300*Math.random()]],[[0,0],[.0015,1],[.024,0]],'bandpass',2)},
     // the air goes first, a lot of it, then the width of the blade
@@ -415,7 +422,7 @@ function holyDraw(C,k){
     drop(){const o=to(.4);thump(0,1.2,.3);stone(o,.004,.6,12);air(gn(.4,o),.03,.9,[[0,500],[.8,90]],[[0,0],[.03,1],[.88,0]],'lowpass',.7)}
   })[k]()}
 // play one of them; tuned ones move to the music's chord. Until it is ready an ordinary boom stands in
-function holySnd(k,v=1,o={}){holyBake(LANCED[k]?6:AXED[k]?5:SWDD[k]?3:SSWD[k]?2:GSWD[k]?4:KATD[k]?7:STORMD[k]?8:PHXD[k]?9:10);if(muted||!AC||AC.state!=='running')return;const b=HOLYS.b[k];if(!b){if(k==='wheel'){SFX.flame();return}if(SSWD[k]||k==='bind'||k==='answer'){SFX.slash();SFX.chop();return}if(LANCED[k]||AXED[k]||SWDD[k]||GSWD[k]){k==='lunge'||k==='haul'?SFX.swish():(SFX.chop(),SFX.boom());return}if(KATD[k]){const q={slice:'cut',slice2:'cut',unsheathe:'draw',click:'sheathe',step:'swish',pass:'cut',turned:'clang',burst:'slash',thousand:'boom',drop:'thud'}[k];if(q)SFX[q]();return}if(v>.5&&!'dread swell wind heave fall pull growl'.includes(k))SFX['wing swing sling fold'.includes(k)?'swish':'crackle snap drain'.includes(k)?'zap':'boom']();return}
+function holySnd(k,v=1,o={}){holyBake(LANCED[k]?6:AXED[k]?5:SWDD[k]?3:STFD[k]?1:SSWD[k]?2:GSWD[k]?4:KATD[k]?7:STORMD[k]?8:PHXD[k]?9:10);if(muted||!AC||AC.state!=='running')return;const b=HOLYS.b[k];if(!b){if(k==='wheel'){SFX.flame();return}if(STFD[k]){SFX.wood(k==='knock'?1.1:1.8);SFX.punch();return}if(SSWD[k]||k==='bind'||k==='answer'){SFX.slash();SFX.chop();return}if(LANCED[k]||AXED[k]||SWDD[k]||GSWD[k]){k==='lunge'||k==='haul'?SFX.swish():(SFX.chop(),SFX.boom());return}if(KATD[k]){const q={slice:'cut',slice2:'cut',unsheathe:'draw',click:'sheathe',step:'swish',pass:'cut',turned:'clang',burst:'slash',thousand:'boom',drop:'thud'}[k];if(q)SFX[q]();return}if(v>.5&&!'dread swell wind heave fall pull growl'.includes(k))SFX['wing swing sling fold'.includes(k)?'swish':'crackle snap drain'.includes(k)?'zap':'boom']();return}
   const t=AC.currentTime+(o.at||0),n=AC.createBufferSource(),e=AC.createGain();let r=1;if(o.hm){let d=((o.hm.r-2)%12+12)%12;if(d>6)d-=12;r=2**(d/12)}n.buffer=b;n.playbackRate.value=r*(o.rate||1);e.gain.value=v*b.g;n.connect(e).connect(MG);n.start(t);
   return{stop:(s=.1)=>{const q=AC.currentTime;e.gain.setValueAtTime(e.gain.value,q);e.gain.linearRampToValueAtTime(0,q+s);n.stop(q+s+.02)}}}
 
@@ -1887,11 +1894,11 @@ const ATK={
  0:async(sl,M,P)=>{ // wooden staff: one end, then the other, and a twirl back to guard
   P.stf=1;P.anim=RG(STANCE[1]);const A=P.anim;
   await par(rig({rh:[15,8],a:1.15,two:-9},170),moveD(STAND+.01,170));
-  trail(1,'#c8a878');await par(rig({rh:[8,10],a:-.75,two:-9},100,lin),moveD(STAND+.06,100));trail(0);SFX.wood(1.1);SFX.swish();
-  fx('arc',{x:M.x,y:M.y,r:14,a0:-.94,a1:-3.3,col2:'#d8bc90',th:2,dur:210});fx('impact',{x:M.x-3,y:M.y,col:'#d8bc90',dur:180});emit(M.x,M.y,4,WOOD,{sx:5,sy:5,vx:1.3,vy:1,life:380,gr:.05});hitMon(sl,.6);
+  trail(1,'#c8a878');await par(rig({rh:[8,10],a:-.75,two:-9},100,lin),moveD(STAND+.06,100));trail(0);holySnd('knock',.6);
+  fx('arc',{x:M.x,y:M.y,r:14,a0:-.94,a1:-3.3,col2:'#d8bc90',th:2,dur:210});fx('impact',{x:M.x-3,y:M.y,col:'#d8bc90',dur:180});emit(M.x,M.y,4,WOOD,{sx:5,sy:5,vx:1.3,vy:1,life:380,gr:.05});hitMon(sl,.45);
   await wait(60);await par(rig({rh:[6,12],a:-1.3,two:-9},110),moveD(STAND+.04,110));
   trail(1,'#c8a878');await par(rig({rh:[15,11],a:1.35,two:-9},105,lin),moveD(STAND+.09,105));trail(0);
-  SFX.wood(1.7);SFX.bonk();fx('arc',{x:M.x,y:M.y,r:16,a0:Math.PI+.2,a1:-.2,fy:.42,col2:'#d8bc90',th:2,dur:230});fx('impact',{x:M.x,y:M.y,col:'#ffffff',dur:200});emit(M.x,M.y,8,WOOD,{sx:6,sy:6,vx:1.6,vy:1.2,life:500,gr:.05});hitMon(sl,1);shake(1.3,140);
+  holySnd('whack',.62);fx('arc',{x:M.x,y:M.y,r:16,a0:Math.PI+.2,a1:-.2,fy:.42,col2:'#d8bc90',th:2,dur:230});fx('impact',{x:M.x,y:M.y,col:'#ffffff',dur:200});emit(M.x,M.y,8,WOOD,{sx:6,sy:6,vx:1.6,vy:1.2,life:500,gr:.05});hitMon(sl,.85);shake(1,120);
   await wait(150);SFX.swish();const a0=A.a,a1=STANCE[1].a+Math.PI*2;A.two=0;await par(moveD(STAND,300),tween(300,p=>{A.raw=1;A.a=lerp(a0,a1,ease(p));A.rh[0]=lerp(15,STANCE[1].rh[0],p);A.rh[1]=lerp(11,STANCE[1].rh[1],p)}));
   A.raw=0;A.a=STANCE[1].a;A.two=-9;SFX.wood(.35);bkick(-.8);await wait(90)},
  2:async(sl,M,P)=>{ // short sword: CROSS CUT. Low, in, across it one way and straight back across the other before it has turned its head, and out
@@ -1956,16 +1963,15 @@ const ATK={
   // gather: a rising battle cry, dust swirls up, the ground trembles
   tone(170,.45,{type:'sawtooth',to:520,vol:.07});tone(340,.45,{type:'square',to:1040,vol:.025});shake(1.5,420);
   {const q=proj(P.u,P.d);emit(q.x,q.y,10,['#8a6a5a','#b89a8a'],{sx:12,sy:2,vx:1.2,vy:.4,up:.4,life:500})}
-  await tween(400,p=>{const t=P.tip;if(!t)return;if(Math.random()<.6){const q=proj(P.u,P.d),a=rnd(0,Math.PI*2);emit(q.x+Math.cos(a)*12,q.y-12+Math.sin(a)*8,1,['#d8c0a0','#ffe8c0','#a08868'],{sx:0,sy:0,vx:.4,vy:.6,up:.5,life:450,star:1})}
-    if(p>.7&&!P._gl){P._gl=1;fx('ring',{x:t.x,y:t.y,r:5,col:'#ffe0a0',dur:260});emit(t.x,t.y,5,['#ffffff','#ffe0a0'],{sx:2,sy:2,vx:.8,vy:.8,life:300,star:1});tone(2200,.15,{type:'sine',vol:.035})}});P._gl=0;
+  await tween(400,p=>{const t=P.tip;if(!t)return;if(Math.random()<.6){const q=proj(P.u,P.d),a=rnd(0,Math.PI*2);emit(q.x+Math.cos(a)*12,q.y-12+Math.sin(a)*8,1,AXDUST,{sx:0,sy:0,vx:.4,vy:.6,up:.5,life:450})}
+    if(p>.7&&!P._gl){P._gl=1;emit(t.x,t.y,5,WOOD,{sx:2,sy:2,vx:.9,vy:.8,life:360,gr:.04})}});P._gl=0;
   // leap and dive into a full-body two-handed chop
-  SFX.jump();SFX.swish();{const A=P.anim;A.two=0;trail(1,'#d8b888');await par(liftH(18,280,outQ),moveD(STAND+.06,280),tween(280,p=>{A.raw=1;A.a=.1+(Math.PI*4+.8)*p;A.rh[0]=lerp(12,14,p)}));A.raw=0;A.a=.9;A.k=.85;A.two=-8}
-  trail(1,'#d8b888');await par(liftH(0,140,inQ),rig({rh:[10,9],a:-.2,k:.64,two:-8},140,lin),moveD(STAND+.1,140));trail(0);
-  SFX.wood(2.2);SFX.bonk();SFX.chop();SFX.boom&&SFX.boom();tone(70,.7,{type:'sine',to:30,vol:.3});
-  fx('arc',{x:M.x,y:M.y,r:22,a0:-1.7,a1:1.5,col2:'#e0c090',th:4,dur:420});fx('burst',{x:M.x,y:M.y,col:'#ffd0a0',dur:450});
-  fx('ring',{x:M.x,y:M.feet,r:46,col:'#d8b888',dur:560});fx('ring',{x:M.x,y:M.feet,r:26,col:'#ffffff',dur:420});fx('crack',{x:M.x,y:M.feet,col:'#a88050',n:8,len:50,dur:1600});
-  sflash('#fff0d0',.7,260);shake(6,480);hitMon(sl,3);
-  emit(M.x,M.y,26,['#ffffff','#ffe8c0','#d8b888'],{sx:10,sy:10,vx:3,vy:2.4,life:600,star:1});emit(M.x,M.y,18,WOOD,{sx:8,sy:8,vx:2.4,vy:1.6,life:800,gr:.05});
+  SFX.jump();SFX.swish();{const A=P.anim;A.two=0;P.sp='LC';trail(1,'#d8b888');await par(liftH(18,280,outQ),moveD(STAND+.06,280),tween(280,p=>{A.raw=1;A.a=.1+(Math.PI*4+.8)*p;A.rh[0]=lerp(12,14,p)}));A.raw=0;A.a=.9;A.k=.85;A.two=-8}
+  holySnd('split',.9,{at:.14*SP});tw(45,()=>0).then(()=>{if(P.sp==='LC')P.sp='LT'});trail(1,'#d8b888');await par(liftH(0,140,inQ),rig({rh:[10,9],a:-.2,k:.64,two:-8},140,lin),moveD(STAND+.1,140));trail(0);P.sp=null;
+  fx('arc',{x:M.x,y:M.y,r:22,a0:-1.7,a1:1.5,col2:'#e0c090',th:4,dur:420});fx('impact',{x:M.x,y:M.y,col:'#ffffff',dur:260});
+  fx('dring',{x:M.x,y:M.feet,r:46,dur:560,bk:true});fx('crack',{x:M.x,y:M.feet,col:'#5a4a50',n:7,len:32,dur:1500,bk:true});puffs(M.x,M.feet,5);
+  shake(3.4,320);hitMon(sl,2.6);hitStop(80);
+  emit(M.x,M.y,18,WOOD,{sx:8,sy:8,vx:2.4,vy:1.6,life:800,gr:.05});
   await wait(130);// the staff barely holds: a crack, and splinters fly off it
   SFX.wood(1.8);noise(.09,{f:2600,to:900,q:1.2,vol:.14});{const t=P.tip||{x:M.x,y:M.y};emit(t.x,t.y,7,WOOD,{sx:4,sy:4,vx:1.8,vy:1.4,life:650,gr:.06})}
   // he lands on one knee, takes one heavy breath, and rises
@@ -4437,7 +4443,7 @@ const ambHush=()=>(busy||!!modal)&&T>AMB.loud; // something is happening: no new
 function ambClear(){Object.assign(AMB,{k:0,s:0,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,pulse:[],ext:0,grow:0,tw:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,open:0,big:0,vol:[],rush:null,pil:null,jud:null,sg:0,off:0,fast:0})}
 // how much of a spot is still ours: everything, or only the circle around the hero while an Ace is out
 const ambAt=(x,y)=>AMB.a<.02?1:Math.max(0,Math.min(1,(AMB.R-Math.hypot(x-AMB.x,(y-AMB.y+9)*1.35))/9));
-function ambStep(){const A=AMB,dt=Math.max(0,Math.min(60,T-(A.t||T)));A.t=T;A.dt=dt;const w=!V.end&&V.wcard&&AMBW[V.wcard.v]?V.wcard.v:0,snd=ambSnd();if((w===10||w===8||w===7)&&!HOLYS.on[w]&&!HOLYS.on['d'+w])HOLYS.on['d'+w]=setTimeout(()=>holyBake(w),600);if(!w&&!V.end&&V.wcard){const q=V.wcard.v;if(q<7&&BAKED[q]&&!HOLYS.on[q]&&!HOLYS.on['d'+q])HOLYS.on['d'+q]=setTimeout(()=>holyBake(q),600)}
+function ambStep(){const A=AMB,dt=Math.max(0,Math.min(60,T-(A.t||T)));A.t=T;A.dt=dt;const w=!V.end&&V.wcard&&AMBW[V.wcard.v]?V.wcard.v:0,snd=ambSnd();if((w===10||w===8||w===7)&&!HOLYS.on[w]&&!HOLYS.on['d'+w])HOLYS.on['d'+w]=setTimeout(()=>holyBake(w),600);if(!w&&!V.end){const q=V.wcard?V.wcard.v:1;if(q<7&&BAKED[q]&&!HOLYS.on[q]&&!HOLYS.on['d'+q])HOLYS.on['d'+q]=setTimeout(()=>holyBake(q),600)}
   if(w!==A.w){if(A.w&&A.k>0){A.k=Math.max(0,A.k-dt/900);if(A.k<=0&&snd)snd.off(A.w)}else{ambClear();A.sqz=A.srg=null;A.sn=0;A.w=w;A.a=Math.max(ENVS.S,ENVS.C);if(w){A.at=T+500;if(w!==10&&!V.wstack.length){A.pk=6000;A.big=1}if(snd)snd.on(w)}}}
   else if(w)A.k=Math.min(1,A.k+dt/1500);
   if(!A.w)return;const pw=Math.max(.0,Math.min(1,V.pow??1)),pp=proj(V.pl.u,V.pl.d);A.x+=(pp.x-A.x)*Math.min(1,dt/120);A.y+=(pp.y-A.y)*Math.min(1,dt/120);
