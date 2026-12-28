@@ -1617,7 +1617,7 @@ const canAvoid=()=>!!G&&!busy&&!G.over&&G.taken===0&&!G.lastAvoided&&left()===4&
 function save(){store.set('scoundrel.game',{G})}
 function apply(i,useW){
   const c=G.room[i],k=kind(c),o={k,dmg:0,heal:0,wasted:false};
-  if(k==='p'){if(G.potionUsed){o.wasted=true;G.msg=`${The(c)} fizzles. Only one heal per room.`}else{o.heal=Math.min(20,G.hp+c.v)-G.hp;G.hp+=o.heal;G.potionUsed=true;G.msg=`Used ${the(c)}. Restored ${o.heal} HP.`}G.disc=c}
+  if(k==='p'){if(G.potionUsed){o.wasted=true;G.msg=`${The(c)} fizzle${c.v===9?'':'s'}. Only one heal per room.`}else{o.heal=Math.min(20,G.hp+c.v)-G.hp;G.hp+=o.heal;G.potionUsed=true;G.msg=`Used ${the(c)}. ${o.heal?`Restored ${o.heal} HP.`:'Already at full health.'}`}G.disc=c}
   else if(k==='w'){if(G.weapon)G.disc=lastKill()||G.weapon;G.msg=`Got ${the(c)}!`;G.weapon=c;G.stack=[]}
   else{o.dmg=useW?Math.max(0,c.v-G.weapon.v):c.v;G.hp-=o.dmg;if(useW)G.stack.push(c);else G.disc=c;
     G.msg=(useW?`${special(G.weapon,c)} slew ${the(c)}`:`Beat ${the(c)} with ${G.weapon?'a basic attack':'your wooden staff'}`)+(o.dmg?`, took ${o.dmg} damage.`:` without a scratch.`)}
@@ -1647,7 +1647,7 @@ const slotPos=i=>proj(LANE[i],SD);
 function resetView(){V.end=null;if(modal&&modal.classList.contains('end'))close();
   V.slots=G.room.map(c=>c?{card:c,st:'idle',t0:T-2000}:null);
   V.wcard=G.weapon;V.wstack=[...G.stack];V.deckN=G.deck.length;V.deckLift=0;V.underN=0;V.disc=G.disc||null;V.discN=discs();V.flyers=[];V.fx=[];V.fl=[];V.nums=[];V.parts=[];
-  V.pk=null;V.noW=0;Object.assign(V.pl,{jx:0,jy:0,run:0,wr:0,wk:0,gone:0,gv:null,drop:null,sp:null,spf:0,fd:0,peel:null,front:0,fw:0,turnT:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.hud=1;V.open=0;V.ov=null;V.banner=null;V.title=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
+  V.pk=null;V.noW=0;Object.assign(V.pl,{bot:null,wash:null,jx:0,jy:0,run:0,wr:0,wk:0,gone:0,gv:null,drop:null,sp:null,spf:0,fd:0,peel:null,front:0,fw:0,turnT:0,form:null,formPal:null,levK:1,wingK:1,haloK:1,u:HOME.u,d:HOME.d,h:0,pose:G.over?(G.over.won?'raise':'dead'):'idle',item:null,flash:0,anim:null,pwing:0,bare:0,fire:0,glow:0,ghost:0,trailOn:0,ghosts:[],trail:[]});V.dim=0;V.hp=Math.max(0,G.hp);V.tm=1;V.glitch=0;V.letter=0;V.hud=1;V.open=0;V.ov=null;V.banner=null;V.title=null;V.tcol=G.room.some(c=>c&&c.s==='S'&&c.v===14)?'hell':G.room.some(c=>c&&c.s==='C'&&c.v===14)?'void':null;
   if(G.msg)say(G.msg);renderUI();
 }
 
@@ -3113,45 +3113,77 @@ function healSnd(v){const N=[523,659,784,1047,1319,1568];arp(N.slice(0,Math.min(
 // the heal itself: sparkles in the potion's colour, a number sized by the heal, the HP bar shines
 function healFx(v,pp,o){const C=PCOL[v],cols=v===10?[...PRISM,'#ffffff']:[C[1],C[2],'#ffffff'];
   emit(pp.x,pp.y-12,6+v*3,cols,{sx:10+v,sy:14,vy:.8,up:.35,life:900+v*40,star:1});
-  num('+'+o.heal,pp.x,pp.y-30,v===10?'#ffffff':C[2],v>=7?11:v>=5?9:8);setHP(V.hp+o.heal);say(G.msg);hpShine(v===10?'#ffffff':C[1],v)}
+  num(o.heal?'+'+o.heal:'Full',pp.x,pp.y-30,v===10?'#ffffff':C[2],v>=7?11:v>=5?9:8);setHP(V.hp+o.heal);say(G.msg);hpShine(v===10?'#ffffff':C[1],v)}
 function shards(x,y,n,k,C){emit(x,y,n,GLASS,{sx:3+k,sy:3+k,vx:1+k*.35,vy:.8+k*.2,life:500+k*60,gr:.06,star:1});if(C)emit(x,y,Math.round(n*.7),[C[0],C[1],C[2]],{sx:3,sy:2,vx:.8+k*.25,vy:.4,life:600,gr:.09})}
 
+// a bottle held by the neck end: B {c, x,y where his fist is, a tilt, e how much of it is gone, gray, s size}
+const BOTG=h=>Math.min(9,Math.round(h*.55)),GLASSD=['#5a6a84','#9ab0c8','#dcecf8'];
+function emptied(img,v){const m=emptied.m||(emptied.m=new Map());let o=m.get(img);if(o)return o;const W=img.width,H=img.height;o=mk(W,H);const x=o.getContext('2d');x.drawImage(img,0,0);const D=x.getImageData(0,0,W,H),d=D.data,top=Math.round(H*.3);
+  for(let i=top*W*4;i<d.length;i+=4){if(d[i+3]<128)continue;const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11,mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);if(mx<56||mx-mn<34)continue;const c=l>170?[176,196,214]:l>80?[112,130,152]:[78,92,114];d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2]}
+  x.putImageData(D,0,0);m.set(img,o);return o}
+function drawBot(B){const v=B.c.v,I=spr(B.c,Math.floor(T/170)%4),W=I.width,H=I.height,G=BOTG(H);g.save();g.translate(Math.round(B.x),Math.round(B.y));g.rotate(B.a||0);if(B.s&&B.s!==1)g.scale(B.s,B.s);const X=-(W>>1);
+  if(v>=7&&!(B.e>.9))pglow(0,H/2-G,POT[v-2].glow,.3,H*.8);
+  g.drawImage(I,X,-G);if(B.e>0){const E=emptied(I,v),up=Math.cos(B.a||0)>0,h=Math.round(H*Math.min(1,B.e*(up?.7:1)));if(up){const t=Math.round(H*.3);g.drawImage(E,0,0,W,Math.min(H,t+h),X,-G,W,Math.min(H,t+h))}else g.drawImage(E,0,H-h,W,h,X,H-h-G,W,h)}
+  if(B.gray){g.globalAlpha=B.gray;g.drawImage(tint(I,'#8a8a92'),X,-G);g.globalAlpha=1}g.restore()}
+const mouthR=h=>{const k=BOTG(h);return{rh:[8+.77*k,9-.64*k],a:-2.27}};
+// the sounds of a drink: cork, swallow, breath, glass
+const PS={cork:v=>{noise(.05,{f:900,q:1.4,vol:.22});tone(210,.07,{type:'sine',to:420,vol:.2})},
+  gulp:(k,v)=>{const f=118-v*5+k*5;tone(f*1.9,.1,{type:'sine',to:f*.8,vol:.3});tone(f,.09,{type:'sine',to:f*1.7,vol:.18,at:.09});noise(.07,{ft:'lowpass',f:700,vol:.12,at:.02})},
+  ahh:v=>noise(.34,{f:1100,to:520,q:.8,vol:.1+v*.008}),
+  warm:v=>{tone(58,.5,{type:'sine',to:88,vol:.2+v*.02});noise(.5,{ft:'lowpass',f:240,to:900,vol:.09+v*.01})},
+  smash:v=>{noise(.09,{f:2600,q:.6,vol:.12+v*.02});noise(.22,{f:1500,to:600,q:.7,vol:.05+v*.018,at:.03});if(v>3)SFX.thud(.3+v*.06)},
+  fizz:v=>noise(.7,{f:3800,to:2200,q:.6,vol:.07+v*.008}),burp:()=>{tone(92,.26,{type:'sawtooth',to:64,vol:.09});noise(.24,{ft:'lowpass',f:420,vol:.13})}};
+// the bottle leaves his hand
+function lob(E,P,to,ms,arc,sp=2){const B=P.bot;if(!B)return Promise.resolve();const F=E.bf={...B,s:1},x0=F.x,y0=F.y,a0=F.a||0;P.bot=null;SFX.swish();return tween(ms,p=>{F.x=lerp(x0,to[0],p);F.y=lerp(y0,to[1],p*p)-arc*Math.sin(Math.PI*p);F.a=a0+sp*Math.PI*2*p;if(to[2])F.s=lerp(1,to[2],p)}).then(()=>{E.bf=null;const C=PCOL[F.c.v];PS.smash(F.c.v);shards(to[0],to[1],3+F.c.v*2,F.c.v/3,F.e>.5?null:C)})}
+const hush=(P,to,ms,e)=>wmv(tween,{lh:to},ms,e);
+// uncork it, tip it back, and swallow: more gulps for a bigger bottle
+async function quaff(P,c,n,gm=150){const v=c.v,h=spr(c,0).height,M=mouthR(h),B=P.bot,q=()=>handAt(P,P.anim.lh);
+  {const[x,y]=q();PS.cork(v);emit(x+1,y-BOTG(h)-1,v<5?2:4,v<5?['#c8a878','#8a7050']:[PCOL[v][0],PCOL[v][1]],{sx:1,sy:1,vx:1.1,vy:1.6,life:600,gr:.1})}
+  await wait(110);const a0=B.a;tween(170,p=>B.a=lerp(a0,M.a,ease(p)));await hush(P,M.rh,170);
+  for(let k=0;k<n;k++){PS.gulp(k,v);const e0=B.e;hush(P,[M.rh[0],M.rh[1]-1],gm*.4);await tween(gm*.5,p=>{B.e=lerp(e0,(k+1)/n,p);P.crouch=.018*p});hush(P,M.rh,gm*.4);await tween(gm*.5,p=>P.crouch=.018*(1-p))}P.crouch=0}
+const washUp=(P,col,ms)=>tween(ms,p=>P.wash={col,p}).then(()=>{P.wash=null});
+const breath=(P,dx,n,cols)=>{const[x,y]=handAt(P,[9+dx,10]);emit(x,y,n,cols||['#ffffff','#d8d4cc'],{sx:1,sy:1,vx:.9,vy:.25,up:.1,life:420})};
+
+// a legendary bottle is gone with its last drop, and his arm comes away from him as it takes hold
+function spent(P,c){const B=P.bot;if(!B)return;const C=PCOL[c.v]||PRISM;PS.ahh(6);emit(B.x,B.y,14,c.v===10?[...PRISM,'#ffffff']:[C[1],C[2],'#ffffff'],{sx:5,sy:6,vx:1,vy:.8,up:.15,life:520,star:1});P.bot=null}
+const unfold=P=>hush(P,[18,10],240,outQ);
 const DRINK={
- common:async(P,pp,c,o)=>{const v=c.v,C=PCOL[v],k=v-2;
-  await wait(260+k*30);
-  if(v>=5){noise(.08,{f:1800,q:1,vol:.08});emit(pp.x,pp.y-36,3+k,[C[0],C[1]],{sx:3,sy:2,vx:.8,vy:.6,life:400,gr:.06})} // the wax seal cracks
-  else tone(900,.05,{type:'square',to:1400,vol:.04}); // the cork pops
-  P.pose='drink';await wait(200+k*70);P.item=null;P.flash=T;P.flashCol=C[2];healSnd(v);
-  if(v>=5)await tween(380+k*40,p=>{if(Math.random()<.8)emit(pp.x+rnd(-6,6),pp.y-p*28,1,[C[1],C[2]],{sx:1,sy:1,vx:.2,vy:.2,up:.15,life:500,star:1})}); // a warm glow rises up the hero
-  if(v===6){fx('ring',{x:pp.x,y:pp.y,r:20,col:C[2],dur:520});tone(196,.6,{type:'sine',vol:.05})}
-  healFx(v,pp,o);await wait(380+k*70)},
+ common:async(P,pp,c,o)=>{const v=c.v,C=PCOL[v],E=V.pk,B=P.bot,side=[pp.x+20,64,.7];
+  await quaff(P,c,[1,2,2,3,4][v-2],[170,140,150,150,160][v-2]);
+  const heal=async()=>{PS.warm(v);const w=washUp(P,C[2],300+v*30);await wait(150+v*15);healFx(v,pp,o);if(v===6)fx('ring',{x:pp.x,y:pp.y,r:20,col:C[2],dur:520});await w};
+  if(v===2){ // barely a mouthful: he shakes it for the last drop
+    B.a=-Math.PI;for(const y of[2,-1,2,-1])await hush(P,[13,y],55);const[x,y]=handAt(P,[13,8]);emit(x,y,1,[C[1]],{sx:0,sy:0,vx:0,vy:0,life:420,gr:.1});await heal();lob(E,P,side,300,16)}
+  else if(v===3){lob(E,P,side,320,18);const h=heal();await hush(P,[12,11],90);for(const x of[7,12])await hush(P,[x,11],80);await h} // off the back of his hand
+  else if(v===4){const h=heal();tween(120,p=>B.a=lerp(-2.27,.3,p));await hush(P,[17,13],130);PS.ahh(v);breath(P,0,4);lob(E,P,side,340,20);await h}
+  else if(v===5){const h=heal();tween(140,p=>B.a=lerp(-2.27,.2,p));await hush(P,[16,16],150);PS.ahh(v);breath(P,0,7);await wait(130);lob(E,P,side,360,22,3);await hush(P,[16,5],110,outQ);await h}
+  else{ // the big one: to the last drop, then the empty goes down on the table and he stands up straight
+    tween(120,p=>B.a=lerp(-2.27,0,p));await hush(P,[17,3],140);const h=heal();PS.ahh(v);breath(P,0,9);await wait(200);tween(110,p=>P.crouch=.07*p);const n=lob(E,P,[pp.x+17,pp.y+1],130,2,0);await hush(P,[17,18],110,inQ);await n;SFX.thud(1.2);shake(1.4,140);bkick(-1.6);await h;tween(140,p=>P.crouch=.07*(1-p));await wait(120)}
+  if(!o.heal){await wait(70);PS.burp();bkick(-1.8);breath(P,2,5,['#ffd8dc','#ffffff',C[2]]);await wait(260)}},
  7:async(P,pp,c,o)=>{const C=PCOL[7];say('The Zephyr draught stirs...');dimTo(.3,300);await wait(320); // a jade breeze spirals out and lifts him
   SFX.gust();fx('gale',{x:pp.x,y:pp.y+2,h:44,r:15,n:7,spin:1.2,dur:1700});
   const lv=tw(1500,p=>{if(Math.random()<.5){const a=T/160+Math.random()*6;emit(pp.x+Math.cos(a)*14,pp.y-8-p*20+Math.sin(a)*4,1,['#8af8d8','#1ea888','#e0fff4'],{sx:1,sy:1,vx:.6,vy:.2,up:.15,life:420,star:1})}});
-  await wait(350);P.pose='drink';await wait(320);P.item=null;
-  liftH(7,380,outQ);P.hglow={col:'#40f0c0',a:.5,r:28};arp([1568,1760,2093,2349,2637,3136],.07,{type:'sine',vol:.04}); // wind chimes
-  P.flash=T;P.flashCol=C[2];await wait(420);fx('ring',{x:pp.x,y:pp.y,r:26,col:C[2],dur:600});
+  await wait(120);await quaff(P,c,3,140);spent(P,c);unfold(P);
+  liftH(7,380,outQ);P.hglow={col:'#40f0c0',a:.5,r:28};SFX.gust();PS.warm(7);washUp(P,C[2],520);await wait(420);fx('ring',{x:pp.x,y:pp.y,r:26,col:C[2],dur:600});
   healFx(7,pp,o);await liftH(0,320,inQ);await lv;P.hglow=null;dimTo(0,300);await wait(300)},
  8:async(P,pp,c,o)=>{say('The Stormglass crackles...');dimTo(.4,300);await wait(300); // lightning surges through him
-  SFX.zap();emit(pp.x,pp.y-40,8,['#ffffff','#c0d0ff','#fff8c0'],{sx:4,sy:4,vx:1.4,vy:1,life:200,star:1});await wait(220);
-  P.pose='drink';await wait(300);P.item=null;
+  SFX.zap();emit(P.bot.x,P.bot.y-4,8,['#ffffff','#c0d0ff','#fff8c0'],{sx:4,sy:4,vx:1.4,vy:1,life:200,star:1});await wait(220);
+  await quaff(P,c,3,130);spent(P,c);unfold(P);
   fx('bolt',{x:pp.x,y:pp.y-14,col:'#8a8aff',dur:320});sflash('#c0c8ff',.4,140);SFX.zap();shake(2,200);P.hglow={col:'#7a80ff',a:.6,r:30};
-  const sp=tw(1100,()=>{if(Math.random()<.6)emit(pp.x+rnd(-8,8),pp.y-rnd(2,26),1,['#ffffff','#c0d0ff','#8a8aff'],{sx:1,sy:1,vx:1.6,vy:1.2,life:140,star:1});if(Math.random()<.2){P.flash=T;P.flashCol='#e0e4ff'}});
+  const sp=tw(1100,()=>{if(Math.random()<.6)emit(pp.x+rnd(-8,8),pp.y-rnd(2,26),1,['#ffffff','#c0d0ff','#8a8aff'],{sx:1,sy:1,vx:1.6,vy:1.2,life:140,star:1});if(Math.random()<.05&&!P.wash)washUp(P,'#ffffff',170)});
   wait(200).then(()=>SFX.thunder());await wait(450);healFx(8,pp,o);await sp;P.hglow=null;dimTo(0,300);await wait(250)},
  9:async(P,pp,c,o)=>{say('Phoenix tears blaze in your hand...');dimTo(.55,400);SFX.ignite();await wait(380); // the light goes into him, two ropes of fire wind up round him, and he burns up new
-  P.pose='drink';await wait(320);P.item=null;P.hglow={col:'#ff7010',a:.3,r:22};SFX.charge();
+  await quaff(P,c,3,150);spent(P,c);unfold(P);P.hglow={col:'#ff7010',a:.3,r:22};SFX.charge();
   await tw(620,p=>{for(let k=0;k<2;k++){const a=rnd(0,6.28),r=rnd(40,74);lk(pp.x+Math.cos(a)*r,pp.y-14+Math.sin(a)*r*.6,-Math.cos(a)*r*.05,-Math.sin(a)*r*.03,rnd(2,4),rnd(300,420),{back:Math.sin(a)<0})}P.hglow.a=.3+.3*p;P.hglow.r=22+10*p});
-  SFX.flame();P.pose='idle';shake(1.2,900);
+  SFX.flame();shake(1.2,900);
   await tw(1000,p=>{const up=ease(p);P.h=7*outQ(p);for(const s of[0,Math.PI])for(let k=0;k<11;k++){const h=(k+Math.random())/11*up,a=h*8.5+s-p*6,r=17-6*h;lk(pp.x+Math.cos(a)*r,pp.y-58*h+Math.sin(a)*r*.36,0,-.1,(3.4+2.6*(1-h))*(k%2?1:.8),rnd(90,150),{back:Math.sin(a)<0})}P.hglow.a=.6+.25*p;P.hglow.r=32+12*p});
   SFX.boom();SFX.holy();sflash('#ffe0a0',.4,260);shake(3,320);hitStop(50);fx('cpillar',{x:pp.x,y:pp.y,col:'#ffc040',w:22,h:120,dur:620});P.glow=1;P.flash=T;P.flashCol='#fff0c0';healFx(9,pp,o);
   arp([392,523,659,784,1047,1319],.07,{type:'triangle',vol:.07}); // rebirth
   tw(520,p=>{const r=14+92*outQ(p);for(let k=0;k<9;k++){const a=rnd(0,6.28);lk(pp.x+Math.cos(a)*r,pp.y+Math.sin(a)*r*.36,Math.cos(a)*.7,-rnd(.2,.9),rnd(4,8)*(1.1-p*.6),rnd(220,440),{back:Math.sin(a)<0})}}); // a wave of it rolls out over the table
   emit(pp.x,pp.y-20,40,['#fff8dc','#ffd050','#ffb030'],{sx:16,sy:16,vx:2.4,vy:2,up:.6,life:1300,star:1});
   await wait(420);tw(300,p=>P.h=7*(1-p*p));await wait(480);P.h=0;P.glow=0;P.hglow=null;dimTo(0,300);await wait(250)},
- 10:async(P,pp,c,o)=>{say('The Panacea shimmers with every colour...');dimTo(.5,400);letterTo(1,400); // time slows, light descends, he shines in every colour
-  tone(1047,1.2,{type:'sine',vol:.03});tone(1568,1.2,{type:'sine',vol:.02,at:.3});
-  await tween(900,()=>{if(Math.random()<.6)emit(pp.x+rnd(-6,6),pp.y-44+rnd(-6,6),1,[...PRISM,'#ffffff'],{sx:1,sy:1,vx:.5,vy:.5,life:500,star:1})});
-  P.pose='drink';await wait(380);P.item=null;
+ 10:async(P,pp,c,o)=>{say('The Panacea shimmers with every colour...');dimTo(.5,400);letterTo(1,400);hush(P,[15,-1],420);SFX.rumble(.8); // time slows, light descends, he shines in every colour
+  await tween(900,()=>{if(Math.random()<.6)emit(P.bot.x+rnd(-7,7),P.bot.y+rnd(-9,9),1,[...PRISM,'#ffffff'],{sx:1,sy:1,vx:.5,vy:.5,life:500,star:1})});
+  await quaff(P,c,4,150);spent(P,c);unfold(P);
   for(let k=0;k<5;k++)wait(k*110).then(()=>fx('cpillar',{x:pp.x+(k-2)*4,y:pp.y+2,w:7,h:130,col:PRISMS[k],dur:1300}));
   for(let k=0;k<5;k++)wait(k*140).then(()=>fx('ring',{x:pp.x,y:pp.y,r:18+k*8,col:PRISMS[k],dur:700}));
   for(let k=0;k<3;k++)wait(k*160).then(()=>fx('rays',{x:pp.x,y:pp.y-14,col:PRISMS[k*2],dur:800}));sflash(PRISM[3],.18,240);
@@ -3162,50 +3194,60 @@ const DRINK={
 };
 
 const WASTE={
- common:async(P,pp,c)=>{const v=c.v,C=PCOL[v],k=v-2,hx=pp.x,hy=pp.y-36;
-  await wait(260);P.item=null;
-  if(v===2){tone(3200,.06,{type:'triangle',vol:.05});emit(hx,hy,3,GLASS,{sx:2,sy:2,vx:.5,vy:.3,life:400,gr:.05});emit(hx,hy+2,2,[C[1]],{sx:1,sy:1,vx:.1,vy:.1,life:700,gr:.08})} // a tiny tink
-  else if(v===3){tone(2600,.06,{type:'square',to:1800,vol:.04});noise(.08,{f:4000,q:1,vol:.08});shards(hx,hy,6,1,C)} // snaps in two
-  else{SFX.shatter();if(v>=5)noise(.25,{f:3000,q:.7,vol:.12});if(v===6)SFX.thud(.6);
-    shards(hx,hy,4+k*5,k,C);fx('stain',{x:hx,y:pp.y+3,r:4+k*3,col:C[1],core:v>=5?C[0]:null,a:.75,dur:900+k*500});
-    if(v===6){shake(1.5,200);P.pose='hurt';await wait(160);P.pose='raise';await wait(120);P.pose='idle';emit(pp.x+6,pp.y-14,5,[C[1],C[2]],{sx:2,sy:2,vx:.8,vy:.3,life:500,gr:.08})}} // he shakes it off his hand
-  num('Wasted',pp.x,pp.y-38,'#b8b8d0');say(G.msg);await wait(450+k*90)},
- 7:async(P,pp,c)=>{const hx=pp.x,hy=pp.y-36;await wait(300);tone(2600,.1,{type:'square',to:1800,vol:.04});await wait(140);P.item=null; // the trapped wind escapes
+ // it goes off the moment the cork is out: froths up grey over his hand, and he flings it away
+ common:async(P,pp,c)=>{const v=c.v,C=PCOL[v],E=V.pk,B=P.bot,h=spr(c,0).height,k=v-2,F=['#ffffff','#d8d0d4','#a8a0a8'];
+  PS.cork(v);await wait(90);PS.fizz(v);hush(P,[18,13],120,outQ);bkick(1.2);
+  await tween(300+k*45,p=>{B.gray=.85*p;B.e=.6*p;B.a=.18*Math.sin(T/28);const t=BOTG(h);if(Math.random()<.9)emit(B.x+rnd(-1,1),B.y-t,1+(v>4),p<.35?[C[1],C[2],'#ffffff']:F,{sx:2,sy:1,vx:.45+k*.1,vy:.5+k*.12,life:420+k*40,gr:.07})});
+  num('Wasted',pp.x,pp.y-38,'#b8b8d0');say(G.msg);
+  if(v===2){B.a=0;await wait(160);await lob(E,P,[pp.x+22,pp.y-2],260,10)}
+  else{SFX.grunt(k);await hush(P,[15,5],110);const L=lob(E,P,[pp.x+27,pp.y],210,9,1);await hush(P,[18,16],110,inQ);await L;if(v>3)fx('stain',{x:pp.x+27,y:pp.y+1,r:3+k*2,col:'#6a5860',core:v>=5?C[0]:null,a:.7,dur:900+k*400});if(v===6)shake(1.5,200)}
+  for(const x of[18,15,18])await hush(P,[x,15],60);await wait(120+k*30)},
+ 7:async(P,pp,c)=>{let hx=P.bot.x,hy=P.bot.y;PS.cork(7);await hush(P,[17,3],260);[hx,hy]=handAt(P,[17,1]);await wait(120);P.bot=null;hush(P,[19,8],120,outQ);PS.smash(7); // the trapped wind escapes
   SFX.gust();noise(1.2,{f:500,to:1800,q:4,vol:.14});fx('gale',{x:pp.x,y:pp.y+2,h:50,r:22,n:8,spin:2.4,dur:900});shards(hx,hy,10,2);
-  P.pose='hurt';const back=moveD(P.d-.07,260,outQ);shake(2,500);
+  bkick(-2.4);const back=moveD(P.d-.07,260,outQ);shake(2,500);
   await tween(800,()=>{for(const s of V.slots)if(s&&s.st==='idle'&&!(s.shake&&T-s.shake<200))s.shake=T; // the cards on the table rattle
     if(Math.random()<.9)pdir(hx+rnd(-6,6),hy+rnd(-8,24),-(3+Math.random()*3),rnd(-.5,.3),['#8af8d8','#c0fff0','#ffffff'][(Math.random()*3)|0],500)}); // the jade mist screams off the edge of the table
   await back;P.pose='idle';num('Wasted',pp.x,pp.y-38,'#8af8d8');say('The Zephyr draught escapes in a howling gust!');await par(moveD(P.d+.07,300),wait(500))},
- 8:async(P,pp,c)=>{const hx=pp.x,hy=pp.y-36;await wait(300);tone(3000,.08,{type:'square',to:2000,vol:.04});emit(hx,hy,6,['#ffffff','#c0d0ff'],{sx:3,sy:3,vx:1.4,vy:1,life:160,star:1});await wait(200);P.item=null; // the storm inside discharges
+ 8:async(P,pp,c)=>{let hx=P.bot.x,hy=P.bot.y;PS.cork(8);await hush(P,[17,3],260);[hx,hy]=handAt(P,[17,1]);emit(hx,hy,6,['#ffffff','#c0d0ff'],{sx:3,sy:3,vx:1.4,vy:1,life:160,star:1});await wait(200);P.bot=null;hush(P,[19,8],120,outQ);PS.smash(8); // the storm inside discharges
   shards(hx,hy,12,2,PCOL[8]);fx('bolt',{x:pp.x,y:pp.y-10,col:'#8a8aff',dur:380});SFX.zap();SFX.thunder();shake(3,400);
-  P.pose='hurt';for(let k=0;k<5;k++){P.flash=T;P.flashCol=k%2?'#ffffff':'#8a8aff';sflash(k%2?'#000000':'#c0c8ff',.35,60);await wait(80)}
+  bkick(-2.4);for(let k=0;k<5;k++){P.flash=T;P.flashCol=k%2?'#ffffff':'#8a8aff';sflash(k%2?'#000000':'#c0c8ff',.35,60);await wait(80)}
   P.soot=T;emit(pp.x,pp.y-24,10,['#5a5050','#3a3434'],{sx:8,sy:4,vx:.4,vy:.3,up:.3,life:900});await wait(200);P.pose='idle';
   num('Wasted',pp.x,pp.y-38,'#b0c0ff');say('The Stormglass discharges into you!');await wait(600)},
- 9:async(P,pp,c)=>{const hx=pp.x,hy=pp.y-36;await wait(300);SFX.ignite(); // it boils over in his hands, bursts, and comes down on him
-  await tw(520,p=>{for(let k=0;k<2;k++)lk(hx+rnd(-4,4),hy-4,rnd(-.4,.4),-rnd(.5,1.4)-p*2.2,rnd(3,5)+p*4,rnd(240,460),{back:k>0})});P.item=null;
-  shards(hx,hy,12,2,PCOL[9]);SFX.boom();SFX.flame();sflash('#ff9030',.35,200);shake(3,350);P.pose='hurt';
+ 9:async(P,pp,c)=>{let hx=P.bot.x,hy=P.bot.y;PS.cork(9);await hush(P,[17,3],260);[hx,hy]=handAt(P,[17,1]);SFX.ignite(); // it boils over in his hands, bursts, and comes down on him
+  await tw(520,p=>{for(let k=0;k<2;k++)lk(hx+rnd(-4,4),hy-4,rnd(-.4,.4),-rnd(.5,1.4)-p*2.2,rnd(3,5)+p*4,rnd(240,460),{back:k>0})});P.bot=null;hush(P,[19,8],120,outQ);
+  shards(hx,hy,12,2,PCOL[9]);SFX.boom();SFX.flame();sflash('#ff9030',.35,200);shake(3,350);bkick(-2.4);
   for(let k=0;k<50;k++){const a=rnd(-1,1);lk(hx+a*5,hy+rnd(-5,5),a*rnd(.6,3.4),k%3?-rnd(.4,3.4):rnd(1,3),rnd(4,9),rnd(300,700),{back:k%2===0})}
   P.soot=T;fx('stain',{x:pp.x,y:pp.y+2,r:14,col:'#1a0c08',core:'#0a0404',a:.75,ember:1,dur:3200}); // a scorch mark
   await wait(420);SFX.fizzle?.();num('Wasted',pp.x,pp.y-38,'#ffb030');say('The Phoenix tears boil over and scorch you!');await wait(450);P.pose='idle';await wait(300)},
- 10:async(P,pp,c)=>{const hx=pp.x,hy=pp.y-36;say('The Panacea curdles...');await wait(260); // the shimmer drains away, and with it the colour of the room
-  for(const[f,at]of[[784,0],[740,.3],[622,.6],[523,.9],[466,1.2]])tone(f,.5,{type:'sine',vol:.05,at}); // a sorrowful falling chord
-  await tween(600,p=>{P.itemGray=p});tone(2400,.08,{type:'square',to:1600,vol:.04});await wait(120);
-  P.item=null;P.itemGray=0;SFX.shatter();shards(hx,hy,16,3,['#5a5a60','#9a9aa0','#d0d0d8']);
-  tw(500,p=>V.gray=p*.9);P.pose='kneel';SFX.thud(1);shake(1.5,200);
+ 10:async(P,pp,c)=>{let hx=P.bot.x,hy=P.bot.y;say('The Panacea curdles...');PS.cork(10);await hush(P,[17,3],260);[hx,hy]=handAt(P,[17,1]); // the shimmer drains away, and with it the colour of the room
+  PS.fizz(6);tone(110,1.4,{type:'sine',to:48,vol:.22}); // a long groan going down
+  await tween(600,p=>{P.bot.gray=p});await wait(120);
+  P.bot=null;PS.smash(10);shards(hx,hy,16,3,['#5a5a60','#9a9aa0','#d0d0d8']);
+  tw(500,p=>V.gray=p*.9);P.pose='idle';tween(260,p=>P.crouch=.16*p);hush(P,[15,20],260);SFX.thud(1);shake(1.5,200);
   await tween(900,()=>{if(Math.random()<.7)pdir(rnd(0,LW),-2,rnd(-.2,.2),1.2+Math.random(),['#c0c0c8','#9a9aa0','#e8e8f0'][(Math.random()*3)|0],1300,{gr:.02,star:1})}); // grey prism shards rain down
   num('Wasted',pp.x,pp.y-38,'#d0d0d8');say('The Panacea is lost. The colour drains from the room...');
-  await tween(900,p=>V.gray=.9*(1-p));V.gray=0;P.pose='idle';await wait(200)}
+  await tween(900,p=>V.gray=.9*(1-p));V.gray=0;tween(150,p=>P.crouch=.16*(1-p));await wait(200)}
 };
 
 // a little hop-turn: he spins around at the top of the hop
 async function turnHero(front,keep){const P=V.pl;P.fw=keep?1:0;if(!!P.front===!!front)return;SFX.swish();await liftH(4,90,outQ);P.front=front?1:0;await liftH(0,110,inQ)}
 async function potionSeq(i,c,o){
   const sl=V.slots[i],P=V.pl,pp=proj(P.u,P.d),v=c.v;
-  await turnHero(1); // face us, so we see him drink
-  P.pose='raise';sl.st='gone';P.item=spr(c,0);P.itemCard=c;
-  try{if(o.wasted)await(WASTE[v]||WASTE.common)(P,pp,c);else await(DRINK[v]||DRINK.common)(P,pp,c,o)}
-  finally{Object.assign(P,{pose:'idle',item:null,itemGray:0,hglow:null,prism:0,glow:0,h:0});V.gray=0;dimTo(0,200);letterTo(0,200);P.fw=1}
-  await toPile(i,c,{...DISC,h:discH(discs())});V.disc=c;V.discN=discs();
+  const E=V.pk={skip:0},m=slotPos(i),wc=V.wcard||STAFF,r=frontRig(FSTANCE[wc.v],wc,0),big=wc.v===4,to=o.wasted||v<7?[16,14]:[16,12];
+  let pile;
+  try{
+    // the bottle hops off its card into his free hand while he turns to face us. His weapon stays in the other
+    const I=spr(c,0),[tx,ty]=handAt(P,to),F=E.bf={c,x:m.x,y:m.y-I.height+BOTG(I.height),a:0,e:0,gray:0},x0=F.x,y0=F.y;sl.st='gone';
+    const hop=tween(380,p=>{F.x=lerp(x0,tx,p);F.y=lerp(y0,ty,p*p)-15*Math.sin(Math.PI*p);F.a=Math.PI*2*ease(p)});await turnHero(1,1);
+    const A=P.anim=Object.assign(EMPTY(),{none:0,a:r.a,rh:[...r.rh],lh:r.two?[r.rh[0]+Math.sin(r.a)*r.two,r.rh[1]-Math.cos(r.a)*r.two]:[...r.lh],sh:r.sh||0});
+    if(r.two)wmv(tween,{rh:wc===STAFF?[-1,13]:[r.rh[0]-1,Math.max(13,r.rh[1])],a:wc===STAFF?-.12:r.a*(big?1:.8)},200);
+    hush(P,to,170,outQ);await hop;
+    P.bot={c,x:tx,y:ty,a:0,e:0,gray:0};E.bf=null;noise(.05,{ft:'lowpass',f:900,vol:.2});tone(140,.06,{type:'sine',to:90,vol:.14});bkick(-1);await wait(60);
+    if(o.wasted)await(WASTE[v]||WASTE.common)(P,pp,c);else await(DRINK[v]||DRINK.common)(P,pp,c,o);
+    pile=toPile(i,c,{...DISC,h:discH(discs())});await wmv(tween,{rh:r.rh,a:r.a,lh:r.two?[r.rh[0]+Math.sin(r.a)*r.two,r.rh[1]-Math.cos(r.a)*r.two]:r.lh},140)}
+  finally{Object.assign(P,{pose:'idle',item:null,itemGray:0,bot:null,wash:null,anim:null,crouch:0,hglow:null,prism:0,glow:0,h:0});V.gray=0;dimTo(0,200);letterTo(0,200);P.fw=1}
+  await(pile||toPile(i,c,{...DISC,h:discH(discs())}));V.disc=c;V.discN=discs();
+  while(E.bf)await wait(30);if(V.pk===E)V.pk=null;
 }
 async function play(i,useW){
   if(busy||G.over)return;const c=G.room[i];if(!c)return;
@@ -3674,7 +3716,7 @@ function draw(){
   if(AMB.pil&&!V.end){const y=slotPos(AMB.pil.i).y;items.push({y:y-.02,f:()=>drawPillar(false)},{y:y+.02,f:()=>drawPillar(true)})}if(AMB.jud&&!V.end){const y=slotPos(AMB.jud.i).y;items.push({y:y-.02,f:()=>drawJudge(false)},{y:y+.02,f:()=>drawJudge(true)})}
   if(anyBk)items.push({y:slotPos(0).y+.03,f:()=>{overFx(true);tagBk(true)}});
   if(V.pl.root)Object.assign(V.pl,V.pl.root); // the hammer's block: nothing drags him or lifts him
-  const pp=proj(V.pl.u,V.pl.d);if(V.pk)items.push({y:pp.y+.3,f:()=>{if(V.pk.fly)drawFly(V.pk.fly);if(V.pk.nw)drawFly(V.pk.nw)}});items.push({y:pp.y+.1,f:()=>V.end&&!V.end.won&&V.end.sink?pitClip(pp,()=>drawPlayer(pp)):wade(pp,()=>drawPlayer(pp))});
+  const pp=proj(V.pl.u,V.pl.d);if(V.pk)items.push({y:pp.y+.3,f:()=>{if(V.pk.fly)drawFly(V.pk.fly);if(V.pk.nw)drawFly(V.pk.nw);if(V.pk.bf)drawBot(V.pk.bf)}});items.push({y:pp.y+.1,f:()=>V.end&&!V.end.won&&V.end.sink?pitClip(pp,()=>drawPlayer(pp)):wade(pp,()=>drawPlayer(pp))});
   if(V.end&&V.end.won){winLight(V.end.menu?proj(0,.25):pp);if(V.end.sil)items[items.length-1].f=()=>silHero(pp)}
   if(V.end&&!V.end.won){const E=V.end,P0=V.pl;items.push({y:pp.y+2,f:()=>P0.gone||pitClip(pp,()=>drawGrave(pp))});items.sort((a,b)=>a.y-b.y);items.filter(o=>o.i!==undefined&&o.i!==E.i).forEach(o=>o.f());
     if(E.dk>0){g.fillStyle=`rgba(5,2,12,${E.dk})`;g.fillRect(0,0,LW,LH)}loseLight(pp);drawPit(pp);items.filter(o=>o.i===undefined||o.i===E.i).forEach(o=>o.f());drawReach(pp,1);if(!P0.gone)drawSoul(pp);if(E.fl){const c=proj(0,.25);floatCards(c,0);floatCards(c,1)}}
@@ -4059,6 +4101,8 @@ if(vr===9&&tier&&P.front&&!flat)phxWings(x,oy,b,P);if(tier===10&&P.front&&!flat)
     if(wc.v===8&&Math.random()<.07*PW+.16*Math.max(0,PW-.5))emit(ex,ey,2,['#ffffff','#c0e8ff','#4a9aff'],{sx:2,sy:2,vx:1.2,vy:.8,life:180,star:1})}
   if(P.glow&&P.tip){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(P.tip.x,P.tip.y,1,P.tip.x,P.tip.y,10);gl.addColorStop(0,'rgba(255,255,255,.9)');gl.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gl;g.fillRect(P.tip.x-10,P.tip.y-10,20,20);g.globalCompositeOperation='source-over'}
   if(tq<1);else if(held){hand(lx,ly,0);grip(hx,hy)}else if(fwp){arm(ox+13,oy+11+b,lx,ly,0,Rg.el?1:0);arm(ox+4,oy+11+b,hx,hy,0,Rg.er?-1:0)}else if(!fwd)arms();
+  if(P.wash){const W=P.wash,Y=Math.round(img.height-W.p*(img.height+9));for(const[y0,h0,a0]of[[Y,3,.45],[Y+3,4,.85],[Y+7,3,.45]]){const a=Math.max(0,y0),h1=Math.min(img.height,y0+h0)-a;if(h1>0){g.globalAlpha=a0;g.drawImage(tint(img,W.col),0,a,img.width,h1,x-(img.width>>1),oy+b+a,img.width,h1)}}g.globalAlpha=1}
+  if(P.bot){P.bot.x=lx;P.bot.y=ly;drawBot(P.bot);hand(lx,ly,1)}
   if(P.item){const IT=P.itemCard&&kind(P.itemCard)==='p'?spr(P.itemCard,Math.floor(T/170)%4):P.item,ix=P.pose==='drink'?ox+10-Math.round(IT.width/2):Math.round(x-IT.width/2),iy=P.pose==='drink'?oy+2-Math.round(IT.height/2):oy-IT.height+1;
     if(P.front&&P.pose==='drink'){g.save();g.translate(ox+9,oy+8);g.rotate(-2.4);g.drawImage(IT,-Math.round(IT.width/2),-1);if(P.itemGray){g.globalAlpha=P.itemGray;g.drawImage(tint(IT,'#8a8a92'),-Math.round(IT.width/2),-1);g.globalAlpha=1}g.restore()}else
     g.drawImage(IT,ix,iy);if(P.itemGray){g.globalAlpha=P.itemGray;g.drawImage(tint(IT,'#8a8a92'),ix,iy);g.globalAlpha=1}}
