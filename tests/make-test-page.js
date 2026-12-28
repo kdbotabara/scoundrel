@@ -10,13 +10,14 @@
 const fs = require('fs'), M = '/* ================= boot ================= */';
 const HOOKS = `
 window.__V = () => V;
-window.__stage = keys => keys.forEach((k, i) => {
-  if (!k) { G.room[i] = null; V.slots[i] = null; return; }
+// empty places are cleared last: a wanted card may have been dealt into one of them
+window.__stage = keys => { keys.forEach((k, i) => {
+  if (!k) return;
   const c = [...G.deck, ...G.room.filter(Boolean)].find(c => c.s + c.v === k); if (!c) return;
   const j = G.deck.indexOf(c); if (j >= 0) G.deck.splice(j, 1); else G.room[G.room.indexOf(c)] = null;
   const old = G.room[i]; if (old) G.deck.push(old);
   G.room[i] = c; V.slots[i] = { card: c, st: 'idle', t0: T };
-});
+}); keys.forEach((k, i) => { if (!k) { G.room[i] = null; V.slots[i] = null; } }); };
 window.__deal = async keys => { busy = true; keys.forEach((k, i) => { const c = [...G.deck, ...G.room.filter(Boolean)].find(c => c.s + c.v === k); if (!c) return;
   const j = G.deck.indexOf(c); if (j >= 0) G.deck.splice(j, 1); else G.room[G.room.indexOf(c)] = null; const old = G.room[i]; if (old) G.deck.push(old); G.room[i] = c; V.slots[i] = null; });
   await dealNew(); busy = false; };
