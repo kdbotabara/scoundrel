@@ -1567,7 +1567,7 @@ function fly(card,from,to,ms,o={}){const f={card,from,to,p:0,face:o.face!==false
 const walkPace=()=>SP<1?.35:.55;
 // he turns to face the way he is going: toward us on the way back (a flee is just a step back and forth), toward the table again once he is there
 function face(front){const P=V.pl;P.fw=1;if(!!P.front===!!front)return;P.front=front?1:0;P.turnT=T}
-async function walkTo(u,d,ms,turn){const P=V.pl,u0=P.u,d0=P.d,dist=Math.hypot(u-u0,(d-d0)*1.8);if(dist<.01){face(0);return}const back=turn||!ms&&d<d0-.02;face(back);P.pose='walk';P.w0=T;let st=-1;
+async function walkTo(u,d,ms){const P=V.pl,u0=P.u,d0=P.d,dist=Math.hypot(u-u0,(d-d0)*1.8);if(dist<.01){face(0);return}const back=!ms&&d<d0-.02;face(back);P.pose='walk';P.w0=T;let st=-1;
   const wf=ms?0:walkPace();P.wk=wf;
   await tween(ms||Math.max(160,dist*620)*wf/SP,p=>{const q=lerp(p,ease(p),.6);P.u=lerp(u0,u,q);P.d=lerp(d0,d,q);const k=Math.floor(T/(wf?270*wf:150*SP));if(k!==st){st=k;if(!(V.wcard&&V.wcard.v===10))SFX.step();bkick(-.75);if(dist>.12)hfeet(1)}});P.pose='idle';P.wk=0;bkick(-1.1);if(back&&!(G.over&&G.over.won))face(0)}
 async function dealOne(i,c){
@@ -1651,7 +1651,7 @@ function flameWings(x,y,k,al){if(k<=0)return;g.globalCompositeOperation='lighter
 // Every weapon fights two ways. A SPECIAL spends its power: it blocks as much as the weapon is worth and only overcomes monsters below the last one it slew.
 // A BASIC attack is the same weapon in plain hands: no power, no block.
 let S9V=1; // which finisher the glaive uses: 1 the spin, 0 the backflip (kept for when attacks get random variations)
-const SPN={2:['Cross Cut','Blade Flurry'],3:['Rising Edge','Falling Edge'],4:['Wide Cleave','Cyclone Cleave'],5:['Hook and Hew','Berserker Rage'],6:['Full Tilt','Lionheart Charge'],7:['Gale Slash','Thousand Winds'],8:['Thunderclap','Raging Tempest'],9:['Phoenix Strike','Phoenix Ascension'],10:['Holy Smite','Divine Judgment']};
+const SPN={2:['Cross Cut','Blade Flurry'],3:['Rising Edge','Falling Edge'],4:['Wide Cleave','Cyclone Cleave'],5:['Hook and Hew','Berserker Rage'],6:['Full Tilt','Crownbreaker'],7:['Gale Slash','Thousand Winds'],8:['Thunderclap','Raging Tempest'],9:['Phoenix Strike','Phoenix Ascension'],10:['Holy Smite','Divine Judgment']};
 const special=(w,m)=>SPN[w.v][m.v>=11?1:0];
 const WPC={2:'#cfe6ff',3:'#cfe6ff',4:'#dfe6f0',5:'#dfe6f0',6:'#dfe6f0',7:'#9af0c8',8:'#6ab8ff',9:'#ffa030',10:'#fff3a0'};
 // 1 for a fresh weapon, falling with the last monster its power overcame; it eases down after the kill
@@ -1854,9 +1854,9 @@ const ATK={
   await par(rig({...STANCE[5],two:0},240),moveD(STAND,240),edge(0,220),tw(200,p=>P.crouch=.12*(1-p)))},
  6:async(sl,M,P)=>{ // silver lance: FULL TILT. He gives himself room, couches the lance and runs. The point takes it off its card and carries it, and he shakes it off again
   P.anim=RG(STANCE[6]);const d0=.13,u1=P.u,u0=u1*.48;
-  SFX.step();await par(rig({rh:[13,13],a:.1,k:.95},260),tw(270,p=>{const e=ease(p);P.d=lerp(STAND,d0,e);P.u=lerp(u1,u0,e);P.crouch=-.04*Math.sin(p*9.4)}));hfeet(3);
-  await lance6.couch(P,170);await wait(90);
-  await lance6.run(P,M,u0,u1,d0,STAND+.05,330);
+  SFX.step();await par(rig({rh:[13,13],a:.1,k:.95},200),tw(210,p=>{const e=ease(p);P.d=lerp(STAND,d0,e);P.u=lerp(u1,u0,e);P.crouch=-.04*Math.sin(p*9.4)}));hfeet(3);
+  await lance6.couch(P,130);await wait(70);
+  await lance6.run(P,M,u0,u1,d0,STAND+.05,185);
   const up=await lance6.strike(sl,M,P,2.9,13,.06);await wait(150);
   // off the point
   SFX.step();hitMon(sl,.7);sl.flash=0;await par(rig({rh:[13,15],a:.05,k:.6},90,outQ),moveD(STAND+.02,110),tw(170,p=>{sl.oy=-up*(1-p*p);sl.ox=3*(1-p);sl.rot=-.09*(1-p)}));SFX.thud(.8);dust(M.x,M.feet,8);shake(1.4,120);bkick(-.6);tw(160,p=>{sl.sy=1-.14*Math.sin(p*Math.PI);sl.sx=1+.1*Math.sin(p*Math.PI)});
@@ -1937,21 +1937,32 @@ const ATK={
   SFX.jump();hfeet(5);await par(rig({rh:[12,-4],a:.5,k:1,two:-9},230,outQ),liftH(27,230,outQ),moveD(STAND+.04,230),tw(120,p=>P.crouch=.17*(1-p)));await wait(80);
   await axe5.bury(sl,M,P,sl.oy||0,2.9,.1,1);dimTo(0,400);await wait(330);await axe5.wrench(P,M);await axe5.wrench(P,M);
   await par(rig({...STANCE[5],two:0},280),moveD(STAND,280),edge(0,240),tw(240,p=>P.crouch=.12*(1-p)))},
- b6:async(sl,M,P)=>{ // silver lance vs. bosses: LIONHEART CHARGE. He turns his back on it and walks the whole length of the table; salutes; and comes back at a run. One blow is all of it. He is facing us again before it falls
-  dimTo(.42,500);const d0=.09,u1=P.u,u0=u1*.45;P.anim=null;P.pose='idle';await walkTo(u0,d0,980,1);P.pose='atk';P.anim=RG(STANCE[6]);await wait(160);
-  // the salute: the lance straight up in front of his face, and still
-  await rig({rh:[8,9],a:0,k:1,two:-5},260,outQ);noise(.12,{f:2600,to:1400,q:2,vol:.05});await wait(330);
-  await lance6.couch(P,230);tone(58,.7,{type:'sine',to:44,vol:.16});await wait(240);
-  await lance6.run(P,M,u0,u1,d0,STAND+.05,640,1);
-  dimTo(.55,60);const up=await lance6.strike(sl,M,P,3.4,15,.08,1);
-  // it is still holding on. One more step, with all his weight behind it
-  await tw(260,p=>{sl.jit=.9;P.crouch=.08+.05*p;P.anim.rh[1]=lance6.y+.8*p});SFX.step();hfeet(5);sl.jit=0;
-  const k0=P.anim.k,d=P.d;await tw(85,p=>{P.d=d+.045*p*p;P.anim.k=k0+.2*p*p;sl.oy=-up-6*p*p});hitMon(sl,2.4);SFX.stab();SFX.bonk();tone(64,.6,{type:'sine',to:26,vol:.34});noise(.4,{f:700,to:130,q:.7,vol:.22});shake(4.6,380);hitStop(110);
-  emit(M.x,M.y-up-4,24,GRIT,{sx:6,sy:5,vx:2.6,vy:2,life:520,gr:.05});fx('dring',{x:M.x,y:M.feet,dur:560,bk:true});fx('crack',{x:M.x,y:M.feet,col:'#5a4a50',n:9,len:40,dur:1700,bk:true});await wait(260);
-  SFX.step();await par(rig({rh:[13,15],a:.05,k:.7},110,outQ),moveD(STAND,140),tw(210,p=>{sl.oy=-(up+6)*(1-p*p);sl.ox=4*(1-p);sl.rot=-.05*(1-p)}));SFX.thud(1.6);shake(2.4,200);dust(M.x,M.feet,16);
-  // it is finished, and he knows it
-  await wait(180);dimTo(.12,500);P.anim=null;P.pose='idle';await turnHero(1);P.fw=1;wrig({rh:[0,8],lh:[15,16],a:0,el:1});await wait(70);await rig({rh:[0,13]},90,p=>p*p);SFX.thud(1.2);shake(1.3,140);hfeet(3);bkick(-1.2);await wait(200);
-  const fin=async()=>{};fin.plain=1;fin.turn=1;return fin},
+ b6:async(sl,M,P)=>{ // silver lance vs. bosses: CROWNBREAKER. Two hops back, never taking his eyes off it. The lance sweeps out low as he lands, and for a breath only his cape moves. Then the point comes up, he runs, and he comes down on it out of the air
+  title('CROWNBREAKER','#e8e0d0',2200);letterTo(1,350);dimTo(.42,500);const d0=.13,u1=P.u,u0=u1*.5,A=P.anim=RG(STANCE[6]),sd=u1>0?-1:1;
+  const hop=async(d,u,h,ms,mid)=>{const da=P.d,ua=P.u;P.crouch=.13;await wait(55);SFX.jump();hfeet(3);P.crouch=-.06;let done=0;await tw(ms,p=>{P.d=lerp(da,d,p);P.u=lerp(ua,u,p);P.h=4*h*p*(1-p);if(mid&&!done&&p>.3){done=1;mid()}});P.h=0;P.crouch=.12;SFX.thud(.5);hfeet(4)};
+  rig({rh:[13,11],a:.12,k:.95},110,outQ);await hop(.29,lerp(u1,u0,.45),9,190);await wait(35);
+  // the second hop is where the lance comes round
+  let sw;await hop(d0,u0,12,250,()=>{Object.assign(A,{raw:1,two:0});SFX.swish();trail(1,'#d8d4cc');sw=tw(200,p=>{const e=outQ(p);A.rh[0]=lerp(13,18,e);A.rh[1]=lerp(11,16,e);A.a=lerp(.12,2.08,e);A.k=lerp(.95,.86,e);A.lh[0]=lerp(2,0,e);A.lh[1]=lerp(17,15,e)})});await sw;trail(0);
+  P.swy=T;shake(1.6,150);{const q=proj(P.u,P.d);dust(q.x,q.y,12);emit(q.x+22,q.y+2,7,AXDUST,{sx:16,sy:1,vx:1.6,vy:.3,up:.2,life:520})}noise(.7,{f:360,to:620,q:.7,vol:.06});
+  P.crouch=.1;await wait(640);
+  // there
+  SFX.swish();trail(1,'#d8d4cc');await tw(130,p=>{const e=outQ(p);A.rh[0]=lerp(18,13,e);A.rh[1]=lerp(16,13,e);A.a=lerp(2.08,0,e);A.k=lerp(.86,.72,e);A.lh[0]=lerp(0,11,e);A.lh[1]=lerp(15,18,e)});trail(0);A.raw=0;A.two=-6;noise(.05,{f:2400,q:2,vol:.09});bkick(-.8);await wait(150);
+  const dj=.4;await lance6.run(P,M,u0,lerp(u0,u1,.9),d0,dj,360,1);
+  // up. He hangs over it with the lance turned down, and then does not hang any more
+  const q1=proj(u1,STAND+.1),X=M.x+sd*15,uj=P.u,ue=u1*(X-128)/((q1.x-128)||1),top=M.y-9,h1=q1.y-top,h0=Math.max(h1+5,Math.min(h1+19,q1.y-38));P.crouch=.14;await wait(45);letterTo(.3,190);SFX.jump();hfeet(7);shake(1.8,130);P.crouch=-.09;A.raw=1;A.two=0;
+  const ang=sd*(Math.PI-.62)*-1,a0=A.a,rh=sd>0?[7,12]:[10,12];
+  tw(210,p=>{const e=ease(p);A.rh[0]=lerp(13,rh[0],e);A.rh[1]=lerp(13,4,e);A.a=lerp(a0,ang,e);A.k=lerp(.6,.8,e);A.lh[0]=lerp(8,sd>0?11:6,e);A.lh[1]=lerp(16,2,e)});
+  await tw(250,p=>{const e=outQ(p);P.h=h0*e;P.d=lerp(dj,STAND+.1,p);P.u=lerp(uj,ue,p)});await tw(130,p=>{P.h=h0+1.5*Math.sin(p*Math.PI);A.rh[1]=4-2*p});
+  await tw(75,p=>{const e=p*p;P.h=lerp(h0,h1,e);A.rh[1]=lerp(2,14,e);A.lh[1]=lerp(1,11,e);A.k=lerp(.8,.9,e)});
+  // through the crown
+  SFX.stab();SFX.clang();SFX.bigPunch();SFX.bonk();tone(60,.75,{type:'sine',to:24,vol:.38});noise(.5,{f:800,to:120,q:.7,vol:.26});const Y=M.y;fx('impact',{x:M.x,y:Y,col:'#ffffff',dur:280});fx('burst',{x:M.x,y:Y,col:STEEL,dur:300});spk(M.x,Y,24,['#ffffff','#e0dcd0','#c8a878'],3.2);emit(M.x,Y,24,GRIT,{sx:5,sy:5,vx:2.6,vy:2,life:520,gr:.05});
+  fx('crack',{x:M.x,y:M.feet,col:'#5a4a50',n:11,len:54,dur:2400,bk:true});fx('dring',{x:M.x,y:M.feet,dur:600,bk:true});puffs(M.x,M.feet,9);hitMon(sl,4.6);hitStop(140);shake(5.4,440);dimTo(.55,60);
+  await tw(170,p=>{const q=Math.sin(p*Math.PI);sl.sy=1-.26*q;sl.sx=1+.17*q;sl.oy=3*outQ(p);P.h=h1-3*q});await tw(330,()=>{sl.jit=.9});sl.jit=0;
+  // he kicks off it, and the lance comes out with him
+  hitMon(sl,1.4);sl.flash=0;SFX.punch();SFX.swish();trail(1,'#d8d4cc');dimTo(.12,500);const hb=P.h,db=P.d,ub=P.u,r0=[...A.rh],l0=[...A.lh],ab=A.a>0?A.a:A.a+Math.PI*2;tw(150,p=>{sl.oy=3-3*p;sl.rot=-sd*.07*Math.sin(p*Math.PI)});
+  await tw(270,p=>{const e=ease(p);P.d=lerp(db,STAND-.06,p);P.u=lerp(ub,u1,p);P.h=hb*(1-p)+13*Math.sin(p*Math.PI);A.rh[0]=lerp(r0[0],18,e);A.rh[1]=lerp(r0[1],16,e);A.lh[0]=lerp(l0[0],0,e);A.lh[1]=lerp(l0[1],15,e);A.a=lerp(ab,2.08,e);A.k=lerp(.9,.86,e)});trail(0);
+  P.h=0;P.crouch=.12;P.swy=T;SFX.thud(1);hfeet(6);shake(1.5,140);await Promise.all([wait(260),letterTo(0,250)]);
+  const fin=async()=>{};fin.plain=1;return fin},
  7:(sl,M,P)=>sl.card.v>=11?ATK.b7(sl,M,P):ATK.s7(sl,M,P),
  // wind katana: Gale Slash. One step and he is past it, two thin cuts left standing in the air. Nothing moves. The sword clicks shut, and the wind and the cuts arrive together
  s7:async(sl,M,P)=>{const i=V.slots.indexOf(sl),u0=LANE[i],sd=u0>0?-1:1;P.anim=RG(STANCE[7]);say('Gale Slash!');holySnd('breath',.2,{rate:1.7});dimTo(.45,220);
@@ -2858,11 +2869,11 @@ async function fightSeq(i,c,useW,o){
   say(useW?`${special(V.wcard,c)}!`:`You strike with your ${V.wcard?name(V.wcard).toLowerCase():'wooden staff'}!`);
   P.pose='atk';
   // bosses (J-A) get each weapon's boss move where it has one (b0-b6 here; 7-10 pick theirs inside ATK[v])
-  let fin;const calm=()=>{Object.assign(P,{anim:null,root:null,sq:0,bare:0,stf:0,basic:0,fire:0,spark:0,gbl:0,wingK:1,glow:0,ghost:0,trailOn:0,h:0,pwing:0,gb:0,flp:0,front:0,fw:0,crouch:0,sp:null,gone:0,wf:0,trn:0,levK:1,pose:'idle',run:0,wk:0});V.dim=0;P.d=STAND;P.u=LANE[i];V.still=0};
+  let fin;const calm=()=>{Object.assign(P,{anim:null,root:null,sq:0,bare:0,stf:0,basic:0,fire:0,spark:0,gbl:0,wingK:1,glow:0,ghost:0,trailOn:0,h:0,pwing:0,gb:0,flp:0,front:0,fw:0,crouch:0,sp:null,gone:0,wf:0,trn:0,levK:1,pose:'idle',run:0,wk:0,swy:0});V.dim=0;P.d=STAND;P.u=LANE[i];V.still=0};
   {const k=useW?V.wcard.v:0,f=!useW&&V.wcard?basic:c.v>=11&&ATK['b'+k]&&k<7?ATK['b'+k]:ATK[k];try{fin=await f(sl,M,P)}catch(e){console.error(e)}}
   if(!fin)calm();
   V.kw=useW?V.wcard.v:0;resetPose(sl);if(fin){if(!fin.plain)ambKill(i,1)}else{sl.st='die';sl.t0=T}
-  if(fin){try{await fin()}catch(e){console.error(e)}sl.st='die';sl.t0=T}else if(useW){const h=ambKill(i);if(h){sl.jit=.9;await wait(h);sl.jit=0}}V.bk=1;try{await MX[c.s+c.v].die(sl,mPos(i,c),c)}catch(e){console.error(e)}V.bk=0;sl.hid=1;if(judgeLeft())await wait(judgeLeft());if(fin){try{await fin.rest}catch(e){console.error(e)}calm();if(fin.turn)P.turnT=T}
+  if(fin){try{await fin()}catch(e){console.error(e)}sl.st='die';sl.t0=T}else if(useW){const h=ambKill(i);if(h){sl.jit=.9;await wait(h);sl.jit=0}}V.bk=1;try{await MX[c.s+c.v].die(sl,mPos(i,c),c)}catch(e){console.error(e)}V.bk=0;sl.hid=1;if(judgeLeft())await wait(judgeLeft());if(fin){try{await fin.rest}catch(e){console.error(e)}calm()}
   sl.st='gone';
   if(useW){const k=V.wstack.length+1;await toPile(i,c,{u:WEPP.u+stk(k,k),d:WEPP.d,h:0});V.wstack.push(c)}
   else{await toPile(i,c,{...DISC,h:discH(discs())});V.disc=c;V.discN=discs()}
@@ -3676,7 +3687,7 @@ function auraFront(t,vr,x,y,ox,oy,b,P){const pw=Math.min(P.basic?.25:1,V.pow??1)
 function bodyLean(P){const A=P.anim,dt=Math.min(50,T-(P.lnT||T)),k=1-Math.exp(-dt/45),tx=Math.max(-2.4,Math.min(2.4,(A.rh[0]-10)/3));P.lnT=T;
   if(P.hx0==null)P.hx0=A.rh[0];P.ln=(P.ln||0)+(tx-(P.ln||0))*k;const v=dt>0?(A.rh[0]-P.hx0)/dt*28:0;P.hx0=A.rh[0];P.hv=(P.hv||0)+(Math.max(-2.4,Math.min(2.4,-v))-(P.hv||0))*(1-Math.exp(-dt/70));
   if(P.h>3)P.air=1;else if(P.air&&P.h<.6){P.air=0;P.land=T}const l=P.land?T-P.land:999;
-  return{lean:Math.round(P.ln),hem:Math.max(-2,Math.min(2,Math.round(P.hv))),crouch:Math.max(l<130?2:l<230?1:0,Math.round(P.sq||0))}}
+  return{lean:Math.round(P.ln),hem:Math.max(-2,Math.min(2,Math.round(P.hv+(P.swy&&T-P.swy<1500?3*Math.exp(-(T-P.swy)/520)*Math.cos((T-P.swy)/95):0)))),crouch:Math.max(l<130?2:l<230?1:0,Math.round(P.sq||0))}}
 // a swing leaves a crescent: white along the edge of the blade, breaking up into loose pixels as it fades
 function smear(P){const L=170,q=P.trail,col=P.trailCol||'#ffffff',dk=rgba(col,.55);
   for(let k=1;k<q.length;k++){const a=q[k-1],c=q[k],age=(T-c.t)/L;if(age>=1||Math.abs(c.a-a.a)>2.4)continue;const n=Math.max(1,Math.ceil(1.5*Math.max(Math.hypot(c.x-a.x,c.y-a.y),Math.abs(c.a-a.a)*c.r))),wd=Math.max(1,Math.min(9,c.r*.36)*(1-age));
