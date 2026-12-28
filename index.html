@@ -3060,7 +3060,7 @@ async function takeSeq(i,c){const sl=V.slots[i],P=V.pl,v=c.v,was=V.wcard,E=V.pk=
   await turnHero(1,1);
   // it leaps off its card and hangs there, turning
   const W=spr(c,0),mid=GRIP[v-2][1]-W.height/2,F=E.nw={wc:c,x:m.x,y:m.y-W.height/2,a:0,s:1,gs:mid,col:WPC[v],h:[]},x0=F.x,y0=F.y,x1=q.x-11,y1=q.y-74;sl.st='gone';SFX.swish();puffs(m.x,m.y,4);say(`Got ${the(c)}!`);
-  let hold=1,t0=T;const up=ew(380,p=>{const e=outQ(p);F.x=lerp(x0,x1,p);F.y=lerp(y0,y1,e)});tween(1e5,()=>{if(V.pk===E&&hold)F.a=v===6?.25*Math.sin((T-t0)/170):(T-t0)/(v===4||v===5?150:105)});
+  let hold=1,t0=T;const up=ew(380,p=>{const e=outQ(p);F.x=lerp(x0,x1,p);F.y=lerp(y0,y1,e)});const spin=()=>{if(V.pk===E&&hold)tween(200,()=>{if(hold)F.a=v===6?.25*Math.sin((T-t0)/170):(T-t0)/(v===4||v===5?150:105)}).then(spin)};spin();
   // the old one goes, and the cards that went with it
   const old=[was,...V.wstack].filter(Boolean),clear=async()=>{if(!old.length)return;const jobs=old.map((x,k)=>fly(x,{u:WEPP.u+stk(k,old.length-1),d:WEPP.d,h:0},{...DISC,h:discH(discs())},360));V.noW=1;V.wstack=[];await Promise.all(jobs);V.disc=old[old.length-1];V.discN=discs()};
   await ew(120);const gone=clear();
