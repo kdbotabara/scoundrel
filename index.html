@@ -252,7 +252,9 @@ const HOLYS={b:{},on:{},now:{}},HOLYD={dread:3.4,wing:1.1,launch:2.8,dive:.9,str
   SWDD={bind:.8,answer:1.1,plunge:1.7},
   // the short sword's: light, quick, and over
   SSWD={nick:.45,nick2:.45,drive:.95},
-  BAKED={2:SSWD,3:SWDD,5:AXED,6:LANCED,7:KATD,8:STORMD,9:PHXD,10:HOLYD},BFIRST={7:['unsheathe','slice','click','slide'],8:['growl','fall','sky','sling','thud']};
+  // the great sword's: a lot of iron, slow to start and impossible to stop
+  GSWD={haul:.6,sweep:1.4,drop:1.3,quake:2.4},
+  BAKED={2:SSWD,3:SWDD,4:GSWD,5:AXED,6:LANCED,7:KATD,8:STORMD,9:PHXD,10:HOLYD},BFIRST={7:['unsheathe','slice','click','slide'],8:['growl','fall','sky','sling','thud']};
 const stormBake=()=>holyBake(8);
 // each one stops the picture for a moment, so they are made while nothing is moving, unless the weapon is in play or about to be
 const bakeNow=w=>{if(HOLYS.now[w]||V.wcard&&V.wcard.v===w)return 1;if(V.end)return V.end.menu&&!V.end.going;return!busy||!!G&&[...G.room,...G.deck.slice(0,8)].some(c=>c&&c.s==='D'&&c.v===w)};
@@ -326,6 +328,14 @@ function holyDraw(C,k){
       for(let i=0;i<10;i++)air(grit(3,gn(.9*(1-i*.07),o)),.04+i*.017+.009*Math.random(),.05,[[0,340+700*Math.random()]],[[0,0],[.0015,1],[.04,0]],'bandpass',1.3);thump(.075,.5,.26);air(gn(.35,to(.8)),.06,1.2,[[0,700],[1.1,90]],[[0,0],[.03,1],[1.15,0]],'lowpass',.7)},
     fell(){const o=to(.5);air(gn(1.8,grit(3,gn(.85,o))),0,.06,[[0,2900]],[[0,0],[.001,1],[.016,.45],[.055,0]],'highpass',.5);thump(.006,1.1,.44);blow(.02,.4,1);crack(o,.004,.4);air(grit(4,gn(1,o)),.004,.42,[[0,1700],[.38,150]],[[0,0],[.002,1],[.1,.6],[.4,0]],'bandpass',.6);steel(.004,.35,.22,130);stone(o,.03,.9,30);
       for(let i=0;i<14;i++)air(grit(3,gn(1*(1-i*.055),o)),.05+i*.02+.01*Math.random(),.06,[[0,260+620*Math.random()]],[[0,0],[.0015,1],[.05,0]],'bandpass',1.2);thump(.11,.7,.4);air(gn(.5,to(1)),.1,2.1,[[0,900],[1.8,70]],[[0,0],[.05,1],[2.05,0]],'lowpass',.7)},
+    // ---- the great sword. The point dragged over the boards
+    haul(){const o=to(.3);air(grit(2.4,gn(.7,o)),0,.5,[[0,420],[.3,900],[.48,500]],[[0,0],[.08,.7],[.3,1],[.49,0]],'bandpass',1.1);air(gn(.7,o),0,.5,[[0,120],[.4,260]],[[0,0],[.1,1],[.48,0]],'lowpass',.8);for(let i=0;i<20;i++)air(grit(2,gn(.55*(.5+.5*Math.random()),o)),.03+i*.02+.01*Math.random(),.03,[[0,700+1300*Math.random()]],[[0,0],[.0015,1],[.024,0]],'bandpass',2)},
+    // the air goes first, a lot of it, then the width of the blade
+    sweep(){const o=to(.4);air(grit(2.4,gn(1.2,o)),0,.34,[[0,130],[.07,1200],[.32,240]],[[0,0],[.065,1],[.14,.4],[.33,0]],'lowpass',1);air(gn(1.5,grit(3,gn(.8,o))),.06,.06,[[0,3000]],[[0,0],[.001,1],[.016,.4],[.055,0]],'highpass',.5);thump(.064,1,.34);air(grit(4,gn(.8,o)),.062,.3,[[0,1700],[.26,200]],[[0,0],[.003,1],[.09,.5],[.29,0]],'bandpass',.6);steel(.062,.35,.18,140);
+      for(let i=0;i<8;i++)air(grit(3,gn(.7*(1-i*.08),o)),.1+i*.018,.045,[[0,380+700*Math.random()]],[[0,0],[.0015,1],[.038,0]],'bandpass',1.3);air(gn(.35,to(.8)),.12,1.2,[[0,700],[1.1,90]],[[0,0],[.04,1],[1.15,0]],'lowpass',.7)},
+    drop(){const o=to(.4);air(gn(1.5,grit(3,gn(.7,o))),0,.05,[[0,2600]],[[0,0],[.001,1],[.014,.4],[.045,0]],'highpass',.5);thump(.004,1.1,.36);air(grit(4,gn(.8,o)),.003,.28,[[0,1500],[.25,180]],[[0,0],[.002,1],[.08,.5],[.27,0]],'bandpass',.6);steel(.003,.35,.18,135);stone(o,.03,.5,10);thump(.07,.5,.3);air(gn(.35,to(.8)),.06,1.1,[[0,600],[1,80]],[[0,0],[.03,1],[1.05,0]],'lowpass',.7)},
+    // through it and into the floor
+    quake(){const o=to(.5);air(gn(1.6,grit(3,gn(.8,o))),0,.06,[[0,2600]],[[0,0],[.001,1],[.016,.4],[.055,0]],'highpass',.5);thump(.004,1.2,.48);thump(.06,.9,.44);air(grit(4,gn(.9,o)),.003,.4,[[0,1500],[.36,140]],[[0,0],[.002,1],[.1,.55],[.39,0]],'bandpass',.6);steel(.003,.4,.24,120);stone(o,.02,1.25,40);roll(o,.12,1.6,.45,300);air(gn(.45,to(1)),.1,2.1,[[0,700],[1.8,65]],[[0,0],[.05,1],[2.05,0]],'lowpass',.7)},
     // ---- the short sword. A small edge, moving fast: a flick of air and a bite. The second leans the other way
     nick(){const o=to(.25);air(grit(2,gn(.8,o)),0,.12,[[0,900],[.02,4600],[.11,1300]],[[0,0],[.014,1],[.05,.35],[.115,0]],'bandpass',.9);edge(.014,.85,.14);thump(.016,.42,.1);air(grit(2.5,gn(.5,o)),.016,.09,[[0,1500],[.08,420]],[[0,0],[.002,1],[.085,0]],'bandpass',.8)},
     nick2(){const o=to(.25);air(grit(2,gn(.8,o)),0,.13,[[0,700],[.02,3500],[.12,900]],[[0,0],[.014,1],[.055,.35],[.125,0]],'bandpass',.9);edge(.014,.8,.12);thump(.016,.5,.12);air(grit(2.5,gn(.6,o)),.016,.1,[[0,1100],[.09,320]],[[0,0],[.002,1],[.095,0]],'bandpass',.8)},
@@ -405,7 +415,7 @@ function holyDraw(C,k){
     drop(){const o=to(.4);thump(0,1.2,.3);stone(o,.004,.6,12);air(gn(.4,o),.03,.9,[[0,500],[.8,90]],[[0,0],[.03,1],[.88,0]],'lowpass',.7)}
   })[k]()}
 // play one of them; tuned ones move to the music's chord. Until it is ready an ordinary boom stands in
-function holySnd(k,v=1,o={}){holyBake(LANCED[k]?6:AXED[k]?5:SWDD[k]?3:SSWD[k]?2:KATD[k]?7:STORMD[k]?8:PHXD[k]?9:10);if(muted||!AC||AC.state!=='running')return;const b=HOLYS.b[k];if(!b){if(k==='wheel'){SFX.flame();return}if(SSWD[k]||k==='bind'||k==='answer'){SFX.slash();SFX.chop();return}if(LANCED[k]||AXED[k]||SWDD[k]){k==='lunge'?SFX.swish():(SFX.chop(),SFX.boom());return}if(KATD[k]){const q={slice:'cut',slice2:'cut',unsheathe:'draw',click:'sheathe',step:'swish',pass:'cut',turned:'clang',burst:'slash',thousand:'boom',drop:'thud'}[k];if(q)SFX[q]();return}if(v>.5&&!'dread swell wind heave fall pull growl'.includes(k))SFX['wing swing sling fold'.includes(k)?'swish':'crackle snap drain'.includes(k)?'zap':'boom']();return}
+function holySnd(k,v=1,o={}){holyBake(LANCED[k]?6:AXED[k]?5:SWDD[k]?3:SSWD[k]?2:GSWD[k]?4:KATD[k]?7:STORMD[k]?8:PHXD[k]?9:10);if(muted||!AC||AC.state!=='running')return;const b=HOLYS.b[k];if(!b){if(k==='wheel'){SFX.flame();return}if(SSWD[k]||k==='bind'||k==='answer'){SFX.slash();SFX.chop();return}if(LANCED[k]||AXED[k]||SWDD[k]||GSWD[k]){k==='lunge'||k==='haul'?SFX.swish():(SFX.chop(),SFX.boom());return}if(KATD[k]){const q={slice:'cut',slice2:'cut',unsheathe:'draw',click:'sheathe',step:'swish',pass:'cut',turned:'clang',burst:'slash',thousand:'boom',drop:'thud'}[k];if(q)SFX[q]();return}if(v>.5&&!'dread swell wind heave fall pull growl'.includes(k))SFX['wing swing sling fold'.includes(k)?'swish':'crackle snap drain'.includes(k)?'zap':'boom']();return}
   const t=AC.currentTime+(o.at||0),n=AC.createBufferSource(),e=AC.createGain();let r=1;if(o.hm){let d=((o.hm.r-2)%12+12)%12;if(d>6)d-=12;r=2**(d/12)}n.buffer=b;n.playbackRate.value=r*(o.rate||1);e.gain.value=v*b.g;n.connect(e).connect(MG);n.start(t);
   return{stop:(s=.1)=>{const q=AC.currentTime;e.gain.setValueAtTime(e.gain.value,q);e.gain.linearRampToValueAtTime(0,q+s);n.stop(q+s+.02)}}}
 
@@ -1755,6 +1765,11 @@ async function basic(sl,M,P){const v=V.wcard.v,B=BAS[v],S=STANCE[v],boss=sl.card
   if(v===5&&!boss){P.anim.raw=1;await rig({rh:[17,14],lh:[4,14],a:-1.45,two:13,raw:1},150,outQ);await par(moveD(STAND+.075,85),rig({rh:[17,6],a:-1.5,two:13,raw:1},85,lin));SFX.wood(1);SFX.punch();fx('impact',{x:M.x,y:M.y+3,col:STEEL,dur:160});emit(M.x,M.y+3,5,GRIT,{sx:9,sy:3,vx:1.3,vy:.9,life:300,gr:.05});hitMon(sl,.35);shake(1,90);
     const y0=0;tw(110,p=>{sl.oy=y0-4*outQ(p);sl.rot=.07*p});await wait(70);P.anim.raw=0;edge(1,130);await par(rig({rh:[16,-1],a:.95,k:.9,two:0},190,outQ),moveD(STAND+.01,190));tw(150,p=>{sl.oy=-4*(1-p);sl.rot=.07*(1-p)});await bswing(sl,M,B);await wait(190);return home(230)}
   if(v===2&&!boss){const u0=P.u;await par(short2.cock(P,-1,95),tw(95,p=>P.crouch=.07*p));tw(80,p=>P.d=lerp(STAND,STAND+.055,p));await short2.dart(sl,M,P,u0,-1,.035,95,.35,{h:1,v:.42,turn:.05,f:1});await short2.cock(P,1,35);await short2.dart(sl,M,P,u0,1,.035,90,.45,{h:1,v:.48,turn:.08,f:1});shake(.8,80);await wait(110);const ua=P.u;tw(170,p=>{sl.rot=.08*(1-p);sl.ox=1.5*(1-p);P.u=lerp(ua,u0,p);P.crouch=.07*(1-p)});P.anim.raw=0;return home(180)}
+  if(v===4&&!boss){const A=P.anim;great4.drag(P,260,5);await par(rig({rh:[15,16],a:2.1,raw:1},260),tw(260,p=>P.crouch=.11*ease(p)));await wait(70);
+    // up, all at once and not quickly
+    SFX.step();hfeet(2);await par(rig({rh:[14,-2],a:.7,k:.88,raw:1},330,p=>p*p*(3-2*p)),moveD(STAND+.02,330),tw(330,p=>P.crouch=.11*(1-p)-.04*p));await wait(80);holySnd('drop',.72,{at:.125*SP});trail(1,'#b8b4ac');
+    await par(rig({rh:[10,12],a:-.2,k:.62,raw:1},125,p=>p*p),moveD(STAND+.09,125),tw(125,p=>P.crouch=-.04+.18*p*p));trail(0);hfeet(4);fx('impact',{x:M.x,y:M.y,col:STEEL,dur:230});emit(M.x,M.y,12,GRIT,{sx:7,sy:6,vx:1.9,vy:1.4,life:420,gr:.05});great4.land(M,M.x);hitMon(sl,1.4);hitStop(70);shake(2.2,200);
+    await tw(150,p=>{const q=Math.sin(p*Math.PI);sl.sy=1-.16*q;sl.sx=1+.11*q});await wait(200);A.raw=0;tw(330,p=>P.crouch=.14*(1-p));return home(360)}
   if(v===3&&!boss){const A=P.anim;await par(rig({rh:[14,6],a:.95,k:.9},150,outQ),moveD(STAND+.01,150));trail(1,'#b8b4ac');await par(rig({rh:[6,12],a:-1.1,k:.85},90,lin),moveD(STAND+.06,90));trail(0);SFX.slash();fx('arc',{x:M.x,y:M.y+2,r:15,a0:-.6,a1:-Math.PI+.3,fy:.7,col2:STEEL,th:2,dur:220});fx('impact',{x:M.x,y:M.y+2,col:STEEL,dur:170});emit(M.x,M.y+2,6,GRIT,{sx:6,sy:4,vx:1.4,vy:1,life:340,gr:.04});hitMon(sl,.45);shake(.9,90);
     await par(rig({rh:[11,15],a:-.08,k:.7},130,outQ),moveD(STAND+.02,130),tw(130,p=>P.crouch=.07*p));await wait(40);await par(rig({rh:[11,8],a:-.04,k:.84},65,lin),moveD(STAND+.095,65));SFX.stab();SFX.punch();fx('impact',{x:M.x,y:M.y,col:STEEL,dur:190});emit(M.x,M.y,7,GRIT,{sx:4,sy:4,vx:1.7,vy:1.2,life:360,gr:.05});hitMon(sl,.6);shake(1.3,130);await wait(170);tw(200,p=>P.crouch=.07*(1-p));return home(230)}
   if(v===6&&!boss){await par(rig({rh:[13,15],a:.05,k:.7},110,outQ),moveD(STAND+.02,110));await par(rig({rh:[12,11],a:.02,k:.8},60,lin),moveD(STAND+.055,60));SFX.stab();fx('impact',{x:M.x+3,y:M.y+4,col:STEEL,dur:150});emit(M.x+3,M.y+4,5,GRIT,{sx:4,sy:3,vx:1.4,vy:1,life:300,gr:.05});hitMon(sl,.45);shake(.9,80);
@@ -1838,6 +1853,11 @@ const AXDUST=['#8a6a5a','#b89a8a','#5a4040','#d0c0b0'],axe5={
   hitMon(sl,k);hitStop(big?120:85);shake(big?4.6:2.8,big?360:240);const r0=sl.rot||0,x0=sl.ox||0,y0=sl.oy||0;tw(130,p=>{const e=outQ(p),q=Math.sin(p*Math.PI);sl.rot=r0*(1-e);sl.ox=x0*(1-e);sl.oy=y0*(1-e);sl.sy=1-.24*q;sl.sx=1+.16*q})},
  // it has to be pulled out again
  wrench:async(P,M)=>{const a=P.anim.a;await tw(70,p=>{P.anim.a=a-.07*p;P.crouch=.14+.03*p});SFX.step();emit(M.x,M.feet-6,3,GRIT,{sx:4,sy:3,vx:.9,vy:.8,life:300,gr:.05});await tw(90,p=>{P.anim.a=a-.07+.12*p;P.crouch=.17-.05*p},outQ);P.anim.a=a}};
+// the great sword. It goes where it wants to go, and he has learnt to go with it
+const great4={
+ // the point drags along the floor, throwing dust and a few sparks
+ drag:(P,ms,n=6)=>{holySnd('haul',.4,{rate:.42/Math.max(.2,ms*SP/1e3)});let k=0;return tw(ms,p=>{if(p*n>k){k++;const t=P.tip;if(t){emit(t.x,t.y,3,AXDUST,{sx:3,sy:1,vx:.8,vy:.4,up:.3,life:460});if(k%2)spk(t.x,t.y,2,['#ffe9b0','#ffffff','#d8a060'],1.2)}}})},
+ land:(M,x,big)=>{emit(x,M.feet,big?22:9,AXDUST,{sx:big?28:12,sy:3,vx:2,vy:.9,up:.5,life:720});puffs(x,M.feet,big?8:4)}};
 // the short sword. He is not strong yet, so he is never where it looks for him
 const short2={
  // one dart across the front of it, the edge drawn along on the way past. d: the way he goes. It is left looking at where he was
@@ -1896,16 +1916,18 @@ const ATK={
   trail(0);bkick(-1);await wait(210); // he holds it there
   tw(200,p=>{const e=ease(p);sl.ox=2*(1-e);sl.oy=-5*(1-e);sl.rot=-.16*(1-e)});A.a+=Math.PI*2;SFX.swish();
   const st=aim(RG(STANCE[3]),P),a0=A.a,r0=[...A.rh],k0=A.k,d0=P.d,u1=P.u;await tw(250,p=>{const e=ease(p);A.a=lerp(a0,st.a,e);A.rh[0]=lerp(r0[0],st.rh[0],e);A.rh[1]=lerp(r0[1],st.rh[1],e);A.k=lerp(k0,1,e);P.d=lerp(d0,STAND,e);P.u=lerp(u1,u0,e);P.crouch=.08*(1-e)})},
- 4:async(sl,M,P)=>{ // great sword: off the shoulder into one huge sweeping cleave that drags into the floor
-  P.anim=RG(STANCE[4]);
-  await rig({rh:[12,8],a:-1.2},240);
-  SFX.step();await par(moveD(STAND+.06,220),rig({rh:[3,10],a:-1.9},220));
-  trail(1,'#b0b8c4');await par(rig({rh:[17,12],a:1.9},150,lin),moveD(STAND+.09,150));trail(0);
-  SFX.cleave();SFX.chop();tone(90,.3,{type:'sine',to:45,vol:.22});
-  fx('arc',{x:M.x,y:M.y+2,r:22,a0:Math.PI+.2,a1:-.2,fy:.45,col2:'#b0b8c4',th:4,dur:380});fx('burst',{x:M.x,y:M.y,dur:300,col:'#d0d8e0'});hitMon(sl,1.9);shake(3,260);
-  emit(M.x,M.y,10,['#ffffff','#d0d8e0'],{sx:10,sy:6,vx:2,vy:1.4,life:380,star:1});
-  await rig({rh:[15,19],a:2.5},180);{const q=proj(P.u,P.d);emit(q.x+8,q.y,10,['#8a6a5a','#b89a8a'],{sx:6,sy:2,vx:1.2,vy:.4,up:.4,life:500})}SFX.bonk();
-  await wait(220);await par(rig(STANCE[4],300),moveD(STAND,300))},
+ 4:async(sl,M,P)=>{ // great sword: WIDE CLEAVE. He lets it down behind him, leans, and once it is moving nothing in the way matters. It takes the monster with it, and then him, and only the floor stops it
+  P.anim=RG(STANCE[4]);const A=P.anim,u0=P.u;
+  await par(rig({rh:[4,14],a:-1.7,raw:1},260),moveD(STAND-.03,260),tw(260,p=>P.crouch=.1*ease(p)));SFX.thud(.5);{const t=P.tip;if(t)emit(t.x,t.y,5,AXDUST,{sx:5,sy:2,vx:1,vy:.4,up:.3,life:480})}await wait(90);
+  // it does not want to come
+  great4.drag(P,230);await par(rig({rh:[2,15],a:-2.05,raw:1},230),moveD(STAND+.03,230),tw(230,p=>{P.crouch=.1+.05*p;P.u=u0-.025*ease(p)}));
+  trail(1,'#c8ccd4');holySnd('sweep',.85,{at:Math.max(0,.115*SP-.062)});hfeet(4);let hit=0;
+  await tw(200,p=>{const e=p*p*(2.2-1.2*p);A.a=lerp(-2.05,2,e);A.rh[0]=lerp(2,17,e);A.rh[1]=15-4*Math.sin(e*Math.PI);P.d=lerp(STAND+.03,STAND+.09,e);P.crouch=.15-.11*e;
+   if(!hit&&p>.58){hit=1;fx('impact',{x:M.x,y:M.y+2,col:'#ffffff',dur:240});emit(M.x,M.y+2,16,GRIT,{sx:9,sy:6,vx:2.6,vy:1.4,life:460,gr:.05});hitMon(sl,2.7);hitStop(90);shake(3.2,280);tw(190,q=>{const z=outQ(q);sl.ox=11*z;sl.rot=.24*z;sl.oy=2*z})}});
+  // and it keeps going
+  await tw(120,p=>{const e=outQ(p);A.a=lerp(2,2.35,e);A.rh[1]=lerp(15,18,e);P.u=lerp(u0-.025,u0+.045,e);P.crouch=.04+.11*e});trail(0);
+  SFX.thud(1.2);{const t=P.tip;if(t){emit(t.x,t.y,9,AXDUST,{sx:6,sy:2,vx:1.3,vy:.5,up:.4,life:560});puffs(t.x,t.y,4)}}shake(1.6,140);tw(170,q=>{const z=ease(q);sl.ox=11*(1-z);sl.rot=.24*(1-z);sl.oy=2*(1-z)});await wait(230);
+  A.a=Math.min(A.a,2.35);const a0=A.a,r0=[...A.rh],st=aim(RG(STANCE[4]),P),u1=P.u,d1=P.d;great4.drag(P,170,3);await tw(360,p=>{const e=ease(p);A.a=lerp(a0,st.a,e);A.rh[0]=lerp(r0[0],st.rh[0],e);A.rh[1]=lerp(r0[1],st.rh[1],e);P.u=lerp(u1,u0,e);P.d=lerp(d1,STAND,e);P.crouch=.15*(1-e)})},
  5:async(sl,M,P)=>{ // war axe: HOOK AND HEW. The spike on the back goes over its shoulder, he drags it off its own card, hacks it one way and the other, and buries the axe in it
   P.anim=RG(STANCE[5]);const Y=13;
   await par(rig({rh:[15,1],a:.7,k:.95},190,outQ),moveD(STAND+.02,190),tw(190,p=>P.crouch=.05*p));
@@ -1976,20 +1998,21 @@ const ATK={
   fx('arc',{x:M.x,y:M.y,r:21,a0:-1.7,a1:1.5,col2:STEEL,th:4,dur:320});fx('impact',{x:M.x,y:M.y,col:'#ffffff',dur:260});fx('crack',{x:M.x,y:M.feet,col:'#5a4a50',n:7,len:26,dur:1300,bk:true});puffs(M.x,M.feet,5);
   emit(M.x,M.y,20,GRIT,{sx:8,sy:8,vx:2.4,vy:1.9,life:480,gr:.05});hitMon(sl,2.6);hitStop(110);shake(3.6,300);await tw(170,p=>{const q=Math.sin(p*Math.PI);sl.sy=1-.2*q;sl.sx=1+.13*q});
   await wait(210);dimTo(0,300);await par(rig(STANCE[3],250),moveD(STAND,250),tw(230,p=>P.crouch=.16*(1-p)))},
- b4:async(sl,M,P)=>{ // great sword vs. bosses: CYCLONE CLEAVE. A full spinning windup, a huge sweeping cleave that rolls over the shoulder into a floor-cracking slam
-  P.anim=RG(STANCE[4]);say('Cyclone Cleave!');dimTo(.4,250);
-  await rig({rh:[12,8],a:-1.2},220);SFX.step();trail(1,'#b0b8c4');SFX.swish&&SFX.swish();
-  await par(tween(460,p=>{P.anim.raw=1;P.anim.a=-1.2-ease(p)*Math.PI*2;const t=P.tip;if(t&&Math.random()<.5)emit(t.x,t.y,1,['#ffffff','#d0d8e0'],{sx:2,sy:2,vx:.8,vy:.6,life:260,star:1})}),moveD(STAND+.05,460));
-  P.anim.raw=0;P.anim.a=-1.2;await rig({rh:[3,10],a:-1.9},120);
-  await par(rig({rh:[17,12],a:1.9},150,lin),moveD(STAND+.09,150));
-  SFX.cleave();SFX.chop();fx('arc',{x:M.x,y:M.y+2,r:26,a0:Math.PI+.2,a1:-.2,fy:.45,col2:'#d0d8e0',th:4,dur:420});fx('burst',{x:M.x,y:M.y,dur:300,col:'#d0d8e0'});hitMon(sl,1.4);shake(2.5,200);
-  await par(rig({rh:[14,-2],a:.95,k:.85},210,outQ),liftH(6,210,outQ));
-  await par(rig({rh:[10,9],a:-.2,k:.62},140,lin),liftH(0,140,inQ));trail(0);
-  SFX.chop();SFX.bonk();tone(60,.6,{type:'sine',to:28,vol:.3});noise(.4,{f:500,to:120,q:.7,vol:.18});
-  fx('crack',{x:M.x,y:M.feet,col:'#b0b8c4',n:10,len:70,dur:2000});fx('ring',{x:M.x,y:M.feet,r:40,col:'#d0d8e0',dur:520});fx('burst',{x:M.x,y:M.y,col:'#ffffff',dur:360});
-  sflash('#ffffff',.3,200);shake(5,420);hitMon(sl,2.8);
-  emit(M.x,M.feet,22,['#8a6a5a','#b89a8a','#5a4040','#d0c0b0'],{sx:30,sy:3,vx:2.2,vy:1,up:.6,life:800});emit(M.x,M.y,12,['#ffffff','#d0d8e0'],{sx:10,sy:6,vx:2,vy:1.4,life:400,star:1});
-  await wait(300);dimTo(0,300);await par(rig(STANCE[4],300),moveD(STAND,300))},
+ b4:async(sl,M,P)=>{ // great sword vs. bosses: CYCLONE CLEAVE. Once round to get it moving, across the boss with all of that behind it, and up over his shoulder into the floor
+  P.anim=RG(STANCE[4]);const A=P.anim,u0=P.u;say('Cyclone Cleave!');dimTo(.4,250);
+  await par(rig({rh:[4,14],a:-1.7,raw:1},260),moveD(STAND-.04,260),tw(260,p=>P.crouch=.12*ease(p)));SFX.thud(.5);hfeet(2);await wait(130);
+  // round once: slow, then not
+  great4.drag(P,260,7);const sw=[.42,.74];let c=0;trail(1,'#c8ccd4');await tw(560,p=>{const e=p**1.75;A.a=-1.7-e*Math.PI*2;A.rh[0]=9-5*Math.cos(e*Math.PI*2);A.rh[1]=14+2*Math.sin(e*Math.PI*2);P.u=u0-.03*Math.sin(e*Math.PI*2);P.d=STAND-.04+.05*e;P.crouch=.12-.04*e;if(c<2&&p>sw[c]){c++;noise(.2,{ft:'lowpass',f:260+140*c,to:1000+300*c,q:1,vol:.13+.05*c});hfeet(2)}});
+  A.a+=Math.PI*2;holySnd('sweep',.8,{at:Math.max(0,.075*SP-.062)});let hit=0;
+  await tw(150,p=>{A.a=lerp(-1.7,1.75,p);A.rh[0]=lerp(4,17,p);A.rh[1]=14-3*Math.sin(p*Math.PI);P.d=lerp(STAND+.01,STAND+.09,p);P.crouch=.08*(1-p);if(!hit&&p>.5){hit=1;fx('impact',{x:M.x,y:M.y+2,col:'#ffffff',dur:240});emit(M.x,M.y+2,16,GRIT,{sx:10,sy:6,vx:2.6,vy:1.4,life:460,gr:.05});hitMon(sl,1.6);hitStop(70);shake(2.8,220);tw(170,q=>{const z=outQ(q);sl.ox=7*z;sl.rot=.13*z})}});
+  // the swing carries it up, and carries him with it
+  SFX.jump();hfeet(4);P.crouch=0;P.sp='LC';await par(rig({rh:[14,0],a:.85,k:.88,raw:1},230,outQ),liftH(13,230,outQ),moveD(STAND+.04,230));await tw(110,p=>{P.h=13+1.5*Math.sin(p*Math.PI);A.a=.85+.1*p});
+  holySnd('quake',.95,{at:.12*SP});tw(40,()=>0).then(()=>{if(P.sp==='LC')P.sp='LT'});const t0=sl.ox,q0=sl.rot;
+  await par(tw(120,p=>{const e=p*p;P.h=13*(1-e);A.a=lerp(.95,-.2,e);A.rh[0]=lerp(14,10,e);A.rh[1]=lerp(0,12,e);A.k=lerp(.88,.6,e);sl.ox=lerp(t0,0,p);sl.rot=lerp(q0,0,p)}),moveD(STAND+.09,120));trail(0);P.sp=null;P.h=0;P.crouch=.18;hfeet(7);
+  fx('impact',{x:M.x,y:M.y,col:'#ffffff',dur:280});fx('crack',{x:M.x,y:M.feet,col:'#5a4a50',n:11,len:66,dur:2200,bk:true});fx('dring',{x:M.x,y:M.feet,r:56,dur:560,bk:true});great4.land(M,M.x,1);emit(M.x,M.y,16,GRIT,{sx:9,sy:7,vx:2.4,vy:1.7,life:480,gr:.05});
+  hitMon(sl,2.9);hitStop(130);shake(4.8,400);await tw(190,p=>{const q=Math.sin(p*Math.PI);sl.sy=1-.24*q;sl.sx=1+.16*q});await wait(290);
+  // out of the floorboards
+  dimTo(0,400);{const a=A.a;await tw(90,p=>{A.a=a-.08*p;P.crouch=.18+.03*p});SFX.step();emit(M.x,M.feet,6,AXDUST,{sx:6,sy:2,vx:1.2,vy:.7,up:.4,life:460})}A.raw=0;await par(rig(STANCE[4],360),moveD(STAND,360),tw(330,p=>P.crouch=.21*(1-ease(p))))},
  b5:async(sl,M,P)=>{ // war axe vs. bosses: BERSERKER RAGE. He roars. Too big to drag, so he hooks it and hauls himself up into its face, head first; hacks without stopping, and comes down with everything
   P.anim=RG(STANCE[5]);dimTo(.4,300);
   await par(rig({rh:[15,16],lh:[1,16],a:.9},220,outQ),tw(220,p=>P.crouch=.14*p));axe5.roar(P);
