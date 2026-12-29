@@ -215,7 +215,7 @@ const SFX={
   heal:()=>arp([523,659,784,1047,1319,1568],.055,{type:'triangle',vol:.08}),
   shatter:()=>{noise(.3,{f:7000,q:.7,vol:.18});for(let i=0;i<5;i++)tone(2000+Math.random()*2000,.05,{type:'triangle',vol:.04,at:.03+i*.04})},
   poof:()=>noise(.35,{f:600,to:2400,q:.6,vol:.1}),
-  flee:()=>{noise(.3,{f:400,to:4000,q:1,vol:.12});arp([660,523,392],.06,{vol:.04,at:.05})},
+  flee:()=>{noise(.3,{f:400,to:3000,q:1,vol:.12});noise(.16,{ft:'lowpass',f:500,to:200,vol:.12,at:.16})},
   dead:()=>arp([392,370,349,330,262],.16,{type:'triangle',vol:.09,len:.4}),
   win:()=>{arp([523,523,523,698,880],.1,{vol:.06});tone(1047,.7,{vol:.06,at:.5});tone(659,.7,{vol:.04,at:.5,type:'triangle'})},
   nope:()=>tone(160,.12,{vol:.05}),
@@ -1669,17 +1669,27 @@ async function dealOne(i,c){
   V.deckN--;SFX.deal();
   await fly(c,{...DECK,h:0},{u:LANE[i],d:SD,h:0},380,{face:false,flipTo:true});
   const sl={card:c,st:'summon',t0:T};V.slots[i]=sl;if(V.open)renderUI();
+  if(V.again){sl.hid=1;sl.cust=1;try{await standUp(sl,i,c)}catch(e){console.error(e)}clr(sl);if(kind(c)==='p'||kind(c)==='m')sl.cust=0;if(V.slots[i]===sl)sl.st='idle';return}
   if(kind(c)==='w'&&WX[c.v]){sl.hid=1;sl.cust=1;try{await WX[c.v](sl,mPos(i,c))}catch(e){console.error(e)}clr(sl);if(V.slots[i]===sl)sl.st='idle';return}
-  if(kind(c)==='m'){sl.hid=1;try{await MX[c.s+c.v].sum(sl,mPos(i,c),c)}catch(e){console.error(e)}clr(sl);if(V.slots[i]===sl)sl.st='idle';return}
+  if(kind(c)==='m'){sl.hid=1;const tn=V.turns&&V.turns[c.id];if(tn)await wait(Math.max(0,tn-(T-V.turns.t0)/SP));try{await MX[c.s+c.v].sum(sl,mPos(i,c),c)}catch(e){console.error(e)}clr(sl);if(V.slots[i]===sl)sl.st='idle';return}
   sl.hid=1;sl.cust=1;const D=kind(c)==='w'?WLAND:PLAND;try{await D[c.v](sl,mPos(i,c),i,c)}catch(e){console.error(e)}clr(sl);if(kind(c)==='p')sl.cust=0;if(V.slots[i]===sl)sl.st='idle';
 }
+// Bosses who arrive together take turns. PEAK is how long after its card lands each one makes its loudest entrance;
+// the lesser ones go first, and every later one holds back just enough for its own moment to be heard. Aces come after the court.
+const PEAK={S11:1400,C11:1660,S12:2300,C12:1830,S13:2340,C13:1780},GAP={S13:1350,C13:900};
+function turns(list){const B=list.filter(b=>b.c.v>=11).sort((a,b)=>a.c.v-b.c.v||a.at-b.at),R={t0:T};if(B.length<2)return null;let last=-1e9;
+  for(const{c,at}of B)if(c.v<14){const pk=Math.max(at+PEAK[c.s+c.v],last+(GAP[c.s+c.v]||700));R[c.id]=pk-PEAK[c.s+c.v];last=pk}
+  // the Unmaking lets the Sovereign's gongs finish, and answers his roar with its own
+  const A=B.filter(b=>b.c.v===14).sort((a,b)=>a.c.s==='S'?-1:1);let t=Math.max(last+500,...A.map(a=>a.at));for(const{c}of A){R[c.id]=t;t+=1150}
+  return R}
 async function dealNew(){
-  const jobs=[];let n=0;
-  G.room.forEach((c,i)=>{if(c&&(!V.slots[i]||V.slots[i].card.id!==c.id)){const k=n++;jobs.push(wait(k*170).then(()=>dealOne(i,c)))}});
+  const jobs=[],due=[];let n=0;
+  G.room.forEach((c,i)=>{if(c&&(!V.slots[i]||V.slots[i].card.id!==c.id)){const k=n++;due.push({c,at:k*170+380});jobs.push(wait(k*170).then(()=>dealOne(i,c)))}});
   if(!jobs.length)return;
   const fresh=G.room.filter((c,i)=>c&&(!V.slots[i]||V.slots[i].card.id!==c.id)).filter(c=>kind(c)==='m'),names=fresh.map(name);
-  V.court=fresh.filter(c=>c.v>=11).length>1&&{};V.duo=null;if(fresh.filter(c=>c.v===14).length===2){V.duo={r:[]};V.duo.p=new Promise(f=>V.duo.go=f)}
-  await Promise.all(jobs);V.court=false;V.duo=null;
+  V.court=!V.again&&fresh.filter(c=>c.v>=11).length>1&&{d:0};V.turns=V.court?turns(due):null;V.duo=null;if(!V.again&&fresh.filter(c=>c.v===14).length===2){V.duo={r:[]};V.duo.p=new Promise(f=>V.duo.go=f)}
+  await Promise.all(jobs);const lit=V.court&&V.court.d;V.court=false;V.duo=V.turns=null;if(lit)dimTo(0,500);
+  if(V.again){V.again=0;say('The room is as you left it.');return}
   if(names.length)say(names.length===1?`${/^The /.test(names[0])?names[0]:(/^[AEIOU]/.test(names[0])?'An ':'A ')+names[0]} appears!`:`${names.slice(0,-1).join(', ')} and ${names[names.length-1]} appear!`);
   else say('Treasure fills the room.');
 }
@@ -2331,7 +2341,8 @@ function drawBanner(){const b=V.banner,t=T-b.t0;if(t>=b.dur){V.banner=null;retur
   g.globalAlpha=a*.78;g.fillStyle='#000000';g.fillRect(0,y,LW,h);g.globalAlpha=a;g.fillStyle=R[0].col;g.fillRect(128-wv/2,y,wv,1);g.fillStyle=R[n-1].col;g.fillRect(128-wv/2,y+h-1,wv,1);
   if(b.duo){const w=Math.round(wv*.36);g.fillStyle=R[0].col;g.fillRect(118-w,y+20,w,1);g.fillStyle=R[1].col;g.fillRect(138,y+20,w,1);g.globalAlpha=1;txt(R[0].t,128,y+7,z(R[0]),R[0].col,'center',a);txt('&',128,y+17,7,'#ffffff','center',a);txt(R[1].t,128,y+27,z(R[1]),R[1].col,'center',a);txt('Law and Ruin enter as one',128,y+41,5,'#e8e0d0','center',a);return}
   g.globalAlpha=1;R.forEach((r,k)=>{const Y=y+6+k*rh;txt(r.t,128,Y,z(r),r.col,'center',a);if(r.sub&&full)txt(r.sub,128,Y+12,5,'#e8e0d0','center',a)})}
-const dimTo=(v,ms)=>{const d0=V.dim;return tw(ms,p=>V.dim=lerp(d0,v,p))};
+// while several bosses arrive, the room stays as dark as the darkest of them wants it until the last one is in
+const dimTo=(v,ms)=>{const Q=V.court;if(Q){if(v<=Q.d)return wait(ms);Q.d=v}const d0=V.dim;return tw(ms,p=>V.dim=lerp(d0,v,p))};
 const letterTo=(v,ms)=>{const d0=V.letter||0;return tw(ms,p=>V.letter=lerp(d0,v,p))};
 function tintScr(col,a,ms){const o={col,a:0};V.ov=o;tw(ms,p=>o.a=a*p);return ms2=>tw(ms2,p=>o.a=a*(1-p)).then(()=>{if(V.ov===o)V.ov=null})}
 function hitP(o,type='claw',col='#ff4a4a'){if(o.hitDone)return;o.hitDone=1;const P=V.pl,pp=proj(P.u,P.d);
@@ -3031,6 +3042,18 @@ const PLAND={
     LS.hit(1.5);LS.glass(1.4);sflash('#ffffff',.3,200);for(let k=0;k<5;k++)wait(k*55).then(()=>fx('ring',{x:M.x,y:M.feet,r:13+k*6,col:PRISMS[k],dur:480}));emit(M.x,cy,18,[...PRISM,'#ffffff'],{sx:8,sy:8,vx:1.8,vy:1.4,life:620,star:1});
     Object.assign(sl,{hid:0,ta:1,tc:'#ffffff'});await tw(460,p=>{sl.ta=1-p;const q=.35*(1-p)**2;sl.sx=1+q;sl.sy=1+q;sl.oy=-5*(1-p)},outQ);Object.assign(sl,{sx:1,sy:1,ta:0});await wait(150);await setDown(sl,140)}
 };
+// Back into the card. He is not beating them, only leaving, so nothing goes up in smoke: they drop into the cards they came out of
+async function duck(sl,i,c){const M=mPos(i,c),m=kind(c)==='m',k=m?c.v/10:kind(c)==='w'?HW[c.v]*.6:c.v/10;sl.st='duck';sl.cust=1;
+  await tw(90,p=>sl.oy=-(m?5:3)*p,outQ);sl.rm='up';await tw(170,p=>{sl.oy=-(m?5:3)*(1-p);sl.rev=1-p},inQ);sl.hid=1;
+  if(kind(c)==='w'){LS.steel(.3);LS.hit(.3*k)}else if(m)LS.hit(.5*k);else LS.glass(.4*k);
+  puffs(M.x,M.feet,2+Math.round(3*k));emit(M.x,M.feet-1,m?6:3,m?(c.s==='S'?FIRE:[ACID,PURP,VIS]):GRIT,{sx:8,sy:1,vx:1,vy:.9,life:360,gr:.05})}
+// A continued run: he has met these already. They stand up out of their cards again, without the ceremony; a boss only lets him know it is still there
+async function standUp(sl,i,c){const M=mPos(i,c),B=kind(c)==='m'&&c.v>=11,k=kind(c)==='w'?HW[c.v]*.7:c.v/10;sl.st='idle0';Object.assign(sl,{hid:0,rm:'up',rev:0});
+  if(B){SFX.rumble(.4);fx('pool',{x:M.x,y:M.feet,r:22,col:c.s==='S'?HF:ACID,dur:1100})}
+  await tw(B?420:240,p=>{sl.rev=p;sl.oy=-4*p},outQ);sl.rev=1;sl.rm=null;await tw(90,p=>sl.oy=-4*(1-p*p));sl.oy=0;
+  if(kind(c)==='w')LS.steel(.4);if(kind(c)==='p')LS.glass(.5*k);else LS.hit(B?1.4:.6*k);puffs(M.x,M.feet,B?9:3);
+  if(B){SFX.roar(c.v===14?.55:c.v===13?.75:c.s==='S'?1.2:1.4);shake(c.v-9,260);fx('ring',{x:M.x,y:M.feet,r:c.v*3,col:c.s==='S'?HF:ACID,dur:420})}
+  await jiggle(sl,.06,140);await setDown(sl,kind(c)==='m'?0:80)}
 const EQX={
   // every leaf in the room comes to it and goes round him, faster and faster. They stop, all at once, in the air. One cut, one click, and each of them falls in two
   7:async(P,pp,c)=>{const q=pp(),S=whirl7(q.x,q.y,42,62,19,50),wh=holySnd('whirl',.42);letterTo(1,450);dimTo(.68,600);
@@ -3393,14 +3416,13 @@ async function avoid(){
   const old=[...G.room];G.deck.push(...G.room);G.tail=(G.tail||0)+4;G.room=[null,null,null,null];G.roomNo--;fill();G.lastAvoided=true;G.msg='You slip past the room.';save();
   say(G.msg);SFX.flee();
   const hop=walkTo(HOME.u,.0,260);
-  SFX.poof();
   V.tcol=null;const bossI=old.map((c,i)=>i).filter(i=>old[i]&&kind(old[i])==='m'&&old[i].v>=11&&V.slots[i]&&LEAVE[old[i].s+old[i].v]).sort((a,b)=>old[a].v-old[b].v||(old[a].s==='S'?-1:1));
-  V.slots.forEach((s,i)=>{if(s&&!bossI.includes(i)){s.st='poof';s.t0=T;const p=slotPos(i);emit(p.x,p.y-10,14,['#8a8aa8','#5a5a78','#c0c0d8'],{sx:14,sy:14,vy:.5,life:800})}});
-  await wait(420);
-  // J, Q and K leave together under one shared dim; each Ace then leaves on its own
+  const ducks=V.slots.map((s,i)=>s&&!bossI.includes(i)&&wait(i*50).then(()=>duck(s,i,old[i])).catch(e=>console.error(e)).finally(()=>{clr(s);s.hid=1;s.st='gone'}));
+  await Promise.all([wait(420),...ducks]);
+  // J, Q and K leave together under one shared dim, a beat apart so each is heard; each Ace then leaves on its own
   const leave=(i,o)=>{const sl=V.slots[i],c=old[i];return LEAVE[c.s+c.v](sl,mPos(i,c),o).catch(e=>console.error(e)).finally(()=>{sl.hid=1;sl.st='gone'})};
   const court=bossI.filter(i=>old[i].v<14),aces=bossI.filter(i=>old[i].v===14);
-  if(court.length){const g=court.length>1;if(g)dimTo(court.some(i=>old[i].v===13)?.55:.45,300);await Promise.all(court.map(i=>leave(i,{g})));if(g)dimTo(0,300)}
+  if(court.length){const g=court.length>1;if(g)dimTo(court.some(i=>old[i].v===13)?.55:.45,300);await Promise.all(court.map((i,k)=>wait(k*320).then(()=>leave(i,{g}))));if(g)dimTo(0,300)}
   for(const i of aces)await leave(i,{});
   ENVO.S=ENVO.C=null;
   // fled cards go to the BOTTOM of the deck: the deck lifts off the table, the cards slide in beneath it, and it drops back onto them
@@ -3605,7 +3627,7 @@ async function menuGo(cont){const E=V.end,P=V.pl;if(!E||!E.menu||E.going)return;
   await ew(260);
   await held;await onGuard(E);
   // he takes his place while the dungeon opens round him, and the first card leaves the deck on the beat
-  E.t1=T;await intoPlace(E);if(V.end!==E)return;V.end=null;V.slots=[null,null,null,null];if(cont)V.deckN=total;await dealNew();V.open=0;V.deckN=G.deck.length;busy=false;renderUI()}
+  E.t1=T;await intoPlace(E);if(V.end!==E)return;V.end=null;V.slots=[null,null,null,null];if(cont){V.deckN=total;V.again=1}await dealNew();V.again=0;V.open=0;V.deckN=G.deck.length;busy=false;renderUI()}
 function floatCardAt(x,y,yaw,pt,rl,w,c){const h=Math.round(w*1.4),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pt),sp=Math.sin(pt),cr=Math.cos(rl),sr=Math.sin(rl),nz=cp*cy,face=nz>0,ax=face?cy:-cy,bx=sp*sy,C=bx*cr-cp*sr,D=bx*sr+cp*cr;
   if(Math.abs(nz)<.12){pline(x-C*h/2,y-D*h/2,x+C*h/2,y+D*h/2,2,'#1a0c14');pline(x-C*h/2,y-D*h/2,x+C*h/2,y+D*h/2,1,'#f0e0b8');return}
   g.save();g.transform(ax*cr,ax*sr,C,D,Math.round(x),Math.round(y));g.drawImage(floatTex(face?c:null,w,h),-w/2,-h/2);g.fillStyle=`rgba(20,6,30,${.35*(1-Math.abs(nz))})`;g.fillRect(-w/2,-h/2,w,h);g.restore()}
