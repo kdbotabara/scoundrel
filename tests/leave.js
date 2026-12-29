@@ -2,7 +2,7 @@
 //   node tests/make-test-page.js && node tests/leave.js [deal|flee|cont]   (each part takes under a minute; two can run side by side)
 const { chromium } = require('playwright'), F = 'file://' + __dirname + '/auto.html', N = 3; let bad = 0;
 const J = [ // [what, cards, fast]
-  ['deal', 'S11,C12,S13,C13'], ['deal', '-,S14,C14,-'], ['deal', 'C14,-,S14,-'], ['deal', 'C14,S14,H2,D3', 1], ['deal', 'C13,S13,-,-'], ['flee', 'C14,S14,D2,H4', 1], ['deal', 'S12,C11,C13,H4', 1], ['deal', 'C14,S13,D3,H7'], ['deal', 'S11,C14,S12,S14', 1],
+  ['deal', 'S11,C12,S13,C13'], ['deal', '-,S14,C14,-'], ['deal', 'C14,-,S14,-'], ['deal', 'C14,S14,H2,D3', 1], ['deal', 'C13,S13,-,-'], ['flee', 'C14,S14,D2,H4', 1], ['flee', 'S14,D2,C14,H4'], ['flee', 'S14,C14,S13,C11'], ['flee', 'C14,S12,D2,C13', 1], ['flee', 'C14,D5,D2,C3'], ['deal', 'S12,C11,C13,H4', 1], ['deal', 'C14,S13,D3,H7'], ['deal', 'S11,C14,S12,S14', 1],
   ['flee', 'D4,S7,H9,C4'], ['flee', 'D10,H2,D7,C10', 1], ['flee', 'S11,C6,D8,H3'], ['flee', 'S13,C12,S12,H10', 1], ['flee', 'S14,D9,H7,C2', 1],
   ['cont', 'S13,D3,H5,C4'], ['cont', 'C14,S14,D10,H10'], ['cont', '-,-,D7,-'], ['cont', 'S2,C9,H8,D5']].filter(j => !process.argv[2] || j[0] === process.argv[2]);
 const want = '["idle",0,0,0,0,1,1,0,1]', state = `JSON.stringify({s:V.slots.map(s=>s&&[s.card.id,[s.st,s.hid||0,s.ox||0,s.oy||0,s.rot||0,s.sx??1,s.sy??1,s.ta||0,s.rev??1]]),d:V.dim||0,l:V.letter||0,tm:V.tm??1,tc:V.tcol||0,gl:V.glitch||0,ct:!!V.court,tn:!!V.turns,ag:V.again||0,n:V.deckN,g:G.deck.length,room:G.room.map(c=>c&&c.id),tail:G.deck.slice(-4).map(c=>c.id),disc:!!V.disc,w:V.wstack.length})`;

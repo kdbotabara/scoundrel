@@ -1675,16 +1675,19 @@ async function dealOne(i,c){
   sl.hid=1;sl.cust=1;const D=kind(c)==='w'?WLAND:PLAND;try{await D[c.v](sl,mPos(i,c),i,c)}catch(e){console.error(e)}clr(sl);if(kind(c)==='p')sl.cust=0;if(V.slots[i]===sl)sl.st='idle';
 }
 // Bosses who arrive together take turns. PEAK is how long after its card lands each one makes its loudest entrance;
-// the lesser ones go first, and every later one holds back just enough for its own moment to be heard. Aces come after the court.
+// the lesser ones go first, and every later one holds back just enough for its own moment to be heard.
+// The music turns to an Ace the moment his card lands, so an Ace never waits: the others make their entrances during his long, dark opening
 const PEAK={S11:1400,C11:1660,S12:2300,C12:1830,S13:2340,C13:1780},GAP={S13:1350,C13:900};
-function turns(list){const B=list.filter(b=>b.c.v>=11).sort((a,b)=>a.c.v-b.c.v||a.at-b.at),R={t0:T};if(B.length<2)return null;let last=-1e9;
-  for(const{c,at}of B)if(c.v<14){const pk=Math.max(at+PEAK[c.s+c.v],last+(GAP[c.s+c.v]||700));R[c.id]=pk-PEAK[c.s+c.v];last=pk}
+function turns(list){const B=list.filter(b=>b.c.v>=11).sort((a,b)=>a.c.v-b.c.v||a.at-b.at),R={t0:T};if(B.length<2)return null;let last=-1e9;const ace=B.some(b=>b.c.v===14);
+  for(const{c,at}of B)if(c.v<14){const pk=Math.max(at+PEAK[c.s+c.v],last+(ace?500:GAP[c.s+c.v]||700));R[c.id]=pk-PEAK[c.s+c.v];last=pk}
   // two Aces come in the order they were drawn: whichever is second waits just long enough to answer the other's roar with its own
-  const A=B.filter(b=>b.c.v===14).sort((a,b)=>a.at-b.at);let t=Math.max(last+500,...A.map(a=>a.at));for(const{c}of A){R[c.id]=t;t+=c.s==='S'?1150:700}
+  const A=B.filter(b=>b.c.v===14).sort((a,b)=>a.at-b.at);let t=Math.max(0,...A.map(a=>a.at));for(const{c}of A){R[c.id]=t;t+=c.s==='S'?1150:700}
   return R}
 async function dealNew(){
   const jobs=[],due=[];let n=0;
-  G.room.forEach((c,i)=>{if(c&&(!V.slots[i]||V.slots[i].card.id!==c.id)){const k=n++;due.push({c,at:k*170+380});jobs.push(wait(k*170).then(()=>dealOne(i,c)))}});
+  // two Aces land together, so the music has one entrance to play and not two
+  const isNew=(c,i)=>c&&(!V.slots[i]||V.slots[i].card.id!==c.id),AC2=c=>kind(c)==='m'&&c.v===14,nw=G.room.filter(isNew),la=nw.filter(AC2).length>1?nw.findIndex(AC2):-1;
+  G.room.forEach((c,i)=>{if(c&&(!V.slots[i]||V.slots[i].card.id!==c.id)){const k0=n++,k=la>=0&&AC2(c)?la:k0;due.push({c,at:k*170+380});jobs.push(wait(k*170).then(()=>dealOne(i,c)))}});
   if(!jobs.length)return;
   const fresh=G.room.filter((c,i)=>c&&(!V.slots[i]||V.slots[i].card.id!==c.id)).filter(c=>kind(c)==='m'),names=fresh.map(name);
   V.court=!V.again&&fresh.filter(c=>c.v>=11).length>1&&{d:0};V.turns=V.court?turns(due):null;V.duo=null;if(!V.again&&fresh.filter(c=>c.v===14).length===2){V.duo={r:[]};V.duo.p=new Promise(f=>V.duo.go=f)}
@@ -2327,7 +2330,7 @@ async function dsv(sl,c,ms,col,dir){sl.dis=dissolveFrames(spr(c,0),col,dir);sl.d
 const banner=(t,sub,col,ms=1800,size=8,y)=>{const b=V.banner,r={t,sub,col,size};if(b&&V.court&&b.court===V.court&&T-b.t0<b.dur){if(!b.rows.some(q=>q.t===t)){b.rows.push(r);b.dur=Math.max(b.dur,T-b.t0+ms*SP)}return}V.banner={rows:[r],t0:T,dur:ms*SP,court:V.court,y}};
 // both Aces in one deal: each waits for the other, and they are announced together
 async function aceBanner(t,sub,col){const D=V.duo;if(!D){banner(t,sub,col,2800,8);return}D.r.push({t,sub,col,size:8});
-  if(D.r.length===2){V.banner={duo:1,rows:D.r,t0:T,dur:3400*SP};SFX.gong();SFX.glitch();shake(5,700);D.go()}await Promise.race([D.p,wait(5000)])}
+  if(D.r.length===2){V.banner={duo:1,rows:D.r,t0:T,dur:2500*SP};SFX.gong();SFX.glitch();shake(5,700);D.go()}await Promise.race([D.p,wait(5000)])}
 // an attack's name, in the lower black bar while he winds up. Upright screens have no bars, so a slim one slides up for it
 const title=(t,col,ms)=>{V.title={t,col,t0:T,dur:ms*SP}};
 function drawTitle(){const b=V.title,t=(T-b.t0)/SP,L=b.dur/SP;if(t>=L||t<0){V.title=null;return}const out=Math.min(1,(L-t)/240),q=outQ(Math.min(1,t/420)),n=b.t.length,H=PORT?Math.round(17*Math.min(q,out)):24,top=LH-H,y=PORT?top+6:LH-15;
@@ -2339,7 +2342,7 @@ function drawTitle(){const b=V.title,t=(T-b.t0)/SP,L=b.dur/SP;if(t>=L||t<0){V.ti
 function drawBanner(){const b=V.banner,t=T-b.t0;if(t>=b.dur){V.banner=null;return}const R=b.rows,n=R.length,a=Math.max(0,Math.min(1,t/(220*SP),(b.dur-t)/(270*SP))),full=n===1||n===2&&!b.duo,rh=n===1?(R[0].sub?28:20):full?25:14,h=b.duo?53:n===1?rh:n*rh+3,
     y=b.y&&n===1?b.y:n===1&&!b.duo?88:Math.round(102-h/2),wv=Math.round(LW*outQ(Math.min(1,t/(560*SP)))),z=r=>Math.min(r.size||8,(VW-12)/r.t.length);
   g.globalAlpha=a*.78;g.fillStyle='#000000';g.fillRect(0,y,LW,h);g.globalAlpha=a;g.fillStyle=R[0].col;g.fillRect(128-wv/2,y,wv,1);g.fillStyle=R[n-1].col;g.fillRect(128-wv/2,y+h-1,wv,1);
-  if(b.duo){const w=Math.round(wv*.36);g.fillStyle=R[0].col;g.fillRect(118-w,y+20,w,1);g.fillStyle=R[1].col;g.fillRect(138,y+20,w,1);g.globalAlpha=1;txt(R[0].t,128,y+7,z(R[0]),R[0].col,'center',a);txt('&',128,y+17,7,'#ffffff','center',a);txt(R[1].t,128,y+27,z(R[1]),R[1].col,'center',a);txt(R[0].t.endsWith('SOVEREIGN')?'Law and Ruin enter as one':'Ruin and Law enter as one',128,y+41,5,'#e8e0d0','center',a);return}
+  if(b.duo){const w=Math.round(wv*.36);g.fillStyle=R[0].col;g.fillRect(118-w,y+20,w,1);g.fillStyle=R[1].col;g.fillRect(138,y+20,w,1);g.globalAlpha=1;txt(R[0].t,128,y+7,z(R[0]),R[0].col,'center',a);txt('&',128,y+17,7,'#ffffff','center',a);txt(R[1].t,128,y+27,z(R[1]),R[1].col,'center',a);txt(b.sub2||R[0].t.endsWith('SOVEREIGN')?b.sub2||'Law and Ruin enter as one':'Ruin and Law enter as one',128,y+41,5,'#e8e0d0','center',a);return}
   g.globalAlpha=1;R.forEach((r,k)=>{const Y=y+6+k*rh;txt(r.t,128,Y,z(r),r.col,'center',a);if(r.sub&&full)txt(r.sub,128,Y+12,5,'#e8e0d0','center',a)})}
 // while several bosses arrive, the room stays as dark as the darkest of them wants it until the last one is in
 const dimTo=(v,ms)=>{const Q=V.court;if(Q){if(v<=Q.d)return wait(ms);Q.d=v}const d0=V.dim;return tw(ms,p=>V.dim=lerp(d0,v,p))};
@@ -2776,7 +2779,7 @@ S14:{ // INFERNAL SOVEREIGN (ace)
     sl.hid=0;sl.sil=.78;sl.sx=.5;sl.oy=-104;await tw(1050,p=>sl.oy=-104*(1-p),ease);sl.oy=0;SFX.stomp();SFX.boom();hitStop(80);shake(7,700);fx('ring',{x:M.x,y:M.feet,r:70,col:'#ff6020',dur:700});fx('ring',{x:M.x,y:M.feet,r:40,col:'#ffffff',dur:500});smoke(M.x,M.feet,20);puffs(M.x,M.feet,20);dimTo(.5,300);await tw(160,p=>sl.sy=1-.1*Math.sin(Math.PI*p));sl.sy=1;await wait(320);
     SFX.gust();await tw(200,p=>sl.sx=.5+.22*p,outQ);await wait(150);SFX.cleave();await tw(210,p=>sl.sx=.72+.4*p,outQ);feathers(M.x,M.y,22,['#16111a','#363040','#ff3010']);await tw(170,p=>sl.sx=1.12-.12*p);sl.sx=1; // the wings open in two strokes, then he lets the light touch him
     SFX.roar(.55);sflash('#ffffff',.75,380);fx('rays',{x:M.x,y:M.y,col:'#ffb070',dur:1200});embers(M.x,M.y,34);await tw(420,p=>sl.sil=.78*(1-p));
-    await aceBanner('THE INFERNAL SOVEREIGN','Lord of the Burning Law','#ff6a20');shake(4,1000);await wait(1800);letterTo(0,700);dimTo(0,800);unTint(800);await wait(400);V.tcol=null;V.tm=1},
+    await aceBanner('THE INFERNAL SOVEREIGN','Lord of the Burning Law','#ff6a20');shake(4,1000);await wait(V.duo?1000:1800);letterTo(0,700);dimTo(0,800);unTint(800);await wait(400);V.tcol=null;V.tm=1},
   async atk(sl,M,o){const P=pC();SFX.roar(.6);dimTo(.6,300);const unTint=tintScr('#7a0000',.25,300);await tw(200,p=>{sl.sy=1-.1*p;sl.sx=1+.08*p},outQ);puffs(M.x,M.feet,9);await tw(300,p=>{sl.oy=-13*p;sl.sy=.9+.14*p;sl.sx=1.08-.06*p},outQ);sflash('#ff2000',.4,300);SFX.thunder(); // gathers, rises off the floor, and the sky answers
     fx('sigil',{x:P.x,y:P.feet,r:28,col:'#ff3010',n:7,step:3,spin:2,dur:2300});await wait(120);
     for(let k=0;k<6;k++){const tx=P.x+[-22,18,0,-12,24,8][k]+rnd(-3,3),ty=P.feet+rnd(-4,4);shoot(tx+34,-10,tx,ty,330,{col:HF,col2:'#fff0a0',sz:4,fire:1}).then(()=>{SFX.boom();fx('burst',{x:tx,y:ty-4,col:HF,dur:350});fx('fire',{x:tx,y:ty,dur:500});puffs(tx,ty,3);shake(3,200);if(k===2)hitP(o,null)});await tw(125,p=>{sl.oy=-13+2.5*Math.sin(Math.PI*p);sl.rot=(k%2?.03:-.03)*Math.sin(Math.PI*p)})}
@@ -2912,7 +2915,7 @@ C14:{ // THE UNMAKING (ace)
     tw(1700,p=>{if(Math.random()<.13)shake(2+p*4,150);V.glitch=Math.random()<.2?.15+.25*p:0});join(sl,c,M,4,1650,130);for(let k=0;k<6;k++){await wait(272);SFX.splat();if(k%2)SFX.heart()}await wait(30); // drawn in from the whole room, scrap by scrap; it was here already
     V.glitch=0;sl.hid=0;SFX.boom();hitStop(80);sflash('#ffffff',.5,240);shake(6,420);puffs(M.x,M.feet,18);fx('ring',{x:M.x,y:M.feet,r:70,col:ACID,dur:640});for(const k of[.16,-.1])await tw(130,p=>{const s=k*Math.sin(Math.PI*p);sl.sy=1+s;sl.sx=1-s});sl.sx=sl.sy=1;await wait(200);
     for(let k=0;k<3;k++){SFX.roar([.9,.6,1.3][k]);shake(3+k*2,400);sflash([VIS,ACID,'#ffffff'][k],.35,260);fx('ring',{x:M.x+(k-1)*16,y:M.top+10,r:30+k*12,col:ACID,fy:.8,dur:520});await tw(300,p=>{sl.jit=2*(1-p);sl.rot=(k-1)*.05*Math.sin(Math.PI*p);sl.sy=1+.05*Math.sin(Math.PI*p)})}
-    sl.jit=sl.rot=0;sl.sy=1;V.glitch=.6;await wait(110);V.glitch=0;await aceBanner('THE UNMAKING','The Abyss Given Shape',ACID);await wait(1800);letterTo(0,700);dimTo(0,800);unTint(800);await wait(400);V.tcol=null;V.tm=1},
+    sl.jit=sl.rot=0;sl.sy=1;V.glitch=.6;await wait(110);V.glitch=0;await aceBanner('THE UNMAKING','The Abyss Given Shape',ACID);await wait(V.duo?1000:1800);letterTo(0,700);dimTo(0,800);unTint(800);await wait(400);V.tcol=null;V.tm=1},
   async atk(sl,M,o){const P=pC();dimTo(.55,300);SFX.hiss(); // left head bites, middle head unsays him, right head looks: the body swings behind each in turn
     await tw(190,p=>{sl.rot=.09*p;sl.ox=5*p;sl.sy=1-.06*p},outQ);await wait(70);const{dx,dy}=toward(M,.35);await tw(110,p=>{sl.ox=lerp(5,dx-4,p);sl.oy=dy*p;sl.rot=.09-.2*p;sl.sy=.94+.1*p},inQ);SFX.bite();fx('bite',{x:P.x-4,y:P.y,col:'#ff8aa8',big:1,dur:420});gore(P.x,P.y,7);puffs(M.x+dx,M.feet+dy,6);shake(3.2,220);hitP(o,null);
     await tw(120,p=>{sl.rot=-.11+.03*p});await tw(240,p=>{sl.ox=(dx-4)*(1-p);sl.oy=dy*(1-p)-4*Math.sin(Math.PI*p);sl.rot=-.08*(1-p);sl.sy=1.04-.04*p});sl.ox=sl.oy=sl.rot=0;SFX.stomp();
@@ -3387,30 +3390,39 @@ const LEAVE={
   sl.rm='up';sl.jit=1;await tw(700,p=>{sl.rev=1-p;sl.oy=-8*(1-p)});sl.hid=1;sl.rev=1;sl.rm=null;sl.jit=0;sl.oy=0;sl.sy=1;V.glitch=0;
   for(let k=0;k<2;k++){fx('whip',{x0:M.x,y0:M.feet,x1:lerp(M.x,P.x,.35),y1:lerp(M.feet,P.feet,.35),col:VIS,amp:2,w:2,dur:380});await wait(200);SFX.thud(.5);await wait(220)}
   SFX.splat();V.glitch=.4;await wait(90);V.glitch=0;(o.g?()=>{}:dimTo)(0,300);await wait(250)},
- S14:async(sl,M)=>{ // THE INFERNAL SOVEREIGN: his domain flares, three falling gongs, he rises into a pillar of fire, the domain drains in his wake
+ S14:async(sl,M,o={})=>{ // THE INFERNAL SOVEREIGN: his domain flares, three falling gongs, he rises into a pillar of fire, the domain drains in his wake
   letterTo(1,600);dimTo(.75,600);ENVO.S=ENVS.S;V.tcol='hell';const unT=tintScr('#700000',.34,600);SFX.rumble(2.5);
   const surge=tw(2200,()=>{if(Math.random()<.9)emit(rnd(0,256),210,1,FIRE,{sx:0,sy:0,vx:.4,vy:1.2,up:.8,life:1800})}); // embers surge
   fx('crack',{x:M.x,y:M.feet,col:'#ff4010',n:12,len:90,dur:3600});await wait(500);
-  for(let k=0;k<3;k++){SFX.gong();tone([98,73,55][k],1.4,{type:'sine',vol:.14});shake(3+k*1.5,520);sflash('#ff1000',.2+k*.08,420);await wait(620)} // each lower than the last
+  for(let k=o.d===1?1:0;k<3;k++){SFX.gong();tone([98,73,55][k],1.4,{type:'sine',vol:.14});shake(3+k*1.5,520);sflash('#ff1000',.2+k*.08,420);await wait(620)} // each lower than the last
   fx('sigil',{x:128,y:132,r:118,col:'#ff3010',n:9,step:4,spin:3,dur:2600});
   SFX.flame();SFX.thunder();fx('cpillar',{x:M.x,y:M.feet,col:'#ff3010',w:44,h:210,dur:1900});sflash('#ff4010',.45,300);
-  await tw(300,p=>sl.sil=p);await tw(1000,p=>{sl.oy=-120*p*p;sl.sx=1-.35*p});sl.hid=1;sl.sil=0;sl.oy=0;sl.sx=1;
+  await tw(300,p=>sl.sil=p);await tw(1000,p=>{sl.oy=-120*p*p;sl.sx=1-.35*p});sl.hid=1;sl.sil=0;sl.oy=0;sl.sx=1;if(o.d){o.out();return()=>unT(500)}sl.st='gone'; // the music lets go of him as he vanishes
   banner('THE SOVEREIGN BIDES HIS TIME','The Burning Law is patient.','#ff6a20',2800,8);
   for(let k=0;k<4;k++)tone(66-k*2,.22,{type:'sawtooth',to:50,vol:.07,at:.8+k*.3}); // a low laugh in the dark
-  await surge;await tw(1500,p=>ENVO.S=(1-p)*(1-p));ENVO.S=null;await wait(500);
-  letterTo(0,700);dimTo(0,700);unT(700);await wait(500);V.tcol=null},
- C14:async(sl,M)=>{ // THE UNMAKING: every eye turns to the hero, it sinks into its rift, the rift implodes to black, the last eye stares before it shuts
+  await surge;await tw(1300,p=>ENVO.S=(1-p)*(1-p));ENVO.S=null;await wait(100);
+  letterTo(0,500);dimTo(0,500);unT(500);await wait(200);V.tcol=null},
+ C14:async(sl,M,o={})=>{ // THE UNMAKING: every eye turns to the hero, it sinks into its rift, the rift implodes to black, the last eye stares before it shuts
   SFX.glitch();V.glitch=.7;await wait(150);V.glitch=0;letterTo(1,600);dimTo(.75,600);ENVO.C=ENVS.C;V.tcol='void';const unT=tintScr('#2a0a3a',.34,600);
   SFX.rumble(3);SFX.whisper();fx('eyes',{n:26,col:ACID,dur:3600});await wait(600);SFX.heart();await wait(520);SFX.heart();await wait(320);
   SFX.hiss();for(let k=0;k<7;k++){const x0=M.x+rnd(-60,60);fx('whip',{x0,y0:M.feet+rnd(-3,3),x1:x0+rnd(-24,24),y1:M.feet-rnd(26,60),col:k%2?PURP:VIS,amp:4,w:2,dur:1300})}
   fx('rift',{x:M.x,y:M.feet,w:72,h:10,col:ACID,dur:2000});
-  sl.rm='up';sl.jit=1.5;sl.gl=.4;await tw(1200,p=>{sl.rev=1-p;V.glitch=Math.random()<.3?.2+.4*p:0;if(Math.random()<.3)shake(2+p*3,120)});sl.hid=1;sl.rev=1;sl.rm=null;sl.jit=0;sl.gl=0;V.glitch=0;
-  SFX.implode();fx('hole',{x:M.x,y:M.feet-6,r:26,col:PURP,dur:520});await wait(480);sflash('#000000',1,320);await wait(300); // collapses to a point, then a beat of black
+  sl.rm='up';sl.jit=1.5;sl.gl=.4;await tw(1200,p=>{sl.rev=1-p;V.glitch=Math.random()<.3?.2+.4*p:0;if(Math.random()<.3)shake(2+p*3,120)});sl.hid=1;sl.rev=1;sl.rm=null;sl.jit=0;sl.gl=0;V.glitch=0;if(o.d)o.out();else sl.st='gone';
+  SFX.implode();fx('hole',{x:M.x,y:M.feet-6,r:26,col:PURP,dur:520});await wait(480);sflash('#000000',1,320);await wait(300);if(o.d)return()=>unT(500); // collapses to a point, then a beat of black
   banner('THE UNMAKING WAITS','The Abyss remembers you.',ACID,2800,8);
   const P=pC();fx('lasteye',{x:Math.max(30,Math.min(226,P.x+rnd(-40,40))),y:rnd(32,48),dur:2600});
-  await tw(1800,p=>ENVO.C=(1-p)*(1-p));ENVO.C=null;await wait(500);
-  letterTo(0,700);dimTo(0,700);unT(700);await wait(500);V.tcol=null}
+  await tw(1600,p=>ENVO.C=(1-p)*(1-p));ENVO.C=null;await wait(100);
+  letterTo(0,500);dimTo(0,500);unT(500);await wait(200);V.tcol=null}
 };
+// Both Aces at once: the one drawn first goes first, the other is right behind, and the music only has to turn once, as the last of them vanishes
+async function leaveBoth(aces,old,leave,go){let n=0;const S1=old[aces[0]].s==='S',out=()=>{if(++n===2)for(const i of aces)V.slots[i].st='gone'};
+  const off=await par(...aces.map((i,k)=>wait(k&&S1?500:0).then(()=>leave(i,{d:k?2:1,out}))),...go);
+  const row=i=>old[i].s==='S'?{t:'THE SOVEREIGN BIDES HIS TIME',col:'#ff6a20',size:8}:{t:'THE UNMAKING WAITS',col:ACID,size:8},P=pC();
+  for(const i of aces)V.slots[i].st='gone';V.banner={duo:1,rows:aces.map(row),sub2:'They will be back.',t0:T,dur:2400*SP};
+  for(let k=0;k<4;k++)tone(66-k*2,.22,{type:'sawtooth',to:50,vol:.07,at:.3+k*.3});
+  fx('lasteye',{x:Math.max(30,Math.min(226,P.x+rnd(-40,40))),y:rnd(32,48),dur:2200});
+  const fade=tw(1500,p=>ENVO.S=ENVO.C=(1-p)*(1-p)).then(()=>{ENVO.S=ENVO.C=null});await wait(1100);for(const f of off)if(typeof f==='function')f();letterTo(0,500);
+  return{p:par(fade,dimTo(0,500)).then(()=>{V.tcol=null})}}
 async function avoid(){
   if(!canAvoid()||modal)return;busy=true;V.sel=-1;renderUI();
   const old=[...G.room];G.deck.push(...G.room);G.tail=(G.tail||0)+4;G.room=[null,null,null,null];G.roomNo--;fill();G.lastAvoided=true;G.msg='You slip past the room.';save();
@@ -3419,18 +3431,19 @@ async function avoid(){
   V.tcol=null;const bossI=old.map((c,i)=>i).filter(i=>old[i]&&kind(old[i])==='m'&&old[i].v>=11&&V.slots[i]&&LEAVE[old[i].s+old[i].v]).sort((a,b)=>old[a].v-old[b].v||a-b);
   const ducks=V.slots.map((s,i)=>s&&!bossI.includes(i)&&wait(i*50).then(()=>duck(s,i,old[i])).catch(e=>console.error(e)).finally(()=>{clr(s);s.hid=1;s.st='gone'}));
   await Promise.all([wait(420),...ducks]);
-  // J, Q and K leave together under one shared dim, a beat apart so each is heard; each Ace then leaves on its own
-  const leave=(i,o)=>{const sl=V.slots[i],c=old[i];return LEAVE[c.s+c.v](sl,mPos(i,c),o).catch(e=>console.error(e)).finally(()=>{sl.hid=1;sl.st='gone'})};
-  const court=bossI.filter(i=>old[i].v<14),aces=bossI.filter(i=>old[i].v===14);
-  if(court.length){const g=court.length>1;if(g)dimTo(court.some(i=>old[i].v===13)?.55:.45,300);await Promise.all(court.map((i,k)=>wait(k*320).then(()=>leave(i,{g}))));if(g)dimTo(0,300)}
-  for(const i of aces)await leave(i,{});
-  ENVO.S=ENVO.C=null;
+  // J, Q and K leave together under one shared dim, a beat apart so each is heard. An Ace leaves over them, and two Aces leave as one
+  const leave=(i,o)=>{const sl=V.slots[i],c=old[i];return LEAVE[c.s+c.v](sl,mPos(i,c),o).catch(e=>console.error(e)).finally(()=>{sl.hid=1;if(!o.d)sl.st='gone'})};
+  const court=bossI.filter(i=>old[i].v<14),aces=bossI.filter(i=>old[i].v===14),g=court.length>1||aces.length>0,go=court.map((i,k)=>wait(k*320).then(()=>leave(i,{g})));let tail=null;
+  if(court.length&&!aces.length){if(g)dimTo(court.some(i=>old[i].v===13)?.55:.45,300);await Promise.all(go);if(g)dimTo(0,300)}
+  if(aces.length===1)await par(leave(aces[0],{}),...go);
+  if(aces.length===2)tail=await leaveBoth(aces,old,leave,go);
+  if(!tail)ENVO.S=ENVO.C=null;
   // fled cards go to the BOTTOM of the deck: the deck lifts off the table, the cards slide in beneath it, and it drops back onto them
   SFX.swish();tw(260,p=>V.deckLift=outB(p)*20);
   await Promise.all(old.map((c,i)=>wait(120+i*110).then(()=>{V.slots[i]=null;return fly(c,{u:LANE[i],d:SD,h:0},{...DECK,h:0},380,{face:true,flipTo:false,under:1,arc:7})}).then(()=>{V.underN=(V.underN||0)+1;SFX.deal()})));
   await wait(90);await tween(150,p=>V.deckLift=20*(1-inQ(p)));V.deckLift=0;V.deckN+=V.underN;V.underN=0;
   SFX.thud&&SFX.thud(.8);shake(1,110);if(bossI.length){V.deckPulse={cols:bossI.map(i=>old[i].s==='S'?'#ff3a20':'#a0ff40'),t0:T};tone(55,1.1,{type:'sine',vol:.14});tone(58,1.1,{type:'sine',vol:.06})}{const q=proj(DECK.u,DECK.d-.1);emit(q.x,q.y,10,['#8a6a5a','#b89a8a'],{sx:12,sy:2,vx:1,vy:.3,up:.3,life:420})}
-  await hop;await walkTo(HOME.u,HOME.d,260);
+  await hop;if(tail)await tail.p;await walkTo(HOME.u,HOME.d,260);
   await dealNew();busy=false;save();renderUI();
 }
 const freshGame=()=>({deck:newDeck(),room:[null,null,null,null],hp:20,weapon:null,stack:[],lastAvoided:false,potionUsed:false,taken:0,roomNo:0,last:null,disc:null,over:null,msg:'',tail:0,autoUsed:AUTO.on});
