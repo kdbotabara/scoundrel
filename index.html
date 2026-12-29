@@ -1679,8 +1679,8 @@ async function dealOne(i,c){
 const PEAK={S11:1400,C11:1660,S12:2300,C12:1830,S13:2340,C13:1780},GAP={S13:1350,C13:900};
 function turns(list){const B=list.filter(b=>b.c.v>=11).sort((a,b)=>a.c.v-b.c.v||a.at-b.at),R={t0:T};if(B.length<2)return null;let last=-1e9;
   for(const{c,at}of B)if(c.v<14){const pk=Math.max(at+PEAK[c.s+c.v],last+(GAP[c.s+c.v]||700));R[c.id]=pk-PEAK[c.s+c.v];last=pk}
-  // the Unmaking lets the Sovereign's gongs finish, and answers his roar with its own
-  const A=B.filter(b=>b.c.v===14).sort((a,b)=>a.c.s==='S'?-1:1);let t=Math.max(last+500,...A.map(a=>a.at));for(const{c}of A){R[c.id]=t;t+=1150}
+  // two Aces come in the order they were drawn: whichever is second waits just long enough to answer the other's roar with its own
+  const A=B.filter(b=>b.c.v===14).sort((a,b)=>a.at-b.at);let t=Math.max(last+500,...A.map(a=>a.at));for(const{c}of A){R[c.id]=t;t+=c.s==='S'?1150:700}
   return R}
 async function dealNew(){
   const jobs=[],due=[];let n=0;
@@ -2327,7 +2327,7 @@ async function dsv(sl,c,ms,col,dir){sl.dis=dissolveFrames(spr(c,0),col,dir);sl.d
 const banner=(t,sub,col,ms=1800,size=8,y)=>{const b=V.banner,r={t,sub,col,size};if(b&&V.court&&b.court===V.court&&T-b.t0<b.dur){if(!b.rows.some(q=>q.t===t)){b.rows.push(r);b.dur=Math.max(b.dur,T-b.t0+ms*SP)}return}V.banner={rows:[r],t0:T,dur:ms*SP,court:V.court,y}};
 // both Aces in one deal: each waits for the other, and they are announced together
 async function aceBanner(t,sub,col){const D=V.duo;if(!D){banner(t,sub,col,2800,8);return}D.r.push({t,sub,col,size:8});
-  if(D.r.length===2){V.banner={duo:1,rows:D.r.sort((a,b)=>b.t.length-a.t.length),t0:T,dur:3400*SP};SFX.gong();SFX.glitch();shake(5,700);D.go()}await Promise.race([D.p,wait(5000)])}
+  if(D.r.length===2){V.banner={duo:1,rows:D.r,t0:T,dur:3400*SP};SFX.gong();SFX.glitch();shake(5,700);D.go()}await Promise.race([D.p,wait(5000)])}
 // an attack's name, in the lower black bar while he winds up. Upright screens have no bars, so a slim one slides up for it
 const title=(t,col,ms)=>{V.title={t,col,t0:T,dur:ms*SP}};
 function drawTitle(){const b=V.title,t=(T-b.t0)/SP,L=b.dur/SP;if(t>=L||t<0){V.title=null;return}const out=Math.min(1,(L-t)/240),q=outQ(Math.min(1,t/420)),n=b.t.length,H=PORT?Math.round(17*Math.min(q,out)):24,top=LH-H,y=PORT?top+6:LH-15;
@@ -2339,7 +2339,7 @@ function drawTitle(){const b=V.title,t=(T-b.t0)/SP,L=b.dur/SP;if(t>=L||t<0){V.ti
 function drawBanner(){const b=V.banner,t=T-b.t0;if(t>=b.dur){V.banner=null;return}const R=b.rows,n=R.length,a=Math.max(0,Math.min(1,t/(220*SP),(b.dur-t)/(270*SP))),full=n===1||n===2&&!b.duo,rh=n===1?(R[0].sub?28:20):full?25:14,h=b.duo?53:n===1?rh:n*rh+3,
     y=b.y&&n===1?b.y:n===1&&!b.duo?88:Math.round(102-h/2),wv=Math.round(LW*outQ(Math.min(1,t/(560*SP)))),z=r=>Math.min(r.size||8,(VW-12)/r.t.length);
   g.globalAlpha=a*.78;g.fillStyle='#000000';g.fillRect(0,y,LW,h);g.globalAlpha=a;g.fillStyle=R[0].col;g.fillRect(128-wv/2,y,wv,1);g.fillStyle=R[n-1].col;g.fillRect(128-wv/2,y+h-1,wv,1);
-  if(b.duo){const w=Math.round(wv*.36);g.fillStyle=R[0].col;g.fillRect(118-w,y+20,w,1);g.fillStyle=R[1].col;g.fillRect(138,y+20,w,1);g.globalAlpha=1;txt(R[0].t,128,y+7,z(R[0]),R[0].col,'center',a);txt('&',128,y+17,7,'#ffffff','center',a);txt(R[1].t,128,y+27,z(R[1]),R[1].col,'center',a);txt('Law and Ruin enter as one',128,y+41,5,'#e8e0d0','center',a);return}
+  if(b.duo){const w=Math.round(wv*.36);g.fillStyle=R[0].col;g.fillRect(118-w,y+20,w,1);g.fillStyle=R[1].col;g.fillRect(138,y+20,w,1);g.globalAlpha=1;txt(R[0].t,128,y+7,z(R[0]),R[0].col,'center',a);txt('&',128,y+17,7,'#ffffff','center',a);txt(R[1].t,128,y+27,z(R[1]),R[1].col,'center',a);txt(R[0].t.endsWith('SOVEREIGN')?'Law and Ruin enter as one':'Ruin and Law enter as one',128,y+41,5,'#e8e0d0','center',a);return}
   g.globalAlpha=1;R.forEach((r,k)=>{const Y=y+6+k*rh;txt(r.t,128,Y,z(r),r.col,'center',a);if(r.sub&&full)txt(r.sub,128,Y+12,5,'#e8e0d0','center',a)})}
 // while several bosses arrive, the room stays as dark as the darkest of them wants it until the last one is in
 const dimTo=(v,ms)=>{const Q=V.court;if(Q){if(v<=Q.d)return wait(ms);Q.d=v}const d0=V.dim;return tw(ms,p=>V.dim=lerp(d0,v,p))};
@@ -3416,7 +3416,7 @@ async function avoid(){
   const old=[...G.room];G.deck.push(...G.room);G.tail=(G.tail||0)+4;G.room=[null,null,null,null];G.roomNo--;fill();G.lastAvoided=true;G.msg='You slip past the room.';save();
   say(G.msg);SFX.flee();
   const hop=walkTo(HOME.u,.0,260);
-  V.tcol=null;const bossI=old.map((c,i)=>i).filter(i=>old[i]&&kind(old[i])==='m'&&old[i].v>=11&&V.slots[i]&&LEAVE[old[i].s+old[i].v]).sort((a,b)=>old[a].v-old[b].v||(old[a].s==='S'?-1:1));
+  V.tcol=null;const bossI=old.map((c,i)=>i).filter(i=>old[i]&&kind(old[i])==='m'&&old[i].v>=11&&V.slots[i]&&LEAVE[old[i].s+old[i].v]).sort((a,b)=>old[a].v-old[b].v||a-b);
   const ducks=V.slots.map((s,i)=>s&&!bossI.includes(i)&&wait(i*50).then(()=>duck(s,i,old[i])).catch(e=>console.error(e)).finally(()=>{clr(s);s.hid=1;s.st='gone'}));
   await Promise.all([wait(420),...ducks]);
   // J, Q and K leave together under one shared dim, a beat apart so each is heard; each Ace then leaves on its own
