@@ -4446,7 +4446,9 @@ const flee=()=>{if(acting())close();if(AUTO.on||V.end)return;if(canAvoid()&&!mod
    the wall climbing into the dark, and the carved front of the table, where the controls sit. When something needs the space below, the view tilts down. */
 /* two flags that are not the same flag. The Legion's is a parade standard: iron, rivets, a plumb line down the middle, both halves alike.
    The Abyss's is a skin: a crooked bone on one nail, a hide sewn out of pieces, and the wound the rest of them came out of. 60x92, the middle at 30 */
-function paintFlag(s){const W=60,H=92,c=mk(W,H),x=c.getContext('2d'),dot=(X,Y,q)=>{x.fillStyle=q;x.fillRect(Math.round(X),Math.round(Y),1,1)},m=30;
+// L, how roused its side is, 0 to 6: the Legion's mark heats up from cold iron, the Abyss's wound fills with pale light
+const FLAGHOT={S:[['#1c0e0e','#40221e','#64403a'],BC_HEAT[0],['#701408','#cc381c','#f88858'],BC_HEAT[1],BC_HEAT[2],['#d85804','#ffc040','#fff4b8'],BC_HEAT[3]],C:[['#16262a','#2c4648','#4c6a68'],['#34585e','#6c9c9c','#a8ccc6'],['#2c6068','#70aeac','#b8dcd4'],['#34727a','#84c4be','#ccece4'],['#3a8088','#98d8d0','#e0fff4'],['#4898a0','#b8ece4','#f4fffa'],['#58b0b0','#dcfff4','#ffffff']],dim:[.46,.36,.28,.22,.14,.06,0]};
+function paintFlag(s,L=4){const W=60,H=92,c=mk(W,H),x=c.getContext('2d'),dot=(X,Y,q)=>{x.fillStyle=q;x.fillRect(Math.round(X),Math.round(Y),1,1)},m=30;
   if(s==='S'){const top=20,w=16,G4=BC_GOLD,I=['#0c0a10','#34323c','#5c5a68','#9a98a8'],RD=['#1c0508','#420c12','#641820','#84262a','#a43a34'],OLD=['#200a0c','#481a1a','#6c2a28','#8a3a34','#a44c42'],worn=(X,y)=>hsh(X+30>>1,y>>1,93)<(y-26)*.022,end=X=>50+Math.round(Math.abs(X)*.72);
     for(const d of[-1,1]){for(let Y=4;Y<top-3;Y++){const X=m+d*15;if(Y%4<2){dot(X-1,Y,I[2]);dot(X+1,Y,I[1]);dot(X,Y,I[0])}else dot(X,Y,I[3])}for(let a=-2;a<=2;a++)for(let b=0;b<4;b++)dot(m+d*15+a,1+b,Math.abs(a)===2||b===3?I[0]:b?I[2]:I[3])} // two chains, on two plates
     for(let X=-w;X<=w;X++)for(let Y=top;Y<top+end(X);Y++){const A=Math.abs(X),y=Y-top;const e=Math.min(w-A,end(X)-1-y),n=hsh(A,y,61);let l=2.2+Math.cos(A*.79)*.95-(y<3?1.4:0)-(X>0?.25:0);const R=worn(X,y)?OLD:RD;let k=R[Math.max(0,Math.min(4,Math.round(l+(n-.5)*.4)))];
@@ -4454,8 +4456,8 @@ function paintFlag(s){const W=60,H=92,c=mk(W,H),x=c.getContext('2d'),dot=(X,Y,q)
       if(e===0)k=RD[0];else if(e===1||e===2){k=e===1?(l>2?G4[2]:G4[1]):l>2.4?G4[3]:G4[2];const rub=hsh(X+30,y>>1,94);if(rub>.86)k='#a87c34'}else if(e===3)k=RD[0];if(y>=5&&y<8&&A<w-3)k=y===6?(l>2?G4[2]:G4[1]):RD[0]; // a gold hem, and a bar across the top
       dot(m+X,Y,k)}
     for(let X=-w+1;X<w;X+=2){const Y=top+end(X);if(X===-9)continue;dot(m+X,Y,G4[2]);if(X===7)continue;dot(m+X,Y+1,G4[1]);dot(m+X,Y+2,G4[0])} // fringe
-    const cy=top+27,rx=11,ry=16;for(let b=-ry;b<=ry;b++)for(let a=-rx;a<=rx;a++){const q=Math.max(Math.abs(a)/rx,Math.abs(b)/ry*.98,(Math.abs(a)/rx+Math.abs(b)/ry)/1.42);if(q<=1){const d=(1-q)*12;dot(m+a,cy+b,d<1.1?G4[0]:d<2.2?(hsh(a+20,b+20>>1,96)>.9?'#a88440':b<0?G4[3]:G4[2]):d<3?'#0c0608':'#2a0c0e')}}
-    for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])pip(x,'S',m-7+a,cy-7+b,2.1,['#080304','#080304','#080304']);pip(x,'S',m-7,cy-7,2.1,BC_HEAT[2]);
+    const cy=top+27,rx=11,ry=16;for(let b=-ry;b<=ry;b++)for(let a=-rx;a<=rx;a++){const q=Math.max(Math.abs(a)/rx,Math.abs(b)/ry*.98,(Math.abs(a)/rx+Math.abs(b)/ry)/1.42);if(q<=1){const d=(1-q)*12;dot(m+a,cy+b,d<1.1?G4[0]:d<2.2?(hsh(a+20,b+20>>1,96)>.9?'#a88440':b<0?G4[3]:G4[2]):d<3?'#0c0608':L<4?'#2a0c0e':d<(L-3)*2+2?['#3c0e0a','#54120a','#7a1c08'][L-4]:'#2a0c0e')}}
+    for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])pip(x,'S',m-7+a,cy-7+b,2.1,['#080304','#080304','#080304']);pip(x,'S',m-7,cy-7,2.1,FLAGHOT.S[L]);
     for(let X=-w-5;X<=w+5;X++)for(let b=-3;b<=2;b++)dot(m+X,top-1+b,b===-3||b===2?I[0]:X*X>120&&hsh(X+40>>1,b+5,97)>.86?(b<0?'#8a5a3c':'#5c3422'):b===-2?I[3]:b===1?I[1]:I[2]); // the bar, a little rust where the cloth cannot reach it over it all
     for(const X of[-12,-6,0,6,12]){dot(m+X,top-2,'#dcdce8');dot(m+X+1,top-1,I[0])}for(const d of[-1,1])for(let b=-4;b<=3;b++)for(let a=0;a<4;a++)dot(m+d*(w+4+a),top-1+b,b===-4||b===3||a===3?G4[0]:b===-3?G4[3]:G4[2]);
     for(let b=0;b<13;b++){const r=b<8?b*.42:b<10?1.4:2.4;for(let a=-Math.round(r)-1;a<=Math.round(r)+1;a++)dot(m+a,top-16+b,Math.abs(a)>r+.4?I[0]:a<0?'#dcdce8':a>0?I[2]:I[3])} // and a spear point
@@ -4466,14 +4468,14 @@ function paintFlag(s){const W=60,H=92,c=mk(W,H),x=c.getContext('2d'),dot=(X,Y,q)
     for(let X=-20;X<=20;X++)for(let y=0;y<76;y++){if(gone(X,y))continue;const Y=bar(X)+2+y,v=inf(X,y),rim=gone(X-1,y)||gone(X+1,y)||gone(X,y-1)||gone(X,y+1);let l=2.1+Math.sin(X*.42+y*.03+Math.sin(y*.09)*1.4)*.9+(N(X>>1,y>>1)-.5)*.8-(y<3?.8:0),k=SK[Math.max(1,Math.min(4,Math.round(l)))];
       if(bcCells(X+60,y+60,9,33)<.55)k=SK[1]; // creases, as in old leather
       if(y>3&&Math.abs(X-(-6+y*.16+Math.sin(y*.4)*.8))<.7&&y>38)k=SK[0];
-      if(v>1){const o=Math.sin(y*.8+Math.sin(X*.5+1)*1.7);k=v<1.15?'#1c0816':o>.88?'#3c8890':'#0c1d28'}else if(v>.85)k=v>inf(X+1,y+1)?'#e08a90':'#a83a58';else if(v>.68){const p=bcCells(X+60,y+60,4.5,17);k=p<.7?'#641e3a':'#a84a5c'}
+      if(v>1){const o=Math.sin(y*.8+Math.sin(X*.5+1)*1.7);k=v<1.15?(L>4?['#2c6470','#7ad0cc'][L-5]:'#1c0816'):o>[.95,.92,.88,.88,.8,.6,.3][L]?['#1c3a44','#23505c','#2c6470','#3c8890','#4ca0a4','#5cb4b4','#8adcd4'][L]:L>4?['#123440','#1c5058'][L-5]:'#0c1d28'}else if(v>.85)k=v>inf(X+1,y+1)?'#e08a90':'#a83a58';else if(v>.68){const p=bcCells(X+60,y+60,4.5,17);k=p<.7?'#641e3a':'#a84a5c'}
       if(rim)k=v>1?'#3a1028':gone(X,y-1)&&y>4?SK[1]:gone(X-1,y)?'#c89a9c':SK[0];dot(m+X,Y,k)}
     for(let q=0;q<5;q++){const y=41+q*3.4,X=-6+y*.16+Math.sin(y*.4)*.8;if(!gone(X-1,y)&&!gone(X+1,y)){dot(m+X-1,bar(X)+2+y,BN[2]);dot(m+X,bar(X)+2+y,BN[3]);dot(m+X+1,bar(X)+3+y,BN[1])}} // sewn up once, badly
     for(const[X,a]of[[6,7],[-11,6],[2,4],[12,5]])for(let q=0;q<a;q++){const y=len(X)+q;dot(m+X+Math.sin(q*.8)*.7,bar(X)+2+y,q===a-1?'#c05868':SK[q%2+1])} // threads of it
-    for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])pip(x,'C',m-7+a,bar(0)+2+20+b,2.1,['#050c12','#050c12','#050c12']);pip(x,'C',m-7,bar(0)+2+20,2.1,[['#3a8088','#98d8d0','#e0fff4']][0]);
+    for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])pip(x,'C',m-7+a,bar(0)+2+20+b,2.1,['#050c12','#050c12','#050c12']);pip(x,'C',m-7,bar(0)+2+20,2.1,FLAGHOT.C[L]);
     // it is only meat, but it is not dead: veins from the wound, pits and sores
     const on=(X,y,q)=>{X=Math.round(X);y=Math.round(y);if(!gone(X,y)&&!gone(X-1,y)&&!gone(X+1,y)&&inf(X,y)<.66)dot(m+X,bar(X)+2+y,q)};
-    for(const[a,b,A,n]of[[-7,18,-2.2,11],[7,24,-.7,13],[8,36,.7,12],[-8,34,2.5,12],[1,40,1.7,15],[-3,14,-1.9,10]]){let X=a,y=b,t=A;for(let q=0;q<n;q++){t+=Math.sin(q*1.3+a)*.35;X+=Math.cos(t);y+=Math.sin(t);on(X,y,q<n*.6?'#3a1030':'#521e40');if(q===5)for(let z=1,u=t+.9;z<5;z++)on(X+Math.cos(u)*z,y+Math.sin(u)*z,'#5c2446')}}
+    for(const[a,b,A,n]of[[-7,18,-2.2,11],[7,24,-.7,13],[8,36,.7,12],[-8,34,2.5,12],[1,40,1.7,15],[-3,14,-1.9,10]]){let X=a,y=b,t=A;for(let q=0;q<n;q++){t+=Math.sin(q*1.3+a)*.35;X+=Math.cos(t);y+=Math.sin(t);on(X,y,L>3?(q<n*(L-3)*.34?['#3c8890','#5cb4b4','#a8f0e4'][L-4]:'#3a1030'):q<n*.6?'#3a1030':'#521e40');if(q===5)for(let z=1,u=t+.9;z<5;z++)on(X+Math.cos(u)*z,y+Math.sin(u)*z,'#5c2446')}}
     for(const[X,y]of[[-12,9],[-10,11],[-12.5,13],[10,45],[12,47],[9,48],[-13,38],[4,8]]){on(X,y,'#1c0814');on(X,y+1,'#b0788a')}
     for(const[X,y,R]of[[11,9,1.8],[-12,28,2.1],[7,47,1.5]])for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const d=Math.hypot(a,b);if(d<=R+1)on(X+a,y+b,d>R?'#7a2c40':a+b<0?'#e0b890':'#b8805c')}
     // one nail, a loop of gut, and the bone
@@ -4501,21 +4503,34 @@ function paintFront(){const c=mk(LW,DNH+6),x=c.getContext('2d'),W=['#140907','#2
 /* the flags hang on that wall and move. Each is six lengths of cloth, one below the other, that swing on what is above them:
    the Legion's is heavy and goes as one, the Abyss's is limp, so its rags come after. They feel the same wind, blasts and shakes as the table. */
 const FLAGS=[{s:'S',x:74,top:22,K:15,C:90,D:2.1,g:.8},{s:'C',x:182,top:25,K:8,C:16,D:1.5,g:1.05}];let WALL0=null,flagT=0,flagSeen={},calmer=1;
-function flagsInit(){WALL0=LAYS[0].getContext('2d');const c=mk(LW,UPH+6);c.getContext('2d').drawImage(LAYS[0],0,0);WALL0.clean=c;calmer=matchMedia('(prefers-reduced-motion: reduce)').matches?.3:1;for(const f of FLAGS){f.im=paintFlag(f.s);const q=f.im.getContext('2d');q.globalCompositeOperation='source-atop';q.fillStyle='rgba(12,6,24,.24)';q.fillRect(0,0,60,92);f.th=Array(6).fill(0);f.v=Array(6).fill(0);f.was=''}} // dimmed a little: they hang in the dark, and the bosses are the stars
+// how strong the strongest monster of a suit on the table is, from nothing to its Ace
+const roused=s=>{let v=0;for(const q of V.slots)if(q&&q.card&&q.card.s===s&&!q.hid&&!['die','gone','poof'].includes(q.st))v=Math.max(v,q.card.v);return V.end&&V.end.menu?.3:!v?0:v<11?.1+v*.028:[.58,.7,.84,1][v-11]};
+function flagsInit(){WALL0=LAYS[2].getContext('2d');const c=LAYS[0];calmer=matchMedia('(prefers-reduced-motion: reduce)').matches?.3:1;for(const f of FLAGS){f.lv=FLAGHOT.dim.map((a,L)=>{const t=paintFlag(f.s,L),q=t.getContext('2d');q.globalCompositeOperation='source-atop';q.fillStyle=`rgba(12,6,24,${a})`;q.fillRect(0,0,60,92);return t});f.im=mk(60,92);f.h=f.hq=-1;f.heat=.3;f.bits=Array.from({length:9},(_,k)=>({o:hsh(k,f.x,81)*4000,x:hsh(k,f.x,82),s:.6+hsh(k,f.x,83)*.7}));
+    // the bricks behind it, as its light would show them: in steps, like the torches
+    const l=f.lit=mk(120,96),z=l.getContext('2d'),X0=f.x-60;z.drawImage(c,X0,UPH-96,120,96,0,0,120,96);const D=z.getImageData(0,0,120,96);
+    for(let y=0;y<96;y++)for(let x=0;x<120;x++){const d=Math.hypot((x-59.5)/58,(y-50)/50)+(hsh(x,y,84)-.5)*.05,k=Math.max(0,1-d),o=(y*120+x)*4,m=(D.data[o]+D.data[o+1]+D.data[o+2])/3*(1.9+k*1.5),C=f.s==='S'?[1.25,.62,.32]:[.42,1,.95];for(let q=0;q<3;q++)D.data[o+q]=Math.min(255,m*C[q]);D.data[o+3]=y>=87?0:Math.round(Math.min(1,Math.ceil(k*6)/6*1.15)*255)}z.putImageData(D,0,0);
+    f.th=Array(6).fill(0);f.v=Array(6).fill(0);f.was=''}} // dimmed while their side is weak: they hang in the dark, and the bosses are the stars
 // a blow of air from x, or all one way
+let flagO='';
 const flagPuff=(k,x,dir)=>{for(const f of FLAGS)for(let i=0;i<6;i++)f.v[i]+=k*calmer*f.g*(.35+i*.13)*(dir||(f.x>=x?1:-1))*(x===undefined?1:1/(1+Math.abs(f.x-x)/160))};
 function drawFlags(){if(!LAYS)return;if(!WALL0)flagsInit();const now=T,dt=Math.min(.05,(now-flagT)/1000);flagT=now;if(dt<=0)return;const A=AMB,S=flagSeen,E=V.end,news=(k,o)=>{const t=o?o.t0:0;if(!t||S[k]===t)return 0;S[k]=t;return 1};
   if(news('shake',V.shake)&&!(E&&E.menu)){const m=Math.min(6,V.shake.mag);for(const f of FLAGS){const d=Math.random()<.5?-1:1;for(let i=0;i<6;i++)f.v[i]+=d*m*.16*calmer*f.g*(f.s==='S'?1:rnd(.3,1.6))}}
   if(news('bird',A.bird)){const B=A.bird;B.l?flagPuff(3.2,undefined,B.l):flagPuff(4.4,B.m?B.m.x:128)}
   if(news('rush',A.rush))flagPuff(2.6+1.4*(A.rush.k||0),A.rush.m?A.rush.m.x:128);if(news('pil',A.pil))flagPuff(2.6,A.pil.x);if(news('jud',A.jud))flagPuff(1.4,A.jud.x);if(news('ring',A.ring))flagPuff(1.6,128);
   let wind=A.w===7||A.w===9?(A.wind||0)*(A.a<.5?1:.45):0;if(A.w===8)wind=(A.s||0)*(.16*Math.sin(now/1300)+.12*Math.sin(now/470+1));const W=E&&E.tw;if(W)wind+=(1-Math.min(1,W.out||0))*(1.25+.5*Math.sin(now/330));
-  const Q=WALL0,y0=UPH-96;for(const f of FLAGS){const stir=.028+.05*Math.min(1,ENVS[f.s]||0),ph=f.x*.05,air=wind*.48*f.g+stir*(Math.sin(now/1700+ph)+.6*Math.sin(now/730+ph*2)),fl=Math.min(1,Math.abs(wind))*(f.s==='S'?2.4:4.2);
+  const fs=V.sflash&&LASTF-V.sflash.t0<V.sflash.dur?V.sflash.a*(1-(LASTF-V.sflash.t0)/V.sflash.dur):0,op=(Math.round((1-Math.min(.95,V.dim||0))*(1-(E?E.dk||0:0))*(1-fs*.7)*(1-(V.ov?V.ov.a||0:0)*.5)*40)/40).toString();if(op!==flagO)LAYS[2].style.opacity=flagO=op; // the room's own colour lies behind them, so an Ace makes them blaze; only real darkness and a flash reach them
+  const Q=WALL0,y0=UPH-96;let dirty=0;for(const f of FLAGS){const want=roused(f.s);f.heat+=(want-f.heat)*(1-Math.exp(-dt/(want>f.heat?.45:.9)));const hq=Math.round(f.heat*48);if(hq!==f.hq){f.hq=hq;const l=hq/8,a=Math.min(5,l|0),z=f.im.getContext('2d');z.globalAlpha=1;z.clearRect(0,0,60,92);z.drawImage(f.lv[a],0,0);if(l>a){z.globalAlpha=l-a;z.drawImage(f.lv[a+1],0,0)}dirty=1}
+    const stir=.028+.05*Math.min(1,ENVS[f.s]||0),ph=f.x*.05,air=wind*.48*f.g+stir*(Math.sin(now/1700+ph)+.6*Math.sin(now/730+ph*2)),fl=Math.min(1,Math.abs(wind))*(f.s==='S'?2.4:4.2);
     for(let i=0;i<6;i++){const w=.55+i*.09,up=i?f.th[i-1]:f.th[0]*.6,a=(air*w*calmer-f.th[i])*f.K+(up-f.th[i])*f.C*(i?1:.3)-f.v[i]*(f.D+Math.abs(f.v[i])*.5)+calmer*fl*Math.sin(now/(f.s==='S'?120:88)-i*(f.s==='S'?.7:1.25)+ph)*(.4+i*.22);f.v[i]+=a*dt}for(let i=0;i<6;i++)f.th[i]=Math.max(-1.15,Math.min(1.15,f.th[i]+f.v[i]*dt));
     // each row of the cloth hangs off the one above it
     const O=[],n=92-f.top;let X=0,Y=f.top;for(let k=0;k<n;k++){const q=Math.max(0,Math.min(5,k/n*6-.5)),i=q|0,t=f.th[i]+((f.th[i+1]??f.th[i])-f.th[i])*(q-i),e=t*Math.min(1,k/9);X+=Math.sin(e);Y+=Math.cos(e);O.push(Math.round(X),Math.round(Y))}
-    const key=O.join();if(key===f.was)continue;f.was=key;const L0=f.x-64,R=Math.min(128,LW-L0);Q.drawImage(Q.clean,L0,y0,R,96,L0,y0,R,96);
-    for(let k=n-1;k>=0;k--)Q.drawImage(f.im,0,f.top+k,60,1,f.x-30+O[k*2],y0+O[k*2+1],60,1);
-    Q.drawImage(f.im,0,0,60,f.top,f.x-30,y0,60,f.top);Q.drawImage(Q.clean,L0,UPH-9,R,15,L0,UPH-9,R,15)}}
+    f.O=O;f.n=n;const h=Math.max(0,f.heat-.12)/.88,beat=f.s==='S'?.86+.09*Math.sin(now/90)+.07*Math.sin(now/57+1):.8+.2*Math.sin(now/640);f.gl=Math.round(h*beat*24)/24*.95;f.live=f.heat>.72;const key=O.join()+f.gl;if(key!==f.was||f.live){f.was=key;dirty=1}}
+  if(!dirty)return;Q.clearRect(0,y0,LW,102);
+  for(const f of FLAGS)if(f.gl>0){Q.globalAlpha=f.gl;Q.drawImage(f.lit,f.x-60,y0);Q.globalAlpha=1}
+  for(const f of FLAGS){const O=f.O,X=f.x-30;for(let k=f.n-1;k>=0;k--)Q.drawImage(f.im,0,f.top+k,60,1,X+O[k*2],y0+O[k*2+1],60,1);Q.drawImage(f.im,0,0,60,f.top,X,y0,60,f.top);
+    // a King's side throws off a few sparks, an Ace's a steady stream: embers climb from the one, cold motes sink and drift from the other
+    if(f.live){const m=Math.min(9,Math.round((f.heat-.72)*34)),C=f.s==='S'?['#fff0a0','#ff8a18','#c83408']:['#ffffff','#a8f0e4','#3c8890'];for(let k=0;k<m;k++){const b=f.bits[k],p=((now*b.s+b.o)%2600)/2600,x=f.x+(b.x-.5)*40+Math.sin(p*7+k)*4,y=f.s==='S'?y0+74-p*70:y0+30+p*52;Q.fillStyle=C[p<.3?0:p<.7?1:2];const z=p<.5?2:1;if(p<.95)Q.fillRect(Math.round(x),Math.round(y),1,f.s==='S'?z:1)}}}
+  Q.clearRect(0,UPH-9,LW,15)}
 // what darkens or colours the scene falls on the rest of the room too
 function roomTone(){const E=V.end,S=ENVS.S,C=ENVS.C,o=[],add=(r,gg,b,a)=>{a=Math.round(a*50)/50;if(a>0)o.push(`rgba(${r},${gg},${b},${a})`)};
   add(4,2,16,V.dim||0);if(E)add(5,2,12,E.dk||0);add(70,8,0,.2*S);add(26,4,40,.5*C);if(V.sflash&&LASTF-V.sflash.t0<V.sflash.dur)o.push(rgba(V.sflash.col[0]==='#'&&V.sflash.col.length===7?V.sflash.col:'#ffffff',Math.round(V.sflash.a*(1-(LASTF-V.sflash.t0)/V.sflash.dur)*25)/25));if(V.ov&&V.ov.a>0)o.push(rgba(V.ov.col,Math.round(V.ov.a*50)/50));
@@ -4523,8 +4538,8 @@ function roomTone(){const E=V.end,S=ENVS.S,C=ENVS.C,o=[],add=(r,gg,b,a)=>{a=Math
 let upWas=null;
 function layRoom(){const P=document.querySelector('.play'),W=P.clientWidth,H=P.clientHeight,was=PORT;if(!W||!H)return;PORT=matchMedia('(max-aspect-ratio:1/1)').matches;
   if(!PORT){VW=LW;VX=0}else{const need=$('flee').parentNode.offsetHeight+document.querySelector('.stat').offsetHeight+6,k=Math.min(W/206,(H-need)/LH);VW=Math.min(LW,2*Math.ceil(W/k/2));VX=(LW-VW)/2;const w=Math.min(W,VW*k),s=w/VW;
-    if(!LAYS){const st=document.querySelector('.stage'),t=document.createElement('div');t.className='tone';LAYS=[paintWall(),paintFront()];for(const c of LAYS){c.className='lay';c.setAttribute('aria-hidden','true')}st.prepend(...LAYS,t)}
-    LAYS.forEach((c,i)=>{c.style.width=LW*s+'px';c.style.height=c.height*s+'px';c.style.top=(i?LH-6:-UPH)*s+'px'});P.style.setProperty('--vw',w+'px');P.style.setProperty('--th',LH*s+'px');P.style.setProperty('--tb',$('flee').parentNode.offsetHeight+'px');P.vs=s}
+    if(!LAYS){const st=document.querySelector('.stage'),t=document.createElement('div');t.className='tone';LAYS=[paintWall(),paintFront(),mk(LW,UPH+6)];for(const c of LAYS){c.className='lay';c.setAttribute('aria-hidden','true')}st.prepend(LAYS[0],LAYS[1],t,LAYS[2])}
+    LAYS.forEach((c,i)=>{c.style.width=LW*s+'px';c.style.height=c.height*s+'px';c.style.top=(i===1?LH-6:-UPH)*s+'px'});P.style.setProperty('--vw',w+'px');P.style.setProperty('--th',LH*s+'px');P.style.setProperty('--tb',$('flee').parentNode.offsetHeight+'px');P.vs=s}
   placeScene();cv.style.aspectRatio=PORT?VW+'/'+LH:'';resize();tilt();if(was!==PORT&&acting()){const i=V.sel;close();pick(i)}}
 // how far down the picture sits: the wall gets the smaller share of the spare height, and gives it up when a panel needs room
 function tilt(){if(!PORT)return;const P=document.querySelector('.play'),s=P.vs,H=P.clientHeight,st=document.querySelector('.stat').offsetHeight+8,th=$('flee').parentNode.offsetHeight,spare=H-LH*s,rest=Math.max(0,spare-th-st);
