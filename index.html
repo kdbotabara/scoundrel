@@ -1281,7 +1281,7 @@ function pip(x,s,X,Y,sc,p){const on=(i,j)=>i>=0&&j>=0&&i<7&&j<7&&SUITBM[s][j][i]
   const at=(q,r)=>on(Math.floor((a+q)/sc),Math.floor((b+r)/sc));x.fillStyle=!at(-1,0)&&!at(0,-1)||(!at(0,-1)&&a<n/2)?p[2]:!at(1,0)||!at(0,1)?p[0]:p[1];x.fillRect(X+a,Y+b,1,1)}}
 /* the great ones do not come on paper. Each faction has one build, and rank only adds to it.
    Legion, all law: a straight iron frame, riveted plates on the corners, a red field, a pointed shield that holds the mark. Rank brings gold, and heats the mark from dull red to white.
-   Abyss, all growth: a lumpy frame of pale bone (dark flesh was lost against the table and the monsters), a violet field, a ragged wound that holds the mark. Rank lets the void into the bone from the corners in, until it is all pearl with light in its cracks, and brings eyes, teeth, and the mark glows harder. */
+   Abyss, all rot: a chewed slab of pale bone (dark flesh was lost against the table and the monsters) with an infection eating through to black water. Rank spreads it, and brings eyes, sores and arms. Nothing is mirrored. */
 function bcCells(i,j,S,sd){let a=99,b=99;const I=Math.floor(i/S),J=Math.floor(j/S);for(let y=J-1;y<=J+1;y++)for(let x=I-1;x<=I+1;x++){const d=Math.hypot((x+.15+.7*hsh(x+9,y+9,sd))*S-i,(y+.15+.7*hsh(x+9,y+9,sd+5))*S-j);if(d<a){b=a;a=d}else if(d<b)b=d}return b-a}
 const BC_IRON=['#121016','#34323c','#5c5a68','#9a98a8'],BC_GOLD=['#4a2404','#a06818','#e0a830','#fff0a0'],
   BC_HEAT=[['#5a100c','#b02c1c','#f07048'],['#8a1c08','#e85018','#ffb060'],['#b83004','#ff8a18','#ffe880'],['#ff8a10','#fff0a0','#ffffff']],
@@ -1301,20 +1301,8 @@ function bossLegion(c,W,H,x,dot,big){const r=c.v-11,cx=(W-1)/2,cy=(H-1)/2,b=big?
   const riv=r?BC_GOLD[3]:BC_IRON[3],mid=[[Math.floor(cx),1],[Math.floor(cx),H-3],[1,Math.floor(cy)],[W-3,Math.floor(cy)]];for(const[X,Y]of mid){dot(X,Y,riv);dot(X+1,Y,riv);dot(X,Y+1,r?BC_GOLD[1]:BC_IRON[1]);dot(X+1,Y+1,r?BC_GOLD[1]:BC_IRON[1])}
   if(r>1)for(const d of[-1,1])for(let k=0;k<(big?3:2);k++)for(let a=-k;a<=k;a++){dot(cx+a+(a<0?-.5:.5)*0,Math.round(cy+d*(ry-(big?1:0)-k+(big?1:1))),BC_GOLD[a<0?3:2])} // the shield is crowned
   return{p:BC_HEAT[r],h:r===3?'#c83408':r===2?'#5a0c06':'#050304'}}
-function bossAbyss(c,W,H,x,dot,big){const r=c.v-11,cx=(W-1)/2,cy=(H-1)/2,sd=41,b=big?4.8:3.6,F=['#160a1c','#8c7450','#d8c698','#fff6d8'],SL=[['#2a1440','#6e4884','#b898c4','#e4d0ec'],['#2a1440','#6e4884','#b898c4','#e4d0ec'],['#2a1440','#7648a0','#c0a0d8','#ecdcf8'],['#2a1440','#9a54dc','#e2d0f2','#ffffff']][r],R=big?12.6:8.4,eye=(X,Y,w,ir)=>{X=Math.round(X);Y=Math.round(Y);const h=w>2?2:1;for(let v=-h-1;v<=h+1;v++)for(let u=-w-1;u<=w+1;u++){const d=(u/(w+.6))**2+(v/(h+.5))**2;if(d<=1.7)dot(X+u,Y+v,d>1?F[0]:'#f4ecc8')}const g2=w>2?1:0;for(let v=-g2;v<=g2;v++)for(let u=-g2;u<=g2;u++)dot(X+u,Y+v,ir);dot(X,Y,'#08020a');if(!g2)dot(X+1,Y,ir)};
-  const per=(i,j)=>{const a=Math.atan2((j-cy)/H,(i-cx)/W);return Math.sin(a*5+1)*.9+Math.sin(a*11+2)*.7};
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const e=Math.min(i,j,W-1-i,H-1-j),lt=Math.min(i,j)<=Math.min(W-1-i,H-1-j),n=hsh(i,j,sd),bw=b+per(i,j)*(big?1.1:.8)+(r===3?.4:0),a=Math.atan2(j-cy,i-cx),D=Math.hypot(i-cx,(j-cy)*.8),w=R+Math.sin(a*3+.6)*.9+Math.sin(a*7+2)*.8+hsh(Math.round(a*4)+20,3,sd)*.7;let k;
-    if(e===0)k=F[0];else if(e<bw-.5){const wt=Math.abs(i-cx)/cx+Math.abs(j-cy)/cy+Math.sin(i*.9+j*.7)*.07-[9,1.5,1.16,0][r],wet=wt>0,m=wet?SL:F;k=e===1?m[lt?3:2]:m[2];if(bcCells(i,j,r===3?big?9:7:big?6:5,sd+3)<(r===3?.8:.55))k=m[1];else if(wet&&e>1&&lt&&hsh(i>>1,j>>1,sd+6)>.86)k=m[3];if(e>=bw-1.5||wet&&wt<.07&&r<3)k=m[1]}else if(e<bw+.5)k=F[0];
-    else if(D<w){const q=w-D;k=q<1.1?(a<0?'#f07898':'#c83a62'):q<2.2?'#6a1438':r===3?(n>.94?'#ffffff':n>.88?'#8a50d0':q<4?'#2c0c4c':'#0a0214'):q<3.2?'#2c0820':'#12040f'}
-    else if(r===3){const q=D-w+Math.sin(a*6)*.9+Math.sin(a*13+1)*.5;k=q<(big?1.6:1.2)?'#b04af0':n>.9?'#5a22a0':'#421484'}
-    else{const v=bcCells(i,j,big?6:5,sd);k=v<.8?'#8a3a8c':n>.88?'#5c2464':'#481a52'}
-    dot(i,j,k)}
-  const rim=a=>R+Math.sin(a*3+.6)*.9+Math.sin(a*7+2)*.8,pt=(a,q)=>[cx+Math.cos(a)*q,cy+Math.sin(a)*q/.8];
-  if(r>1){const N=big?14:r===3?8:9;for(let k=0;k<N;k++){const a=k/N*6.2832+.2,l=big?3.4:2.2,q0=rim(a);for(let u=0;u<=l;u+=.5){const z=(1-u/l)*(big?1.2:.8);for(let v=-z;v<=z;v+=.5){const[X,Y]=pt(a+v/q0,q0-u);dot(Math.round(X),Math.round(Y),u>l-1?'#ffffff':v>0?'#d8c098':'#fff4dc')}}}} // the wound grows teeth
-  const E=big?[[30,8,3],[5,37,3],[31,29,2],[5,16,2],[31,25,2],[4,26,2]]:[[20,5,2],[3,25,2],[21,19,1],[3,12,1]],ne=[1,2,big?4:3,2][r];for(let k=0;k<ne;k++)eye(E[k][0],E[k][1],E[k][2],k%2?'#c88a28':'#8a4cc8');
-  return{p:BC_GLOW[r],h:r===3?'#0a0214':'#0a0408',eye:r===3}}
 // the rank, in the corner of the bosses' cards: struck square into the Legion's metal, grown crooked in the Abyss's bone
-let LETR=1;const RANKL={big:['..##./..##./..##./..##./#.##./####./.##..','.###./##.##/##.##/##.##/##.##/##.#./.##.#','##.##/##.##/####./###../####./##.##/##.##','.###./##.##/##.##/#####/##.##/##.##/##.##'],small:['..#/..#/..#/#.#/.#.','###/#.#/#.#/###/..#','#.#/#.#/##./#.#/#.#','.#./#.#/###/#.#/#.#'],
+const RANKL={big:['..##./..##./..##./..##./#.##./####./.##..','.###./##.##/##.##/##.##/##.##/##.#./.##.#','##.##/##.##/####./###../####./##.##/##.##','.###./##.##/##.##/#####/##.##/##.##/##.##'],small:['..#/..#/..#/#.#/.#.','###/#.#/#.#/###/..#','#.#/#.#/##./#.#/#.#','.#./#.#/###/#.#/#.#'],
   wild:['..##./..##./..##./...##/...##/#..##/##.##/.###.','.##../##.#./#..##/#..##/##.##/##.#./.####/...##','##..#/##.##/####./##.../###../####./##.##/#...#','..#../.##../.###./##.#./####./##.##/##..#/#...#']};
 const rankOn=(k,r,X,Y,fn)=>RANKL[k][r].split('/').forEach((l,j)=>[...l].forEach((q,i)=>q==='#'&&fn(X+i,Y+j,i,j)));
 let MARK=null; // while this is a list, the letter goes in it instead of on the card: the piles stamp it on afterwards, pixel for pixel, because a card laid in perspective drops whole columns out of anything this small
@@ -1324,57 +1312,6 @@ function rankMark(c,W,H,dot,big){const r=c.v-11,put=MARK?(x,y,q,l)=>MARK.push([x
   else{const X=big?2:2,Y=big?3:3,k=big?'wild':'small',on=new Set();rankOn(k,r,X,Y,(x,y)=>on.add(x+y*99));
     rankOn(k,r,X,Y,(x,y)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(!on.has(x+a+(y+b)*99))put(x+a,y+b,'#3a1028')});
     rankOn(k,r,X,Y,(x,y,i,j)=>put(x,y,j%4===3?'#a8f0e4':'#ffffff'))}}
-let CLUBL=7; // which look the clubs wear: 0 bone, 1 torn card, 2 eye, 3 idol, 4 maw (previews only)
-const abFrame=(W,H,fn,dot)=>{const cx=(W-1)/2,cy=(H-1)/2;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const e=Math.min(i,j,W-1-i,H-1-j);dot(i,j,fn(i,j,e,(i-cx)/(W/2),(j-cy)/(H/2),hsh(i,j,53)))}};
-const CLUBV=[null,
- // 1: a playing card, torn open from behind
- (r,W,H,dot,big)=>{const base=[.5,.62,.73,.84][r],tri=(x,k)=>{const f=x-Math.floor(x);return(f<k?f/k:(1-f)/(1-k))},cx=(W-1)/2,cy=(H-1)/2,
-   gap=(i,j)=>{const a=Math.atan2((j-cy)/H,(i-cx)/W)/6.2832+.5,X=Math.abs(i-cx)/(W/2),Y=Math.abs(j-cy)/(H/2),q=(X**3+Y**3)**(1/3),n=big?9:8;let t=base+(tri(a*n+.2,.7)-.5)*.17+(tri(a*n*2.3+.6,.3)-.5)*.07;
-     const rip=[[],[.13],[.13,.62,.86],[.05,.17,.31,.44,.58,.7,.83,.95]][r];for(const p of rip){let d=Math.abs(a-p);d=Math.min(d,1-d);const w=(r===3?.02:.022)*(1.5-q*.75);if(d<w)t=2}return q<t}; // true: nothing there any more
-   abFrame(W,H,(i,j,e,X,Y,n)=>{const lt=Math.min(i,j)<=Math.min(W-1-i,H-1-j);
-     if(!gap(i,j)){const near=gap(i+1,j)||gap(i,j+1)||gap(i-1,j)||gap(i,j-1);if(near)return r===3?'#ffffff':'#fffaf0';if(e===0)return'#5a4430';if(e===1)return lt?'#fff4d8':'#b89c70';return hsh(i>>2,j>>2,9)>.8?'#d4bc8c':n>.9?'#dcc898':n<.08?'#fbf2d8':'#ecdcb4'}
-     const up=!gap(i-1,j-1)||!gap(i,j-1)||!gap(i-1,j);if(up)return'#06020e'; // the shadow the paper throws
-     const d=Math.hypot(X,Y*1.1),a=Math.atan2(Y,X),sp=((a/6.2832*2+d*1.1+4)%1);if(n>(r>1?.965:.98))return'#ffffff';if(r>0&&sp<.16+.05*r)return r===3?'#b070ff':r===2?'#7a40c8':'#4c2888';if(r>0&&sp<.3+.05*r)return r===3?'#6a2cc0':'#34186a';return n>.8?'#1e0e3c':'#140828'},dot);
-   return{p:BC_GLOW[r],h:'#08020f'}},
- // 2: an eye, and it opens
- (r,W,H,dot,big)=>{const op=[.3,.48,.68,.86][r],lid=(X)=>op*Math.max(0,1-(Math.abs(X)/.94)**2.2)**.75,SK=['#2a1220','#8a5564','#c99a98','#f0d0c0'],IR=[['#4a3418','#8a6428','#c89c48'],['#4a2470','#7a48b0','#b088e0'],['#6a1020','#b82838','#f07060'],['#a85c10','#f0b030','#fff0b0']][r];
-   abFrame(W,H,(i,j,e,X,Y,n)=>{const lt=Math.min(i,j)<=Math.min(W-1-i,H-1-j),h=lid(X),y=Math.abs(Y),dy=(y-h)*H/2;
-     if(dy<0&&Math.abs(X)<.94){const d=Math.hypot(X*W/2,Y*H/2),R=big?11.5:7.6;if(dy>-1.2&&Y<0)return'#6a3a48';if(d<R)return d>R-1.2?IR[0]:((Math.atan2(Y*H,X*W)/6.2832*(big?22:15)+30)%1)<.45?IR[1]:d<R*.62?IR[2]:IR[1];const v=bcCells(i,j,big?9:7,12);if(r>1&&v<.55)return'#d87068';return dy>-2.2?'#d8c4b0':n>.9?'#e8d8c0':'#f8eedc'}
-     if(e===0)return SK[0];if(dy<1.3)return'#4a1c30'; // the lash line
-     if(e===1)return SK[lt?3:1];const g0=big?5.2:3.8,f=(dy+.8)%g0;return f<1&&Math.abs(X)<.86-.05*dy/g0?SK[1]:f<2&&Math.abs(X)<.8&&dy<g0*2?SK[3]:hsh(i>>2,j>>1,31)>.88?'#b8848a':SK[2]},dot);
-   if(r>0)for(let k=0;k<(big?9:7);k++){const X=-.8+1.6*k/((big?9:7)-1),l=(big?3:2)+(r>1?1:0);for(const d of[-1,1])for(let q=0;q<l-(d>0?1:0);q++)dot(Math.round((X*(1+q*.02)+1)*W/2-.5),Math.round((H-1)/2+d*(lid(X)*H/2+1.2+q)),'#1c0a16')}
-   return{p:r===3?['#1a0408','#2c0810','#5a1c20']:['#08030c','#160a1a','#3a2440'],h:r===3?'#fff0b0':IR[2],clip:(i,j)=>{const X=(i-(W-1)/2)/(W/2),Y=(j-(H-1)/2)/(H/2);return Math.abs(Y)*H/2<lid(X)*H/2-(Y<0?1:0)}}},
- // 3: an idol of sea-stone over black water, and what lives under it
- (r,W,H,dot,big)=>{const ST=['#141c24','#5c7078','#9cb0b0','#dce8e0'],cx=(W-1)/2,cy=(H-1)/2,b=big?6:4.2;
-   abFrame(W,H,(i,j,e,X,Y,n)=>{const lt=Math.min(i,j)<=Math.min(W-1-i,H-1-j),q=(Math.abs(X)**4+Math.abs(Y*1.02)**4)**.25,D=(1-q)*W/2;
-     if(e===0)return ST[0];if(D>b){if(D<b+1)return'#081018';const v=Math.sin(j*.9+Math.sin(i*.5)*1.4);return v>.72?(r===3?'#7ad0cc':'#2c5a68'):r===3&&v>.4?'#2a7078':n>.93?'#1c4450':'#0e2430'}
-     if(e===1)return ST[lt?3:1];const cr=bcCells(i,j,big?9:7,22);if(r>1&&cr<.6)return r===3?'#b8fff0':'#2a3a44';if(D>b-1.1)return ST[lt?1:3];const k=(i+j)%(big?6:5);return Math.abs(D-b*.55)<.6&&k<(big?3:2)?ST[1]:n>.9?ST[1]:n<.1?ST[3]:ST[2]},dot);
-   const T3=[[[.55,.62],[1,.8],[.86,1.02],[.45,.93]],[[-.5,.55],[-1.05,.6],[-.95,1.04],[-.4,.92]],[[.6,-.4],[1.08,-.5],[.98,-1.04],[.45,-.92]],[[-.55,-.45],[-1.08,-.3],[-1,-1.02],[-.4,-.95]],[[-.5,.1],[-.8,-.25],[-1.05,.05],[-.92,.36]],[[.5,0],[.8,.35],[1.05,.1],[.92,-.22]]],nT=[1,2,4,6][r],B=(p,u)=>{const v=1-u;return[0,1].map(k=>v*v*v*p[0][k]+3*v*v*u*p[1][k]+3*v*u*u*p[2][k]+u*u*u*p[3][k])};
-   for(const pass of[0,1,2])for(let t=0;t<nT;t++)for(let u=0;u<=1.001;u+=.025){const[X,Y]=B(T3[t],u),x=cx+X*W/2,y=cy+Y*H/2,R=Math.max(0,(big?2.6:1.7)*(1.15-u*.95));const z=Math.round(R);if(pass===0){for(let a=-z-1;a<=z+1;a++)for(let q=-z-1;q<=z+1;q++)if(a*a+q*q<=(z+1)**2+.8)dot(Math.round(x+a),Math.round(y+q),'#1a0a1c')}else if(pass===1){for(let a=-z;a<=z;a++)for(let q=-z;q<=z;q++)if(a*a+q*q<=z*z+.8)dot(Math.round(x+a),Math.round(y+q),a+q<0?'#b45c88':'#7a3460')}else if(Math.round(u*40)%(big?5:6)===0&&u<.9)dot(Math.round(x),Math.round(y),'#f4c8cc')}
-   return{p:[['#2a4a50','#5c8a8c','#98bcb8'],['#2c6068','#70aeac','#b8dcd4'],['#3a8088','#98d8d0','#e0fff4'],['#58b0b0','#dcfff4','#ffffff']][r],h:'#050c12',eye2:r===3}},
- // 4: a round mouth with no jaw
- (r,W,H,dot,big)=>{const GM=['#200a14','#84364a','#c87078','#f0b0a8'],cx=(W-1)/2,cy=(H-1)/2,ry=1.32,D=(i,j)=>Math.max(Math.hypot(i-cx,(j-cy)/ry),0),R0=big?16.6:10.8;
-   abFrame(W,H,(i,j,e,X,Y,n)=>{const lt=Math.min(i,j)<=Math.min(W-1-i,H-1-j),d=D(i,j),a=Math.atan2((j-cy)/ry,i-cx);if(e===0)return GM[0];
-     if(d<R0){const q=d/R0;return q>.94?'#4a1426':q>.72?'#6a2036':q>.5?'#481226':'#1c0610'}
-     if(e===1)return GM[lt?3:1];const f=((a/6.2832*12+40.3)%1);return d<R0+1.3?GM[1]:f<.14?GM[1]:f>.3&&f<.5&&d>R0+2.5?GM[3]:GM[2]},dot);
-   const rings=[[1],[1],[1,.68],[1,.7]][r],len=[big?3.6:2.4,big?6:4,big?4.6:3,big?6.4:4.2][r];rings.forEach((f,k)=>{const R=R0*f,N=k?(big?9:8):(big?12:10),l=len*(k?.62:1);for(let t=0;t<N;t++){const a=(t+(k%2)*.5)/N*6.2832+.1;for(const o of[1,0])for(let u=0;u<=l+(o?.6:0);u+=.4){const z=(1-u/(l+.4))*(big?2.4:1.5)*(k?.8:1)+(o?.8:0);for(let v=-z;v<=z;v+=.45){const x=cx+Math.cos(a+v/R)*(R-u),y=cy+Math.sin(a+v/R)*(R-u)*ry;if(Math.min(x,y,W-1-x,H-1-y)<1)continue;dot(Math.round(x),Math.round(y),o?'#2a0a16':v>z*.25?'#c8a888':u<1&&!k?'#e8d0b0':'#fff4e0')}}}});
-   return{p:[['#5a1020','#a02838','#e06860'],['#7a1424','#cc3c40','#ff9078'],['#a02828','#f07058','#ffd0a8'],['#d86848','#ffe8c0','#ffffff']][r],h:'#120308'}}];
-// the bone and the idol together: a slab of old bone (or sea-stone), a ragged hole down to black water, eyes in the frame, arms over the corners
-const idol2=stone=>(r,W,H,dot,big)=>{const cx=(W-1)/2,cy=(H-1)/2,b=big?6.4:4.5,F=stone?[['#141c24','#5c7078','#9cb0b0','#dce8e0'],['#141c24','#64808a','#b4cccc','#f4fffa']][r===3?1:0]:[['#1a1016','#8c7450','#d8c698','#fff6d8'],['#1a1016','#8c8474','#e4dcc4','#ffffff']][r===3?1:0],
-   edge=(i,j)=>{const a=Math.atan2((j-cy)/H,(i-cx)/W);return b+(Math.sin(a*5+1)*.8+Math.sin(a*11+2)*.6)*(big?1.1:.75)};
-   abFrame(W,H,(i,j,e,X,Y,n)=>{const lt=Math.min(i,j)<=Math.min(W-1-i,H-1-j),q=(Math.abs(X)**5+Math.abs(Y)**5)**.2,D=(1-q)*W/2+(big?.4:.2),w=edge(i,j);
-     if(e===0)return F[0];
-     if(D>w){const d=D-w;if(d<1)return'#7a3454';if(d<2)return'#2c1024';const v=Math.sin(j*.85+Math.sin(i*.45+1)*1.5);return v>.75?['#23505c','#2c6470','#3c8890','#7ad0cc'][r]:r===3&&v>.35?'#2a7078':n>.94?'#1c4450':'#0c1f2a'}
-     if(e===1)return F[lt?3:1];if(D>w-1.1)return F[1];const cr=bcCells(i,j,big?9:7,22);if(cr<.62)return r===3?'#6ac8c4':F[1];return n>.92?F[1]:n<.09?F[3]:F[2]},dot);
-   const arms=[[1,1],[-1,-1],[-1,1],[1,-1]].map(([a,q])=>[[.34*a,.44*q],[.74*a,.42*q],[1.02*a,.84*q],[.5*a,.8*q]]).slice(0,[1,2,4,4][r]),B=(p,u)=>{const v=1-u;return[0,1].map(k=>v*v*v*p[0][k]+3*v*v*u*p[1][k]+3*v*u*u*p[2][k]+u*u*u*p[3][k])},R0=(big?2.3:1.5)+(r===3?.3:0);
-   for(const pass of[0,1,2])for(const p of arms)for(let u=0;u<=1.001;u+=.02){const[X,Y]=B(p,u),x=cx+X*W/2,y=cy+Y*H/2,z=Math.round(Math.max(0,R0*(1.1-u*.9)));
-     if(pass===0){for(let a=-z-1;a<=z+1;a++)for(let q=-z-1;q<=z+1;q++)if(a*a+q*q<=(z+1)**2+.8)dot(Math.round(x+a),Math.round(y+q),'#1c0a1e')}
-     else if(pass===1){for(let a=-z;a<=z;a++)for(let q=-z;q<=z;q++)if(a*a+q*q<=z*z+.8)dot(Math.round(x+a),Math.round(y+q),a+q<0?'#a85c98':'#6c3266')}
-     else if(Math.round(u*50)%(big?7:9)===3&&u<.85)dot(Math.round(x),Math.round(y),'#f0c0cc')}
-   const eye=(X,Y,w,h,ir)=>{X=Math.round(X);Y=Math.round(Y);for(let v=-h-1;v<=h+1;v++)for(let u=-w-1;u<=w+1;u++){const d=(u/(w+.6))**2+(v/(h+.5))**2;if(d<=1.75)dot(X+u,Y+v,d>1?F[0]:v===-h?'#c8b890':'#f8f0d4')}const k=h>1?1:0;for(let v=-k;v<=k;v++)for(let u=-1;u<=1;u++)dot(X+u,Y+v,ir);dot(X,Y,'#08020a');if(k)dot(X-1,Y-1,'#ffe8b0')};
-   const E=big?[[17.5,43,4,2],[17.5,4,4,2],[4,23.5,2,2],[31,23.5,2,2]]:[[11.5,30,3,1],[11.5,3,3,1],[3,16.5,1,1],[20,16.5,1,1]];for(const[X,Y,w,h]of E.slice(0,[1,2,4,4][r]))eye(X,Y,w,h,r===3?'#b01838':'#c08020');
-   return{p:[['#34585e','#6c9c9c','#a8ccc6'],['#2c6068','#70aeac','#b8dcd4'],['#3a8088','#98d8d0','#e0fff4'],['#58b0b0','#dcfff4','#ffffff']][r],h:'#050c12',eye:r===3}};
-CLUBV[5]=idol2(0);CLUBV[6]=idol2(1);
 // the same bone, festering: an infection that spreads. Everything is placed by hand on a 36x48 card and nothing is mirrored
 const FEST={
   hole:[[[18,24,8.5],[14,18,4.5]],[[18,24,9],[13,17,5.5],[24,31,4.5]],[[18,24,9.5],[12,16,6],[25,32,5.5],[8,27,4],[2,29,3.2]],[[18,24,10],[12,15,6.5],[26,33,6],[7,29,4.5],[1,31,4],[28,12,5],[34,8,4]]],
@@ -1382,8 +1319,8 @@ const FEST={
   eyes:[[[28.5,40,3.2,-1,-1]],[[29,41,3.4,-1,-1],[22.5,42.8,2.2,1,0],[17,6.5,2.5,1,1]],[[28.5,41,3.6,-1,-1],[21.5,43,2.3,1,0],[16.5,7,3,1,1],[22.5,5.5,2.1,0,1],[31,21,2.3,-1,0]],[[27,39.5,4.4,-1,-1],[19.5,42.5,2.4,1,-1],[16.8,7.2,3.5,1,1],[23.3,5.4,2.2,0,1],[31,23,2.6,-1,0]]],
   sores:[[[6,36,1.9],[30,9,1.5]],[[6,37,2.4],[9.5,41.5,1.5],[31,10,1.9]],[[7,40,2.7],[11.5,44,1.7],[31,9,2.2],[27,5.5,1.4]],[[31.5,33,1.9]]],
   arms:[[[[13,31],[8,37],[11,45],[4,44],1.7]],[[[12,31],[6,36],[12,46],[3,45],2.1],[[23,17],[29,15],[27,8],[33,5],1.4]],[[[11,33],[4,37],[13,45],[3,43],2.4],[[24,16],[30,17],[25,8],[33,4],1.9],[[24,34],[32,31],[31,27],[35,28],1.4]],[[[12,34],[4,36],[16,45],[4,42],2.7],[[22,14],[27,17],[21,6],[29,3],2.1],[[25,34],[34,33],[29,27],[35,26],1.7],[[9,19],[2,24],[5,17],[1,20],1.5]]]};
-CLUBV[7]=(r,W,H,dot,big)=>{const sx=W/36,sy=H/48,s=big?1:.69,cx=(W-1)/2,cy=(H-1)/2,F=r===3?['#1a1016','#8c7c70','#dccfb8','#fffaf0']:['#1a1016','#8c7450','#d8c698','#fff6d8'],HO=FEST.hole[r],
-   f=(i,j)=>{const x=(i+.5)/sx,y=(j+.5)/sy;let v=0;for(const[a,b,R]of HO)v+=(R*R)/((x-a)**2+((y-b)*.86)**2+.01);if(LETR&&x<(big?11.5:9.5)&&y<(big?14.5:13))return .1;const e=Math.min(x,y,36-x,48-y),br=r>1&&x<8&&Math.abs(y-29.5)<(r===3?6.5:4.5)||r===3&&x>27&&y<13&&Math.abs(x-36+y*.6)<6.5,sh=br?1:e<3.4+Math.sin((x+y)*.5)*1.1?.3:e<5.4?.72:1;return v*sh*(1+.16*Math.sin(x*1.1+y*.6)+.13*Math.sin(y*1.7-x*.5))},
+function bossAbyss(c,W,H,dot,big){const r=c.v-11,sx=W/36,sy=H/48,s=big?1:.69,cx=(W-1)/2,cy=(H-1)/2,F=r===3?['#1a1016','#8c7c70','#dccfb8','#fffaf0']:['#1a1016','#8c7450','#d8c698','#fff6d8'],HO=FEST.hole[r],
+   f=(i,j)=>{const x=(i+.5)/sx,y=(j+.5)/sy;let v=0;for(const[a,b,R]of HO)v+=(R*R)/((x-a)**2+((y-b)*.86)**2+.01);if(x<(big?11.5:9.5)&&y<(big?14.5:13))return .1;const e=Math.min(x,y,36-x,48-y),br=r>1&&x<8&&Math.abs(y-29.5)<(r===3?6.5:4.5)||r===3&&x>27&&y<13&&Math.abs(x-36+y*.6)<6.5,sh=br?1:e<3.4+Math.sin((x+y)*.5)*1.1?.3:e<5.4?.72:1;return v*sh*(1+.16*Math.sin(x*1.1+y*.6)+.13*Math.sin(y*1.7-x*.5))},
    bite=(i,j)=>{const e=Math.min(i,j,W-1-i,H-1-j),t=i===e||W-1-i===e?j:i,sd=i===e?1:W-1-i===e?2:j===e?3:4,v=Math.sin(t*.55/sx+sd*2.1)+Math.sin(t*1.25/sx+sd);return e<(v>1.25+(3-r)*.12?big?2:1:v>.75?1:0)}; // chewed round the edge
    const at=(i,j)=>i<0||j<0||i>=W||j>=H||bite(i,j);
    for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(at(i,j))continue;const rimE=at(i-1,j)||at(i+1,j)||at(i,j-1)||at(i,j+1),v=f(i,j),n=hsh(i,j,53),lt=v>f(i+1,j+1);let k;
@@ -1401,11 +1338,11 @@ CLUBV[7]=(r,W,H,dot,big)=>{const sx=W/36,sy=H/48,s=big?1:.69,cx=(W-1)/2,cy=(H-1)
      const z=pass?q:q+1;for(let b=-z;b<=z;b++)for(let a=-z;a<=z;a++)if(a*a+b*b<=z*z+.8)dot(Math.round(X)+a,Math.round(Y)+b,pass?(a+b<0?'#a85c98':'#6c3266'):'#1c0a1e')}
    for(const[x,y,R0,lx,ly]of FEST.eyes[r]){const[X,Y]=px(x,y),R=Math.max(1,R0*s),ir=r===3?'#b01838':'#b87818';disc(X,Y,R+1.2,d=>'#3a1026');disc(X,Y,R,(d,a,b)=>b<-R*.55?'#c8a898':d>.8&&R>2?'#e0b8a8':'#f8ecd0');
      const e=R>2.4?1.6:R>1.6?1:.3,ox=X+lx*(R>1.6?.9:.3),oy=Y+ly*(R>1.6?.9:.3);disc(ox,oy,e,()=>ir);dot(Math.round(ox),Math.round(oy),'#08020a');if(R>2.4)dot(Math.round(ox)-1,Math.round(oy)-1,'#ffe0a0')}
-   return{p:[['#34585e','#6c9c9c','#a8ccc6'],['#2c6068','#70aeac','#b8dcd4'],['#3a8088','#98d8d0','#e0fff4'],['#58b0b0','#dcfff4','#ffffff']][r],h:'#050c12',eye:r===3,cut:at}};
-function paintBoss(c,W,H){const t=mk(W,H),x=t.getContext('2d'),dot=(X,Y,q)=>{if(X<0||Y<0||X>=W||Y>=H)return;x.fillStyle=q;x.fillRect(Math.round(X),Math.round(Y),1,1)},big=W>30,o=c.s==='C'&&CLUBL?CLUBV[CLUBL](c.v-11,W,H,dot,big):(c.s==='S'?bossLegion:bossAbyss)(c,W,H,x,dot,big);const under=o.clip&&x.getImageData(0,0,W,H);
-  const ps=big?2.3:1.6,n=Math.round(7*ps),px=Math.round((W-n)/2),py=Math.round((H-n)/2);for(const[a,q]of[[-1,0],[1,0],[0,-1],[0,1]])pip(x,c.s,px+a,py+q,ps,[o.h,o.h,o.h]);pip(x,c.s,px,py,ps,o.p);if(under){const D=x.getImageData(0,0,W,H);for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(!o.clip(i,j))for(let q=0,k=(j*W+i)*4;q<4;q++)D.data[k+q]=under.data[k+q];x.putImageData(D,0,0)}
+   return{p:[['#34585e','#6c9c9c','#a8ccc6'],['#2c6068','#70aeac','#b8dcd4'],['#3a8088','#98d8d0','#e0fff4'],['#58b0b0','#dcfff4','#ffffff']][r],h:'#050c12',eye:r===3,cut:at}}
+function paintBoss(c,W,H){const t=mk(W,H),x=t.getContext('2d'),dot=(X,Y,q)=>{if(X<0||Y<0||X>=W||Y>=H)return;x.fillStyle=q;x.fillRect(Math.round(X),Math.round(Y),1,1)},big=W>30,o=c.s==='S'?bossLegion(c,W,H,x,dot,big):bossAbyss(c,W,H,dot,big);
+  const ps=big?2.3:1.6,n=Math.round(7*ps),px=Math.round((W-n)/2),py=Math.round((H-n)/2);for(const[a,q]of[[-1,0],[1,0],[0,-1],[0,1]])pip(x,c.s,px+a,py+q,ps,[o.h,o.h,o.h]);pip(x,c.s,px,py,ps,o.p);
   if(o.eye){const X=Math.floor((W-1)/2),Y=Math.floor((H-1)/2)-(big?1:0),R=big?3:2;for(let v=-R;v<=R;v++)for(let u=-R-1;u<=R+1;u++){const d=(u/(R+1))**2+(v/R)**2;if(d<=1.1)dot(X+u,Y+v,d>.72?'#1a0424':'#fff4d0')}for(let v=1-R+(big?1:1);v<R-(big?1:0);v++)for(let u=-1;u<=1;u++)dot(X+u,Y+v,'#b01850');dot(X,Y,'#08020a')}
-  if(LETR&&(c.s==='S'||CLUBL===7))rankMark(c,W,H,(X,Y,q)=>{if(!o.cut||!o.cut(X,Y))dot(X,Y,q)},big);
+  rankMark(c,W,H,(X,Y,q)=>{if(!o.cut||!o.cut(X,Y))dot(X,Y,q)},big);
   if(o.cut)for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(o.cut(i,j))x.clearRect(i,j,1,1);
   for(const[a,q]of[[0,0],[W-1,0],[0,H-1],[W-1,H-1]])x.clearRect(a,q,1,1);
   return t}
