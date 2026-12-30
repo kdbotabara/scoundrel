@@ -4445,18 +4445,21 @@ const flee=()=>{if(acting())close();if(AUTO.on||V.end)return;if(canAvoid()&&!mod
    The scene itself never changes shape. Held upright, the middle of it is shown larger, and two still pictures carry the room on past its edges:
    the wall climbing into the dark, and the carved front of the table, where the controls sit. When something needs the space below, the view tilts down. */
 /* two flags that are not the same flag. The Legion's is a parade standard: iron, rivets, a plumb line down the middle, both halves alike.
-   The Abyss's is a skin: a crooked bone on one nail, a hide sewn out of pieces, and something that has started to grow through it. 60x92, the middle at 30 */
+   The Abyss's is a skin: a crooked bone on one nail, a hide sewn out of pieces, and the wound the rest of them came out of. 60x92, the middle at 30 */
 function paintFlag(s){const W=60,H=92,c=mk(W,H),x=c.getContext('2d'),dot=(X,Y,q)=>{x.fillStyle=q;x.fillRect(Math.round(X),Math.round(Y),1,1)},m=30;
-  if(s==='S'){const top=20,w=16,G4=BC_GOLD,I=['#0c0a10','#34323c','#5c5a68','#9a98a8'],RD=['#1c0508','#420c12','#641820','#84262a','#a43a34'],end=X=>50+Math.round(Math.abs(X)*.72);
+  if(s==='S'){const top=20,w=16,G4=BC_GOLD,I=['#0c0a10','#34323c','#5c5a68','#9a98a8'],RD=['#1c0508','#420c12','#641820','#84262a','#a43a34'],OLD=['#22100e','#4a2420','#6a3830','#864e40','#9c6450'],worn=(X,y)=>bcCells(X+50,y+50,13,91)<2.2&&hsh(X+30>>1,y>>1,92)>.3||y>38&&hsh(X+30>>1,y>>1,93)<(y-34)*.016,nick=(X,y)=>X===w&&y>43&&y<47||X===w-1&&y>44&&y<46||X===-w&&(y===21||y===22)||X===-w+1&&y===end(X)-1,end=X=>50+Math.round(Math.abs(X)*.72);
     for(const d of[-1,1]){for(let Y=4;Y<top-3;Y++){const X=m+d*15;if(Y%4<2){dot(X-1,Y,I[2]);dot(X+1,Y,I[1]);dot(X,Y,I[0])}else dot(X,Y,I[3])}for(let a=-2;a<=2;a++)for(let b=0;b<4;b++)dot(m+d*15+a,1+b,Math.abs(a)===2||b===3?I[0]:b?I[2]:I[3])} // two chains, on two plates
-    for(let X=-w;X<=w;X++)for(let Y=top;Y<top+end(X);Y++){const A=Math.abs(X),y=Y-top,e=Math.min(w-A,end(X)-1-y),n=hsh(A,y,61);let l=2.2+Math.cos(A*.79)*.95-(y<3?1.4:0)-(X>0?.25:0);let k=RD[Math.max(0,Math.min(4,Math.round(l+(n-.5)*.4)))];
-      if((A+y)%8===0||(A-y+800)%8===0)k=RD[Math.max(0,Math.round(l)-1)];
-      if(e===0)k=RD[0];else if(e===1||e===2)k=e===1?(l>2?G4[2]:G4[1]):l>2.4?G4[3]:G4[2];else if(e===3)k=RD[0];if(y>=5&&y<8&&A<w-3)k=y===6?(l>2?G4[2]:G4[1]):RD[0]; // a gold hem, and a bar across the top
+    for(let X=-w;X<=w;X++)for(let Y=top;Y<top+end(X);Y++){const A=Math.abs(X),y=Y-top;if(nick(X,y))continue;const e=Math.min(w-A,end(X)-1-y),n=hsh(A,y,61);let l=2.2+Math.cos(A*.79)*.95-(y<3?1.4:0)-(X>0?.25:0);const R=worn(X,y)?OLD:RD;let k=R[Math.max(0,Math.min(4,Math.round(l+(n-.5)*.4)))];
+      if((A+y)%8===0||(A-y+800)%8===0)k=R[Math.max(0,Math.round(l)-1)];
+      if(e===0)k=RD[0];else if(e===1||e===2){k=e===1?(l>2?G4[2]:G4[1]):l>2.4?G4[3]:G4[2];const rub=hsh(X+30,y>>1,94);if(rub>.8)k='#9a7438';if(rub>.94)k='#6a4a24'}else if(e===3)k=RD[0];if(y>=5&&y<8&&A<w-3)k=y===6?(l>2?G4[2]:G4[1]):RD[0]; // a gold hem, and a bar across the top
       dot(m+X,Y,k)}
-    for(let X=-w+1;X<w;X+=2){const Y=top+end(X);dot(m+X,Y,G4[2]);dot(m+X,Y+1,G4[1]);dot(m+X,Y+2,G4[0])} // fringe
-    const cy=top+27,rx=11,ry=16;for(let b=-ry;b<=ry;b++)for(let a=-rx;a<=rx;a++){const q=Math.max(Math.abs(a)/rx,Math.abs(b)/ry*.98,(Math.abs(a)/rx+Math.abs(b)/ry)/1.42);if(q<=1){const d=(1-q)*12;dot(m+a,cy+b,d<1.1?G4[0]:d<2.2?(b<0?G4[3]:G4[2]):d<3?'#0c0608':'#2a0c0e')}}
+    for(let X=-w+1;X<w;X+=2){const Y=top+end(X);if(X===-9||X===5||X===13)continue;dot(m+X,Y,G4[2]);if(X===-3||X===11)continue;dot(m+X,Y+1,G4[1]);dot(m+X,Y+2,G4[0])} // fringe
+    // mended, squarely and more than once: a patch of newer cloth, and a tear drawn shut
+    for(let a=0;a<8;a++)for(let b=0;b<7;b++){const ed=!a||!b||a===7||b===6;dot(m+4+a,top+41+b-(a>6&&b>5?1:0),ed?((a+b)%2?'#c89a50':'#38080e'):hsh(a,b,95)>.75?'#7a2226':'#90302e')}
+    for(let q=0;q<9;q++){dot(m-13+(q>>2),top+11+q,'#2a0a0e');if(q%2===0){dot(m-14+(q>>2),top+11+q,'#b08a50');dot(m-12+(q>>2),top+11+q,'#b08a50')}}
+    const cy=top+27,rx=11,ry=16;for(let b=-ry;b<=ry;b++)for(let a=-rx;a<=rx;a++){const q=Math.max(Math.abs(a)/rx,Math.abs(b)/ry*.98,(Math.abs(a)/rx+Math.abs(b)/ry)/1.42);if(q<=1){const d=(1-q)*12;dot(m+a,cy+b,d<1.1?G4[0]:d<2.2?(hsh(a+20,b+20>>1,96)>.8?'#a07c40':b<0?G4[3]:G4[2]):d<3?'#0c0608':'#2a0c0e')}}
     for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])pip(x,'S',m-7+a,cy-7+b,2.1,['#080304','#080304','#080304']);pip(x,'S',m-7,cy-7,2.1,BC_HEAT[2]);
-    for(let X=-w-5;X<=w+5;X++)for(let b=-3;b<=2;b++)dot(m+X,top-1+b,b===-3||b===2?I[0]:b===-2?I[3]:b===1?I[1]:I[2]); // the bar over it all
+    for(let X=-w-5;X<=w+5;X++)for(let b=-3;b<=2;b++)dot(m+X,top-1+b,b===-3||b===2?I[0]:(b===1||X*X>90)&&hsh(X+40>>1,b+5,97)>.86?(b<0?'#8a5a3c':'#5c3422'):b===-2?I[3]:b===1?I[1]:I[2]); // the bar, a little rust where the cloth cannot reach it over it all
     for(const X of[-12,-6,0,6,12]){dot(m+X,top-2,'#dcdce8');dot(m+X+1,top-1,I[0])}for(const d of[-1,1])for(let b=-4;b<=3;b++)for(let a=0;a<4;a++)dot(m+d*(w+4+a),top-1+b,b===-4||b===3||a===3?G4[0]:b===-3?G4[3]:G4[2]);
     for(let b=0;b<13;b++){const r=b<8?b*.42:b<10?1.4:2.4;for(let a=-Math.round(r)-1;a<=Math.round(r)+1;a++)dot(m+a,top-16+b,Math.abs(a)>r+.4?I[0]:a<0?'#dcdce8':a>0?I[2]:I[3])} // and a spear point
   }else{const N=(a,b,k=0)=>hsh(a+40,b+40,71+k),bar=X=>21+Math.round(Math.sin(X*.13+.7)*1.6-X*.075),SK=['#170a14','#422038','#6a3654','#8c5068','#b0788a'],BN=['#1a1016','#8c7450','#d8c698','#fff6d8'];
@@ -4471,9 +4474,11 @@ function paintFlag(s){const W=60,H=92,c=mk(W,H),x=c.getContext('2d'),dot=(X,Y,q)
     for(let q=0;q<5;q++){const y=41+q*3.4,X=-6+y*.16+Math.sin(y*.4)*.8;if(!gone(X-1,y)&&!gone(X+1,y)){dot(m+X-1,bar(X)+2+y,BN[2]);dot(m+X,bar(X)+2+y,BN[3]);dot(m+X+1,bar(X)+3+y,BN[1])}} // sewn up once, badly
     for(const[X,a]of[[6,7],[-11,6],[2,4],[12,5]])for(let q=0;q<a;q++){const y=len(X)+q;dot(m+X+Math.sin(q*.8)*.7,bar(X)+2+y,q===a-1?'#c05868':SK[q%2+1])} // threads of it
     for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])pip(x,'C',m-7+a,bar(0)+2+20+b,2.1,['#050c12','#050c12','#050c12']);pip(x,'C',m-7,bar(0)+2+20,2.1,[['#3a8088','#98d8d0','#e0fff4']][0]);
-    const B4=(p,u)=>{const v=1-u;return[0,1].map(k=>v*v*v*p[0][k]+3*v*v*u*p[1][k]+3*v*u*u*p[2][k]+u*u*u*p[3][k])};
-    for(const p of[[[-4,57],[-13,60],[-6,72],[-19,70],2.2],[[5,42],[13,42],[8,30],[19,27],1.6]])for(const pass of[0,1,2])for(let u=0;u<=1.001;u+=.02){const[a,b]=B4(p,u),R=Math.max(.2,p[4]*(1.1-u*.85)),q=Math.round(R)+(pass?0:1);if(pass===2){if(Math.round(u*50)%6===2&&u<.8)dot(m+a,b,'#f0c0cc');continue}for(let e=-q;e<=q;e++)for(let f=-q;f<=q;f++)if(e*e+f*f<=q*q+.8)dot(m+a+e,b+f,pass?(e+f<0?'#a85c98':'#6c3266'):'#1c0a1e')}
-    for(const[X,Y,R,lx,ly]of[[9,57,3.4,-1,-1],[13.5,52,1.9,-1,0],[-11,34,2.3,1,0]]){const q=Math.ceil(R)+1;for(let b=-q;b<=q;b++)for(let a=-q;a<=q;a++){const d=Math.hypot(a,b);if(d<=R+1.2)dot(m+X+a,Y+b,d>R+.2?'#3a1026':b<-R*.55?'#c8a898':'#f8ecd0')}const e=R>2.6?1:0;for(let b=-e;b<=e;b++)for(let a=-e;a<=e;a++)dot(m+X+lx+a,Y+ly+b,'#b87818');dot(m+X+lx,Y+ly,'#08020a');if(!e)dot(m+X+lx+1,Y+ly,'#b87818')}
+    // it is only meat, but it is not dead: veins from the wound, pits and sores
+    const on=(X,y,q)=>{X=Math.round(X);y=Math.round(y);if(!gone(X,y)&&!gone(X-1,y)&&!gone(X+1,y)&&inf(X,y)<.66)dot(m+X,bar(X)+2+y,q)};
+    for(const[a,b,A,n]of[[-7,18,-2.2,11],[7,24,-.7,13],[8,36,.7,12],[-8,34,2.5,12],[1,40,1.7,15],[-3,14,-1.9,10]]){let X=a,y=b,t=A;for(let q=0;q<n;q++){t+=Math.sin(q*1.3+a)*.35;X+=Math.cos(t);y+=Math.sin(t);on(X,y,q<n*.6?'#3a1030':'#521e40');if(q===5)for(let z=1,u=t+.9;z<5;z++)on(X+Math.cos(u)*z,y+Math.sin(u)*z,'#5c2446')}}
+    for(const[X,y]of[[-12,9],[-10,11],[-12.5,13],[10,45],[12,47],[9,48],[-13,38],[4,8]]){on(X,y,'#1c0814');on(X,y+1,'#b0788a')}
+    for(const[X,y,R]of[[11,9,1.8],[-12,28,2.1],[7,47,1.5]])for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const d=Math.hypot(a,b);if(d<=R+1)on(X+a,y+b,d>R?'#7a2c40':a+b<0?'#e0b890':'#b8805c')}
     // one nail, a loop of gut, and the bone
     for(let q=0;q<=1;q+=.04)for(const X of[-13,10]){const a=4+(X-4)*q,b=5+(bar(X)-1-5)*q;dot(m+a,b,'#7a3a4c');dot(m+a+1,b,'#2a0c1a')}for(let a=-1;a<=2;a++)for(let b=0;b<4;b++)dot(m+3+a,2+b,a===2||b===3?'#0c0a10':b?'#5c5a68':'#a8a0b0');
     for(let X=-21;X<=20;X++){const Y=bar(X),kn=X<-17||X>16?2:0;for(let b=-2-kn;b<=2+kn;b++){const e=Math.abs(b)===2+kn;dot(m+X,Y+b-1,e?BN[0]:b<0?BN[3]:b===0?BN[2]:BN[1])}}for(const[X,d]of[[-22,-2],[-22,2],[21,-2],[21,2]])for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(a*a+b*b<6)dot(m+X+a,bar(X)+d+b-1,a*a+b*b>3?BN[0]:b<0?BN[3]:BN[2]);
