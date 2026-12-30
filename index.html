@@ -1364,9 +1364,37 @@ const idol2=stone=>(r,W,H,dot,big)=>{const cx=(W-1)/2,cy=(H-1)/2,b=big?6.4:4.5,F
    const E=big?[[17.5,43,4,2],[17.5,4,4,2],[4,23.5,2,2],[31,23.5,2,2]]:[[11.5,30,3,1],[11.5,3,3,1],[3,16.5,1,1],[20,16.5,1,1]];for(const[X,Y,w,h]of E.slice(0,[1,2,4,4][r]))eye(X,Y,w,h,r===3?'#b01838':'#c08020');
    return{p:[['#34585e','#6c9c9c','#a8ccc6'],['#2c6068','#70aeac','#b8dcd4'],['#3a8088','#98d8d0','#e0fff4'],['#58b0b0','#dcfff4','#ffffff']][r],h:'#050c12',eye:r===3}};
 CLUBV[5]=idol2(0);CLUBV[6]=idol2(1);
+// the same bone, festering: an infection that spreads. Everything is placed by hand on a 36x48 card and nothing is mirrored
+const FEST={
+  hole:[[[18,24,8.5],[14,18,4.5]],[[18,24,9],[13,17,5.5],[24,31,4.5]],[[18,24,9.5],[12,16,6],[25,32,5.5],[8,27,4],[2,29,3.2]],[[18,24,10],[12,15,6.5],[26,33,6],[7,29,4.5],[1,31,4],[28,12,5],[34,8,4]]],
+  raw:[.7,.58,.48,.42],
+  eyes:[[[28.5,40,3.2,-1,-1]],[[29,41,3.4,-1,-1],[22.5,42.8,2.2,1,0],[6.5,8,2.4,1,1]],[[28.5,41,3.6,-1,-1],[21.5,43,2.3,1,0],[6.5,8.5,3,1,1],[12.5,5.8,2.1,0,1],[31,21,2.3,-1,0]],[[27,39.5,4.4,-1,-1],[19.5,42.5,2.4,1,-1],[6.5,8,3.6,1,1],[13,5.5,2.3,0,1],[31,23,2.6,-1,0]]],
+  sores:[[[6,36,1.9],[30,9,1.5]],[[6,37,2.4],[9.5,41.5,1.5],[31,10,1.9]],[[7,40,2.7],[11.5,44,1.7],[31,9,2.2],[27,5.5,1.4]],[[23.5,5,2.1],[31.5,33,1.9]]],
+  arms:[[[[13,31],[8,37],[11,45],[4,44],1.7]],[[[12,31],[6,36],[12,46],[3,45],2.1],[[23,17],[29,15],[27,8],[33,5],1.4]],[[[11,33],[4,37],[13,45],[3,43],2.4],[[24,16],[30,17],[25,8],[33,4],1.9],[[24,34],[32,31],[31,27],[35,28],1.4]],[[[12,34],[4,36],[16,45],[4,42],2.7],[[22,14],[27,17],[21,6],[29,3],2.1],[[25,34],[34,33],[29,27],[35,26],1.7],[[9,19],[2,24],[5,17],[1,20],1.5]]]};
+CLUBV[7]=(r,W,H,dot,big)=>{const sx=W/36,sy=H/48,s=big?1:.69,cx=(W-1)/2,cy=(H-1)/2,F=r===3?['#1a1016','#8c7c70','#dccfb8','#fffaf0']:['#1a1016','#8c7450','#d8c698','#fff6d8'],HO=FEST.hole[r],
+   f=(i,j)=>{const x=(i+.5)/sx,y=(j+.5)/sy;let v=0;for(const[a,b,R]of HO)v+=(R*R)/((x-a)**2+((y-b)*.86)**2+.01);const e=Math.min(x,y,36-x,48-y),br=r>1&&x<8&&Math.abs(y-29.5)<(r===3?6.5:4.5)||r===3&&x>27&&y<13&&Math.abs(x-36+y*.6)<6.5,sh=br?1:e<3.4+Math.sin((x+y)*.5)*1.1?.3:e<5.4?.72:1;return v*sh*(1+.16*Math.sin(x*1.1+y*.6)+.13*Math.sin(y*1.7-x*.5))},
+   bite=(i,j)=>{const e=Math.min(i,j,W-1-i,H-1-j),t=i===e||W-1-i===e?j:i,sd=i===e?1:W-1-i===e?2:j===e?3:4,v=Math.sin(t*.55/sx+sd*2.1)+Math.sin(t*1.25/sx+sd);return e<(v>1.25+(3-r)*.12?big?2:1:v>.75?1:0)}; // chewed round the edge
+   const at=(i,j)=>i<0||j<0||i>=W||j>=H||bite(i,j);
+   for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(at(i,j))continue;const rimE=at(i-1,j)||at(i+1,j)||at(i,j-1)||at(i,j+1),v=f(i,j),n=hsh(i,j,53),lt=v>f(i+1,j+1);let k;
+     if(v>1){const o=Math.sin(j*.8/sy+Math.sin(i*.5/sx+1)*1.7);k=v<1.16?'#1c0816':o>.88?['#23505c','#2c6470','#3c8890','#6cc0be'][r]:r===3&&o>.62?'#276a74':n>.94?'#1c4450':'#0c1d28'}
+     else if(v>.86)k=lt?'#e08a90':'#a83a58';else if(v>FEST.raw[r]){const S=big?5.2:3.8,p=bcCells(i,j,S,17),p2=bcCells(i+1,j+1,S,17);k=p<.75?'#641e3a':p2<p&&p<1.8?'#7e2c46':p2>p&&p<1.9?'#d07078':'#a84a5c'} // raw, wet
+     else if(v>FEST.raw[r]-.07)k='#6a4038';
+     else{const st=hsh(i>>2,j>>2,29),cr=bcCells(i,j,big?10:8,22);k=cr<.6?F[1]:st>.8?'#bca074':n>.93?F[1]:n<.07?F[3]:F[2];if(r===3&&st>.8)k='#c0a8a0'}
+     if(rimE)k=v>1?'#3a1028':v>FEST.raw[r]?'#4a1630':at(i-1,j)||at(i,j-1)?F[3]:F[1];dot(i,j,k)}
+   const px=(x,y)=>[x*sx,y*sy],disc=(X,Y,R,fn)=>{const q=Math.ceil(R);for(let b=-q;b<=q;b++)for(let a=-q;a<=q;a++){const d=Math.hypot(a,b);if(d<=R+.25&&!at(Math.round(X)+a,Math.round(Y)+b)){const k=fn(d/R,a,b);if(k)dot(Math.round(X)+a,Math.round(Y)+b,k)}}};
+   // pits in the bone, in patches
+   for(const[x,y]of [[31,29],[33,31.5],[30,32.5],[4,21],[6,23.5],[3.5,25],[20,4],[23,3],[17,45],[33,14]].slice(0,[4,6,8,10][r])){const[X,Y]=px(x,y);if(f(Math.round(X),Math.round(Y))<FEST.raw[r]){dot(Math.round(X),Math.round(Y),'#2a1420');if(big){dot(Math.round(X)+1,Math.round(Y),'#4a2830');dot(Math.round(X),Math.round(Y)+1,F[3])}}}
+   for(const[x,y,R0]of FEST.sores[r]){const[X,Y]=px(x,y),R=R0*s;disc(X,Y,R+1.1,()=>'#7a2c40');disc(X,Y,R,(d,a,b)=>a+b<-R*.5?'#fff0c0':a+b>R*.7?'#c08a48':'#e8c480')}
+   const B=(p,u)=>{const v=1-u;return[0,1].map(k=>v*v*v*p[0][k]+3*v*v*u*p[1][k]+3*v*u*u*p[2][k]+u*u*u*p[3][k])};
+   for(const p of FEST.arms[r])for(const pass of[0,1,2])for(let u=0;u<=1.001;u+=.02){const[x,y]=B(p,u),[X,Y]=px(x,y),R=Math.max(.2,p[4]*s*(1.12-u*.85)),q=Math.round(R);if(pass===2){if(Math.round(u*50)%(big?6:8)===2&&u<.85&&R>.9)dot(Math.round(X),Math.round(Y),'#f0c0cc');continue}
+     const z=pass?q:q+1;for(let b=-z;b<=z;b++)for(let a=-z;a<=z;a++)if(a*a+b*b<=z*z+.8)dot(Math.round(X)+a,Math.round(Y)+b,pass?(a+b<0?'#a85c98':'#6c3266'):'#1c0a1e')}
+   for(const[x,y,R0,lx,ly]of FEST.eyes[r]){const[X,Y]=px(x,y),R=Math.max(1,R0*s),ir=r===3?'#b01838':'#b87818';disc(X,Y,R+1.2,d=>'#3a1026');disc(X,Y,R,(d,a,b)=>b<-R*.55?'#c8a898':d>.8&&R>2?'#e0b8a8':'#f8ecd0');
+     const e=R>2.4?1.6:R>1.6?1:.3,ox=X+lx*(R>1.6?.9:.3),oy=Y+ly*(R>1.6?.9:.3);disc(ox,oy,e,()=>ir);dot(Math.round(ox),Math.round(oy),'#08020a');if(R>2.4)dot(Math.round(ox)-1,Math.round(oy)-1,'#ffe0a0')}
+   return{p:[['#34585e','#6c9c9c','#a8ccc6'],['#2c6068','#70aeac','#b8dcd4'],['#3a8088','#98d8d0','#e0fff4'],['#58b0b0','#dcfff4','#ffffff']][r],h:'#050c12',eye:r===3,cut:at}};
 function paintBoss(c,W,H){const t=mk(W,H),x=t.getContext('2d'),dot=(X,Y,q)=>{if(X<0||Y<0||X>=W||Y>=H)return;x.fillStyle=q;x.fillRect(Math.round(X),Math.round(Y),1,1)},big=W>30,o=c.s==='C'&&CLUBL?CLUBV[CLUBL](c.v-11,W,H,dot,big):(c.s==='S'?bossLegion:bossAbyss)(c,W,H,x,dot,big);const under=o.clip&&x.getImageData(0,0,W,H);
   const ps=big?2.3:1.6,n=Math.round(7*ps),px=Math.round((W-n)/2),py=Math.round((H-n)/2);for(const[a,q]of[[-1,0],[1,0],[0,-1],[0,1]])pip(x,c.s,px+a,py+q,ps,[o.h,o.h,o.h]);pip(x,c.s,px,py,ps,o.p);if(under){const D=x.getImageData(0,0,W,H);for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(!o.clip(i,j))for(let q=0,k=(j*W+i)*4;q<4;q++)D.data[k+q]=under.data[k+q];x.putImageData(D,0,0)}
   if(o.eye){const X=Math.floor((W-1)/2),Y=Math.floor((H-1)/2)-(big?1:0),R=big?3:2;for(let v=-R;v<=R;v++)for(let u=-R-1;u<=R+1;u++){const d=(u/(R+1))**2+(v/R)**2;if(d<=1.1)dot(X+u,Y+v,d>.72?'#1a0424':'#fff4d0')}for(let v=1-R+(big?1:1);v<R-(big?1:0);v++)for(let u=-1;u<=1;u++)dot(X+u,Y+v,'#b01850');dot(X,Y,'#08020a')}
+  if(o.cut)for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(o.cut(i,j))x.clearRect(i,j,1,1);
   for(const[a,q]of[[0,0],[W-1,0],[0,H-1],[W-1,H-1]])x.clearRect(a,q,1,1);
   return t}
 function paint(c,W,H){if(c&&c.v>10&&(c.s==='S'||c.s==='C'))return paintBoss(c,W,H);const t=mk(W,H),x=t.getContext('2d'),dot=(X,Y,q)=>{x.fillStyle=q;x.fillRect(X,Y,1,1)},big=W>30,sd=c?c.v*7+c.s.charCodeAt(0):3;
