@@ -1284,8 +1284,7 @@ function pip(x,s,X,Y,sc,p){const on=(i,j)=>i>=0&&j>=0&&i<7&&j<7&&SUITBM[s][j][i]
    Abyss, all rot: a chewed slab of pale bone (dark flesh was lost against the table and the monsters) with an infection eating through to black water. Rank spreads it, and brings eyes, sores and arms. Nothing is mirrored. */
 function bcCells(i,j,S,sd){let a=99,b=99;const I=Math.floor(i/S),J=Math.floor(j/S);for(let y=J-1;y<=J+1;y++)for(let x=I-1;x<=I+1;x++){const d=Math.hypot((x+.15+.7*hsh(x+9,y+9,sd))*S-i,(y+.15+.7*hsh(x+9,y+9,sd+5))*S-j);if(d<a){b=a;a=d}else if(d<b)b=d}return b-a}
 const BC_IRON=['#121016','#34323c','#5c5a68','#9a98a8'],BC_GOLD=['#4a2404','#a06818','#e0a830','#fff0a0'],
-  BC_HEAT=[['#5a100c','#b02c1c','#f07048'],['#8a1c08','#e85018','#ffb060'],['#b83004','#ff8a18','#ffe880'],['#ff8a10','#fff0a0','#ffffff']],
-  BC_GLOW=[['#3c2050','#74508c','#a884bc'],['#50288c','#9464c4','#ccacec'],['#6a34b0','#b888ec','#ecd8ff'],['#9058d8','#e8d4ff','#ffffff']];
+  BC_HEAT=[['#5a100c','#b02c1c','#f07048'],['#8a1c08','#e85018','#ffb060'],['#b83004','#ff8a18','#ffe880'],['#ff8a10','#fff0a0','#ffffff']];
 function bossLegion(c,W,H,x,dot,big){const r=c.v-11,cx=(W-1)/2,cy=(H-1)/2,b=big?4:3,sd=77,at=(m,lt,e)=>e===1?m[lt?3:1]:e===b-1?m[lt?1:2]:m[2],rx=big?12.6:8.6,ry=big?17.4:12.4;
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const e=Math.min(i,j,W-1-i,H-1-j),lt=Math.min(i,j)<=Math.min(W-1-i,H-1-j),n=hsh(i,j,sd),X=Math.abs(i-cx),Y=Math.abs(j-cy),q=Math.max(X/rx,Y/ry*.98,(X/rx+Y/ry)/1.42);let k;
     if(e===0)k=BC_IRON[0];else if(e<b){k=at(r===3?BC_GOLD:BC_IRON,lt,e);if(r===3&&big&&e===2)k=BC_IRON[0]}else if(e===b)k=r?BC_GOLD[r===1?1:2]:BC_IRON[0];
@@ -4505,9 +4504,11 @@ function paintFront(){const c=mk(LW,DNH+6),x=c.getContext('2d'),W=['#140907','#2
 const FLAGS=[{s:'S',x:74,top:22,K:15,C:90,D:2.1,g:.8},{s:'C',x:182,top:25,K:8,C:16,D:1.5,g:1.05}];let WALL0=null,flagT=0,flagSeen={},calmer=1;
 // how strong the strongest monster of a suit on the table is, from nothing to its Ace
 const roused=s=>{let v=0;for(const q of V.slots)if(q&&q.card&&q.card.s===s&&!q.hid&&!['die','gone','poof'].includes(q.st))v=Math.max(v,q.card.v);return V.end&&V.end.menu?.3:!v?0:v<11?.1+v*.028:[.58,.7,.84,1][v-11]};
-function flagsInit(){WALL0=LAYS[2].getContext('2d');const c=LAYS[0];calmer=matchMedia('(prefers-reduced-motion: reduce)').matches?.3:1;for(const f of FLAGS){f.lv=FLAGHOT.dim.map((a,L)=>{const t=paintFlag(f.s,L),q=t.getContext('2d');q.globalCompositeOperation='source-atop';q.fillStyle=`rgba(12,6,24,${a})`;q.fillRect(0,0,60,92);return t});f.im=mk(60,92);f.h=f.hq=-1;f.heat=.3;f.bits=Array.from({length:9},(_,k)=>({o:hsh(k,f.x,81)*4000,x:hsh(k,f.x,82),s:.6+hsh(k,f.x,83)*.7}));
+// painted when first wanted, and the rest while the menu waits: all fourteen at once would hold up a slow phone
+const flagLv=(f,L)=>f.lv[L]||(f.lv[L]=(()=>{const t=paintFlag(f.s,L),q=t.getContext('2d');q.globalCompositeOperation='source-atop';q.fillStyle=`rgba(12,6,24,${FLAGHOT.dim[L]})`;q.fillRect(0,0,60,92);return t})());
+function flagsInit(){WALL0=LAYS[2].getContext('2d');const c=LAYS[0];calmer=matchMedia('(prefers-reduced-motion: reduce)').matches?.3:1;for(const f of FLAGS){f.lv=[];f.im=mk(60,92);f.h=f.hq=-1;f.heat=.3;f.bits=Array.from({length:9},(_,k)=>({o:hsh(k,f.x,81)*4000,x:hsh(k,f.x,82),s:.6+hsh(k,f.x,83)*.7}));
     // the bricks behind it, as its light would show them: in steps, like the torches
-    const l=f.lit=mk(120,96),z=l.getContext('2d'),X0=f.x-60;z.drawImage(c,X0,UPH-96,120,96,0,0,120,96);const D=z.getImageData(0,0,120,96);
+    const l=f.lit=mk(120,96),z=l.getContext('2d',{willReadFrequently:true}),X0=f.x-60;z.drawImage(c,X0,UPH-96,120,96,0,0,120,96);const D=z.getImageData(0,0,120,96);
     for(let y=0;y<96;y++)for(let x=0;x<120;x++){const d=Math.hypot((x-59.5)/58,(y-50)/50)+(hsh(x,y,84)-.5)*.05,k=Math.max(0,1-d),o=(y*120+x)*4,m=(D.data[o]+D.data[o+1]+D.data[o+2])/3*(1.9+k*1.5),C=f.s==='S'?[1.25,.62,.32]:[.42,1,.95];for(let q=0;q<3;q++)D.data[o+q]=Math.min(255,m*C[q]);D.data[o+3]=y>=87?0:Math.round(Math.min(1,Math.ceil(k*6)/6*1.15)*255)}z.putImageData(D,0,0);
     f.th=Array(6).fill(0);f.v=Array(6).fill(0);f.was=''}} // dimmed while their side is weak: they hang in the dark, and the bosses are the stars
 // a blow of air from x, or all one way
@@ -4519,7 +4520,7 @@ function drawFlags(){if(!LAYS)return;if(!WALL0)flagsInit();const now=T,dt=Math.m
   if(news('rush',A.rush))flagPuff(2.6+1.4*(A.rush.k||0),A.rush.m?A.rush.m.x:128);if(news('pil',A.pil))flagPuff(2.6,A.pil.x);if(news('jud',A.jud))flagPuff(1.4,A.jud.x);if(news('ring',A.ring))flagPuff(1.6,128);
   let wind=A.w===7||A.w===9?(A.wind||0)*(A.a<.5?1:.45):0;if(A.w===8)wind=(A.s||0)*(.16*Math.sin(now/1300)+.12*Math.sin(now/470+1));const W=E&&E.tw;if(W)wind+=(1-Math.min(1,W.out||0))*(1.25+.5*Math.sin(now/330));
   const fs=V.sflash&&LASTF-V.sflash.t0<V.sflash.dur?V.sflash.a*(1-(LASTF-V.sflash.t0)/V.sflash.dur):0,op=(Math.round((1-Math.min(.95,V.dim||0))*(1-(E?E.dk||0:0))*(1-fs*.7)*(1-(V.ov?V.ov.a||0:0)*.5)*40)/40).toString();if(op!==flagO)LAYS[2].style.opacity=flagO=op; // the room's own colour lies behind them, so an Ace makes them blaze; only real darkness and a flash reach them
-  const Q=WALL0,y0=UPH-96;let dirty=0;for(const f of FLAGS){const want=roused(f.s);f.heat+=(want-f.heat)*(1-Math.exp(-dt/(want>f.heat?.45:.9)));const hq=Math.round(f.heat*48);if(hq!==f.hq){f.hq=hq;const l=hq/8,a=Math.min(5,l|0),z=f.im.getContext('2d');z.globalAlpha=1;z.clearRect(0,0,60,92);z.drawImage(f.lv[a],0,0);if(l>a){z.globalAlpha=l-a;z.drawImage(f.lv[a+1],0,0)}dirty=1}
+  const Q=WALL0,y0=UPH-96;let dirty=0;for(const f of FLAGS){const want=roused(f.s);f.heat+=(want-f.heat)*(1-Math.exp(-dt/(want>f.heat?.45:.9)));const hq=Math.round(f.heat*48);if(hq!==f.hq){f.hq=hq;const l=hq/8,a=Math.min(5,l|0),z=f.im.getContext('2d');z.globalAlpha=1;z.clearRect(0,0,60,92);z.drawImage(flagLv(f,a),0,0);if(l>a){z.globalAlpha=l-a;z.drawImage(flagLv(f,a+1),0,0)}dirty=1}
     const stir=.028+.05*Math.min(1,ENVS[f.s]||0),ph=f.x*.05,air=wind*.48*f.g+stir*(Math.sin(now/1700+ph)+.6*Math.sin(now/730+ph*2)),fl=Math.min(1,Math.abs(wind))*(f.s==='S'?2.4:4.2);
     for(let i=0;i<6;i++){const w=.55+i*.09,up=i?f.th[i-1]:f.th[0]*.6,a=(air*w*calmer-f.th[i])*f.K+(up-f.th[i])*f.C*(i?1:.3)-f.v[i]*(f.D+Math.abs(f.v[i])*.5)+calmer*fl*Math.sin(now/(f.s==='S'?120:88)-i*(f.s==='S'?.7:1.25)+ph)*(.4+i*.22);f.v[i]+=a*dt}for(let i=0;i<6;i++)f.th[i]=Math.max(-1.15,Math.min(1.15,f.th[i]+f.v[i]*dt));
     // each row of the cloth hangs off the one above it
@@ -5790,6 +5791,7 @@ const srgLight=(x,y,b)=>{if(b>.35)fogAdd(LIFE.H,x,y,17,.5*Math.min(1,b),1)};
 function warmUp(){const jobs=[()=>plate('wood',...FLEE),()=>plate('dull',...FLEE),()=>plate('iron',174,3,78,22),()=>plate('paper',4,3,166,22),envRing,envCrack,envVein,()=>cardTex(null),...FOGJ,...LAWJ,...ROOMJ];
   for(const col of['255,150,60','255,40,20','140,255,80','255,186,80'])for(const tx of TORX)for(let k=0;k<3;k++)jobs.push(()=>torchLight(tx,col,k));
   for(const c of newDeck()){jobs.push(()=>cardTex(c));for(let f=0;f<4;f++)jobs.push(()=>spr(c,f))}
+  for(const f of FLAGS)for(let k=0;k<7;k++)jobs.push(()=>WALL0&&flagLv(f,k));
   let i=0;const go=()=>{if(!busy||V.end&&V.end.menu){const t=performance.now();do{try{jobs[i]()}catch(e){console.error(e)}i++}while(i<jobs.length&&performance.now()-t<2)}if(i<jobs.length)setTimeout(go,24)};setTimeout(go,700)}
 function start(d){
   const s=(d&&d.G)?d:store.get('scoundrel.game');
