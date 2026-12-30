@@ -3997,7 +3997,7 @@ function draw(){
   if(!PORT){plate('iron',174,3+hy,78,22);txt('HP',181,8+hy,6,'#e8c070');txt(V.hp+'/20',245,8+hy,8,V.hp<=5?'#ff8a7a':'#ffffff','right');
   g.fillStyle='#08060c';g.fillRect(179,17+hy,68,5);g.fillStyle='#777084';g.fillRect(179,22+hy,68,1);{const W=Math.round(66*V.hp/20),lo=V.hp<=5;g.fillStyle=lo?'#b01c1c':'#2e9a34';g.fillRect(180,18+hy,W,3);g.fillStyle=lo?'#ff7a5a':'#8af070';g.fillRect(180,18+hy,W,1)}g.fillStyle='#08060c';for(let k=1;k<4;k++)g.fillRect(180+Math.round(66*k/4),19+hy,1,2)}}
   if(V.hpShine&&!PORT){const q=(T-V.hpShine.t0)/((V.hpShine.big?1400:800)*SP);if(q>=1)V.hpShine=null;else{g.globalCompositeOperation='lighter';g.globalAlpha=.6*(1-q);g.fillStyle=V.hpShine.col;g.fillRect(178,17,70,6);g.globalAlpha=1;g.fillStyle='#ffffff';g.fillRect(180+Math.round(q*60),19,6,2);g.globalCompositeOperation='source-over'}}
-  if(PORT)roomTone();else if(LB>0){const h=Math.round(24*LB);g.fillStyle='#000000';g.fillRect(0,0,LW,h);g.fillRect(0,LH-h,LW,h)}
+  if(PORT){roomTone();drawFlags()}else if(LB>0){const h=Math.round(24*LB);g.fillStyle='#000000';g.fillRect(0,0,LW,h);g.fillRect(0,LH-h,LW,h)}
   if(V.end&&!(V.end.t1&&LB<.05))endTitle();
   if(V.banner)drawBanner();if(V.title)drawTitle();
   // upscale
@@ -4487,8 +4487,6 @@ function paintWall(){const c=mk(LW,UPH+6),x=c.getContext('2d'),put=(X,Y,q)=>{x.f
       for(let Y=Math.max(0,y0);Y<y1;Y++)for(let X=Math.max(0,X0);X<Math.min(LW,X0+w);X++){const a=X-X0,d=Y-y0,n=hsh(X,Y,45);let l=tone+(hsh(X>>1,Y>>1,46)-.5)*.9;if(a===w-1||d===h-1)l=0;else if(d===0)l+=1;else if(a===0)l+=.5;else if(d===h-2||a===w-2)l-=.9;if(chip>.82&&a>w-6&&a-d>w-6)l=.6;if(n>.965)l-=1;
         l-=(UPH-Y)/UPH*2.7+Math.max(0,Math.abs(X-128)-80)*.012;put(X,Y,st(l+((X+Y)&1?.18:-.18)))}
       X0+=w}y1=y0}
-  // each side's own banner: the Legion's on the left, the Abyss's on the right
-  for(const[f,X]of[['S',74],['C',182]]){const t=paintFlag(f),q=t.getContext('2d');q.globalCompositeOperation='source-atop';q.fillStyle='rgba(12,6,24,.24)';q.fillRect(0,0,60,92);x.drawImage(t,X-30,UPH-96)} // dimmed a little: they hang in the dark, and the bosses are the stars
   // the beam the old wall ends under
   const B=['#170b08','#2a160c','#432412','#5a3218','#74441f'],yb=UPH-9;for(let Y=0;Y<9;Y++)for(let X=0;X<LW;X++){let l=2+Math.sin(X*.07+Math.sin(X*.03)*2+Y*1.1)*.7+(hsh(X>>2,Y,51)-.5);if(Y===0)l=4;else if(Y===1)l=3.2;else if(Y>6)l=.4;if(X%64===20)l=0;put(X,yb+Y,B[Math.max(0,Math.min(4,Math.round(l)))])}
   for(let X=30;X<LW;X+=48){x.fillStyle='#0d0a10';x.fillRect(X-2,yb+2,5,5);x.fillStyle='#6a6470';x.fillRect(X-1,yb+3,3,3);x.fillStyle='#a8a0b0';x.fillRect(X-1,yb+3,1,1)}
@@ -4500,6 +4498,24 @@ function paintFront(){const c=mk(LW,DNH+6),x=c.getContext('2d'),W=['#140907','#2
   // iron straps at both sides, and the eye of the deck carved in the middle
   for(const cx of[34,222]){x.fillStyle='#08060c';x.fillRect(cx-5,6,11,DNH);x.fillStyle='#2c2834';x.fillRect(cx-4,6,9,DNH);x.fillStyle='#4a4456';x.fillRect(cx-4,6,1,DNH);x.fillStyle='#1a1720';x.fillRect(cx+4,6,1,DNH);for(let Y=14;Y<DNH;Y+=19){x.fillStyle='#0c0a10';x.fillRect(cx-1,Y,4,4);x.fillStyle='#6a6470';x.fillRect(cx-1,Y,3,3);x.fillStyle='#b8b0bc';x.fillRect(cx-1,Y,1,1)}}
   x.globalAlpha=1;x.drawImage(bg,0,LH-6,LW,6,0,0,LW,6);const f=x.createLinearGradient(0,40,0,DNH);f.addColorStop(0,'rgba(8,4,8,0)');f.addColorStop(1,'rgba(8,4,8,.75)');x.fillStyle=f;x.fillRect(0,40,LW,DNH);return c}
+/* the flags hang on that wall and move. Each is six lengths of cloth, one below the other, that swing on what is above them:
+   the Legion's is heavy and goes as one, the Abyss's is limp, so its rags come after. They feel the same wind, blasts and shakes as the table. */
+const FLAGS=[{s:'S',x:74,top:22,K:15,C:90,D:2.1,g:.8},{s:'C',x:182,top:25,K:8,C:16,D:1.5,g:1.05}];let WALL0=null,flagT=0,flagSeen={},calmer=1;
+function flagsInit(){WALL0=LAYS[0].getContext('2d');const c=mk(LW,UPH+6);c.getContext('2d').drawImage(LAYS[0],0,0);WALL0.clean=c;calmer=matchMedia('(prefers-reduced-motion: reduce)').matches?.3:1;for(const f of FLAGS){f.im=paintFlag(f.s);const q=f.im.getContext('2d');q.globalCompositeOperation='source-atop';q.fillStyle='rgba(12,6,24,.24)';q.fillRect(0,0,60,92);f.th=Array(6).fill(0);f.v=Array(6).fill(0);f.was=''}} // dimmed a little: they hang in the dark, and the bosses are the stars
+// a blow of air from x, or all one way
+const flagPuff=(k,x,dir)=>{for(const f of FLAGS)for(let i=0;i<6;i++)f.v[i]+=k*calmer*f.g*(.35+i*.13)*(dir||(f.x>=x?1:-1))*(x===undefined?1:1/(1+Math.abs(f.x-x)/160))};
+function drawFlags(){if(!LAYS)return;if(!WALL0)flagsInit();const now=T,dt=Math.min(.05,(now-flagT)/1000);if(dt<.03&&dt>=0)return;flagT=now;if(dt<0)return;const A=AMB,S=flagSeen,E=V.end,news=(k,o)=>{const t=o?o.t0:0;if(!t||S[k]===t)return 0;S[k]=t;return 1};
+  if(news('shake',V.shake)&&!(E&&E.menu)){const m=Math.min(6,V.shake.mag);for(const f of FLAGS){const d=Math.random()<.5?-1:1;for(let i=0;i<6;i++)f.v[i]+=d*m*.16*calmer*f.g*(f.s==='S'?1:rnd(.3,1.6))}}
+  if(news('bird',A.bird)){const B=A.bird;B.l?flagPuff(3.2,undefined,B.l):flagPuff(4.4,B.m?B.m.x:128)}
+  if(news('rush',A.rush))flagPuff(2.6+1.4*(A.rush.k||0),A.rush.m?A.rush.m.x:128);if(news('pil',A.pil))flagPuff(2.6,A.pil.x);if(news('jud',A.jud))flagPuff(1.4,A.jud.x);if(news('ring',A.ring))flagPuff(1.6,128);
+  let wind=A.w===7||A.w===9?(A.wind||0)*(A.a<.5?1:.45):0;if(A.w===8)wind=(A.s||0)*(.16*Math.sin(now/1300)+.12*Math.sin(now/470+1));const W=E&&E.tw;if(W)wind+=(1-Math.min(1,W.out||0))*(1.25+.5*Math.sin(now/330));
+  const Q=WALL0,y0=UPH-96;for(const f of FLAGS){const stir=.028+.05*Math.min(1,ENVS[f.s]||0),ph=f.x*.05,air=wind*.48*f.g+stir*(Math.sin(now/1700+ph)+.6*Math.sin(now/730+ph*2)),fl=Math.min(1,Math.abs(wind))*(f.s==='S'?2.4:4.2);
+    for(let i=0;i<6;i++){const w=.55+i*.09,up=i?f.th[i-1]:f.th[0]*.6,a=(air*w*calmer-f.th[i])*f.K+(up-f.th[i])*f.C*(i?1:.3)-f.v[i]*(f.D+Math.abs(f.v[i])*.5)+calmer*fl*Math.sin(now/(f.s==='S'?120:88)-i*(f.s==='S'?.7:1.25)+ph)*(.4+i*.22);f.v[i]+=a*dt}for(let i=0;i<6;i++)f.th[i]=Math.max(-1.15,Math.min(1.15,f.th[i]+f.v[i]*dt));
+    // each row of the cloth hangs off the one above it
+    const O=[],n=92-f.top;let X=0,Y=f.top;for(let k=0;k<n;k++){const q=Math.max(0,Math.min(5,k/n*6-.5)),i=q|0,t=f.th[i]+((f.th[i+1]??f.th[i])-f.th[i])*(q-i),e=t*Math.min(1,k/9);X+=Math.sin(e);Y+=Math.cos(e);O.push(Math.round(X),Math.round(Y))}
+    const key=O.join();if(key===f.was)continue;f.was=key;const L0=f.x-64,R=Math.min(128,LW-L0);Q.drawImage(Q.clean,L0,y0,R,96,L0,y0,R,96);
+    for(let k=n-1;k>=0;k--)Q.drawImage(f.im,0,f.top+k,60,1,f.x-30+O[k*2],y0+O[k*2+1],60,1);
+    Q.drawImage(f.im,0,0,60,f.top,f.x-30,y0,60,f.top);Q.drawImage(Q.clean,L0,UPH-9,R,15,L0,UPH-9,R,15)}}
 // what darkens or colours the scene falls on the rest of the room too
 function roomTone(){const E=V.end,S=ENVS.S,C=ENVS.C,o=[],add=(r,gg,b,a)=>{a=Math.round(a*50)/50;if(a>0)o.push(`rgba(${r},${gg},${b},${a})`)};
   add(4,2,16,V.dim||0);if(E)add(5,2,12,E.dk||0);add(70,8,0,.2*S);add(26,4,40,.5*C);if(V.sflash&&LASTF-V.sflash.t0<V.sflash.dur)o.push(rgba(V.sflash.col[0]==='#'&&V.sflash.col.length===7?V.sflash.col:'#ffffff',Math.round(V.sflash.a*(1-(LASTF-V.sflash.t0)/V.sflash.dur)*25)/25));if(V.ov&&V.ov.a>0)o.push(rgba(V.ov.col,Math.round(V.ov.a*50)/50));
