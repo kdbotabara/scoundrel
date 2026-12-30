@@ -4444,17 +4444,49 @@ const flee=()=>{if(acting())close();if(AUTO.on||V.end)return;if(canAvoid()&&!mod
 /* ================= the upright room =================
    The scene itself never changes shape. Held upright, the middle of it is shown larger, and two still pictures carry the room on past its edges:
    the wall climbing into the dark, and the carved front of the table, where the controls sit. When something needs the space below, the view tilts down. */
+/* two flags that are not the same flag. The Legion's is a parade standard: iron, rivets, a plumb line down the middle, both halves alike.
+   The Abyss's is a skin: a crooked bone on one nail, a hide sewn out of pieces, and something that has started to grow through it. 60x92, the middle at 30 */
+function paintFlag(s){const W=60,H=92,c=mk(W,H),x=c.getContext('2d'),dot=(X,Y,q)=>{x.fillStyle=q;x.fillRect(Math.round(X),Math.round(Y),1,1)},m=30;
+  if(s==='S'){const top=20,w=16,G4=BC_GOLD,I=['#0c0a10','#34323c','#5c5a68','#9a98a8'],RD=['#1c0508','#420c12','#641820','#84262a','#a43a34'],end=X=>50+Math.round(Math.abs(X)*.72);
+    for(const d of[-1,1]){for(let Y=4;Y<top-3;Y++){const X=m+d*15;if(Y%4<2){dot(X-1,Y,I[2]);dot(X+1,Y,I[1]);dot(X,Y,I[0])}else dot(X,Y,I[3])}for(let a=-2;a<=2;a++)for(let b=0;b<4;b++)dot(m+d*15+a,1+b,Math.abs(a)===2||b===3?I[0]:b?I[2]:I[3])} // two chains, on two plates
+    for(let X=-w;X<=w;X++)for(let Y=top;Y<top+end(X);Y++){const A=Math.abs(X),y=Y-top,e=Math.min(w-A,end(X)-1-y),n=hsh(A,y,61);let l=2.2+Math.cos(A*.79)*.95-(y<3?1.4:0)-(X>0?.25:0);let k=RD[Math.max(0,Math.min(4,Math.round(l+(n-.5)*.4)))];
+      if((A+y)%8===0||(A-y+800)%8===0)k=RD[Math.max(0,Math.round(l)-1)];
+      if(e===0)k=RD[0];else if(e===1||e===2)k=e===1?(l>2?G4[2]:G4[1]):l>2.4?G4[3]:G4[2];else if(e===3)k=RD[0];if(y>=5&&y<8&&A<w-3)k=y===6?(l>2?G4[2]:G4[1]):RD[0]; // a gold hem, and a bar across the top
+      dot(m+X,Y,k)}
+    for(let X=-w+1;X<w;X+=2){const Y=top+end(X);dot(m+X,Y,G4[2]);dot(m+X,Y+1,G4[1]);dot(m+X,Y+2,G4[0])} // fringe
+    const cy=top+27,rx=11,ry=16;for(let b=-ry;b<=ry;b++)for(let a=-rx;a<=rx;a++){const q=Math.max(Math.abs(a)/rx,Math.abs(b)/ry*.98,(Math.abs(a)/rx+Math.abs(b)/ry)/1.42);if(q<=1){const d=(1-q)*12;dot(m+a,cy+b,d<1.1?G4[0]:d<2.2?(b<0?G4[3]:G4[2]):d<3?'#0c0608':'#2a0c0e')}}
+    for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])pip(x,'S',m-7+a,cy-7+b,2.1,['#080304','#080304','#080304']);pip(x,'S',m-7,cy-7,2.1,BC_HEAT[2]);
+    for(let X=-w-5;X<=w+5;X++)for(let b=-3;b<=2;b++)dot(m+X,top-1+b,b===-3||b===2?I[0]:b===-2?I[3]:b===1?I[1]:I[2]); // the bar over it all
+    for(const X of[-12,-6,0,6,12]){dot(m+X,top-2,'#dcdce8');dot(m+X+1,top-1,I[0])}for(const d of[-1,1])for(let b=-4;b<=3;b++)for(let a=0;a<4;a++)dot(m+d*(w+4+a),top-1+b,b===-4||b===3||a===3?G4[0]:b===-3?G4[3]:G4[2]);
+    for(let b=0;b<13;b++){const r=b<8?b*.42:b<10?1.4:2.4;for(let a=-Math.round(r)-1;a<=Math.round(r)+1;a++)dot(m+a,top-16+b,Math.abs(a)>r+.4?I[0]:a<0?'#dcdce8':a>0?I[2]:I[3])} // and a spear point
+  }else{const N=(a,b,k=0)=>hsh(a+40,b+40,71+k),bar=X=>21+Math.round(Math.sin(X*.13+.7)*1.6-X*.075),SK=['#170a14','#422038','#6a3654','#8c5068','#b0788a'],BN=['#1a1016','#8c7450','#d8c698','#fff6d8'];
+    const lf=y=>-16.5+Math.sin(y*.21)*1.8+Math.sin(y*.53+1)*1.1+(y>40?(y-40)*.09:0),rt=y=>16+Math.sin(y*.17+2)*2+Math.sin(y*.61)*1-(y>30?(y-30)*.05:0),len=X=>50+Math.sin(X*.37+1)*4+Math.sin(X*1.05)*3.6+(X>4&&X<9?9:0)+(X<-8&&X>-13?6:0)-(X>-4&&X<1?6:0);
+    const holes=[[-9,45,2.6,3.6],[9.5,15,2,1.6],[11,41,1.5,2.4]],gone=(X,y)=>y<0||y>len(X)||X<lf(y)||X>rt(y)||holes.some(([a,b,p,q])=>((X-a)/p)**2+((y-b)/q)**2<1);
+    const HO=[[0,27,8.4],[-4,20.5,4],[4.5,33.5,3.6]],inf=(X,y)=>{let v=0;for(const[a,b,R]of HO)v+=R*R/((X-a)**2+((y-b)*.85)**2+.01);return v*(1+.16*Math.sin(X*1.1+y*.6)+.13*Math.sin(y*1.7-X*.5))};
+    for(let X=-20;X<=20;X++)for(let y=0;y<76;y++){if(gone(X,y))continue;const Y=bar(X)+2+y,v=inf(X,y),rim=gone(X-1,y)||gone(X+1,y)||gone(X,y-1)||gone(X,y+1);let l=2.1+Math.sin(X*.42+y*.03+Math.sin(y*.09)*1.4)*.9+(N(X>>1,y>>1)-.5)*.8-(y<3?.8:0),k=SK[Math.max(1,Math.min(4,Math.round(l)))];
+      if(bcCells(X+60,y+60,9,33)<.55)k=SK[1]; // creases, as in old leather
+      if(y>3&&Math.abs(X-(-6+y*.16+Math.sin(y*.4)*.8))<.7&&y>38)k=SK[0];
+      if(v>1){const o=Math.sin(y*.8+Math.sin(X*.5+1)*1.7);k=v<1.15?'#1c0816':o>.88?'#3c8890':'#0c1d28'}else if(v>.85)k=v>inf(X+1,y+1)?'#e08a90':'#a83a58';else if(v>.68){const p=bcCells(X+60,y+60,4.5,17);k=p<.7?'#641e3a':'#a84a5c'}
+      if(rim)k=v>1?'#3a1028':gone(X,y-1)&&y>4?SK[1]:gone(X-1,y)?'#c89a9c':SK[0];dot(m+X,Y,k)}
+    for(let q=0;q<5;q++){const y=41+q*3.4,X=-6+y*.16+Math.sin(y*.4)*.8;if(!gone(X-1,y)&&!gone(X+1,y)){dot(m+X-1,bar(X)+2+y,BN[2]);dot(m+X,bar(X)+2+y,BN[3]);dot(m+X+1,bar(X)+3+y,BN[1])}} // sewn up once, badly
+    for(const[X,a]of[[6,7],[-11,6],[2,4],[12,5]])for(let q=0;q<a;q++){const y=len(X)+q;dot(m+X+Math.sin(q*.8)*.7,bar(X)+2+y,q===a-1?'#c05868':SK[q%2+1])} // threads of it
+    for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])pip(x,'C',m-7+a,bar(0)+2+20+b,2.1,['#050c12','#050c12','#050c12']);pip(x,'C',m-7,bar(0)+2+20,2.1,[['#3a8088','#98d8d0','#e0fff4']][0]);
+    const B4=(p,u)=>{const v=1-u;return[0,1].map(k=>v*v*v*p[0][k]+3*v*v*u*p[1][k]+3*v*u*u*p[2][k]+u*u*u*p[3][k])};
+    for(const p of[[[-4,57],[-13,60],[-6,72],[-19,70],2.2],[[5,42],[13,42],[8,30],[19,27],1.6]])for(const pass of[0,1,2])for(let u=0;u<=1.001;u+=.02){const[a,b]=B4(p,u),R=Math.max(.2,p[4]*(1.1-u*.85)),q=Math.round(R)+(pass?0:1);if(pass===2){if(Math.round(u*50)%6===2&&u<.8)dot(m+a,b,'#f0c0cc');continue}for(let e=-q;e<=q;e++)for(let f=-q;f<=q;f++)if(e*e+f*f<=q*q+.8)dot(m+a+e,b+f,pass?(e+f<0?'#a85c98':'#6c3266'):'#1c0a1e')}
+    for(const[X,Y,R,lx,ly]of[[9,57,3.4,-1,-1],[13.5,52,1.9,-1,0],[-11,34,2.3,1,0]]){const q=Math.ceil(R)+1;for(let b=-q;b<=q;b++)for(let a=-q;a<=q;a++){const d=Math.hypot(a,b);if(d<=R+1.2)dot(m+X+a,Y+b,d>R+.2?'#3a1026':b<-R*.55?'#c8a898':'#f8ecd0')}const e=R>2.6?1:0;for(let b=-e;b<=e;b++)for(let a=-e;a<=e;a++)dot(m+X+lx+a,Y+ly+b,'#b87818');dot(m+X+lx,Y+ly,'#08020a');if(!e)dot(m+X+lx+1,Y+ly,'#b87818')}
+    // one nail, a loop of gut, and the bone
+    for(let q=0;q<=1;q+=.04)for(const X of[-13,10]){const a=4+(X-4)*q,b=5+(bar(X)-1-5)*q;dot(m+a,b,'#7a3a4c');dot(m+a+1,b,'#2a0c1a')}for(let a=-1;a<=2;a++)for(let b=0;b<4;b++)dot(m+3+a,2+b,a===2||b===3?'#0c0a10':b?'#5c5a68':'#a8a0b0');
+    for(let X=-21;X<=20;X++){const Y=bar(X),kn=X<-17||X>16?2:0;for(let b=-2-kn;b<=2+kn;b++){const e=Math.abs(b)===2+kn;dot(m+X,Y+b-1,e?BN[0]:b<0?BN[3]:b===0?BN[2]:BN[1])}}for(const[X,d]of[[-22,-2],[-22,2],[21,-2],[21,2]])for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(a*a+b*b<6)dot(m+X+a,bar(X)+d+b-1,a*a+b*b>3?BN[0]:b<0?BN[3]:BN[2]);
+    for(const X of[-4,7,8,-15])dot(m+X,bar(X)-1,BN[1]);for(const X of[-10,-2,5,12])for(let b=-3;b<=4;b++){dot(m+X+(b>1?1:0),bar(X)+b-1,b===-3||b===4?'#2a0c1a':'#9a5a64');dot(m+X+1+(b>1?1:0),bar(X)+b-1,'#5a2436')} // lashed on with gut
+  }return c}
 const UPH=150,DNH=230;let LAYS=null,toneWas='';
 function paintWall(){const c=mk(LW,UPH+6),x=c.getContext('2d'),put=(X,Y,q)=>{x.fillStyle=q;x.fillRect(X,Y,1,1)},ST=['#0a0812','#110e1b','#171325','#211b33','#2b2442','#362e51','#453b64'],st=l=>ST[Math.max(0,Math.min(6,Math.round(l)))];
   let y1=UPH-9;for(let r=0;y1>0;r++){const h=6+Math.floor(hsh(r,1,41)*4),y0=y1-h;let X0=-Math.floor(hsh(r,2,41)*16);for(let b=0;X0<LW;b++){const w=11+Math.floor(hsh(b,r,42)*10),tone=2.9+hsh(b,r,43)*1.2,chip=hsh(b,r,44);
       for(let Y=Math.max(0,y0);Y<y1;Y++)for(let X=Math.max(0,X0);X<Math.min(LW,X0+w);X++){const a=X-X0,d=Y-y0,n=hsh(X,Y,45);let l=tone+(hsh(X>>1,Y>>1,46)-.5)*.9;if(a===w-1||d===h-1)l=0;else if(d===0)l+=1;else if(a===0)l+=.5;else if(d===h-2||a===w-2)l-=.9;if(chip>.82&&a>w-6&&a-d>w-6)l=.6;if(n>.965)l-=1;
         l-=(UPH-Y)/UPH*2.7+Math.max(0,Math.abs(X-128)-80)*.012;put(X,Y,st(l+((X+Y)&1?.18:-.18)))}
       X0+=w}y1=y0}
-  // each side's old war banner: the Legion's on the left, the Abyss's on the right
-  for(const[cx,P,s]of[[74,['#1a0508','#3a0a10','#5a1018','#741820','#c8963c'],'S'],[182,['#0c0714','#1d1030','#2c1846','#3a225a','#86b83a'],'C']]){const y0=UPH-80,L=58,W=15;
-    x.fillStyle='#05040a';x.fillRect(cx-W-4,y0-4,W*2+9,5);x.fillStyle='#5a3a1e';x.fillRect(cx-W-3,y0-3,W*2+7,3);x.fillStyle='#8a5c30';x.fillRect(cx-W-3,y0-3,W*2+7,1);for(const a of[-W-5,W+4]){x.fillStyle='#a87a2a';x.fillRect(cx+a,y0-4,2,5)}
-    for(let X=-W;X<=W;X++){const cut=L-Math.abs(Math.abs(X)-W/2)*.9-hsh(X,cx,47)*3,f=Math.sin(X*.62)*.8;for(let Y=0;Y<cut;Y++){const n=hsh(X+cx,Y,48);if(n>.993&&Y>18)continue;const ed=Math.abs(X)===W-1||Math.abs(X)===W-2&&Y%4<2;let l=1.7+f+(hsh(X>>1,Y>>1,49)-.5)*.7-Y*.006-(Y<3?1:0);if(Math.abs(X)===W||Y>cut-2)l=0;put(cx+X,y0+Y,ed&&Y<cut-3?(n>.3?P[4]:P[2]):P[Math.max(0,Math.min(3,Math.round(l)))])}}
-    SUITBM[s].forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='#')for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])put(cx-7+i*2+a,y0+20+j*2+b,hsh(i*2+a,j*2+b+cx,50)>.12?P[4]:P[1])}))}
+  // each side's own banner: the Legion's on the left, the Abyss's on the right
+  for(const[f,X]of[['S',74],['C',182]]){const t=paintFlag(f),q=t.getContext('2d');q.globalCompositeOperation='source-atop';q.fillStyle='rgba(12,6,24,.24)';q.fillRect(0,0,60,92);x.drawImage(t,X-30,UPH-96)} // dimmed a little: they hang in the dark, and the bosses are the stars
   // the beam the old wall ends under
   const B=['#170b08','#2a160c','#432412','#5a3218','#74441f'],yb=UPH-9;for(let Y=0;Y<9;Y++)for(let X=0;X<LW;X++){let l=2+Math.sin(X*.07+Math.sin(X*.03)*2+Y*1.1)*.7+(hsh(X>>2,Y,51)-.5);if(Y===0)l=4;else if(Y===1)l=3.2;else if(Y>6)l=.4;if(X%64===20)l=0;put(X,yb+Y,B[Math.max(0,Math.min(4,Math.round(l)))])}
   for(let X=30;X<LW;X+=48){x.fillStyle='#0d0a10';x.fillRect(X-2,yb+2,5,5);x.fillStyle='#6a6470';x.fillRect(X-1,yb+3,3,3);x.fillStyle='#a8a0b0';x.fillRect(X-1,yb+3,1,1)}
