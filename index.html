@@ -1313,7 +1313,17 @@ function bossAbyss(c,W,H,x,dot,big){const r=c.v-11,cx=(W-1)/2,cy=(H-1)/2,sd=41,b
   if(r>1){const N=big?14:r===3?8:9;for(let k=0;k<N;k++){const a=k/N*6.2832+.2,l=big?3.4:2.2,q0=rim(a);for(let u=0;u<=l;u+=.5){const z=(1-u/l)*(big?1.2:.8);for(let v=-z;v<=z;v+=.5){const[X,Y]=pt(a+v/q0,q0-u);dot(Math.round(X),Math.round(Y),u>l-1?'#ffffff':v>0?'#d8c098':'#fff4dc')}}}} // the wound grows teeth
   const E=big?[[30,8,3],[5,37,3],[31,29,2],[5,16,2],[31,25,2],[4,26,2]]:[[20,5,2],[3,25,2],[21,19,1],[3,12,1]],ne=[1,2,big?4:3,2][r];for(let k=0;k<ne;k++)eye(E[k][0],E[k][1],E[k][2],k%2?'#c88a28':'#8a4cc8');
   return{p:BC_GLOW[r],h:r===3?'#0a0214':'#0a0408',eye:r===3}}
-let CLUBL=0; // which look the clubs wear: 0 bone, 1 torn card, 2 eye, 3 idol, 4 maw (previews only)
+// the rank, in the corner of the bosses' cards: struck square into the Legion's metal, grown crooked in the Abyss's bone
+let LETR=1;const RANKL={big:['...##/...##/...##/...##/##.##/##.##/.###.','.###./##.##/##.##/##.##/##.##/##.#./.##.#','##.##/##.##/####./###../####./##.##/##.##','.###./##.##/##.##/#####/##.##/##.##/##.##'],small:['..#/..#/..#/#.#/.#.','###/#.#/#.#/###/..#','#.#/#.#/##./#.#/#.#','.#./#.#/###/#.#/#.#'],
+  wild:['..##./..##./..##./...##/...##/#..##/##.##/.###.','.##../##.#./#..##/#..##/##.##/##.#./.####/...##','##..#/##.##/####./##.../###../####./##.##/#...#','..#../.##../.###./##.#./####./##.##/##..#/#...#']};
+const rankOn=(k,r,X,Y,fn)=>RANKL[k][r].split('/').forEach((l,j)=>[...l].forEach((q,i)=>q==='#'&&fn(X+i,Y+j,i,j)));
+let MARK=null; // while this is a list, the letter goes in it instead of on the card: the piles stamp it on afterwards, pixel for pixel, because a card laid in perspective drops whole columns out of anything this small
+function rankMark(c,W,H,dot,big){const r=c.v-11,put=MARK?(x,y,q)=>MARK.push([x,y,q]):dot;if(c.s==='S'){const w=big?9:7,h=big?11:9,m=r?BC_GOLD:BC_IRON;for(let j=0;j<h;j++)for(let i=0;i<w;i++)put(i,j,!i||!j||i===w-1||j===h-1?(i===w-1||j===h-1?m[1]:m[3]):r===3?'#4a0c04':r?'#2c1008':'#17151c');
+    rankOn(big?'big':'small',r,2,2,(x,y,i,j)=>put(x,y,['#d4d4e0','#fff2c4','#fff2c4','#ffffff'][r]))}
+  else{const X=big?2:2,Y=big?3:3,k=big?'wild':'small',on=new Set();rankOn(k,r,X,Y,(x,y)=>on.add(x+y*99));
+    if(r===3)rankOn(k,r,X,Y,(x,y)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(!on.has(x+a+(y+b)*99))put(x+a,y+b,'#3a1028')});
+    rankOn(k,r,X,Y,(x,y,i,j)=>put(x,y,r===3?(j%4===3?'#a8f0e4':'#ffffff'):big&&j>6?'#7a2440':'#38101e'))}}
+let CLUBL=7; // which look the clubs wear: 0 bone, 1 torn card, 2 eye, 3 idol, 4 maw (previews only)
 const abFrame=(W,H,fn,dot)=>{const cx=(W-1)/2,cy=(H-1)/2;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const e=Math.min(i,j,W-1-i,H-1-j);dot(i,j,fn(i,j,e,(i-cx)/(W/2),(j-cy)/(H/2),hsh(i,j,53)))}};
 const CLUBV=[null,
  // 1: a playing card, torn open from behind
@@ -1368,11 +1378,11 @@ CLUBV[5]=idol2(0);CLUBV[6]=idol2(1);
 const FEST={
   hole:[[[18,24,8.5],[14,18,4.5]],[[18,24,9],[13,17,5.5],[24,31,4.5]],[[18,24,9.5],[12,16,6],[25,32,5.5],[8,27,4],[2,29,3.2]],[[18,24,10],[12,15,6.5],[26,33,6],[7,29,4.5],[1,31,4],[28,12,5],[34,8,4]]],
   raw:[.7,.58,.48,.42],
-  eyes:[[[28.5,40,3.2,-1,-1]],[[29,41,3.4,-1,-1],[22.5,42.8,2.2,1,0],[6.5,8,2.4,1,1]],[[28.5,41,3.6,-1,-1],[21.5,43,2.3,1,0],[6.5,8.5,3,1,1],[12.5,5.8,2.1,0,1],[31,21,2.3,-1,0]],[[27,39.5,4.4,-1,-1],[19.5,42.5,2.4,1,-1],[6.5,8,3.6,1,1],[13,5.5,2.3,0,1],[31,23,2.6,-1,0]]],
-  sores:[[[6,36,1.9],[30,9,1.5]],[[6,37,2.4],[9.5,41.5,1.5],[31,10,1.9]],[[7,40,2.7],[11.5,44,1.7],[31,9,2.2],[27,5.5,1.4]],[[23.5,5,2.1],[31.5,33,1.9]]],
+  eyes:[[[28.5,40,3.2,-1,-1]],[[29,41,3.4,-1,-1],[22.5,42.8,2.2,1,0],[17,6.5,2.5,1,1]],[[28.5,41,3.6,-1,-1],[21.5,43,2.3,1,0],[16.5,7,3,1,1],[22.5,5.5,2.1,0,1],[31,21,2.3,-1,0]],[[27,39.5,4.4,-1,-1],[19.5,42.5,2.4,1,-1],[16.8,7.2,3.5,1,1],[23.3,5.4,2.2,0,1],[31,23,2.6,-1,0]]],
+  sores:[[[6,36,1.9],[30,9,1.5]],[[6,37,2.4],[9.5,41.5,1.5],[31,10,1.9]],[[7,40,2.7],[11.5,44,1.7],[31,9,2.2],[27,5.5,1.4]],[[31.5,33,1.9]]],
   arms:[[[[13,31],[8,37],[11,45],[4,44],1.7]],[[[12,31],[6,36],[12,46],[3,45],2.1],[[23,17],[29,15],[27,8],[33,5],1.4]],[[[11,33],[4,37],[13,45],[3,43],2.4],[[24,16],[30,17],[25,8],[33,4],1.9],[[24,34],[32,31],[31,27],[35,28],1.4]],[[[12,34],[4,36],[16,45],[4,42],2.7],[[22,14],[27,17],[21,6],[29,3],2.1],[[25,34],[34,33],[29,27],[35,26],1.7],[[9,19],[2,24],[5,17],[1,20],1.5]]]};
 CLUBV[7]=(r,W,H,dot,big)=>{const sx=W/36,sy=H/48,s=big?1:.69,cx=(W-1)/2,cy=(H-1)/2,F=r===3?['#1a1016','#8c7c70','#dccfb8','#fffaf0']:['#1a1016','#8c7450','#d8c698','#fff6d8'],HO=FEST.hole[r],
-   f=(i,j)=>{const x=(i+.5)/sx,y=(j+.5)/sy;let v=0;for(const[a,b,R]of HO)v+=(R*R)/((x-a)**2+((y-b)*.86)**2+.01);const e=Math.min(x,y,36-x,48-y),br=r>1&&x<8&&Math.abs(y-29.5)<(r===3?6.5:4.5)||r===3&&x>27&&y<13&&Math.abs(x-36+y*.6)<6.5,sh=br?1:e<3.4+Math.sin((x+y)*.5)*1.1?.3:e<5.4?.72:1;return v*sh*(1+.16*Math.sin(x*1.1+y*.6)+.13*Math.sin(y*1.7-x*.5))},
+   f=(i,j)=>{const x=(i+.5)/sx,y=(j+.5)/sy;let v=0;for(const[a,b,R]of HO)v+=(R*R)/((x-a)**2+((y-b)*.86)**2+.01);if(LETR&&x<(big?11.5:9.5)&&y<(big?14.5:13))return .1;const e=Math.min(x,y,36-x,48-y),br=r>1&&x<8&&Math.abs(y-29.5)<(r===3?6.5:4.5)||r===3&&x>27&&y<13&&Math.abs(x-36+y*.6)<6.5,sh=br?1:e<3.4+Math.sin((x+y)*.5)*1.1?.3:e<5.4?.72:1;return v*sh*(1+.16*Math.sin(x*1.1+y*.6)+.13*Math.sin(y*1.7-x*.5))},
    bite=(i,j)=>{const e=Math.min(i,j,W-1-i,H-1-j),t=i===e||W-1-i===e?j:i,sd=i===e?1:W-1-i===e?2:j===e?3:4,v=Math.sin(t*.55/sx+sd*2.1)+Math.sin(t*1.25/sx+sd);return e<(v>1.25+(3-r)*.12?big?2:1:v>.75?1:0)}; // chewed round the edge
    const at=(i,j)=>i<0||j<0||i>=W||j>=H||bite(i,j);
    for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(at(i,j))continue;const rimE=at(i-1,j)||at(i+1,j)||at(i,j-1)||at(i,j+1),v=f(i,j),n=hsh(i,j,53),lt=v>f(i+1,j+1);let k;
@@ -1394,6 +1404,7 @@ CLUBV[7]=(r,W,H,dot,big)=>{const sx=W/36,sy=H/48,s=big?1:.69,cx=(W-1)/2,cy=(H-1)
 function paintBoss(c,W,H){const t=mk(W,H),x=t.getContext('2d'),dot=(X,Y,q)=>{if(X<0||Y<0||X>=W||Y>=H)return;x.fillStyle=q;x.fillRect(Math.round(X),Math.round(Y),1,1)},big=W>30,o=c.s==='C'&&CLUBL?CLUBV[CLUBL](c.v-11,W,H,dot,big):(c.s==='S'?bossLegion:bossAbyss)(c,W,H,x,dot,big);const under=o.clip&&x.getImageData(0,0,W,H);
   const ps=big?2.3:1.6,n=Math.round(7*ps),px=Math.round((W-n)/2),py=Math.round((H-n)/2);for(const[a,q]of[[-1,0],[1,0],[0,-1],[0,1]])pip(x,c.s,px+a,py+q,ps,[o.h,o.h,o.h]);pip(x,c.s,px,py,ps,o.p);if(under){const D=x.getImageData(0,0,W,H);for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(!o.clip(i,j))for(let q=0,k=(j*W+i)*4;q<4;q++)D.data[k+q]=under.data[k+q];x.putImageData(D,0,0)}
   if(o.eye){const X=Math.floor((W-1)/2),Y=Math.floor((H-1)/2)-(big?1:0),R=big?3:2;for(let v=-R;v<=R;v++)for(let u=-R-1;u<=R+1;u++){const d=(u/(R+1))**2+(v/R)**2;if(d<=1.1)dot(X+u,Y+v,d>.72?'#1a0424':'#fff4d0')}for(let v=1-R+(big?1:1);v<R-(big?1:0);v++)for(let u=-1;u<=1;u++)dot(X+u,Y+v,'#b01850');dot(X,Y,'#08020a')}
+  if(LETR&&(c.s==='S'||CLUBL===7))rankMark(c,W,H,(X,Y,q)=>{if(!o.cut||!o.cut(X,Y))dot(X,Y,q)},big);
   if(o.cut)for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(o.cut(i,j))x.clearRect(i,j,1,1);
   for(const[a,q]of[[0,0],[W-1,0],[0,H-1],[W-1,H-1]])x.clearRect(a,q,1,1);
   return t}
@@ -1413,7 +1424,7 @@ function paint(c,W,H){if(c&&c.v>10&&(c.s==='S'||c.s==='C'))return paintBoss(c,W,
   if(c.s==='C')for(let q=0;q<3;q++){const a=m+2+Math.floor(hsh(q,sd,4)*(W-2*m-4)),l=2+Math.floor(hsh(q,sd,5)*4);for(let b=0;b<l;b++)dot(a,H-top-1+b,b===l-1?'#b8f050':'#6ab020')} // the Abyss leaks out of its frame
   if(c.s==='D')for(const a of[m,W-m-1])for(const b of[top,H-top-1])dot(a,b,'#f4fcff');
   const ps=big?3:2;pip(x,c.s,Math.floor((W-7*ps)/2)+(big?0:0),Math.floor((H-7*ps)/2),ps,F.p);pip(x,c.s,3,3,big?1:.72,F.p);pip(x,c.s,W-(big?10:8),H-(big?10:8),big?1:.72,F.p);return t}
-function cardTex(c){const k=c?c.id:'back';if(TEX[k])return TEX[k];const t=paint(c,CW,CH);t.near=paint(c,NEARW,NEARH);return TEX[k]=t}
+function cardTex(c){const k=c?c.id:'back';if(TEX[k])return TEX[k];const t=paint(c,CW,CH);MARK=[];t.near=paint(c,NEARW,NEARH);t.near.mark=MARK.length?MARK:null;MARK=null;return TEX[k]=t}
 // the cut edges of a stack of cards
 const edgeTex=['#e8d6a8','#a88850'].map(q=>{const t=mk(1,1),x=t.getContext('2d');x.fillStyle=q;x.fillRect(0,0,1,1);return t});
 const shadowTex=(()=>{const t=mk(1,1),x=t.getContext('2d');x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,1,1);return t})();
@@ -3872,7 +3883,8 @@ function drawDisc(){const n=V.discN||1,H=discH(n),j=l=>[(hsh(l,3,17)-.5)*.03,(hs
   for(let l=0;l<H;l++){const[a,b]=j(l);drawCard(edgeTex[l%2],DISC.u+a,DISC.d+b,l,1)}drawCard1(cardTex(V.disc).near,DISC.u,DISC.d,H,1,.12,.1)}
 const LAID=new WeakMap(),LAIDc=mk(LW,LH),LAIDx=LAIDc.getContext('2d'); // baked in its true place, so every pixel falls as it would on the table
 function laid(g,tex,u,d,lift,fw,hw,hd,y0,y1){for(let y=y0;y<y1;y++){const s=(y+.5-HZ)/SPAN,dd=(1/s-1)/DEP,v=(d+hd-dd)/(2*hd),row=Math.min(tex.height-1,Math.max(0,Math.floor(v*tex.height)));
-    const X0=Math.round(128+(u-hw*fw)*HALF*s),X1=Math.round(128+(u+hw*fw)*HALF*s);if(X1>X0)g.drawImage(tex,0,row,tex.width,1,X0,Math.round(y-lift),X1-X0,1)}}
+    const X0=Math.round(128+(u-hw*fw)*HALF*s),X1=Math.round(128+(u+hw*fw)*HALF*s);if(X1>X0)g.drawImage(tex,0,row,tex.width,1,X0,Math.round(y-lift),X1-X0,1)}
+  if(tex.mark&&fw>.9)for(const[x,j,q]of tex.mark){const y=y0+j;if(y>=y1)continue;g.fillStyle=q;g.fillRect(Math.max(...[1,10].map(q=>Math.round(128+(u-hw*fw)*HALF*((y0+q+.5-HZ)/SPAN))))+x,Math.round(y-lift),1,1)}}
 function drawCard1(tex,u,d,lift,fw,hw,hd){
   const far=proj(u,d+hd),near=proj(u,d-hd),y0=Math.round(far.y),y1=Math.round(near.y);
   // a card is laid down row by row; one that has not moved for a few frames is kept as a finished picture
