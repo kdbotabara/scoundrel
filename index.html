@@ -1279,47 +1279,50 @@ const FACE={S:{f:['#1a1418','#4a3a40','#a88030'],w:['#5a1c1c','#84302a','#a84a34
   D:{f:['#26323e','#5c7082','#c8d8e4'],w:['#5c7890','#86a4ba','#acc6d6'],p:['#6c0a16','#c8202c','#ff7a72']},H:{f:['#5a2c12','#a06a20','#f0cc70'],w:['#a8606c','#d4949a','#ecbcb8'],p:['#6c0a16','#c8202c','#ff8a86']}};
 function pip(x,s,X,Y,sc,p){const on=(i,j)=>i>=0&&j>=0&&i<7&&j<7&&SUITBM[s][j][i]==='#',n=Math.round(7*sc);for(let b=0;b<n;b++)for(let a=0;a<n;a++){const i=Math.floor(a/sc),j=Math.floor(b/sc);if(!on(i,j))continue;
   const at=(q,r)=>on(Math.floor((a+q)/sc),Math.floor((b+r)/sc));x.fillStyle=!at(-1,0)&&!at(0,-1)||(!at(0,-1)&&a<n/2)?p[2]:!at(1,0)||!at(0,1)?p[0]:p[1];x.fillRect(X+a,Y+b,1,1)}}
-/* the great ones do not come on paper. Each card is made of what its boss is made of, and richer with every rank:
-   Legion: scorched paper in iron / crimson silk in gold / black rock over lava / obsidian and molten gold round a burning seal
-   Abyss: stitched flesh / a plague comb / a mouth, teeth all round / the void, with something in it looking back */
-function cells(i,j,S,sd){let a=99,b=99,id=0;const I=Math.floor(i/S),J=Math.floor(j/S);for(let y=J-1;y<=J+1;y++)for(let x=I-1;x<=I+1;x++){const d=Math.hypot((x+.15+.7*hsh(x+9,y+9,sd))*S-i,(y+.15+.7*hsh(x+9,y+9,sd+5))*S-j);if(d<a){b=a;a=d;id=hsh(x+9,y+9,sd+8)}else if(d<b)b=d}return[b-a,id]}
-const BOSSC={
-  S11:{fr:['#17191f','#3a4048','#6a7480','#aab6c2'],b:[3,4],pip:['#050304','#1a1014','#ff8a30'],halo:'#7a2410',cor:['#050304','#241418','#5a3a34'],
-    g(i,j,q){const d=q.e-q.b+hsh(i>>1,j>>1,q.sd)*2.6;return d<1.1?'#140a08':d<2?'#3a1c0e':d<3?(q.n>.6?'#ff8a30':'#9a3a12'):d<4.2?'#8a5a30':q.n>.88?'#c89c60':q.n<.1?'#a87c48':'#b88c54'}},
-  S12:{fr:['#4a2404','#a8701c','#e8b43c','#fff0a0'],b:[3,4],pip:['#8a5010','#f0c040','#fff6c0'],halo:'#4a0612',cor:['#8a5010','#f0c040','#fff6c0'],line:'#c88a24',
-    g(i,j,q){const P=q.big?8:6,a=(i-q.cx+400*P)%P,b=(j-q.cy+400*P)%P,k=Math.abs(a-P/2)+Math.abs(b-P/2);return k<1.1?'#e8505a':k>P/2-.6&&k<P/2+.6?'#5e0a18':(i+j)%2?'#a01626':'#8c1020'}},
-  S13:{fr:['#0c0a0e','#2a262e','#4c4650','#7c7480'],b:[3,4],pip:['#b02808','#ff7a18','#ffe880'],halo:'#2a0a06',cor:['#b02808','#ff9a30','#ffe880'],plate:['#7a4a10','#e0a830','#fff0a0'],
-    g(i,j,q){const[d,id]=cells(i,j,q.big?9:7,q.sd),c=1-Math.min(1,Math.hypot((i-q.cx)/q.cx,(j-q.cy)/q.cy));return d<.95?(c>.45?'#ffe070':c>.2?'#ff8a20':'#c83a0c'):d<1.9?'#4a1208':id>.66?'#3a343e':id>.33?'#2c2730':'#221e26'}},
-  S14:{fr:['#8a2a04','#f08a14','#ffd040','#fffbe0'],b:[3,4],pip:['#ff8a10','#fff0a0','#ffffff'],halo:'#c83408',cor:['#c84a08','#ffd040','#ffffff'],spike:1,inl:'#17101f',
-    g(i,j,q){const x=i-q.cx,y=j-q.cy,d=Math.hypot(x,y),R=q.big?13:8.6,a=Math.atan2(y,x),w=d+1.3*Math.sin(a*7+1)+hsh(i>>1,j>>1,q.sd)*1.4;if(Math.abs(d-R)<.62)return'#ffd040';if(d>R&&d<R+(q.big?3.4:2.4)&&Math.abs(((a/6.2832*12+24)%1)-.5)<.17)return'#f08a14';return w<R*.5?'#ff6a10':w<R*.64?'#c82c08':w<R*.8?'#6a1006':d<R?'#2a060a':(i-j+300)%11<1.5&&q.n>.25?'#4a4258':(i-j+300)%11<3?'#241c2e':'#120c18'}},
-  C11:{fr:['#3a0c20','#8a2c4a','#c8506e','#f09aa4'],b:[3,4],pip:['#0a140a','#1e3216','#a8e030'],halo:'#2c1034',cor:['#0a140a','#1e3216','#5a7a3a'],stitch:'#f0e0c0',eyes:4,
-    g(i,j,q){const[d,id]=cells(i,j,q.big?8:6,q.sd);return d<.8?'#4a1c4c':id>.6?(q.n>.8?'#a0689c':'#8a5088'):id>.3?'#74406f':'#643560'}},
-  C12:{fr:['#141808','#3c4614','#7a8a24','#d0e060'],b:[3,4],pip:['#5a8a08','#d8ff40','#ffffe0'],halo:'#0c0c04',cor:['#4a5a08','#c8e040','#ffffd0'],cells:1,
-    g(i,j,q){const S=q.big?4.05:3.5,A=S*1.732,B2=S*3,at=(ox,oy)=>{const a=Math.round((i-q.cx-ox)/A),b=Math.round((j-q.cy-oy)/B2),x=i-q.cx-ox-a*A,y=j-q.cy-oy-b*B2,X=Math.abs(x),Y=Math.abs(y);return[Math.max(X,X*.5+Y*.866)/(A/2),y,hsh(a+20+(ox?9:0),b+20,q.sd),x]},P=at(0,0),Q=at(A/2,B2/2),[d,y,id,x]=P[0]<Q[0]?P:Q;return d>(q.big?.72:.66)?(y<0?'#f0c848':'#b88420'):id>.7?(y<-.5&&x<0?'#a8b848':'#6c8020'):id>.52?(y<-.5?'#5c6a1c':'#444e14'):y<-.5?'#120e08':'#2c2410'}},
-  C13:{fr:['#4a0820','#a02048','#d84a6e','#ff9ab0'],b:[2,3],pip:['#7a1030','#ff5a88','#ffd0dc'],halo:'#12030c',cor:['#5a0820','#ffe8d0','#ffffff'],teeth:1,
-    g(i,j,q){const d=Math.hypot((i-q.cx)/q.cx,(j-q.cy)/q.cy),v=d*6+.6*Math.sin(Math.atan2(j-q.cy,i-q.cx)*5);return d<.34?'#12030c':(v%1.6)<.5?'#8a1c40':d<.62?'#3a0a20':q.n>.85?'#7a1c40':'#5a1230'}},
-  C14:{fr:['#1a0630','#5a1e9a','#9a4ae0','#e0b0ff'],b:[3,4],pip:['#3a9a10','#b8ff40','#ffffff'],halo:'#0a0214',cor:['#3a7a10','#b8ff40','#ffffff'],vein:1,eye:1,
-    g(i,j,q){const x=i-q.cx,y=(j-q.cy)*.78,d=Math.hypot(x,y),R=q.big?16:11,a=Math.atan2(y,x),v=((a/6.2832*3+d/R*1.5+9)%1);if(d>4&&q.n>.955)return'#ffffff';return v<.2?(d<R*.75?'#a050f0':'#5a2098'):v<.38?'#34105e':q.n>.93?'#7a5ab0':'#0c0318'}}};
-function paintBoss(c,W,H){const t=mk(W,H),x=t.getContext('2d'),dot=(X,Y,q)=>{if(X<0||Y<0||X>=W||Y>=H)return;x.fillStyle=q;x.fillRect(X,Y,1,1)},big=W>30,B=BOSSC[c.s+c.v],b=B.b[big?1:0],sd=c.v*7+c.s.charCodeAt(0),cx=(W-1)/2,cy=(H-1)/2;
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const e=Math.min(i,j,W-1-i,H-1-j),n=hsh(i,j,sd),lt=Math.min(i,j)<=Math.min(W-1-i,H-1-j);
-    dot(i,j,e===0?B.fr[0]:e<b?(e===1?B.fr[lt?3:1]:e===b-1?B.fr[lt?1:2]:B.inl||B.fr[2]):e===b?B.fr[0]:B.g(i,j,{e,b:b+1,n,sd,cx,cy,big}))}
-  const I=b+1,ring=(fn)=>{for(let i=I;i<W-I;i++){fn(i,I,0,1,i-I,W-2*I);fn(i,H-1-I,0,-1,i-I,W-2*I)}for(let j=I;j<H-I;j++){fn(I,j,1,0,j-I,H-2*I);fn(W-1-I,j,-1,0,j-I,H-2*I)}};
-  if(B.line){const k=I+1;for(let i=k;i<W-k;i++){dot(i,k,B.line);dot(i,H-1-k,B.line)}for(let j=k;j<H-k;j++){dot(k,j,B.line);dot(W-1-k,j,B.line)}}
-  if(c.v===11&&c.s==='S')for(let k=0;k<4;k++)for(const[a,q]of[[Math.round(2+(W-6)*k/3),1],[Math.round(2+(W-6)*k/3),H-3]]){dot(a,q,'#dfe8f0');dot(a+1,q,'#6a7480');dot(a,q+1,'#17191f')} // rivets
-  if(B.stitch){for(let j=3;j<H-3;j+=4)for(const X of[0,W-3]){dot(X,j,B.stitch);dot(X+1,j,B.stitch);dot(X+2,j,B.stitch);dot(X+1,j+1,'#2a0818')}for(let i=4;i<W-4;i+=4)for(const Y of[0,H-3])for(let q=0;q<3;q++)dot(i,Y+q,B.stitch)}
-  if(B.teeth){const w=big?6:5,h=big?6:4;ring((X,Y,dx,dy,k,len)=>{const n=Math.floor(len/w),p=k-Math.floor((len-n*w)/2);if(p<0||p>=n*w)return;const q=Math.abs(p%w-(w-1)/2),v=hsh(p/w|0,dx*3+dy+7,4),L=Math.round(h*(1-q/(w/2-.4))-(v<.3?1:0));for(let a=0;a<L;a++)dot(X+dx*a,Y+dy*a,a===L-1?'#ffffff':p%w>w/2?'#d0b48c':'#fff4dc')})}
-  if(B.spike){const w=big?6:5;ring((X,Y,dx,dy,k,len)=>{const n=Math.floor(len/w),p=k-(len-n*w)/2;if(p<0||p>=n*w)return;const q=Math.abs(p%w-(w-1)/2);for(let a=0;a<(big?3:2)-q;a++)dot(X+dx*a,Y+dy*a,a?'#ffd040':'#f08a14')})}
-  if(B.vein)ring((X,Y,dx,dy,k)=>{const L=Math.round(1.4+1.6*Math.sin(k*.9+dx*2+dy)+hsh(k,dx+3,dy+5)*1.4);for(let a=0;a<L;a++)dot(X+dx*a,Y+dy*a,a===L-1?'#9a4ae0':'#5a1e9a')});
-  if(B.plate){const n=big?8:6;for(const[X,Y,a,q]of[[0,0,1,1],[W-1,0,-1,1],[0,H-1,1,-1],[W-1,H-1,-1,-1]])for(let v=0;v<n;v++)for(let u=0;u<n-v;u++){const o=u===0||v===0||u+v===n-1;dot(X+a*u,Y+q*v,o?B.plate[0]:u===1||v===1?B.plate[2]:B.plate[1])}}
-  // the suit: an outline to lift it off what is behind, then the mark itself
-  const ps=big?3:2,px=Math.round((W-7*ps)/2),py=Math.round((H-7*ps)/2)+(c.s==='S'&&!big?0:0);for(const[a,q]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[1,-1],[-1,1]])pip(x,c.s,px+a,py+q,ps,[B.halo,B.halo,B.halo]);pip(x,c.s,px,py,ps,B.pip);
-  if(c.v<14&&big){const k=B.plate?4:I+2;for(const[X,Y]of[[k,k],[W-7-k,H-7-k]]){if(!B.plate&&!B.teeth&&!B.eyes&&!B.cells){for(let a=-1;a<8;a++)for(let q=-1;q<8;q++)dot(X+a,Y+q,B.halo);pip(x,c.s,X,Y,1,B.pip)}}}
-  const eye=(X,Y,R,iris)=>{for(let j=-R;j<=R;j++)for(let i=-R-1;i<=R+1;i++){const d=(i/(R+1))**2+(j/R)**2;if(d<=1.15)dot(Math.round(X+i),Math.round(Y+j),d>.8?'#2a0a20':'#f8ecd0')}const r=Math.max(1,R-1);for(let j=-r+1;j<r;j++)for(let i=-r+1;i<r;i++)dot(Math.round(X+i),Math.round(Y+j),iris);dot(Math.round(X),Math.round(Y),'#08020a')};
-  if(B.eyes)for(const[a,q,R]of big?[[8,9,3],[W-10,12,2],[9,H-12,2],[W-9,H-10,3]]:[[6,7,2],[W-7,8,2],[7,H-8,2],[W-7,H-7,2]])eye(a,q,R,a<W/2?'#d8a020':'#a8e030');
-  if(B.eye){const R=big?4:3,Y=cy+(big?-1:-1);eye(cx,Y,R,'#d02c9a')}
+/* the great ones do not come on paper. Each faction has one build, and rank only adds to it.
+   Legion, all law: a straight iron frame, riveted plates on the corners, a red field, a pointed shield that holds the mark. Rank brings gold, and heats the mark from dull red to white.
+   Abyss, all growth: a lumpy frame of flesh, a violet field, a ragged wound that holds the mark. Rank brings eyes, slime, teeth, tentacles, and the mark glows harder. */
+function bcCells(i,j,S,sd){let a=99,b=99;const I=Math.floor(i/S),J=Math.floor(j/S);for(let y=J-1;y<=J+1;y++)for(let x=I-1;x<=I+1;x++){const d=Math.hypot((x+.15+.7*hsh(x+9,y+9,sd))*S-i,(y+.15+.7*hsh(x+9,y+9,sd+5))*S-j);if(d<a){b=a;a=d}else if(d<b)b=d}return b-a}
+const BC_IRON=['#121016','#34323c','#5c5a68','#9a98a8'],BC_GOLD=['#4a2404','#a06818','#e0a830','#fff0a0'],
+  BC_HEAT=[['#5a100c','#b02c1c','#f07048'],['#8a1c08','#e85018','#ffb060'],['#b83004','#ff8a18','#ffe880'],['#ff8a10','#fff0a0','#ffffff']],
+  BC_GLOW=[['#1c3a10','#4a7a22','#90c048'],['#2c5a10','#6ea82a','#c0ec60'],['#3a7a10','#98dc30','#e4ff90'],['#4a9a10','#c8ff48','#ffffff']];
+function bossLegion(c,W,H,x,dot,big){const r=c.v-11,cx=(W-1)/2,cy=(H-1)/2,b=big?4:3,sd=77,at=(m,lt,e)=>e===1?m[lt?3:1]:e===b-1?m[lt?1:2]:m[2],rx=big?12.6:8.6,ry=big?17.4:12.4;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const e=Math.min(i,j,W-1-i,H-1-j),lt=Math.min(i,j)<=Math.min(W-1-i,H-1-j),n=hsh(i,j,sd),X=Math.abs(i-cx),Y=Math.abs(j-cy),q=Math.max(X/rx,Y/ry*.98,(X/rx+Y/ry)/1.42);let k;
+    if(e===0)k=BC_IRON[0];else if(e<b){k=at(r===3?BC_GOLD:BC_IRON,lt,e);if(r===3&&big&&e===2)k=BC_IRON[0]}else if(e===b)k=r?BC_GOLD[r===1?1:2]:BC_IRON[0];
+    else if(q<1){const w=(1-q)*(big?14:9);k=w<1.15?(r?BC_GOLD[j<cy?3:2]:BC_IRON[j<cy?3:2]):w<2.1?(r===3?'#a02408':'#0c0608'):r===3?(w<3.6?'#6a1408':'#38080a'):r===2?(w<3?'#4a1008':'#240a0c'):'#1c0c10'}
+    else{const P=big?6:4,a=((i-cx)%P+P)%P,d=((j-cy)%P+P)%P,quilt=Math.abs(a-d)<.6||Math.abs(a+d-P)<.6;k=n>.9?'#9a3a2c':'#84281f';if(quilt)k='#64181a';
+      if(r===1&&quilt&&((i+j)&1)===0)k='#c87830';
+      if(r===2){const v=bcCells(i,j,big?8:6.5,sd+4);k=v<.75?'#ff9a28':v<1.5?'#a02c0c':n>.85?'#3c1618':'#2a0e12'}
+      if(r===3){const u=((Math.atan2(j-cy,i-cx)/6.2832*(big?20:16)+40)%1);k=u<.3?'#ffc040':u<.62?'#e8600c':'#9a1c08'}}
+    dot(i,j,k)}
+  // the corner plates: same place on every rank, larger and richer going up
+  const n=(big?7:5)+(r>1?big?2:1:0),m=r?BC_GOLD:BC_IRON;for(const[X,Y,a,q]of[[0,0,1,1],[W-1,0,-1,1],[0,H-1,1,-1],[W-1,H-1,-1,-1]]){for(let v=0;v<n;v++)for(let u=0;u<n;u++){if(u>(big?4:3)&&v>(big?4:3)||u+v>n+(big?2:1))continue;const o=u===0||v===0,ed=u===n-1||v===n-1||(u===(big?4:3)&&v>=(big?4:3))||(v===(big?4:3)&&u>=(big?4:3));dot(X+a*u,Y+q*v,o||ed?m[0]:u===1||v===1?m[3]:m[2])}
+    const R=big?2:2;dot(X+a*R,Y+q*R,m[0]);if(big)dot(X+a*3,Y+q*3,m[1])}
+  const riv=r?BC_GOLD[3]:BC_IRON[3],mid=[[Math.floor(cx),1],[Math.floor(cx),H-3],[1,Math.floor(cy)],[W-3,Math.floor(cy)]];for(const[X,Y]of mid){dot(X,Y,riv);dot(X+1,Y,riv);dot(X,Y+1,r?BC_GOLD[1]:BC_IRON[1]);dot(X+1,Y+1,r?BC_GOLD[1]:BC_IRON[1])}
+  if(r>1)for(const d of[-1,1])for(let k=0;k<(big?3:2);k++)for(let a=-k;a<=k;a++){dot(cx+a+(a<0?-.5:.5)*0,Math.round(cy+d*(ry-(big?1:0)-k+(big?1:1))),BC_GOLD[a<0?3:2])} // the shield is crowned
+  return{p:BC_HEAT[r],h:r===3?'#c83408':r===2?'#5a0c06':'#050304'}}
+const puff2=(dot,x,y,r,c)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+1)dot(x+i,y+j,c)};
+function bossAbyss(c,W,H,x,dot,big){const r=c.v-11,cx=(W-1)/2,cy=(H-1)/2,sd=41,b=big?4.2:3,F=r===3?['#14042a','#5a2298','#8c44cc','#e8b8ff']:['#160a1c','#4a2050','#7a3a78','#b8669c'],R=big?12.6:8.4,eye=(X,Y,w,ir)=>{X=Math.round(X);Y=Math.round(Y);const h=w>2?2:1;for(let v=-h-1;v<=h+1;v++)for(let u=-w-1;u<=w+1;u++){const d=(u/(w+.6))**2+(v/(h+.5))**2;if(d<=1.7)dot(X+u,Y+v,d>1?F[0]:'#f4ecc8')}const g2=w>2?1:0;for(let v=-g2;v<=g2;v++)for(let u=-g2;u<=g2;u++)dot(X+u,Y+v,ir);dot(X,Y,'#08020a');if(!g2)dot(X+1,Y,ir)};
+  const per=(i,j)=>{const a=Math.atan2((j-cy)/H,(i-cx)/W);return Math.sin(a*5+1)*.9+Math.sin(a*11+2)*.7};
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const e=Math.min(i,j,W-1-i,H-1-j),lt=Math.min(i,j)<=Math.min(W-1-i,H-1-j),n=hsh(i,j,sd),bw=b+per(i,j)*(big?1.1:.8)+(r===3?.4:0),a=Math.atan2(j-cy,i-cx),D=Math.hypot(i-cx,(j-cy)*.8),w=R+Math.sin(a*3+.6)*.9+Math.sin(a*7+2)*.8+hsh(Math.round(a*4)+20,3,sd)*.7;let k;
+    if(e===0)k=F[0];else if(e<bw-.5){k=e===1?F[lt?3:1]:F[2];if(hsh(i>>1,j>>1,sd+2)>.72)k=F[1];if(e>=bw-1.5)k=lt?F[1]:F[2]}else if(e<bw+.5)k=F[0];
+    else if(D<w){const q=w-D;k=q<1.1?(a<0?'#f07898':'#c83a62'):q<2.2?'#6a1438':r===3?(n>.94?'#ffffff':n>.88?'#8a50d0':q<4?'#2c0c4c':'#0a0214'):q<3.2?'#2c0820':'#12040f'}
+    else if(r===3){const q=D-w+Math.sin(a*6)*.9+Math.sin(a*13+1)*.5;k=q<1.4?'#f4d0ff':q<(big?3:2.4)?'#c060ff':q<(big?5:3.8)?'#8a2ce0':'#4c1494'}
+    else{const v=bcCells(i,j,big?6:5,sd);k=v<.8?(r===3?'#5a2a90':r===2?'#6a2c80':'#4a2260'):n>.88?'#3c1c50':'#2a1240'}
+    dot(i,j,k)}
+  const rim=a=>R+Math.sin(a*3+.6)*.9+Math.sin(a*7+2)*.8,pt=(a,q)=>[cx+Math.cos(a)*q,cy+Math.sin(a)*q/.8];
+  if(r===3)for(const e of[1,0])for(const[a0,q,w]of big?[[.75,9.5,1],[2.25,9.5,-1],[3.95,9.5,1],[5.45,9.5,-1]]:[[.8,6,1],[2.3,6,-1],[3.95,6,1],[5.5,6,-1]]){const q0=rim(a0)-.5;for(let u=0;u<=1;u+=.05){const[X,Y]=pt(a0+w*.5*u*u,q0+q*u),z=u<.7?1:0,X1=Math.round(X),Y1=Math.round(Y);if(e)for(let v=-1;v<=z+1;v++)for(let h=-1;h<=z+1;h++)dot(X1+h,Y1+v,'#1a0428');else for(let v=0;v<=z;v++)for(let h=0;h<=z;h++)dot(X1+h,Y1+v,v||h?'#2c0c4c':'#7a3ab8')}} // and something reaches out of it
+  if(r>1){const N=big?16:12;for(let k=0;k<N;k++){const a=k/N*6.2832+.2,l=big?3.4:2.2,q0=rim(a);for(let u=0;u<=l;u+=.5){const z=(1-u/l)*(big?1.2:.8);for(let v=-z;v<=z;v+=.5){const[X,Y]=pt(a+v/q0,q0-u);dot(Math.round(X),Math.round(Y),u>l-1?'#ffffff':v>0?'#d8c098':'#fff4dc')}}}} // the wound grows teeth
+  if(r===1||r===2){const A=BC_GLOW[r],pus=big?[[7,5,3],[32,31,2],[12,44,2],[31,15,1]]:[[4,4,2],[21,20,1],[9,31,1]];for(const[X,Y,R]of pus.slice(0,r===1?9:big?3:2)){puff2(dot,X,Y,R+1,F[0]);puff2(dot,X,Y,R,A[1]);puff2(dot,X,Y,R-1,r===1?'#9cc83c':A[1]);dot(X-(R>1?1:0),Y-(R>1?1:0),'#f4ffd0')}} // blisters
+  if(r===1||r===2){const A=BC_GLOW[r],n=big?3:2;for(let k=0;k<n;k++){const X=Math.round(W*(.36+.5*(k+hsh(k,2,sd)*.5)/n)),l=(big?4:3)+Math.floor(hsh(k,5,sd)*(big?6:4)),y0=1;for(let v=0;v<l;v++){dot(X,y0+v,v===l-1?A[2]:A[1]);if(v<2)dot(X+1,y0+v,A[0])}dot(X+1,y0+l-1,A[1])}} // slime runs from the top edge
+  const E=big?[[30,8,3],[5,37,3],[30,40,2],[5,13,2],[31,25,2],[4,26,2]]:[[20,5,2],[3,27,2],[20,28,1],[3,9,1]],ne=[1,2,big?4:3,2][r];for(let k=0;k<ne;k++)eye(E[k][0],E[k][1],E[k][2],k%2?'#e8b020':'#a8e030');
+  return{p:BC_GLOW[r],h:r===3?'#0a0214':'#0a0408',eye:r===3}}
+function paintBoss(c,W,H){const t=mk(W,H),x=t.getContext('2d'),dot=(X,Y,q)=>{if(X<0||Y<0||X>=W||Y>=H)return;x.fillStyle=q;x.fillRect(Math.round(X),Math.round(Y),1,1)},big=W>30,o=(c.s==='S'?bossLegion:bossAbyss)(c,W,H,x,dot,big);
+  const ps=big?2.3:1.6,n=Math.round(7*ps),px=Math.round((W-n)/2),py=Math.round((H-n)/2);for(const[a,q]of[[-1,0],[1,0],[0,-1],[0,1]])pip(x,c.s,px+a,py+q,ps,[o.h,o.h,o.h]);pip(x,c.s,px,py,ps,o.p);
+  if(o.eye){const X=Math.floor((W-1)/2),Y=Math.floor((H-1)/2)-(big?1:0),R=big?3:2;for(let v=-R;v<=R;v++)for(let u=-R-1;u<=R+1;u++){const d=(u/(R+1))**2+(v/R)**2;if(d<=1.1)dot(X+u,Y+v,d>.72?'#1a0424':'#fff4d0')}for(let v=1-R+(big?1:1);v<R-(big?1:0);v++)for(let u=-1;u<=1;u++)dot(X+u,Y+v,'#e0309a');dot(X,Y,'#08020a')}
   for(const[a,q]of[[0,0],[W-1,0],[0,H-1],[W-1,H-1]])x.clearRect(a,q,1,1);
   return t}
-function paint(c,W,H){if(c&&BOSSC[c.s+c.v])return paintBoss(c,W,H);const t=mk(W,H),x=t.getContext('2d'),dot=(X,Y,q)=>{x.fillStyle=q;x.fillRect(X,Y,1,1)},big=W>30,sd=c?c.v*7+c.s.charCodeAt(0):3;
+function paint(c,W,H){if(c&&c.v>10&&(c.s==='S'||c.s==='C'))return paintBoss(c,W,H);const t=mk(W,H),x=t.getContext('2d'),dot=(X,Y,q)=>{x.fillStyle=q;x.fillRect(X,Y,1,1)},big=W>30,sd=c?c.v*7+c.s.charCodeAt(0):3;
   if(!c){ // the back: gold edge, midnight lattice, an eye that never shuts
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const e=Math.min(i,j,W-1-i,H-1-j),q=(i+j)%6,r=(i-j+600)%6;let k=e===0?'#5a3c10':e===1?(i+j<(W+H)/2?'#f0cc60':'#b08028'):e===2?'#0c1238':e===3?(hsh(i,j)>.5?'#8a6420':'#a87c2c'):q===0&&r===0?'#6a86e8':q===0||r===0?'#31479c':(i+j<(W+H)/2?'#1c2968':'#161f54');dot(i,j,k)}
     const cx=(W-1)/2,cy=(H-1)/2,R0=big?8.5:5.6;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const d=Math.hypot(i-cx,j-cy);if(d<R0)dot(i,j,d>R0-1.2?(i+j<cx+cy?'#f4d470':'#a87424'):'#0e1440');const ex=(i-cx)/(R0-2),ey=(j-cy)/((R0-2)*.55);if(ex*ex+ey*ey<=1)dot(i,j,Math.hypot(i-cx,j-cy)<(big?1.6:1.1)?'#14081c':Math.hypot(i-cx,j-cy)<(big?3:2.1)?'#d02c34':'#ece0c4')}
