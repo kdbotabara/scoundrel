@@ -54,5 +54,8 @@ window.__a = { AUTO, get G() { return G; }, setAuto, showOver };
 // optional arguments: another page to hook, and where to write the result
 const h = fs.readFileSync(process.argv[2] || __dirname + '/../index.html', 'utf8'), OUT = process.argv[3] || __dirname + '/auto.html';
 if (h.split(M).length !== 2) throw Error('boot marker missing');
-fs.writeFileSync(OUT, h.replace(M, () => HOOKS + M));
+// the tests start at the menu: the dark hall before it has a test of its own, tests/gate.js, on its own page
+if (h.split('let gated=0,').length !== 2) throw Error('gate marker missing');
+fs.writeFileSync(__dirname + '/gate.html', h.replace(M, () => HOOKS + M));
+fs.writeFileSync(OUT, h.replace(M, () => HOOKS + M).replace('let gated=0,', 'let gated=1,'));
 console.log('tests/auto.html written');

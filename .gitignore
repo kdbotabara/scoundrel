@@ -1,4 +1,5 @@
 tests/auto.html
+tests/gate.html
 tests/*.png
 node_modules/
 *.png

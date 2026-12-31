@@ -111,6 +111,11 @@ body{overflow:hidden}
 .rules summary:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .veil .rules details p{margin:0 6px 12px 28px;color:#e8dcc4}
 .mbtns .mb{min-width:0;width:auto;flex:0 1 auto;white-space:nowrap}
+.veil.end.menu.gate{left:0;width:100%;transform:none}.gate .mbtns{visibility:hidden}
+.begin{all:unset;box-sizing:border-box;position:fixed;inset:0;z-index:5;pointer-events:auto;display:grid;place-items:end center;padding-bottom:4dvh;cursor:pointer;font:400 clamp(16px,2.6dvh,26px)/1 "Press Start 2P",monospace;color:#ffe070;text-shadow:3px 3px 0 #2a060c;animation:begin 1.9s steps(6) infinite}
+@keyframes begin{0%,100%{opacity:1}50%{opacity:.35}}
+@media(max-aspect-ratio:1/1){.begin{padding-bottom:17dvh}}
+@media(prefers-reduced-motion:reduce){.begin{animation:none}}
 .veil.end.menu{left:50%;right:auto;transform:translateX(-50%);width:min(100vw,1000px);bottom:max(6px,1.4dvh);animation:none}
 @media(max-height:560px) and (min-aspect-ratio:1/1){.mb{min-height:40px;font-size:11px;padding:6px 14px}.mbtns{gap:12px}.veil.end.menu{bottom:3px}.act .win{padding:6px 10px 9px}.ab{min-height:52px}.act h3{margin-bottom:4px}#slot{bottom:4px;width:min(620px,96vw)}#tip{font-size:20px;padding:5px 12px}
   .sheet .list.two2{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}.sheet hr{display:none}
@@ -178,7 +183,8 @@ function fxBuild(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioCont
   NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);NB.getChannelData(0).set(HISS.subarray(0,AC.sampleRate))}catch(e){return null}return AC}
 function ac(){if(!fxBuild())return null;
   if(AC.state==='suspended')AC.resume().catch(()=>{});if(MUS.on)musStart();else if(VOL.amb>0)musBuild();if(MC&&MC.state!=='running')MC.resume().catch(()=>{});return AC}
-for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>ac(),true);
+// a mouse may switch the sound on as it goes down, a finger only as it is lifted, and not every browser remembers having been asked: so ask at each of them
+for(const ev of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(ev,()=>ac(),{capture:true,passive:true});
 // the phoenix up close: the same far-off cry that follows its kills, and the scream it gives before it strikes
 function phxOut(C,out,t,len,fb){const o=C.createGain(),d=C.createDelay(1),f=C.createGain(),l=C.createBiquadFilter(),w=C.createGain();d.delayTime.value=.29;f.gain.value=fb;w.gain.value=.4;l.type='lowpass';l.frequency.value=1900;o.connect(out);o.connect(d);d.connect(l);l.connect(f).connect(d);l.connect(w).connect(out);
   const k=C.createOscillator(),z=C.createGain();z.gain.value=0;k.connect(z).connect(out);k.start(t);k.stop(t+len+2);k.onended=()=>{try{o.disconnect();l.disconnect();f.disconnect();w.disconnect()}catch(e){}};return o}
@@ -3607,7 +3613,15 @@ function menuTitle(E){const a=E.ti,y=27-Math.round(6*(1-ease(a))),b=store.get('s
 function menuState(cont){document.body.classList.add('menu');return{won:1,menu:1,done:1,cont,t0:T,w:0,wc:STAFF,k:.85,ti:0,dk:0,gl:0,gr:0,so:-1,i:-1,vf:0,sp:1,fl:T-1e5}}
 function menuTable(cont,w){busy=true;if(!G)G=Object.assign(freshGame(),{deck:[]});const keep=G;resetView();V.msg=null;V.slots=[null,null,null,null];V.deckN=0;V.disc=null;V.wstack=[];V.wcard=w;V.tcol=null;V.letter=1;V.hp=20;G=keep;
   const E=V.end=menuState(cont);E.w=w?w.v:0;return E}
-function openMenu(cont){const E=menuTable(cont,cont?G.weapon:champ());Object.assign(V.pl,{u:0,d:.25,front:1,fw:1,pose:'idle',anim:null});E.k=0;tw(900,p=>E.k=.85*p);tw(700,p=>E.ti=p);menuPanel()}
+function openMenu(cont){const E=menuTable(cont,cont?G.weapon:champ());Object.assign(V.pl,{u:0,d:.25,front:1,fw:1,pose:'idle',anim:null});E.k=0;tw(700,p=>E.ti=p);if(!gated&&MUS.on)return gate(E);gated=1;tw(900,p=>E.k=.85*p);menuPanel()}
+// No browser lets a page make a sound before it has been touched. So the hall waits in the dark, and the first press lights it: torches, music, then the menu.
+// Only once, when the page opens; not when the music is off, and not where the browser allows sound at once
+let gated=0,gateHold=0;
+function gate(E){gated=1;E.gate=1;E.gk=1;V.tm=0;V.dim=.8;const go=()=>{if(!E.gate||V.end!==E)return;E.gate=0;close();ac();SFX.ignite();SFX.flame();
+    tw(620,p=>{V.tm=p<.35?1.5*p/.35:1.5-.5*(p-.35)/.65;V.dim=.8*(1-ease(p));E.gk=1-ease(p)});for(const x of TORX)emit(x,TORY-4,9,['#ffd070','#ff8a20','#ffb040'],{sx:4,sy:4,vx:1.2,vy:1.4,up:.7,life:700});
+    setTimeout(()=>{if(V.end===E&&E.menu)tw(900,p=>E.k=.85*p)},260);setTimeout(()=>{if(V.end===E&&E.menu&&!modal)menuPanel()},640)};
+  E.begin=go;open(`<button class="begin" id="begin">${onPhone()?'Tap':'Press'} to begin</button><div class="mbtns" aria-hidden="true">${'<span class="mb"></span>'.repeat(E.cont?4:3)}</div>`,m=>{m.classList.add('end','menu','gate');document.querySelector('.stage').append(m);const w=m.querySelector('.win');w.removeAttribute('aria-modal');w.setAttribute('aria-label','Scoundrel');const b=m.querySelector('#begin');b.onclick=go;b.focus({preventScroll:true})});
+  let n=0;const look=()=>{if(!E.gate||V.end!==E)return;if(MC&&MC.state==='running')return go();if(n++<12)setTimeout(look,150)};look()}
 function menuPanel(){const E=V.end;open(`<div class="mbtns">${E.cont?'<button class="mb" id="cont">Continue</button>':''}<button class="mb" id="go">New Game</button><button class="mb" id="hw">How to Play</button><button class="mb" id="set">Settings</button></div>`,m=>{
   m.classList.add('end','menu');document.querySelector('.stage').append(m);const w=m.querySelector('.win');w.removeAttribute('aria-modal');w.setAttribute('aria-label','Main menu');
   m.querySelector('#go').onclick=menuNew;m.querySelector('#hw').onclick=()=>help(menuPanel);m.querySelector('#cont')?.addEventListener('click',()=>menuGo(1));m.querySelector('#set').onclick=()=>settings(menuPanel);m.querySelector('.mb').focus({preventScroll:true})})}
@@ -3978,7 +3992,7 @@ function draw(){
   if(V.end&&V.end.won){poseFx(pp,1);floatCards(V.end.menu?proj(0,.25):pp,1)}
   // flyers
   for(const f of V.flyers)if(!f.under)drawFlyer(f);
-  lingEnv(()=>domClip(envOver));if(!PORT)drawFlags();ambPart(3);barFront();
+  lingEnv(()=>domClip(envOver));if(!PORT)drawFlags();if(V.end&&V.end.gk>0){g.globalAlpha=1;g.fillStyle=`rgba(4,2,12,${.5*V.end.gk})`;g.fillRect(-WMX,0,LW+2*WMX,LH)}ambPart(3);barFront();
   // fx over
   if(V.fl.length)drawFire(false,undefined,V.fl);
   V.fx=V.fx.filter(f=>T-f.t0<f.dur);
@@ -4378,7 +4392,7 @@ function open(html,bind,cls=''){close();back_=null;const act=cls==='act';modal=d
   if(!act)modal.addEventListener('click',e=>{if(e.target===modal)esc()});(act?$('slot'):document.body).append(modal);bind(modal);tilt();modal.querySelector('[autofocus],.opt:not([disabled]),.ab:not([disabled])')?.focus({preventScroll:true})}
 function close(){if(modal){const a=modal.classList.contains('act');modal.remove();modal=null;if(a&&onPhone())V.sel=-1;tilt()}}
 const acting=()=>!!modal&&modal.classList.contains('act');
-function esc(){const b=back_;back_=null;close();if(b)b();else if(V.end&&V.end.menu&&!V.end.going)menuPanel()}
+function esc(){if(V.end&&V.end.gate)return;const b=back_;back_=null;close();if(b)b();else if(V.end&&V.end.menu&&!V.end.going)menuPanel()}
 function sheet(title,rows,back,cls=''){open(`<h3>${title}</h3><div class="list">${rows.map((r,i)=>r?`<button class="opt ${r.c||''}" id="${r.id}"${r.d?' autofocus':''}><span class="nm">${r.t}</span>${r.v?`<span class="rk">${r.v}</span>`:''}</button>`:'<hr>').join('')}</div>`,m=>{back_=back||null;for(const r of rows)if(r)m.querySelector('#'+r.id).onclick=()=>{back_=null;close();r.f()}},'sheet '+cls)}
 const calm=f=>{if(V.end&&!V.end.menu)return;if(!busy||V.end)f();else setTimeout(()=>calm(f),60)}; // a move that is still playing out is seen through first
 const begun=()=>!!G&&!G.over&&(G.taken>0||G.roomNo>1||G.lastAvoided);
@@ -4867,8 +4881,10 @@ function setVol(k,v){if(k==='amb'){VOL.amb=v;store.set('scoundrel.ambvol',v);amb
 // moving through an open menu: to the next thing that can be pressed, round and round
 function step(d){const L=[...modal.querySelectorAll('button:not([disabled]),input,summary')],i=L.indexOf(document.activeElement);if(!L.length)return;const e=L[i<0?0:(i+d+L.length)%L.length];e.focus();e.scrollIntoView({block:'nearest'});SFX.blip()}
 {const o=new ResizeObserver(layRoom);for(const q of['.play','.stat','.thumb'])o.observe(document.querySelector(q))}layRoom();
+addEventListener('keyup',()=>{gateHold=0});
 addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey)return;const range=e.target.matches&&e.target.matches('input[type=range]'),D={ArrowDown:1,ArrowUp:-1,ArrowRight:1,ArrowLeft:-1}[e.key],flat=/Left|Right/.test(e.key);
+  if(gateHold){e.preventDefault();return} // the key that lit the hall must not go on to press the menu
+  if(e.ctrlKey||e.metaKey||e.altKey)return;if(V.end&&V.end.gate){if(/^(Escape|Tab|Shift|CapsLock|F\d+)$/.test(e.key))return;e.preventDefault();gateHold=1;return V.end.begin()}const range=e.target.matches&&e.target.matches('input[type=range]'),D={ArrowDown:1,ArrowUp:-1,ArrowRight:1,ArrowLeft:-1}[e.key],flat=/Left|Right/.test(e.key);
   if(modal&&D&&!(modal.classList.contains('end')&&!(V.end&&V.end.menu)&&!modal.querySelector('#more'))&&!(flat&&range)){e.preventDefault();return step(D)}
   if(V.end&&!(modal&&!modal.classList.contains('end'))){if(V.end.done&&!V.end.menu&&!V.end.going&&!['Tab','Shift','Escape'].includes(e.key)&&!(e.target.closest&&e.target.closest('.veil.end')&&(e.key==='Enter'||e.key===' '))){e.preventDefault();leaveEnd()}return}
   if(e.key==='Escape'){if(modal)esc();else pause();return}
