@@ -83,7 +83,8 @@ ${MO.map((o,i)=>`<label><span>${o.name}</span><select data-m="${i}">${Object.ent
 <h3>Smoothness</h3><label class="dbk"><input type="checkbox" id="dbR"><span>Show frame rate and log hitches</span></label><div id="dbLb" hidden><textarea id="dbLog" readonly rows="6" aria-label="Hitch log"></textarea><div class="dbb"><button id="dbCp">Copy the log</button><button id="dbCl">Start over</button></div></div>
 </div><div class="dbf" hidden></div>`;document.body.append(box);
   for(const e of['keydown','keyup','pointerdown','click'])box.addEventListener(e,x=>x.stopPropagation());
-  const show=o=>{$q('.dbp').hidden=!o;$q('.dbt').hidden=o;$q('.dbt').setAttribute('aria-expanded',o);if(o)sync()};
+  const show=o=>{if(o&&V.end&&V.end.gate)V.end.begin(); // not in the dark hall
+    $q('.dbp').hidden=!o;$q('.dbt').hidden=o;$q('.dbt').setAttribute('aria-expanded',o);if(o)sync()};
   $q('.dbt').onclick=()=>show(1);$q('.dbx').onclick=()=>{show(0);$q('.dbt').focus()};$q('.dbr').onclick=reset;
   const on=(id,f,ev='onchange')=>$q(id)[ev]=e=>run(()=>f(e.target.value));
   on('#dbW',v=>act.weapon(+v));on('#dbP',v=>act.power(+v));on('#dbH',v=>act.hp(+v));on('#dbD',v=>act.left(+v));$q('#dbH').oninput=e=>$q('#dbHv').textContent=e.target.value;$q('#dbD').oninput=e=>$q('#dbDv').textContent=e.target.value;
