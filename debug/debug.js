@@ -40,7 +40,7 @@ const act={
 const FR={on:0,t:0,n:0,sum:0,worst:0,late:[],work:0,buf:[]};
 const doing=()=>{const a=[];if(V.end)a.push(V.end.menu?(V.end.go?'run starting':'menu'):V.end.won?'victory':'defeat');else if(G){const r=G.room.filter(c=>c&&kind(c)==='m').map(c=>RANK(c.v)+(c.s==='S'?' Legion':' Abyss'));a.push(busy?(V.pl.pose&&V.pl.pose!=='idle'?'move: '+V.pl.pose:'sequence'):'waiting');a.push('weapon '+(G.weapon?G.weapon.v:'staff'));if(r.length)a.push(r.join(' + '))}if(V.fx.length)a.push(V.fx.length+' effects');if(AUTO.on)a.push('auto');return a.join(', ')};
 {const f=draw;draw=function(){const t=performance.now();f();FR.work=performance.now()-t}}
-(function tick(t){requestAnimationFrame(tick);if(!FR.on)return;const d=t-FR.t,w=FR.work;FR.t=t;if(d<=0||d>3000||document.hidden)return;FR.n++;FR.sum+=d;FR.buf.push(d);if(FR.buf.length>60)FR.buf.shift();
+(function tick(t){requestAnimationFrame(tick);if(!FR.on||PACE.drew!==t&&PACE.on)return;const d=t-FR.t,w=FR.work;FR.t=t;if(d<=0||d>3000||document.hidden)return;FR.n++;FR.sum+=d;FR.buf.push(d);if(FR.buf.length>60)FR.buf.shift();
   if(d>40){FR.worst=Math.max(FR.worst,d);FR.late.push({d:Math.round(d),w:Math.round(w),at:Math.round(FR.sum/1000),what:doing()});if(FR.late.length>200)FR.late.shift()}
   if(FR.n%20===0)paintRate()})(0);
 const rate=()=>Math.round(1000/(FR.buf.reduce((a,b)=>a+b,0)/Math.max(1,FR.buf.length)||1000)),stamp=s=>(s/60|0)+':'+String(s%60).padStart(2,'0');
@@ -52,7 +52,7 @@ let lock=0,box,msgT=0;
 const $q=s=>box.querySelector(s);
 function note(t){const n=$q('.dbn');n.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{n.textContent=''},5000)}
 async function run(f){if(lock)return;lock=1;box.classList.add('wait');try{if(AUTO.on)setAuto(false);if(V.end||!modal||!busy)V.end||close();await settle();snap();await f()}catch(e){console.error(e);note('That did not work. Press Reset.')}finally{lock=0;box.classList.remove('wait');sync()}}
-async function reset(){if(lock)return;lock=1;box.classList.add('wait');try{D.rate=1;D.god=0;D.step=0;rateOn(0);if(MUS.m)MUS.m.set({solo:null,...Object.fromEntries(MO.map(o=>[o.key,norm(o)]))});$q('#dbTS').value=$q('#dbTC').value='';if(AUTO.on)setAuto(false);V.end||close();await settle();const s=store.get(SKEY);ui.weapon=0;
+async function reset(){if(lock)return;lock=1;box.classList.add('wait');try{D.rate=1;D.god=0;D.step=0;PACE.on=1;rateOn(0);if(MUS.m)MUS.m.set({solo:null,...Object.fromEntries(MO.map(o=>[o.key,norm(o)]))});$q('#dbTS').value=$q('#dbTC').value='';if(AUTO.on)setAuto(false);V.end||close();await settle();const s=store.get(SKEY);ui.weapon=0;
   if(s){KEYS.forEach((k,i)=>store.set(k,s.keys[i]));store.set(SKEY,null);wipe();const g=s.keys[0];
     if(s.run){G=JSON.parse(s.run);resetView();if(G.over)endScene(1)}else if(g&&g.G){G=g.G;if(G.over){resetView();endScene(1)}else openMenu(1)}else openMenu(0)}
   for(const[k,v]of Object.entries(DEF))$q('#'+k).value=v;note('Everything is back to normal.')}catch(e){console.error(e)}finally{lock=0;box.classList.remove('wait');sync()}}
@@ -81,7 +81,7 @@ ${MO.map((o,i)=>`<label><span>${o.name}</span><select data-m="${i}">${Object.ent
 <label><span>Solo layer</span><select id="dbO"><option value="">Full band</option>${(typeof MUSIC_LAYERS==='undefined'?[[0,'Strings'],[1,'Harp'],[2,'Bass'],[3,'Drums'],[4,'Theme'],[5,'Boss drive'],[6,'Ace'],[12,'Legion'],[13,'Abyss']]:Object.entries(MUSIC_LAYERS).flatMap(([g,L])=>g==='Other'?L.slice(0,2):L.map(([i,n])=>[i,g+': '+n]))).map(([i,n])=>`<option value="${i}">${n} only</option>`).join('')}</select></label>
 <h3>Time</h3><div class="dbb" id="dbS">${[[.1,'1/10'],[.25,'1/4'],[.5,'1/2'],[1,'Normal'],[2,'2x']].map(([r,t])=>`<button data-r="${r}">${t}</button>`).join('')}</div><div class="dbb"><button id="dbZ">Pause</button><button id="dbF">Next frame</button></div>
 <h3>Sound</h3><p id="dbSn" style="margin:4px 0;font-size:inherit"></p>
-<h3>Smoothness</h3><label class="dbk"><input type="checkbox" id="dbR"><span>Show frame rate and log hitches</span></label><div id="dbLb" hidden><textarea id="dbLog" readonly rows="6" aria-label="Hitch log"></textarea><div class="dbb"><button id="dbCp">Copy the log</button><button id="dbCl">Start over</button></div></div>
+<h3>Smoothness</h3><p id="dbPc" style="margin:4px 0;font-size:inherit"></p><label class="dbk"><input type="checkbox" id="dbA"><span>Draw at every screen refresh (as before)</span></label><label class="dbk"><input type="checkbox" id="dbR"><span>Show frame rate and log hitches</span></label><div id="dbLb" hidden><textarea id="dbLog" readonly rows="6" aria-label="Hitch log"></textarea><div class="dbb"><button id="dbCp">Copy the log</button><button id="dbCl">Start over</button></div></div>
 </div><div class="dbf" hidden></div>`;document.body.append(box);
   for(const e of['keydown','keyup','pointerdown','click'])box.addEventListener(e,x=>x.stopPropagation());
   const show=o=>{if(o&&V.end&&V.end.gate)V.end.begin(); // not in the dark hall
@@ -96,6 +96,7 @@ ${MO.map((o,i)=>`<label><span>${o.name}</span><select data-m="${i}">${Object.ent
   box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>run(()=>act.fight($q('#dbM').value,+b.dataset.f)));
   let was=1;box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{D.rate=was=+b.dataset.r;sync()});
   $q('#dbZ').onclick=()=>{if(D.rate){was=D.rate;D.rate=0}else D.rate=was;sync()};$q('#dbF').onclick=()=>{if(D.rate)was=D.rate;D.rate=0;D.step=33;sync()};
+  $q('#dbA').onchange=e=>{PACE.on=e.target.checked?0:1;sync()};
   $q('#dbR').onchange=e=>{rateOn(e.target.checked?1:0);sync()};$q('#dbCl').onclick=()=>rateOn(1);
   $q('#dbCp').onclick=async()=>{const l=$q('#dbLog');l.value=report();try{await navigator.clipboard.writeText(l.value);note('Copied. Paste it in the chat.')}catch(e){l.focus();l.select();let k=false;try{k=document.execCommand('copy')}catch(e){}note(k?'Copied. Paste it in the chat.':'Could not copy by itself. The log is selected, so copy it by hand.')}};
   setInterval(()=>{if(!$q('.dbp').hidden&&!lock)sync()},400);sync()}
@@ -105,7 +106,8 @@ function sync(){const f=document.activeElement,set=(q,v)=>{const e=typeof q==='s
   const hp=r?Math.max(1,G.hp):20,dn=r?Math.min(40,G.deck.length):40;set('#dbH',hp);set('#dbD',dn);if(f!==$q('#dbH'))$q('#dbHv').textContent=hp;if(f!==$q('#dbD'))$q('#dbDv').textContent=dn;
   box.querySelectorAll('[data-s]').forEach((s,i)=>set(s,r&&G.room[i]?G.room[i].id:''));$q('#dbG').checked=!!D.god;
   box.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',D.rate===+b.dataset.r));$q('#dbZ').textContent=D.rate?'Pause':'Play';$q('#dbZ').setAttribute('aria-pressed',!D.rate);
+  $q('#dbA').checked=!PACE.on;$q('#dbPc').textContent=`Screen refreshes about ${Math.round(1000/PACE.p)} times a second, the game draws ${Math.round(1000/PACE.p/(PACE.on?PACE.n:1))}.`;
   $q('#dbSn').textContent=MC?`Computer set to ${Math.round(SOUND.rate/100)/10} kHz, playing at ${Math.round(MC.sampleRate/100)/10} kHz. ${deep()?'Deep':'Quick'} channel. Music restarted ${SOUND.back} times. Slowest: ${Math.min(100,Math.floor(SOUND.low*100))}%.`:'No sound yet.';
   if(MUS.m){set('#dbO',MUS.m.S.solo??'');MO.forEach((o,i)=>set(`[data-m="${i}"]`,MUS.m.S[o.key]))}
-  const on=snapped()||!!FR.on||D.rate!==1||!!D.god||!!(MUS.m&&(MUS.m.S.solo!=null||MO.some(o=>MUS.m.S[o.key]!==norm(o))));$q('.dbr').classList.toggle('on',on);$q('.dbt').classList.toggle('on',on)}
+  const on=snapped()||!!FR.on||D.rate!==1||!PACE.on||!!D.god||!!(MUS.m&&(MUS.m.S.solo!=null||MO.some(o=>MUS.m.S[o.key]!==norm(o))));$q('.dbr').classList.toggle('on',on);$q('.dbt').classList.toggle('on',on)}
 build();return{act,run,reset,settle,snapped,calm,FR,report}})();
