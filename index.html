@@ -179,7 +179,9 @@ const musGain=()=>.5*(VOL.mus/60)**1.5,sfxGain=()=>.68*(VOL.sfx/70)**1.5;
 // catches the peaks when many effects land at once, so they never distort
 function limiter(C){const l=C.createDynamicsCompressor();l.threshold.value=-9;l.knee.value=4;l.ratio.value=14;l.attack.value=.002;l.release.value=.12;return l}
 // both channels are built while the menu opens and only switched on by the first press, so that press never waits for them
-function fxBuild(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=sfxGain();MG.connect(limiter(AC)).connect(AC.destination);
+// some computers are set to 96 or 192 kHz, which would be two or four times the work for nothing anyone can hear: there the sound is made at 48 kHz
+function soundCtx(o={}){const X=window.AudioContext||window.webkitAudioContext;let c=new X(o);if(c.sampleRate>50000)try{const d=new X({...o,sampleRate:48000});c.close();c=d}catch(e){}return c}
+function fxBuild(){if(!AC)try{AC=soundCtx();MG=AC.createGain();MG.gain.value=sfxGain();MG.connect(limiter(AC)).connect(AC.destination);
   NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);NB.getChannelData(0).set(HISS.subarray(0,AC.sampleRate))}catch(e){return null}return AC}
 function ac(){if(!fxBuild())return null;
   if(AC.state==='suspended')AC.resume().catch(()=>{});if(MUS.on)musStart();else if(VOL.amb>0)musBuild();if(MC&&MC.state!=='running')MC.resume().catch(()=>{});return AC}
@@ -501,21 +503,23 @@ const ML=[...mA,...mA2,...mB,...mC];
 const master=AC.createGain();master.gain.value=.6;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=32;const comp=AC.createDynamicsCompressor();comp.threshold.value=-15;comp.ratio.value=3;comp.attack.value=.012;comp.release.value=.2;
 const lim=AC.createDynamicsCompressor();lim.threshold.value=-5;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.09;const trim=AC.createGain();trim.gain.value=.88;const lo=AC.createBiquadFilter(),hi=AC.createBiquadFilter();lo.type='lowshelf';lo.frequency.value=120;lo.gain.value=-3;hi.type='highshelf';hi.frequency.value=1100;hi.gain.value=5;master.connect(hp).connect(lo).connect(hi).connect(comp).connect(lim).connect(trim).connect(out);
 const NB=AC.createBuffer(1,HISS.length,AC.sampleRate);NB.getChannelData(0).set(HISS);
-const hall=AC.createConvolver();{const h=stoneHall(lite),b=AC.createBuffer(2,h[0].length,AC.sampleRate);b.getChannelData(0).set(h[0]);b.getChannelData(1).set(h[1]);hall.buffer=b}
-const hallHP=AC.createBiquadFilter();hallHP.type='highpass';hallHP.frequency.value=220;const hallG=AC.createGain();hallG.gain.value=.9;hall.connect(hallHP).connect(hallG).connect(master);
+const hall=AC.createConvolver();let hallK=1;{const h=stoneHall(lite),n=Math.min(h[0].length,77000);hallK=Math.sqrt(h[0].length/n);const b=AC.createBuffer(2,n,AC.sampleRate);for(const c of[0,1])b.getChannelData(c).set(h[c].subarray(0,n));hall.buffer=b} // its last fifth of a second is 80 dB down: nobody hears it, but it costs a quarter of the hall. (The browser sets the hall's loudness by its length, so that is put right by hallK)
+const hallHP=AC.createBiquadFilter();hallHP.type='highpass';hallHP.frequency.value=220;const hallG=AC.createGain();hallG.gain.value=.9*hallK;hall.connect(hallHP).connect(hallG).connect(master);
 // echo in dotted eighths, bouncing side to side
 const eIn=AC.createGain(),dl=AC.createDelay(1),dr=AC.createDelay(1),fb=AC.createGain(),eF=AC.createBiquadFilter(),pl=AC.createStereoPanner(),pr=AC.createStereoPanner();dl.delayTime.value=STEP*3;dr.delayTime.value=STEP*3;fb.gain.value=.34;eF.type='lowpass';eF.frequency.value=2600;pl.pan.value=-.7;pr.pan.value=.7;
 eIn.connect(eF).connect(dl);dl.connect(pl).connect(master);dl.connect(dr);dr.connect(pr).connect(master);dr.connect(fb).connect(dl);
 const SEND=[.3,.32,.05,.16,.24,.12,.42,.25,.38,.3,.55,.5,.2,.5,.6,.42,.7,.5,.3,.42,.22,.26,.45,.55,.45,.16,.3,.2,.3,.42,.5,.22,.3,.42,.26,.45,.6,.5],ECHO=[0,.16,0,0,.2,0,0,0,.12,0,.14,.16,0,0,.2,.1,.14,0,0,0,0,0,.1,0,.1,0,.08,0,.06,.1,.12,0,.05,.06,.12,.06,.08];
 const FAD=[0.95,3.9,0.82,0.9,2.4,2.65,1,2,1.15,1.9,1.9,1.6,2.85,0.55,1.55,1.5,1.35,1.15,3.9,1.3,1.2,2.5,1.5,1.02,2.5,0.75,4.4,2.05,4.1,1.8,1.95,2.2,4.9,1.9,3.1,2.5,2.5,1.9];
-const L=[];for(let i=0;i<N;i++){if(i>5&&i<11){L.push(null);continue}const f=AC.createGain(),F=AC.createGain();f.gain.value=0;F.gain.value=FAD[i];f.connect(F);F.connect(master);const s=AC.createGain();s.gain.value=SEND[i];F.connect(s).connect(hall);if(ECHO[i]){const e=AC.createGain();e.gain.value=ECHO[i];F.connect(e).connect(eIn)}L.push({f})}
+const L=[];for(let i=0;i<N;i++){if(i>5&&i<11){L.push(null);continue}const f=AC.createGain(),F=AC.createGain();f.gain.value=0;F.gain.value=FAD[i];f.connect(F);const s=AC.createGain();s.gain.value=SEND[i];F.connect(s);const to=[[F,master],[s,hall]];if(ECHO[i]){const e=AC.createGain();e.gain.value=ECHO[i];F.connect(e);to.push([e,eIn])}L.push({f,to,in:0,off:0})}
+// a layer nobody hears is unplugged from the desk: silence costs as much as sound. It is back a moment before its first note
+const plug=i=>{const l=L[i];l.off=0;if(!l.in){l.in=1;for(const[a,b]of l.to)a.connect(b)}},unplug=(i,t)=>{const l=L[i];if(!l||!l.in)return;if(!l.off)l.off=t;else if(t-l.off>4){l.in=l.off=0;for(const[a,b]of l.to)a.disconnect(b)}};
 // a choir is saws sung through two vowels
 const choirs={};function choir(i){if(choirs[i])return choirs[i];const inp=AC.createGain();for(const[f,q,a]of[[640,4,1],[1080,6,.6],[2600,7,.22]]){const b=AC.createBiquadFilter(),k=AC.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;k.gain.value=a*2.1;inp.connect(b).connect(k).connect(L[i].f)}const body=AC.createBiquadFilter(),bg=AC.createGain();body.type='lowpass';body.frequency.value=420;bg.gain.value=.5;inp.connect(body).connect(bg).connect(L[i].f);return choirs[i]=inp}
 const pulse=d=>{const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++){re[k]=2/(k*Math.PI)*Math.sin(2*Math.PI*k*d);im[k]=2/(k*Math.PI)*(1-Math.cos(2*Math.PI*k*d))}return AC.createPeriodicWave(re,im)};
 const ranks=a=>AC.createPeriodicWave(new Float32Array(a.length),new Float32Array(a));
 const W={p25:pulse(.25),p12:pulse(.125),pipes:ranks([0,.55,1,.22,.5,0,.16,0,.2]),full:ranks([0,.5,1,.4,.8,.12,.45,0,.55,0,.2,0,.3,0,0,0,.25]),flute:AC.createPeriodicWave(new Float32Array([0,0,0,0,0]),new Float32Array([0,1,.18,.07,.02]))};
 // notes placed at the same spot between left and right share one panner: it sounds the same, and leaves the browser far less to throw away
-const SPOT=new WeakMap();function spot(to,pan){let m=SPOT.get(to);if(!m)SPOT.set(to,m=new Map());const k=Math.round(pan*200);let p=m.get(k);if(!p){p=AC.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,k/200));p.connect(to);m.set(k,p)}return p}
+const KR=['frequency','Q','gain','detune'];const SPOT=new WeakMap();function spot(to,pan){let m=SPOT.get(to);if(!m)SPOT.set(to,m=new Map());const k=Math.round(pan*200);let p=m.get(k);if(!p){p=AC.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,k/200));p.connect(to);m.set(k,p)}return p}
 // ---- one voice
 let bend=null; // moves every note of a passage by one rule
 function v(i,m,t,dur,wave,vol,o={}){if(bend&&m===Math.round(m)){const k=bend(m)-m;m+=k;if(o.from||o.to)o={...o,from:o.from&&o.from+k,to:o.to&&o.to+k}}const os=AC.createOscillator(),g=AC.createGain(),f=hz(m);g.gain.value=0;if(W[wave])os.setPeriodicWave(W[wave]);else os.type=wave;
@@ -523,7 +527,7 @@ function v(i,m,t,dur,wave,vol,o={}){if(bend&&m===Math.round(m)){const k=bend(m)-
   if(o.vib&&(!lite||(dur>.4&&(i===4||i===11||i>13)))){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=o.vr||5.3;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(o.vib,t+Math.min(dur,.45));if(os.detune.automationRate)os.detune.automationRate='k-rate';l.connect(lg).connect(os.detune);l.start(t);l.stop(t+dur+.1)}
   const a=o.a??.004,r=o.r??.05;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);
   if(o.pluck){g.gain.setTargetAtTime(0,t+a,o.pluck)}else{if(o.s!=null)g.gain.setTargetAtTime(vol*o.s,t+a,o.d||.08);g.gain.setTargetAtTime(0,Math.max(t+a,t+dur-r),r/3)}
-  let n=os.connect(g);if(o.lp){const b=AC.createBiquadFilter();b.type='lowpass';b.Q.value=o.q||.8;b.frequency.automationRate='k-rate';if(o.lpa){b.frequency.setValueAtTime(o.lpa,t);b.frequency.linearRampToValueAtTime(o.lp,t+(o.lpt||.06))}else b.frequency.setValueAtTime(o.lp,t);if(o.lpd)b.frequency.setTargetAtTime(o.lpd,t+(o.lpa?o.lpt||.06:.005),o.lpk||.12);n=n.connect(b)}
+  let n=os.connect(g);if(o.lp){const b=AC.createBiquadFilter();b.type='lowpass';b.Q.value=o.q||.8;for(const k of KR)b[k].automationRate='k-rate';if(o.lpa){b.frequency.setValueAtTime(o.lpa,t);b.frequency.linearRampToValueAtTime(o.lp,t+(o.lpt||.06))}else b.frequency.setValueAtTime(o.lp,t);if(o.lpd)b.frequency.setTargetAtTime(o.lpd,t+(o.lpa?o.lpt||.06:.005),o.lpk||.12);n=n.connect(b)}
   n.connect(o.pan&&(!lite||Math.abs(o.pan)>.35)?spot(o.in||L[i].f,o.pan):o.in||L[i].f);const end=t+(o.pluck?Math.min(dur,o.pluck*7):dur)+.12;os.start(t);os.stop(end)}
 function nz(i,t,dur,f,vol,type='highpass',q=.8,pan=0){if(lite){if(vol<.012)return;if(Math.abs(pan)<.35)pan=0}const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;g.gain.value=0;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);let n=s.connect(b).connect(g);n.connect(pan?spot(L[i].f,pan):L[i].f);s.start(t,dice()*1.5);s.stop(t+dur+.02)}
 // ---- the band
@@ -741,7 +745,7 @@ function lose(s,t){if(s===0){B.timp(16,t,33,.4);[45,51,57].forEach(n=>B.brass(16
 function storm(s,t){const n=34;if(s>=n+16)return;if(s<n){const q=s/n,m=45+Math.floor(s/6);if(s===0){B.timp(17,t,28,.5);B.bell(17,45,t,.03)}for(const[d,p]of[[0,-.5],[6,.1],[13,.5]])v(17,m+d+(s%2?.12:-.12),t,STEP*.9,'sawtooth',.012+.02*q,{lp:700+2400*q,r:.03,pan:p});if(s%2===0||q>.6)B.timp(17,t,33+(s%8===6?6:0),.07+.2*q);if(s%16===0)B.brass(17,m-12,t,STEP*12,.018+.012*q);if(s%3===0)nz(17,t,.05,1800+4000*q,.02+.05*q,'bandpass',2,Math.sin(s*1.7)*.8);if(s===n-24)B.swell(17,t,STEP*24,.13)}
   if(s===n){B.timp(17,t,33,.45);B.crash(17,t,.09,3)}}
 const pace=(w,sc,cut)=>cut?(w?.008:.07):w?(sc?.06:.4):(sc?.35:1); // how fast a layer comes and goes
-function set(o,t=AC.currentTime,now=false,cut=false){const sc=o.scene&&o.scene!==S.scene,was=S.from;Object.assign(S,o);if(sc){S.from=o.scene==='start'?was:null;S.in=S.go=null;S.boss='';S.flair=null}for(let i=0;i<N;i++){if(!L[i])continue;const w=weight(i);if(w)live[i]=true;const g=L[i].f.gain;g.cancelScheduledValues(t);if(!now)g.setValueAtTime(cur(i,t),t);if(now)g.setValueAtTime(w,t);else g.setTargetAtTime(w,t,pace(w,sc,cut));st[i]={t,a:now?w:cur(i,t),b:w,k:pace(w,sc,cut)}}}
+function set(o,t=AC.currentTime,now=false,cut=false){const sc=o.scene&&o.scene!==S.scene,was=S.from;Object.assign(S,o);if(sc){S.from=o.scene==='start'?was:null;S.in=S.go=null;S.boss='';S.flair=null}for(let i=0;i<N;i++){if(!L[i])continue;const w=weight(i);if(w){live[i]=true;plug(i)}const g=L[i].f.gain;g.cancelScheduledValues(t);if(!now)g.setValueAtTime(cur(i,t),t);if(now)g.setValueAtTime(w,t);else g.setTargetAtTime(w,t,pace(w,sc,cut));st[i]={t,a:now?w:cur(i,t),b:w,k:pace(w,sc,cut)}}}
 const st=Array.from({length:N},()=>({t:0,a:0,b:0,k:1})),cur=(i,t)=>{const q=st[i];return q.b+(q.a-q.b)*Math.exp(-Math.max(0,t-q.t)/q.k)};
 let want=null,calmAt=null;const quiet=q=>!q.S&&!q.C;
 function table(o){want=o}
@@ -757,7 +761,7 @@ function land(s,t){if(S.scene!=='room'||!want)return;if(S.flair){if(s>=S.flair.e
   else if(!w.calm){calmAt=null;if(S.rest)o.rest=false}
   else{calmAt??=t;if(!S.rest&&t-calmAt>=.5-STEP*4)o.rest=true}
   if(Object.keys(o).length)set(o,t)}
-function sched(s,t){s+=S.sh;if(S.scene==='start'&&S.go!=null&&s>=S.go)s=begin(s,t);land(s,t);for(let i=0;i<N;i++)live[i]=onNow(i)||cur(i,t)>.004;if(S.scene!=='room'&&S.from==null){S.from=s}if(!S.boss)room((s+S.form)%512,t);if(S.scene==='room'){const on=i=>live[i],k=s-S.bossAt;if(live[27]||live[28]||S.boss==='S')aceS(k,t,on);if(live[29]||live[30])aceC(k,t,on);if(live[31]||live[32]||live[33]||live[34])aceB(k,t,on);if(S.flair)flairs(S.flair,s,t)}const k=S.from==null?0:s-S.from;if(live[37]&&S.scene==='start')start(k,s,t);if(live[14]&&S.scene!=='start')menu(S.scene==='menu'?k:s,t);if(live[15]&&S.scene==='win')win(k,t);if(live[16]&&S.scene==='lose')lose(k,t);if(live[17]&&S.scene==='storm')storm(k,t)}
+function sched(s,t){s+=S.sh;if(S.scene==='start'&&S.go!=null&&s>=S.go)s=begin(s,t);land(s,t);for(let i=0;i<N;i++){live[i]=onNow(i)||cur(i,t)>.004;if(live[i])plug(i);else if(cur(i,t)<1e-5)unplug(i,t)}if(S.scene!=='room'&&S.from==null){S.from=s}if(!S.boss)room((s+S.form)%512,t);if(S.scene==='room'){const on=i=>live[i],k=s-S.bossAt;if(live[27]||live[28]||S.boss==='S')aceS(k,t,on);if(live[29]||live[30])aceC(k,t,on);if(live[31]||live[32]||live[33]||live[34])aceB(k,t,on);if(S.flair)flairs(S.flair,s,t)}const k=S.from==null?0:s-S.from;if(live[37]&&S.scene==='start')start(k,s,t);if(live[14]&&S.scene!=='start')menu(S.scene==='menu'?k:s,t);if(live[15]&&S.scene==='win')win(k,t);if(live[16]&&S.scene==='lose')lose(k,t);if(live[17]&&S.scene==='storm')storm(k,t)}
 // chord, bass, tune and key of a bar: of the song, or counted from its start, of the piece an Ace brings
 function barOf(b){const B=S.boss;if(B==='S'){b%=24;const x=b<16?b:b+8;return[CH[x],b<16?HOLD[x&7]:BR[x],ML[x],-5]}
   if(B==='C')return[DEEPC[b%16],DEEPB[b%16],DEEPM[b%16],0];
@@ -784,7 +788,7 @@ const MUSIC_LAYERS={Trunk:[[0,'Strings'],[1,'Harp'],[2,'Bass'],[25,'Beat'],[4,'M
 const MUS={on:store.get('scoundrel.music')!==false,m:null,bus:null,timer:null,step:0,next:0,key:''};
 // what is happening, in the music's terms
 function musScene(){const E=V.end;return!E?'room':E.menu?(E.tw?'storm':E.go?'start':'menu'):E.won?'win':E.going?'storm':'lose'}
-function musState(){const sc=musScene();if(sc!=='room')return{sc,key:sc};const cards=[];let key='';for(const sl of V.slots)if(sl&&kind(sl.card)==='m'&&(sl.st==='idle'||sl.st==='summon')){cards.push(sl.card);key+=sl.card.s+sl.card.v}
+function musState(){const sc=musScene();if(sc!=='room')return{sc,key:sc};const cards=[];let key='';for(const sl of V.slots)if(sl&&kind(sl.card)==='m'&&(sl.st==='idle'||sl.st==='summon')&&!(sl.card.v===14&&V.duo&&V.slots.filter(q=>q&&q.card.v===14&&kind(q.card)==='m').length<2)){cards.push(sl.card);key+=sl.card.s+sl.card.v}
   // the breather needs a table with no monsters that isn't about to be dealt a new room
   const calm=!cards.length&&!G.over&&!G.room.some(c=>c&&kind(c)==='m')&&!(left()===1&&G.deck.length>0);
   // due: cards are on their way (the room is about to be dealt, or is being dealt)
@@ -800,13 +804,21 @@ function musUpdate(now){if(!MUS.m)return;const q=musState();if(q.key===MUS.key)r
 // The music has an audio channel to itself. On phones it runs with a deep buffer and is written further ahead, so a heavy moment on screen cannot
 // interrupt it; the sound effects keep the quick channel
 let MC=null;
-function musTick(){if(!MC||MC.state!=='running')return;const now=MC.currentTime,M=MUS.m,ahead=onPhone()?.45:.2;
+// a computer starts with the quick channel too, and only gets the deep one if it cannot keep up: then the music's clock falls behind the real one. It is remembered
+const deep=()=>onPhone()||(MUS.deep??=store.get('scoundrel.deepmusic')===true);
+function musWatch(){const p=performance.now(),W=MUS.w||(MUS.w={at:0,a:0,bad:0,ask:0});if(document.hidden){W.at=0;return}
+  if(MC.state!=='running'){W.at=0;if(MUS.on&&p-W.ask>1000){W.ask=p;MC.resume().catch(()=>{})}return} // stopped by the browser or the machine, not by us: ask for it back
+  if(!W.at){W.at=p;W.a=MC.currentTime;return}const d=(p-W.at)/1000;if(d<2)return;W.bad=(MC.currentTime-W.a)/d<.985?W.bad+1:Math.max(0,W.bad-.34);W.at=p;W.a=MC.currentTime;
+  if(W.bad>=2&&!deep()&&!busy&&(MUS.m.S.scene==='room'||MUS.m.S.scene==='menu')&&!MUS.m.S.flair)musDeepen()}
+function musDeepen(){const old=MC,bus=MUS.bus;MUS.deep=true;store.set('scoundrel.deepmusic',true);MUS.w=null;if(AMBS){try{AMBS.off(AMBS.w)}catch(e){}}MC=null;AMBS=AMBO=null;if(!musBuild()){MC=old;return}
+  bus.gain.setTargetAtTime(0,old.currentTime,.05);setTimeout(()=>old.close().catch(()=>{}),400);MC.resume().catch(()=>{});MUS.next=MC.currentTime+.12;MUS.step=0;MUS.key='';musUpdate(true);musBus()}
+function musTick(){if(!MC)return;musWatch();if(MC.state!=='running')return;const now=MC.currentTime,M=MUS.m,ahead=deep()?.45:.2;
   if(MUS.next<now-.05){const skip=Math.ceil((now+.05-MUS.next)/M.STEP);MUS.next+=skip*M.STEP;MUS.step+=skip}
   while(MUS.next<now+ahead){M.sched(MUS.step,MUS.next);MUS.next+=M.STEP;MUS.step++}}
 // how long until the music is ready for the first card: at least min milliseconds, and always on a beat
 function musCue(min){const M=MUS.m;if(!M||!MC||MC.state!=='running')return min;musUpdate();return M.S.scene==='start'?M.cue(MUS.step,MUS.next,min/1000)*1000:min}
 function musBus(){if(!MUS.bus)return;const t=MC.currentTime,v=MUS.on&&!document.hidden?musGain():0;MUS.bus.gain.cancelScheduledValues(t);MUS.bus.gain.setValueAtTime(MUS.bus.gain.value,t);MUS.bus.gain.setTargetAtTime(v,t,v?.3:.25)}
-function musBuild(){if(!MC)try{MC=new(window.AudioContext||window.webkitAudioContext)(onPhone()?{latencyHint:'playback'}:{});
+function musBuild(){if(!MC)try{MC=soundCtx(deep()?{latencyHint:'playback'}:{});
   MUS.bus=MC.createGain();MUS.bus.gain.value=0;MUS.bus.connect(MC.destination);MUS.m=makeMusic(MC,MUS.bus,onPhone())}catch(e){return null}return MUS.m}
 function musStart(){if(MUS.timer||!musBuild())return;MUS.next=MC.currentTime+.12;MUS.step=0;MUS.key='';if(G||V.end)musUpdate(true);MUS.timer=setInterval(musTick,25);musTick();musBus()}
 document.addEventListener('visibilitychange',musBus);
@@ -1805,9 +1817,8 @@ function turns(list){const B=list.filter(b=>b.c.v>=11).sort((a,b)=>a.c.v-b.c.v||
 const inTurn=rows=>{const o=V.turns&&V.turns.ord;return o?rows.sort((a,b)=>o.indexOf(a.t)-o.indexOf(b.t)):rows};
 async function dealNew(){
   const jobs=[],due=[];let n=0;
-  // two Aces land together, so the music has one entrance to play and not two
-  const isNew=(c,i)=>c&&(!V.slots[i]||V.slots[i].card.id!==c.id),AC2=c=>kind(c)==='m'&&c.v===14,nw=G.room.filter(isNew),la=nw.filter(AC2).length>1?nw.findIndex(AC2):-1;
-  G.room.forEach((c,i)=>{if(c&&(!V.slots[i]||V.slots[i].card.id!==c.id)){const k0=n++,k=la>=0&&AC2(c)?la:k0;due.push({c,at:k*170+380});jobs.push(wait(k*170).then(()=>dealOne(i,c)))}});
+  // always from left to right. Of two Aces the first waits, half a second at most, until the other's card lies too: then both begin, and the music has one entrance to play and not two
+  G.room.forEach((c,i)=>{if(c&&(!V.slots[i]||V.slots[i].card.id!==c.id)){const k=n++;due.push({c,at:k*170+380});jobs.push(wait(k*170).then(()=>dealOne(i,c)))}});
   if(!jobs.length)return;
   const fresh=G.room.filter((c,i)=>c&&(!V.slots[i]||V.slots[i].card.id!==c.id)).filter(c=>kind(c)==='m'),names=fresh.map(name);
   V.court=!V.again&&fresh.filter(c=>c.v>=11).length>1&&{d:0};V.turns=V.court?turns(due):null;V.duo=null;if(!V.again&&fresh.filter(c=>c.v===14).length===2){V.duo={r:[]};V.duo.p=new Promise(f=>V.duo.go=f)}
