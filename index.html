@@ -180,7 +180,7 @@ const musGain=()=>.5*(VOL.mus/60)**1.5,sfxGain=()=>.68*(VOL.sfx/70)**1.5;
 function limiter(C){const l=C.createDynamicsCompressor();l.threshold.value=-9;l.knee.value=4;l.ratio.value=14;l.attack.value=.002;l.release.value=.12;return l}
 // both channels are built while the menu opens and only switched on by the first press, so that press never waits for them
 // some computers are set to 96 or 192 kHz, which would be two or four times the work for nothing anyone can hear: there the sound is made at 48 kHz
-function soundCtx(o={}){const X=window.AudioContext||window.webkitAudioContext;let c=new X(o);if(c.sampleRate>50000)try{const d=new X({...o,sampleRate:48000});c.close();c=d}catch(e){}return c}
+const SOUND={rate:0,back:0,low:1};function soundCtx(o={}){const X=window.AudioContext||window.webkitAudioContext;let c=new X(o);SOUND.rate=c.sampleRate;if(c.sampleRate>50000)try{const d=new X({...o,sampleRate:48000});c.close();c=d}catch(e){}return c}
 function fxBuild(){if(!AC)try{AC=soundCtx();MG=AC.createGain();MG.gain.value=sfxGain();MG.connect(limiter(AC)).connect(AC.destination);
   NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);NB.getChannelData(0).set(HISS.subarray(0,AC.sampleRate))}catch(e){return null}return AC}
 function ac(){if(!fxBuild())return null;
@@ -807,8 +807,8 @@ let MC=null;
 // a computer starts with the quick channel too, and only gets the deep one if it cannot keep up: then the music's clock falls behind the real one. It is remembered
 const deep=()=>onPhone()||(MUS.deep??=store.get('scoundrel.deepmusic')===true);
 function musWatch(){const p=performance.now(),W=MUS.w||(MUS.w={at:0,a:0,bad:0,ask:0});if(document.hidden){W.at=0;return}
-  if(MC.state!=='running'){W.at=0;if(MUS.on&&p-W.ask>1000){W.ask=p;MC.resume().catch(()=>{})}return} // stopped by the browser or the machine, not by us: ask for it back
-  if(!W.at){W.at=p;W.a=MC.currentTime;return}const d=(p-W.at)/1000;if(d<2)return;W.bad=(MC.currentTime-W.a)/d<.985?W.bad+1:Math.max(0,W.bad-.34);W.at=p;W.a=MC.currentTime;
+  if(MC.state!=='running'){W.at=0;if(MUS.on&&p-W.ask>1000){W.ask=p;if(W.ran){W.ran=0;SOUND.back++}MC.resume().catch(()=>{})}return} // stopped by the browser or the machine, not by us: ask for it back
+  W.ran=1;if(!W.at){W.at=p;W.a=MC.currentTime;return}const d=(p-W.at)/1000;if(d<2)return;const v=(MC.currentTime-W.a)/d;SOUND.low=Math.min(SOUND.low,v);W.bad=v<.985?W.bad+1:Math.max(0,W.bad-.34);W.at=p;W.a=MC.currentTime;
   if(W.bad>=2&&!deep()&&!busy&&(MUS.m.S.scene==='room'||MUS.m.S.scene==='menu')&&!MUS.m.S.flair)musDeepen()}
 function musDeepen(){const old=MC,bus=MUS.bus;MUS.deep=true;store.set('scoundrel.deepmusic',true);MUS.w=null;if(AMBS){try{AMBS.off(AMBS.w)}catch(e){}}MC=null;AMBS=AMBO=null;if(!musBuild()){MC=old;return}
   bus.gain.setTargetAtTime(0,old.currentTime,.05);setTimeout(()=>old.close().catch(()=>{}),400);MC.resume().catch(()=>{});MUS.next=MC.currentTime+.12;MUS.step=0;MUS.key='';musUpdate(true);musBus()}

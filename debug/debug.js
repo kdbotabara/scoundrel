@@ -80,6 +80,7 @@ function build(){box=document.createElement('div');box.id='dbg';box.innerHTML=`<
 ${MO.map((o,i)=>`<label><span>${o.name}</span><select data-m="${i}">${Object.entries(o.opts).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>`).join('')}
 <label><span>Solo layer</span><select id="dbO"><option value="">Full band</option>${(typeof MUSIC_LAYERS==='undefined'?[[0,'Strings'],[1,'Harp'],[2,'Bass'],[3,'Drums'],[4,'Theme'],[5,'Boss drive'],[6,'Ace'],[12,'Legion'],[13,'Abyss']]:Object.entries(MUSIC_LAYERS).flatMap(([g,L])=>g==='Other'?L.slice(0,2):L.map(([i,n])=>[i,g+': '+n]))).map(([i,n])=>`<option value="${i}">${n} only</option>`).join('')}</select></label>
 <h3>Time</h3><div class="dbb" id="dbS">${[[.1,'1/10'],[.25,'1/4'],[.5,'1/2'],[1,'Normal'],[2,'2x']].map(([r,t])=>`<button data-r="${r}">${t}</button>`).join('')}</div><div class="dbb"><button id="dbZ">Pause</button><button id="dbF">Next frame</button></div>
+<h3>Sound</h3><p id="dbSn" style="margin:4px 0;font-size:inherit"></p>
 <h3>Smoothness</h3><label class="dbk"><input type="checkbox" id="dbR"><span>Show frame rate and log hitches</span></label><div id="dbLb" hidden><textarea id="dbLog" readonly rows="6" aria-label="Hitch log"></textarea><div class="dbb"><button id="dbCp">Copy the log</button><button id="dbCl">Start over</button></div></div>
 </div><div class="dbf" hidden></div>`;document.body.append(box);
   for(const e of['keydown','keyup','pointerdown','click'])box.addEventListener(e,x=>x.stopPropagation());
@@ -104,6 +105,7 @@ function sync(){const f=document.activeElement,set=(q,v)=>{const e=typeof q==='s
   const hp=r?Math.max(1,G.hp):20,dn=r?Math.min(40,G.deck.length):40;set('#dbH',hp);set('#dbD',dn);if(f!==$q('#dbH'))$q('#dbHv').textContent=hp;if(f!==$q('#dbD'))$q('#dbDv').textContent=dn;
   box.querySelectorAll('[data-s]').forEach((s,i)=>set(s,r&&G.room[i]?G.room[i].id:''));$q('#dbG').checked=!!D.god;
   box.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',D.rate===+b.dataset.r));$q('#dbZ').textContent=D.rate?'Pause':'Play';$q('#dbZ').setAttribute('aria-pressed',!D.rate);
+  $q('#dbSn').textContent=MC?`Computer set to ${Math.round(SOUND.rate/100)/10} kHz, playing at ${Math.round(MC.sampleRate/100)/10} kHz. ${deep()?'Deep':'Quick'} channel. Music restarted ${SOUND.back} times. Slowest: ${Math.min(100,Math.floor(SOUND.low*100))}%.`:'No sound yet.';
   if(MUS.m){set('#dbO',MUS.m.S.solo??'');MO.forEach((o,i)=>set(`[data-m="${i}"]`,MUS.m.S[o.key]))}
   const on=snapped()||!!FR.on||D.rate!==1||!!D.god||!!(MUS.m&&(MUS.m.S.solo!=null||MO.some(o=>MUS.m.S[o.key]!==norm(o))));$q('.dbr').classList.toggle('on',on);$q('.dbt').classList.toggle('on',on)}
 build();return{act,run,reset,settle,snapped,calm,FR,report}})();
