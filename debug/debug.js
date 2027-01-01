@@ -52,7 +52,7 @@ let lock=0,box,msgT=0;
 const $q=s=>box.querySelector(s);
 function note(t){const n=$q('.dbn');n.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{n.textContent=''},5000)}
 async function run(f){if(lock)return;lock=1;box.classList.add('wait');try{if(AUTO.on)setAuto(false);if(V.end||!modal||!busy)V.end||close();await settle();snap();await f()}catch(e){console.error(e);note('That did not work. Press Reset.')}finally{lock=0;box.classList.remove('wait');sync()}}
-async function reset(){if(lock)return;lock=1;box.classList.add('wait');try{D.rate=1;D.god=0;D.step=0;PACE.on=1;rateOn(0);if(MUS.m)MUS.m.set({solo:null,...Object.fromEntries(MO.map(o=>[o.key,norm(o)]))});$q('#dbTS').value=$q('#dbTC').value='';if(AUTO.on)setAuto(false);V.end||close();await settle();const s=store.get(SKEY);ui.weapon=0;
+async function reset(){if(lock)return;lock=1;box.classList.add('wait');try{D.rate=1;D.god=0;D.step=0;PACE.on=1;rateOn(0);store.set('scoundrel.gpudraw',false);if(MUS.m)MUS.m.set({solo:null,...Object.fromEntries(MO.map(o=>[o.key,norm(o)]))});$q('#dbTS').value=$q('#dbTC').value='';if(AUTO.on)setAuto(false);V.end||close();await settle();const s=store.get(SKEY);ui.weapon=0;
   if(s){KEYS.forEach((k,i)=>store.set(k,s.keys[i]));store.set(SKEY,null);wipe();const g=s.keys[0];
     if(s.run){G=JSON.parse(s.run);resetView();if(G.over)endScene(1)}else if(g&&g.G){G=g.G;if(G.over){resetView();endScene(1)}else openMenu(1)}else openMenu(0)}
   for(const[k,v]of Object.entries(DEF))$q('#'+k).value=v;note('Everything is back to normal.')}catch(e){console.error(e)}finally{lock=0;box.classList.remove('wait');sync()}}
@@ -81,7 +81,7 @@ ${MO.map((o,i)=>`<label><span>${o.name}</span><select data-m="${i}">${Object.ent
 <label><span>Solo layer</span><select id="dbO"><option value="">Full band</option>${(typeof MUSIC_LAYERS==='undefined'?[[0,'Strings'],[1,'Harp'],[2,'Bass'],[3,'Drums'],[4,'Theme'],[5,'Boss drive'],[6,'Ace'],[12,'Legion'],[13,'Abyss']]:Object.entries(MUSIC_LAYERS).flatMap(([g,L])=>g==='Other'?L.slice(0,2):L.map(([i,n])=>[i,g+': '+n]))).map(([i,n])=>`<option value="${i}">${n} only</option>`).join('')}</select></label>
 <h3>Time</h3><div class="dbb" id="dbS">${[[.1,'1/10'],[.25,'1/4'],[.5,'1/2'],[1,'Normal'],[2,'2x']].map(([r,t])=>`<button data-r="${r}">${t}</button>`).join('')}</div><div class="dbb"><button id="dbZ">Pause</button><button id="dbF">Next frame</button></div>
 <h3>Sound</h3><p id="dbSn" style="margin:4px 0;font-size:inherit"></p>
-<h3>Smoothness</h3><p id="dbPc" style="margin:4px 0;font-size:inherit"></p><label class="dbk"><input type="checkbox" id="dbA"><span>Draw at every screen refresh (as before)</span></label><label class="dbk"><input type="checkbox" id="dbR"><span>Show frame rate and log hitches</span></label><div id="dbLb" hidden><textarea id="dbLog" readonly rows="6" aria-label="Hitch log"></textarea><div class="dbb"><button id="dbCp">Copy the log</button><button id="dbCl">Start over</button></div></div>
+<h3>Smoothness</h3><p id="dbPc" style="margin:4px 0;font-size:inherit"></p><label class="dbk"><input type="checkbox" id="dbU"><span>Draw with the graphics card (as before)</span></label><label class="dbk"><input type="checkbox" id="dbA"><span>Draw at every screen refresh (as before)</span></label><label class="dbk"><input type="checkbox" id="dbR"><span>Show frame rate and log hitches</span></label><div id="dbLb" hidden><textarea id="dbLog" readonly rows="6" aria-label="Hitch log"></textarea><div class="dbb"><button id="dbCp">Copy the log</button><button id="dbCl">Start over</button></div></div>
 </div><div class="dbf" hidden></div>`;document.body.append(box);
   for(const e of['keydown','keyup','pointerdown','click'])box.addEventListener(e,x=>x.stopPropagation());
   const show=o=>{if(o&&V.end&&V.end.gate)V.end.begin(); // not in the dark hall
@@ -96,6 +96,7 @@ ${MO.map((o,i)=>`<label><span>${o.name}</span><select data-m="${i}">${Object.ent
   box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>run(()=>act.fight($q('#dbM').value,+b.dataset.f)));
   let was=1;box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{D.rate=was=+b.dataset.r;sync()});
   $q('#dbZ').onclick=()=>{if(D.rate){was=D.rate;D.rate=0}else D.rate=was;sync()};$q('#dbF').onclick=()=>{if(D.rate)was=D.rate;D.rate=0;D.step=33;sync()};
+  $q('#dbU').onchange=e=>{store.set('scoundrel.gpudraw',e.target.checked);note(e.target.checked===CPUD?'Reload the page to see the change.':'Nothing to reload.')};
   $q('#dbA').onchange=e=>{PACE.on=e.target.checked?0:1;sync()};
   $q('#dbR').onchange=e=>{rateOn(e.target.checked?1:0);sync()};$q('#dbCl').onclick=()=>rateOn(1);
   $q('#dbCp').onclick=async()=>{const l=$q('#dbLog');l.value=report();try{await navigator.clipboard.writeText(l.value);note('Copied. Paste it in the chat.')}catch(e){l.focus();l.select();let k=false;try{k=document.execCommand('copy')}catch(e){}note(k?'Copied. Paste it in the chat.':'Could not copy by itself. The log is selected, so copy it by hand.')}};
@@ -106,8 +107,8 @@ function sync(){const f=document.activeElement,set=(q,v)=>{const e=typeof q==='s
   const hp=r?Math.max(1,G.hp):20,dn=r?Math.min(40,G.deck.length):40;set('#dbH',hp);set('#dbD',dn);if(f!==$q('#dbH'))$q('#dbHv').textContent=hp;if(f!==$q('#dbD'))$q('#dbDv').textContent=dn;
   box.querySelectorAll('[data-s]').forEach((s,i)=>set(s,r&&G.room[i]?G.room[i].id:''));$q('#dbG').checked=!!D.god;
   box.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',D.rate===+b.dataset.r));$q('#dbZ').textContent=D.rate?'Pause':'Play';$q('#dbZ').setAttribute('aria-pressed',!D.rate);
-  $q('#dbA').checked=!PACE.on;$q('#dbPc').textContent=`Screen refreshes about ${Math.round(1000/PACE.p)} times a second, the game draws ${Math.round(1000/PACE.p/(PACE.on?PACE.n:1))}.`;
-  $q('#dbSn').textContent=MC?`Computer set to ${Math.round(SOUND.rate/100)/10} kHz, playing at ${Math.round(MC.sampleRate/100)/10} kHz. ${deep()?'Deep':'Quick'} channel. Music restarted ${SOUND.back} times. Slowest: ${Math.min(100,Math.floor(SOUND.low*100))}%.`:'No sound yet.';
+  $q('#dbA').checked=!PACE.on;$q('#dbU').checked=store.get('scoundrel.gpudraw')===true;$q('#dbPc').textContent=`Screen refreshes about ${Math.round(1000/PACE.p)} times a second, the game draws ${Math.round(1000/PACE.p/(PACE.on?PACE.n:1))}.`;
+  $q('#dbSn').textContent=MC?`Computer set to ${Math.round(SOUND.rate/100)/10} kHz, playing at ${Math.round(MC.sampleRate/100)/10} kHz. ${['Quick','Deep','Deepest'][deep()]} channel, ${((MC.baseLatency||0)*1000).toFixed(0)} ms. Music restarted ${SOUND.back} times. Dropouts: ${SOUND.drops}, ${SOUND.lost.toFixed(2)} s in all. Slowest: ${Math.min(100,Math.floor(SOUND.low*100))}%.`:'No sound yet.';
   if(MUS.m){set('#dbO',MUS.m.S.solo??'');MO.forEach((o,i)=>set(`[data-m="${i}"]`,MUS.m.S[o.key]))}
-  const on=snapped()||!!FR.on||D.rate!==1||!PACE.on||!!D.god||!!(MUS.m&&(MUS.m.S.solo!=null||MO.some(o=>MUS.m.S[o.key]!==norm(o))));$q('.dbr').classList.toggle('on',on);$q('.dbt').classList.toggle('on',on)}
+  const on=snapped()||!!FR.on||D.rate!==1||!PACE.on||store.get('scoundrel.gpudraw')===true||!!D.god||!!(MUS.m&&(MUS.m.S.solo!=null||MO.some(o=>MUS.m.S[o.key]!==norm(o))));$q('.dbr').classList.toggle('on',on);$q('.dbt').classList.toggle('on',on)}
 build();return{act,run,reset,settle,snapped,calm,FR,report}})();
