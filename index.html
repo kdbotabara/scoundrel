@@ -4994,7 +4994,9 @@ function toggleAuto(){if(AUTO.on)return setAuto(false);
    Nothing here touches the rules of the game. */
 const AMBW={7:1,8:1,9:1,10:1};
 const AMB={w:0,k:0,s:0,t:0,q:1,a:0,R:300,x:128,y:160,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,pulse:[],ext:0,grow:0,tw:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,open:0,big:0,vol:[],rush:null,pil:null,jud:null,sg:0,off:0,fast:0};
-const ambHush=()=>(busy||!!modal)&&T>AMB.loud; // something is happening: no new events, and the steady part draws back
+// a menu that takes him out of the fight: the pause, the settings, how to play. Choosing an attack does not, there the room stays as alive as ever
+const resting=()=>!!modal&&!acting();
+const ambHush=()=>(busy||resting())&&T>AMB.loud; // something is happening: no new events, and the steady part draws back
 function ambClear(){Object.assign(AMB,{k:0,s:0,at:0,lean:0,dim:0,n:{},wind:0,gust:null,streak:[],leaf:[],par:[],arc:[],fl:[],bolts:[],scorch:[],fire:[],fg:[],curl:[],bird:null,wake:null,ring:null,ray:null,pulse:[],ext:0,grow:0,tw:null,warm:0,glow:0,pk:0,kl:0,kv:0,sv:0,pe:1,loud:0,open:0,big:0,vol:[],rush:null,pil:null,jud:null,sg:0,off:0,fast:0})}
 // how much of a spot is still ours: everything, or only the circle around the hero while an Ace is out
 const ambAt=(x,y)=>AMB.a<.02?1:Math.max(0,Math.min(1,(AMB.R-hyp(x-AMB.x,(y-AMB.y+9)*1.35))/9));
@@ -5014,7 +5016,7 @@ function ambKill(i,led){const A=AMB;if(!A.w||!V.wcard||V.wcard.v!==A.w)return;co
   // beside an Ace the sphere bursts outwards and holds the domain off the whole table until the effect has passed
   if(ace||isA(V.slots[i])){A.open=1;A.openT=T+({7:2300,8:1500,9:1900}[A.w]||0)}AMB.led=!!led;ambBig(k,i);AMB.led=false;return A.jud?(JD+90)*A.jud.sp/SP:0} // an Ace dies: its hold on the room breaks at once
 function ambPower(dt,pw){const A=AMB;
-  if(A.pk>0&&!A.at&&!busy&&!modal){A.pk-=dt;if(A.big&&A.pk<3800&&A.a<.1){A.big=0;ambBig(1)}}
+  if(A.pk>0&&!A.at&&!busy&&!resting()){A.pk-=dt;if(A.big&&A.pk<3800&&A.a<.1){A.big=0;ambBig(1)}}
   const up=Math.max(A.pk>0?1:0,T<A.kl?A.kv:0);A.sv=up>A.sv?Math.min(up,A.sv+dt/250):Math.max(up,A.sv-dt/1600);A.pe=Math.max(powCurve(pw),A.sv)}
 // the big moment, k strong; i is the lane where the monster fell
 function ambBig(k,i){const A=AMB;if(A.w===7){if(i===undefined)startGust(1.15+.65*k,3600);else{startGust(1.3+.7*k,2800,.36);laneRush(i,k)}A.n.g=T+7000}
@@ -5707,7 +5709,7 @@ function fogStart(k,s,a,p=1){const F=FOG,q=fogRim(a,1.35);if(k==='feel'){const o
 function fogFight(dt){const F=FOG,f=dt/16.7,sS=fogTop('S'),sC=fogTop('C'),top=Math.max(sS,sC);if(F.hr<8||top<12)F.ev.length=0;
   // where fog lies against the dome right now
   F.rim=[];if(F.hr>8&&F.hr<80)for(let k=0;k<44;k++){const a=k/44*6.283+T/9000,p=fogRim(a,1.09),s=fogAt(F.S,p.x,p.y),c=fogAt(F.C,p.x,p.y);if(s+c>.36)F.rim.push({...p,a,d:s+c,o:s>c?'S':'C'})}
-  const quiet=busy||!!modal,R=F.rim;
+  const quiet=busy||resting(),R=F.rim;
   F.ev=F.ev.filter(e=>{const p=(T-e.t0)/e.dur;if(p>=1)return 0;const A=F[e.s];
     if(e.k==='feel'){ // a finger of mist: it reaches in, slides along the dome looking for a way through, and lets go
       const sl=Math.max(0,Math.min(1,(p-.25)/.6)),k=p<.25?lerp(1.7,1.04,ease(p/.25)):p>.85?lerp(1.04,1.5,(p-.85)/.15):1.05+.045*Math.sin(p*30+e.ph),q=fogRim(e.a+e.dir*e.w*sl,k);fogAdd(A,q.x,q.y,6,.55*f,1.5);fogAdd(F.E,q.x,q.y,5.4,.6*f,1.25);if(p>.2&&p<.88&&Math.random()<.045*f)fogAnswer(q,.6)}
@@ -5810,7 +5812,7 @@ function shapeCall(n,at){const F=FOG,dome=F.hr>8;for(let i=0;i<24;i++){let x,y;i
     const top=fogTop('S');LIFE.sh.push({x,y,n,z:rnd(.95,1.2)*(.62+.45*(y-HZ)/SPAN)*(n===2?1.05:1.75),k:top===12?.72:rnd(.82,1),vx:rnd(-4,4),sd:Math.random()*99|0,t0:T,dur:rnd(2300,3900)});return 1}return 0}
 function underCall(){const F=FOG;for(let i=0;i<24;i++){const a=rnd(0,6.28),r=F.hr>8?rnd(62,96):rnd(38,80),x=F.hx+Math.cos(a)*r,y=F.fy-8+Math.sin(a)*r*.6;if(x<20||x>236||y<74||y>192||fogAt(F.C,x,y)<.36||fogM(x,y)<1.3)continue;
     LIFE.un.push({x,y,a:a+(Math.random()<.5?1.6:-1.6),b:rnd(-.3,.3),r:rnd(3.2,4.8),p:[],ph:rnd(0,6),k:1,sd:Math.random()*99|0,t0:T,dur:rnd(3000,5400)});return 1}return 0}
-function lifeStep(dt){const F=FOG,A=LIFE,sS=fogTop('S'),sC=fogTop('C'),quiet=busy||!!modal||F.push>.3||V.end,f=dt/16.7,dome=F.hr>8&&F.hr<80;
+function lifeStep(dt){const F=FOG,A=LIFE,sS=fogTop('S'),sC=fogTop('C'),quiet=busy||resting()||F.push>.3||V.end,f=dt/16.7,dome=F.hr>8&&F.hr<80;
   if(!quiet&&sS>11&&A.sh.length<[1,2,3][sS-12]&&chance([9,5,2.6][sS-12],dt))shapeCall(Math.random()<.68?0:1);
   if(!quiet&&sC>11&&A.un.length<[1,1,2][sC-12]&&chance([9,5,3][sC-12],dt))underCall();
   // against the dome: smoke leans on it, with a hand in it perhaps; mist coils round it and tightens
@@ -5832,7 +5834,7 @@ const SHADOW=[],GRIPQ=new Float32Array(56),turn=(a,b)=>Math.atan2(Math.sin(a-b),
 function shadowCall(){const top=fogTop('S');if(top<13||!domeOn())return 0;const s0=SHADOW.length?-SHADOW[0].sd:Math.random()<.5?-1:1;for(let i=0;i<14;i++){const sd=i<7||SHADOW.length?s0:-s0,a=-1.57+sd*rnd(1.1,1.7),q=fogRim(a,rnd(1.3,1.8));if(fogAt(FOG.S,q.x,q.y)<.16||fogAt(FOG.C,q.x,q.y)>fogAt(FOG.S,q.x,q.y))continue;
     SHADOW.push({a,m:1.95,sd,d:-sd,t0:T,t1:rnd(1500,2900),t2:rnd(2300,3600),v:top,sn:Math.random()*99|0,tr:[],k:0,g:0,w:0,ph:rnd(0,6)});return 1}return 0}
 function shadowStep(dt){const F=FOG,top=fogTop('S'),ok=domeOn()&&F.push<.4&&top>12,f=dt/16.7;
-  if(ok&&!busy&&!modal&&!V.end&&SHADOW.length<(top===14?2:1)&&chance(top===14?(SHADOW.length?7:2.2):5,dt))shadowCall();
+  if(ok&&!busy&&!resting()&&!V.end&&SHADOW.length<(top===14?2:1)&&chance(top===14?(SHADOW.length?7:2.2):5,dt))shadowCall();
   for(let n=SHADOW.length-1;n>=0;n--){const q=SHADOW[n],t=T-q.t0,on=t>900+q.t1;if(!ok||t>900+q.t1+q.t2)q.off=q.off||T;
     if(!q.off){q.k=Math.min(1,q.k+dt/1100);if(!on){q.a+=q.d*(.0052+.003*Math.sin(T/500+q.ph))*f;q.m+=((t<700?1.95:1.6+.09*Math.sin(T/430+q.ph))-q.m)*.035*f;const u=turn(q.a,-1.57)*q.sd;if(u<1)q.d=q.sd;else if(u>1.75)q.d=-q.sd}
       else{q.m+=(1.04+.03*Math.sin(T/160+q.ph)-q.m)*.09*f;if(q.m<1.25){if(!q.hit){q.hit=1;const z=fogRim(q.a,1.15);F.imp.push({x:z.x,y:z.y,r:42,out:90,t0:T,dur:500})}q.g=Math.min(1,q.g+dt/1300);q.w=Math.min(1,q.w+dt/1900)}q.a+=q.d*.0012*f}}
