@@ -1,7 +1,7 @@
 // Every control of the debug panel, and that Reset puts everything back. Builds the test copy itself.
 const{chromium}=require('playwright'),{execFileSync:X}=require('child_process'),N=f=>__dirname+'/'+f;X('node',[N('../debug/build.js')]);X('node',[N('make-test-page.js'),N('../debug/test-copy.html'),N('debug.html')]);
 (async()=>{const b=await chromium.launch(),E=[];let bad=0;const ok=(n,c,d)=>{if(!c)bad++;console.log(n,c?'ok':'FAIL '+JSON.stringify(d))};
-const pg=async(n,vp,f)=>{const c=await b.newContext({viewport:vp}),p=await c.newPage();p.on('pageerror',e=>E.push(n+e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed/.test(m.text()))E.push(n+m.text())});await p.goto('file://'+__dirname+'/debug.html');await p.waitForSelector('#go');await f(p);await c.close()};
+const pg=async(n,vp,f)=>{const c=await b.newContext({viewport:vp}),p=await c.newPage();await p.addInitScript(()=>{try{for(const k of['sdtest.taught','scoundrel.taught'])localStorage.setItem(k,'true')}catch(e){}});p.on('pageerror',e=>E.push(n+e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed/.test(m.text()))E.push(n+m.text())});await p.goto('file://'+__dirname+'/debug.html');await p.waitForSelector('#go');await f(p);await c.close()};
 const ev=(p,s)=>p.evaluate(s=>__ev(s),s),free=p=>p.waitForFunction(()=>!document.querySelector('#dbg.wait'),null,{timeout:20000}),calm=p=>p.waitForFunction(()=>__ev('TOOL.calm()'),null,{timeout:25000}),click=async(p,s)=>{await p.click('#dbg '+s);await free(p)};
 await Promise.all([
 pg('A ',{width:1280,height:800},async p=>{await p.click('.dbt');await p.waitForTimeout(700);

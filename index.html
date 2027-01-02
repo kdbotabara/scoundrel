@@ -112,7 +112,7 @@ body{overflow:hidden}
 #guide{position:fixed;z-index:4;left:50%;top:12px;min-width:min(330px,92vw);padding:12px 16px 13px;background:#f0dcae;color:#2c140c;border:4px solid;border-color:#fff2d0 #b08a50 #8a6434 #e0c080;box-shadow:0 0 0 3px #05040a,0 5px 0 3px #0008;animation:eup .18s ease-out}
 #guide[hidden]{display:none}#guide p{margin:0;font-size:clamp(23px,3.5dvh,42px);line-height:1.08;text-wrap:pretty}#guide .mb{margin:10px 0 0;min-height:44px}
 #guide.no{animation:no .3s}@keyframes no{25%{translate:-7px 0}50%{translate:6px 0}75%{translate:-4px 0}}
-.ab.pick{border-color:#ffe890 #b07a20 #8a5a14 #e0b040;outline:3px solid #ffe25a;outline-offset:2px}.lesson .ab.x{visibility:hidden}.lesson .can .acts{padding-right:0}
+.nosign #flee{visibility:hidden}.mark .lt{outline:3px solid #ffe25a;outline-offset:3px;animation:begin .8s steps(2) 4}
 @media(prefers-reduced-motion:reduce){#guide,#guide.no{animation:none}}
 @media(max-height:560px) and (min-aspect-ratio:1/1){#guide{padding:6px 10px 7px;display:flex;gap:10px;align-items:center}#guide[hidden]{display:none}#guide p{font-size:19px;line-height:1.02;flex:1}#guide .mb{margin:0;min-height:40px;padding:6px 10px}}
 @media(max-aspect-ratio:1/1){#guide{left:12px;right:12px;top:max(10px,env(safe-area-inset-top,0px));width:auto}}
@@ -1764,8 +1764,9 @@ const lastKill=()=>G.stack[G.stack.length-1];
 const canUse=(m,S=G)=>{if(!S.weapon)return false;const k=S.stack[S.stack.length-1];return!k||m.v<k.v};
 // card labels read this: the state from before the move, held while the hero walks to the card and handles it, so they don't change early
 const labS=()=>V.lab||G;
-const canAvoid=()=>!!G&&!busy&&!G.over&&G.taken===0&&!G.lastAvoided&&left()===4&&G.deck.length>0;
-function save(){if(!TUT)store.set('scoundrel.game',{G})} // a lesson never touches the real run
+const canAvoid=()=>!!G&&!busy&&!(G.tut&&G.tut.room<4)&&!G.over&&G.taken===0&&!G.lastAvoided&&left()===4&&G.deck.length>0;
+let noteOn=0;
+function save(){if(!TUT&&!(G.tut&&G.over))store.set('scoundrel.game',{G})} // the refresher never touches the real run, and nobody dies for good while he is still learning
 function apply(i,useW){
   const c=G.room[i],k=kind(c),o={k,dmg:0,heal:0,wasted:false};
   if(k==='p'){if(G.potionUsed){o.wasted=true;G.msg=`${The(c)} fizzle${c.v===9?'':'s'}. Only one heal per room.`}else{o.heal=Math.min(20,G.hp+c.v)-G.hp;G.hp+=o.heal;G.potionUsed=true;G.msg=`Used ${the(c)}. ${o.heal?`Restored ${o.heal} HP.`:'Already at full health.'}`}G.disc=c}
@@ -1776,7 +1777,8 @@ function apply(i,useW){
   if(G.hp<=0){const rest=[...G.deck,...G.room.filter(Boolean)].filter(x=>kind(x)==='m').reduce((a,x)=>a+x.v,0);G.over={won:false,score:G.hp-rest,by:c,at:i};G.msg=`Slain by ${the(c)}...`}
   else if(!left()&&!G.deck.length){G.over={won:true,score:G.hp+(G.hp===20&&kind(c)==='p'?c.v:0)};G.msg='The dungeon is cleared!'}
   else if(left()===1&&G.deck.length){G.lastAvoided=false;fill()}
-  if(G.over&&!G.autoUsed){const b=store.get('scoundrel.best');if(b===null||G.over.score>b){store.set('scoundrel.best',G.over.score);G.over.record=1}}
+  if(G.tut&&!G.over&&G.taken===0)firstRoom();
+  if(G.over&&!G.autoUsed&&!G.tut){const b=store.get('scoundrel.best');if(b===null||G.over.score>b){store.set('scoundrel.best',G.over.score);G.over.record=1}}
   save();return o;
 }
 
@@ -1817,7 +1819,7 @@ async function walkTo(u,d,ms){const P=V.pl,u0=P.u,d0=P.d,dist=hyp(u-u0,(d-d0)*1.
   const wf=ms?0:walkPace();P.wk=wf;
   await tween(ms||Math.max(160,dist*620)*wf/SP,p=>{const q=lerp(p,ease(p),.6);P.u=lerp(u0,u,q);P.d=lerp(d0,d,q);const k=Math.floor(T/(wf?270*wf:150*SP));if(k!==st){st=k;if(!(V.wcard&&V.wcard.v===10))SFX.step();bkick(-.75);if(dist>.12)hfeet(1)}});P.pose='idle';P.wk=0;bkick(-1.1);if(back&&!(G.over&&G.over.won))face(0)}
 async function dealOne(i,c){
-  V.deckN--;SFX.deal();
+  V.again||V.deckN--;SFX.deal();
   await fly(c,{...DECK,h:0},{u:LANE[i],d:SD,h:0},380,{face:false,flipTo:true});
   const sl={card:c,st:'summon',t0:T};V.slots[i]=sl;if(V.open)renderUI();
   if(V.again){sl.hid=1;sl.cust=1;try{await standUp(sl,i,c)}catch(e){console.error(e)}clr(sl);if(kind(c)==='p'||kind(c)==='m')sl.cust=0;if(V.slots[i]===sl)sl.st='idle';return}
@@ -3536,14 +3538,15 @@ async function play(i,useW){
   if(busy||G.over)return;const c=G.room[i];if(!c)return;
   busy=true;close();tip('');V.sel=-1;
   V.lab={hp:G.hp,potionUsed:G.potionUsed,weapon:G.weapon,stack:[...G.stack]};
-  const o=apply(i,useW);if(TUT)tutNext();renderUI();
+  const c0=G.stack.length,o=apply(i,useW);guide('');renderUI();
   await walkTo(LANE[i]*.9,STAND);
   try{if(o.k==='m')await fightSeq(i,c,useW,o);else if(o.k==='w')await equipSeq(i,c);else await potionSeq(i,c,o)}finally{V.lab=null;renderUI()}
+  if(G.over&&G.tut)return firstAgain(c,useW);
   if(G.over){say(G.msg);await endScene();busy=false;renderUI();return}
+  const note=G.tut?firstNote(c,useW,o,c0):'';
   await walkTo(HOME.u,HOME.d);
-  if(TUT&&tutStep().free&&G.taken===0){tutDone();return}
   await dealNew();
-  busy=false;save();renderUI();
+  busy=false;save();renderUI();if(note)guide(note);
 }
 /* ================= bosses leaving a fled room =================
    J-A do not vanish in a puff when you flee: each leaves on its own terms, facing the hero, and leaves a sign it will be back.
@@ -3617,7 +3620,7 @@ async function leaveBoth(aces,old,leave,go){let n=0;const S1=old[aces[0]].s==='S
   return{p:par(fade,dimTo(0,500)).then(()=>{V.tcol=null})}}
 async function avoid(){
   if(!canAvoid()||modal)return;busy=true;V.sel=-1;renderUI();
-  const old=[...G.room];G.deck.push(...G.room);G.tail=(G.tail||0)+4;G.room=[null,null,null,null];G.roomNo--;fill();G.lastAvoided=true;G.msg='You slip past the room.';save();if(TUT)tutNext();
+  const old=[...G.room];G.deck.push(...G.room);G.tail=(G.tail||0)+4;G.room=[null,null,null,null];G.roomNo--;fill();G.lastAvoided=true;G.msg='You slip past the room.';save();const was=firstFled();guide('');
   say(G.msg);SFX.flee();
   const hop=walkTo(HOME.u,.0,260);
   V.tcol=null;const bossI=old.map((c,i)=>i).filter(i=>old[i]&&kind(old[i])==='m'&&old[i].v>=11&&V.slots[i]&&LEAVE[old[i].s+old[i].v]).sort((a,b)=>old[a].v-old[b].v||a-b);
@@ -3636,7 +3639,8 @@ async function avoid(){
   await wait(90);await tween(150,p=>V.deckLift=20*(1-inQ(p)));V.deckLift=0;V.deckN+=V.underN;V.underN=0;
   SFX.thud&&SFX.thud(.8);shake(1,110);if(bossI.length){V.deckPulse={cols:bossI.map(i=>old[i].s==='S'?'#ff3a20':'#a0ff40'),t0:T};tone(55,1.1,{type:'sine',vol:.14});tone(58,1.1,{type:'sine',vol:.06})}{const q=proj(DECK.u,DECK.d-.1);emit(q.x,q.y,10,['#8a6a5a','#b89a8a'],{sx:12,sy:2,vx:1,vy:.3,up:.3,life:420})}
   await hop;if(tail)await tail.p;await walkTo(HOME.u,HOME.d,260);
-  await dealNew();busy=false;save();renderUI();
+  if(was&&TUT){tutDone();return}
+  await dealNew();busy=false;save();renderUI();if(was)guide('They went under the deck, so you will meet them again. And you can\u2019t flee twice in a row.')
 }
 const freshGame=()=>({deck:newDeck(),room:[null,null,null,null],hp:20,weapon:null,stack:[],lastAvoided:false,potionUsed:false,taken:0,roomNo:0,last:null,disc:null,over:null,msg:'',tail:0,autoUsed:AUTO.on});
 /* ================= main menu =================
@@ -3822,7 +3826,7 @@ async function intoPlace(E){const P=V.pl,ew=endT(E),B=document.body.classList,v=
   const laid=lay();if(!E.skip){try{await play_(X)}catch(e){console.error(e)}const left=ms-(T-E.t1)/SP;if(!E.skip&&left>0)await ew(left)} // he holds his ground until the first card
   await Promise.all([signs,laid]);trail(0);E.fly=null;B.remove('menu');Object.assign(P,{u:HOME.u,d:HOME.d,h:0,rot:0,crouch:0,front:0,fw:0,wk:0,wr:0,turnT:0,ghost:0,levK:1,wingK:1,gone:0,show:1,spark:0,fire:0,pwing:0,glow:0,bm:0,sp:null,sc:1,pose:'idle',anim:null});V.letter=0;V.hud=1;V.tm=1}
 async function menuGo(cont){const E=V.end,P=V.pl;if(!E||!E.menu||E.going)return;E.going=1;E.go=1;E.done=0;E.skip=0;busy=true;close();SFX.ok();const ew=endT(E),q=proj(P.u,P.d);
-  if(!cont){G=freshGame();if(TUT){G.autoUsed=true;const D=G.deck,top=LESSON_DECK.map(id=>D.find(c=>c.id===id));G.deck=[...top,...D.filter(c=>!top.includes(c))]}fill();G.msg='You descend into the dungeon...';save()}
+  if(!cont){G=freshGame();if(FIRST||TUT){FIRST=0;G.tut={room:0,tries:0,seen:{}};const D=G.deck,top=LESSON_DECK.map(id=>D.find(c=>c.id===id));G.deck=[...top,...D.filter(c=>!top.includes(c))]}fill();if(G.tut)firstRoom();G.msg='You descend into the dungeon...';save()}
   const total=G.deck.length+(cont?0:4);tw(260,p=>E.ti=1-p);
   if(!E.skip)noise(1.5,{f:500,to:2600,q:1.4,vol:.07});
   const whirl=ew(1050,p=>{E.sp=1+34*p*p;E.k=.85+.15*p;E.mb=.5*p});
@@ -3840,7 +3844,7 @@ async function menuGo(cont){const E=V.end,P=V.pl;if(!E||!E.menu||E.going)return;
   await ew(260);
   await held;await onGuard(E);
   // he takes his place while the dungeon opens round him, and the first card leaves the deck on the beat
-  E.t1=T;await intoPlace(E);if(V.end!==E)return;V.end=null;V.slots=[null,null,null,null];if(cont){V.deckN=total;V.again=1}await dealNew();V.again=0;V.open=0;V.deckN=G.deck.length;busy=false;renderUI()}
+  E.t1=T;await intoPlace(E);if(V.end!==E)return;V.end=null;V.slots=[null,null,null,null];if(cont){V.deckN=total;V.again=1}await dealNew();V.again=0;V.open=0;V.deckN=G.deck.length;busy=false;renderUI();if(G.tut&&G.tut.room===1&&!G.taken)guide('Four cards. Play three of them, in any order you like.')}
 function floatCardAt(x,y,yaw,pt,rl,w,c){const h=Math.round(w*1.4),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pt),sp=Math.sin(pt),cr=Math.cos(rl),sr=Math.sin(rl),nz=cp*cy,face=nz>0,ax=face?cy:-cy,bx=sp*sy,C=bx*cr-cp*sr,D=bx*sr+cp*cr;
   if(Math.abs(nz)<.12){pline(x-C*h/2,y-D*h/2,x+C*h/2,y+D*h/2,2,'#1a0c14');pline(x-C*h/2,y-D*h/2,x+C*h/2,y+D*h/2,1,'#f0e0b8');return}
   g.save();g.transform(ax*cr,ax*sr,C,D,Math.round(x),Math.round(y));g.drawImage(floatTex(face?c:null,w,h),-w/2,-h/2);g.fillStyle=`rgba(20,6,30,${.35*(1-Math.abs(nz))})`;g.fillRect(-w/2,-h/2,w,h);g.restore()}
@@ -3992,10 +3996,10 @@ function draw(){
   // weapon area
   if(V.wcard&&!V.noW){drawCard(cardTex(V.wcard),WEPP.u,WEPP.d);V.wstack.forEach((c,k)=>drawCard(cardTex(c),WEPP.u+stk(k+1,V.wstack.length),WEPP.d,k+1));
     const lk=V.wstack[V.wstack.length-1],p=proj(WEPP.u,WEPP.d-.1);
-    if(!PORT){const x=Math.round(p.x),y=196;txt(RANK(V.wcard.v),x,y,6,'#9ad8ff','left');if(lk)txt('<'+RANK(lk.v),x+36,y,6,'#ffb0a0','right');
+    if(!PORT){const x=Math.round(p.x),y=196;txt(RANK(V.wcard.v),x,y,6,'#9ad8ff','left');if(lk){txt('<'+RANK(lk.v),x+36,y,6,'#ffb0a0','right');if(T<(V.mark||0)&&noteOn&&T%700<470){g.fillStyle='#ffe25a';const a=x+(lk.v===10?15:21),b=38-(a-x);for(const[X,Y,W,H]of[[a,y-3,b,1],[a,y+6,b,1],[a-1,y-2,1,8],[a+b,y-2,1,8]])g.fillRect(X,Y,W,H)}}
     if(!V.end){g.fillStyle='#08060c';g.fillRect(x-2,y+7,41,4);for(let v=2;v<=14;v++){g.fillStyle=!lk||v<lk.v?WPC[V.wcard.v]:'#4a4454';g.fillRect(x-1+(v-2)*3,y+8,2,2)}}NUMS.push([x-2,y-1,40,13])}}}
   // room cards
-  const sel=busy?-1:TUT&&!modal?tutSlot():V.sel;
+  const sel=busy?-1:V.sel;
   V.slots.forEach((sl,i)=>{if(!sl)return;const r=drawCard(cardTex(sl.card),LANE[i],SD,ambHop(i));
     if(i===sel){const far=proj(LANE[i],SD+.1),near=proj(LANE[i],SD-.1),hw=.12*HALF;g.fillStyle='#ffe25a';
       const a=[128+(LANE[i]-.12)*HALF*far.s,128+(LANE[i]+.12)*HALF*far.s,128+(LANE[i]-.12)*HALF*near.s,128+(LANE[i]+.12)*HALF*near.s].map(Math.round);
@@ -4033,18 +4037,18 @@ function draw(){
   overFx(false);V.parts=V.parts.filter(q=>q.life<q.max);tagBk(false);
   g.globalAlpha=1;
   // flee button
-  if(!PORT&&(!V.end||V.end.go&&V.hud>0)){const on=canAvoid()&&(!modal||acting()),[x0,y,w,h]=FLEE,x=x0+Math.round(52*(1-ease(V.hud??1)));
-    if(on){plate('wood',x,y,w,h);if(V.fleeHover||V.fk||tutFlee()){g.fillStyle='#ffe25a';g.fillRect(x+1,y,w-2,1);g.fillRect(x+1,y+h-1,w-2,1);g.fillRect(x,y+1,1,h-2);g.fillRect(x+w-1,y+1,1,h-2)}}
+  if(!PORT&&(!V.end||V.end.go&&V.hud>0)){const gone=G.tut&&G.tut.room<4;V.sg=gone?0:Math.min(1,(V.sg??1)+.03*PSTEP);const on=canAvoid()&&(!modal||acting()),[x0,y,w,h]=FLEE,x=x0+Math.round((WMX+52)*(1-ease(gone?0:V.sg))+52*(1-ease(V.hud??1)));
+    if(on){plate('wood',x,y,w,h);if(V.fleeHover||V.fk){g.fillStyle='#ffe25a';g.fillRect(x+1,y,w-2,1);g.fillRect(x+1,y+h-1,w-2,1);g.fillRect(x,y+1,1,h-2);g.fillRect(x+w-1,y+1,1,h-2)}}
     else plate('dull',x,y,w,h);
     txt('FLEE',x+w/2,y+5,5,on?'#ffe6b0':'#8a7668','center');
-    if(on&&(V.fleeHover||V.fk||tutFlee())&&!busy)dagger(x-2,y+7,1)}
+    if(on&&(V.fleeHover||V.fk)&&!busy)dagger(x-2,y+7,1)}
   // the pointer
   if(sel>=0&&V.slots[sel]){const p=slotPos(sel),img=V.slots[sel]?figImg(V.slots[sel]):null,top=p.y-(img?img.height:10)-(def(V.slots[sel].card).hover||0);dagger(p.x,Math.max(30,top-2),0)}
   if(V.ov&&V.ov.a>0){g.globalAlpha=V.ov.a;g.fillStyle=V.ov.col;g.fillRect(-WMX,0,LW+2*WMX,LH);g.globalAlpha=1}
   const LB=V.letter||0;
   // windows
   const hy=-Math.round(30*(1-ease(V.hud??1)));if(LB<.05&&hy>-30){
-  if(V.msg&&T-V.msg.t<4200&&!TUT){const mx=PORT?45:4;plate('paper',mx,3+hy,166,22);wrap(V.msg.text,26).forEach((l,k)=>txt(l,mx+6,8+k*8+hy,6,'#2c140c','left',1,'#fff2d0'))}
+  if(V.msg&&T-V.msg.t<4200&&!G.tut&&!noteOn){const mx=PORT?45:4;plate('paper',mx,3+hy,166,22);wrap(V.msg.text,26).forEach((l,k)=>txt(l,mx+6,8+k*8+hy,6,'#2c140c','left',1,'#fff2d0'))}
   if(!PORT){plate('iron',174,3+hy,78,22);txt('HP',181,8+hy,6,'#e8c070');txt(V.hp+'/20',245,8+hy,8,V.hp<=5?'#ff8a7a':'#ffffff','right');
   g.fillStyle='#08060c';g.fillRect(179,17+hy,68,5);g.fillStyle='#777084';g.fillRect(179,22+hy,68,1);{const W=Math.round(66*V.hp/20),lo=V.hp<=5;g.fillStyle=lo?'#b01c1c':'#2e9a34';g.fillRect(180,18+hy,W,3);g.fillStyle=lo?'#ff7a5a':'#8af070';g.fillRect(180,18+hy,W,1)}g.fillStyle='#08060c';for(let k=1;k<4;k++)g.fillRect(180+Math.round(66*k/4),19+hy,1,2)}}
   if(V.hpShine&&!PORT){const q=(T-V.hpShine.t0)/((V.hpShine.big?1400:800)*SP);if(q>=1)V.hpShine=null;else{g.globalCompositeOperation='lighter';g.globalAlpha=.6*(1-q);g.fillStyle=V.hpShine.col;g.fillRect(178,17,70,6);g.globalAlpha=1;g.fillStyle='#ffffff';g.fillRect(180+Math.round(q*60),19,6,2);g.globalCompositeOperation='source-over'}}
@@ -4443,22 +4447,22 @@ function frame(now){if(!paced(now)){requestAnimationFrame(frame);return}const w0
 let modal=null,back_=null; // back_: where Escape and Back lead from the menu that is open
 function open(html,bind,cls=''){close();back_=null;const act=cls==='act';modal=document.createElement('div');modal.className=act?'act':'veil '+cls;modal.innerHTML=`<div class="win" role="dialog"${act?'':' aria-modal="true"'}>${html}</div>`;
   if(!act)modal.addEventListener('click',e=>{if(e.target===modal)esc()});(act?$('slot'):document.body).append(modal);bind(modal);tilt();modal.querySelector('[autofocus],.opt:not([disabled]),.ab:not([disabled])')?.focus({preventScroll:true})}
-function close(){if(modal){if(TUT)setTimeout(tutShow,0);const a=modal.classList.contains('act');modal.remove();modal=null;if(a&&onPhone())V.sel=-1;tilt()}}
+function close(){if(modal){const a=modal.classList.contains('act');modal.remove();modal=null;if(a&&onPhone())V.sel=-1;tilt()}}
 const acting=()=>!!modal&&modal.classList.contains('act');
 function esc(){if(V.end&&V.end.gate)return;const b=back_;back_=null;close();if(b)b();else if(V.end&&V.end.menu&&!V.end.going)menuPanel()}
 function sheet(title,rows,back,cls=''){open(`<h3>${title}</h3><div class="list">${rows.map((r,i)=>r?`<button class="opt ${r.c||''}" id="${r.id}"${r.d?' autofocus':''}><span class="nm">${r.t}</span>${r.v?`<span class="rk">${r.v}</span>`:''}</button>`:'<hr>').join('')}</div>`,m=>{back_=back||null;for(const r of rows)if(r)m.querySelector('#'+r.id).onclick=()=>{back_=null;close();r.f()}},'sheet '+cls)}
 const calm=f=>{if(V.end&&!V.end.menu)return;if(!busy||V.end)f();else setTimeout(()=>calm(f),60)}; // a move that is still playing out is seen through first
 const begun=()=>!!G&&!G.over&&(G.taken>0||G.roomNo>1||G.lastAvoided);
-function pause(){if(V.end)return;SFX.ok();if(TUT)return sheet('Tutorial',[{id:'pk',t:'Keep going',f(){},d:1},{id:'ph',t:'Read the rules',f:()=>help(pause)},{id:'ps',t:'Settings',f:()=>settings(pause)},null,{id:'pm',t:'Leave the tutorial',f:()=>calm(tutLeave)}]);sheet('Paused',[{id:'pk',t:'Keep playing',f(){},d:1},{id:'ph',t:'Rules',f:()=>help(pause)},{id:'ps',t:'Settings',f:()=>settings(pause)},{id:'pa',t:AUTO.on?'Stop the AI':'Let the AI play',f:toggleAuto},null,{id:'pm',t:'Main menu',f:()=>calm(quitToMenu)},{id:'pn',t:'New game',f:()=>calm(askNew)}])}
+function pause(){if(V.end)return;SFX.ok();if(G.tut&&!TUT)return sheet('Paused',[{id:'pk',t:'Keep playing',f(){},d:1},{id:'ph',t:'Rules',f:()=>help(pause)},{id:'ps',t:'Settings',f:()=>settings(pause)},null,{id:'pm',t:'Main menu',f:()=>calm(quitToMenu)},{id:'pn',t:'New game',f:()=>calm(askNew)}]);if(TUT)return sheet('Tutorial',[{id:'pk',t:'Keep going',f(){},d:1},{id:'ph',t:'Read the rules',f:()=>help(pause)},{id:'ps',t:'Settings',f:()=>settings(pause)},null,{id:'pm',t:'Leave the tutorial',f:()=>calm(tutLeave)}]);sheet('Paused',[{id:'pk',t:'Keep playing',f(){},d:1},{id:'ph',t:'Rules',f:()=>help(pause)},{id:'ps',t:'Settings',f:()=>settings(pause)},{id:'pa',t:AUTO.on?'Stop the AI':'Let the AI play',f:toggleAuto},null,{id:'pm',t:'Main menu',f:()=>calm(quitToMenu)},{id:'pn',t:'New game',f:()=>calm(askNew)}])}
 // the run is kept: it waits behind Continue
 async function quitToMenu(){if(busy||V.end||G.over)return;if(AUTO.on)setAuto(false);save();busy=true;V.sel=-1;tip('');const fade=(a,b,ms)=>tween(ms,p=>V.ov={a:lerp(a,b,p),col:'#000000'});
   await fade(0,1,260);openMenu(1);await fade(1,0,420);V.ov=null}
 function askNew(){if(V.end)return V.end.menu?menuNew():leaveEnd(1);if(busy)return;if(!begun())return newGame();
   sheet('Start over?',[{id:'no',t:'Keep playing',f(){},d:1},{id:'yes',t:'New game',c:'bad',f:newGame}])}
 // somebody who has never played is asked once whether to be shown how
-let askTeach=1;
+let askTeach=1,FIRST=0;
 function menuNew(){if(askTeach&&!V.end.cont&&store.get('scoundrel.taught')!==true&&store.get('scoundrel.best')===null){askTeach=0;store.set('scoundrel.taught',true);
-    return sheet('First time here?',[{id:'ty',t:'Play the tutorial',f:teach,d:1},{id:'tn',t:'Just deal the cards',f:()=>menuGo(0)}],menuPanel)}
+    return sheet('First time here?',[{id:'ty',t:'Yes',f:()=>{FIRST=1;menuGo(0)},d:1},{id:'tn',t:'No, I know the rules',f:()=>menuGo(0)}],menuPanel)}
   if(!V.end.cont)return menuGo(0);sheet('Give up your run?',[{id:'no',t:'Keep it',f:()=>menuPanel(),d:1},{id:'yes',t:'New game',c:'bad',f:()=>menuGo(0)}])}
 function settings(back){SFX.ok();const row=(id,n,v)=>`<button class="opt" id="${id}"><span class="nm">${n}</span><span class="rk">${v}</span></button>`,
     vol=(id,n,v)=>`<div class="vol"><label class="nm" for="${id}">${n}</label><span class="rk">${v||'Off'}</span><input type="range" id="${id}" min="0" max="100" step="10" value="${v}" style="--v:${v}"></div>`;
@@ -4471,36 +4475,40 @@ function toggleSpeed(){SP=SP<1?1:.55;store.set('scoundrel.speed',SP<1?'fast':'no
    Two ways to learn: a lesson at the table, and the rules on paper. Both speak of the card game, not of the dungeon. */
 function howTo(){SFX.ok();sheet('How to play',[{id:'hl',t:'Play the tutorial',f:teach,d:1},{id:'hr',t:'Read the rules',f:()=>help(howTo)},null,{id:'hx',t:'Back',f:()=>V.end&&V.end.menu&&menuPanel()}],menuPanel)}
 
-// ---- the lesson: four rooms from a stacked deck. t: the only card (or 'flee') that can be chosen, w: with the weapon, act: said while choosing how to fight, next: only reading
-const LESSON_DECK=['D5','S9','C6','H7', 'H4','C8','S2', 'C13','S12','S11', 'D8','S10','S3','H5'];
-const LESSON=[
-  {next:1,say:'These four cards are a room. You will play three of them, one at a time.'},
-  {t:'D5',say:'Diamonds are weapons. Start with the 5.'},
-  {t:'S9',w:1,say:'Spades and clubs are monsters. This 9 would cost you 9 health.',act:'Your weapon takes 5 off. Use it, and you lose only 4.'},
-  {t:'C6',w:1,say:'Your weapon has now beaten a 9. From here on it only works on cards lower than 9. The 6 is fine.',act:'6 minus 5. You lose 1.'},
-  {next:1,say:'You played three. The fourth card stayed, and three new ones joined it. That is the next room.'},
-  {t:'C8',w:0,say:'Your weapon last beat a 6, so it is no use against this 8.',act:'Fight without it. You take the full 8.'},
-  {t:'H7',say:'Hearts are potions. The 7 gives you 7 health back.'},
-  {t:'S2',w:1,say:'Only one potion works in each room, so save the 4 for the next one. Your weapon can still beat a 2.',act:'2 is lower than 6, and the 5 stops it completely. You lose nothing.'},
-  {t:'flee',say:'A Jack is 11, a Queen 12, a King 13. Too much! You have not played a card here yet, so you can flee.'},
-  {next:1,say:'All four went to the bottom of the deck. You will meet them again. And you can never flee twice in a row.'},
-  {free:1,say:'Now it is your turn. A new weapon works on any monster again. Play any three cards.'}];
-const tutStep=()=>LESSON[TUT.i],tutSlot=()=>{const q=tutStep();return q.t&&q.t!=='flee'?G.room.findIndex(c=>c&&c.id===q.t):q.free?V.sel:-1},tutFlee=()=>!!TUT&&tutStep().t==='flee';
-// a press on anything else is answered with a shake of the note, nothing more
-function tutMay(id){const q=tutStep();if(busy)return false;if(q.free)return id!=='flee';if(q.t===id)return true;SFX.nope();const e=$('guide');e.classList.remove('no');void e.offsetWidth;e.classList.add('no');return false}
-function tutNext(){if(!tutStep().free)TUT.i++;else TUT.n=1;guide('')}
-function tutAct(m){const q=tutStep(),w=m.querySelector('#dw'),h=m.querySelector('#dh');if(q.free)return;const on=q.w?w:h,off=q.w?h:w;if(off)off.disabled=true;on.classList.add('pick');on.focus({preventScroll:true});guide(q.act)}
-function tutShow(){if(!TUT||busy||modal||V.end)return;const q=tutStep();if(q.free&&TUT.n)return guide('');V.sel=q.free?V.sel:tutSlot();guide(q.say,q.next?()=>{SFX.blip();TUT.i++;renderUI()}:null)}
+// ---- the first rooms. Nobody is told what to do: the cards are laid so that in each of the first four rooms only the right idea survives, whatever came before (every way to
+// play them has been checked, tests/rooms.js). He may do as he likes. If a room kills him, it goes dark for a moment and he stands before the same cards again. What a rule was is said
+// in one line, and only after he has met it. Rooms five and six are laid out too, kindly, and nobody is told. Then the run goes on like any other
+const LESSON_DECK=['S10','D3','S11','C10', 'S8','D10','C8', 'H3','S9','H10', 'C13','S14','S12', 'C5','H9','D5','S7', 'S4','H7','C6'];
+const an=v=>(v===8||v===14?'an ':'a ')+({11:'Jack',12:'Queen',13:'King',14:'Ace'}[v]||v),low=v=>v<=2?'nothing at all':v===3?'a 2':`${RANK(v-1)} or lower`;
+// a new room: remember how he came into it
+function firstRoom(){const q=G.tut;q.room++;q.tries=0;q.snap=null;q.first=null;const{tut,...rest}=G;q.snap=JSON.parse(JSON.stringify(rest));q.in=q.room>1}
+// what he has just met for the first time, in the plainest words there are. Silence when there is nothing new
+function firstNote(c,useW,o,c0){const q=G.tut,S=q.seen,once=(k,t)=>{if(S[k])return'';S[k]=1;return t},moved=q.in&&q.room>1;q.in=false;if(o.k==='p'&&!o.wasted&&G.taken)q.first=c.id;
+  if(o.k==='m'&&useW){const left=` Now it can only beat ${low(c.v)}.`;V.mark=T+9000;q.w=(q.w||0)+1;if(!S.block){S.block=1;return`${c.v} minus ${G.weapon.v}. You lost ${o.dmg}. But your weapon has just beaten ${an(c.v)}.`+left}return q.w<6?`It beat ${an(c.v)}.`+left:''}
+  if(o.k==='m'){const k=lastKill();if(G.weapon&&k&&c.v>=k.v)return once('high',`Too high for your weapon, which last beat ${an(k.v)}. You took all ${c.v}.`);return once('bare',`Without a weapon you take the whole ${c.v}.`)}
+  if(o.k==='w'&&S.block)return once('fresh','A new weapon has beaten nothing yet. It can take on anything.');
+  if(o.k==='p'){if(o.wasted)return once('waste','Nothing happened. Only the first potion in each room works.');if(G.room.some(x=>x&&kind(x)==='p'&&x!==c)&&G.taken)return once('one','Only one potion works in each room. The other one is no use until the next.')}
+  if(moved&&G.taken===0)return once('stay','The card you left stays, and three new ones join it.');return''}
+// why it went wrong, said by what he did. The second time in the same room there is a nudge as well
+function firstWhy(c,useW){const q=G.tut,k=lastKill(),n=q.tries,w=G.weapon;
+  if(q.room===1)return n>1?'There is a weapon among these cards.':w?'The weapon came too late.':'Bare hands stop nothing.';
+  if(q.room===2)return(w&&w.v===10&&k&&c.v>=k.v&&!useW?`Your weapon had just beaten ${an(k.v)}. The ${c.v>10?'Jack':c.v} was out of its reach.`:w&&w.v<10?'Your old weapon only stops 3.':'Too much got through.')+(n<2?'':w&&w.v<10?' There is a better one here.':' Try the biggest one first.');
+  if(q.room===3)return(n<2?'':'Only the first potion in a room works. ')+(q.first==='H3'?(G.room.some(x=>x&&x.id==='H10')?'The small potion was your only one for this room.':'The small potion was the one that worked. The 10 did nothing.'):'You were too weak for that.');
+  return n>1?(PORT?'You don\u2019t have to take every room. Look below.':'You don\u2019t have to take every room. Look at the sign on the right.'):'Nobody beats all of that.'}
+async function firstAgain(c,useW){const q=G.tut;q.tries++;const t=firstWhy(c,useW);SFX.heart&&SFX.heart();await tween(620,p=>V.ov={a:ease(p),col:'#050004'});await wait(420);
+  const snap=JSON.parse(JSON.stringify(q.snap));G=Object.assign(snap,{tut:q});q.first=null;q.in=false;resetView();V.slots=[null,null,null,null];V.ov={a:1,col:'#050004'};busy=true;renderUI();V.again=1;const up=tween(520,p=>V.ov={a:1-ease(p),col:'#050004'}).then(()=>V.ov=null);await dealNew();await up;V.again=0;V.msg=null;busy=false;save();renderUI();guide(t)}
+// he has fled the fourth room: that was the last of it
+function firstFled(){if(!G.tut)return false;delete G.tut;store.set('scoundrel.tips',TIPS.map(q=>q[0]));return true}
 // the note he is taught with. It lies where the game's own messages lie
-function guide(t,next){const e=$('guide');e.hidden=!t;if(!t){e.textContent='';return}if(e.dataset.t===t&&e.firstChild)return;e.dataset.t=t;e.classList.remove('no');e.innerHTML=`<p>${t}</p>${next?'<button class="mb sm" id="gn">Next</button>':''}`;guidePlace();if(next){const b=$('gn');b.onclick=next;b.focus({preventScroll:true})}}
+function guide(t,next){const e=$('guide');e.hidden=!t;noteOn=t?1:0;if(!t){e.textContent='';return}if(e.dataset.t===t&&e.firstChild)return;e.dataset.t=t;e.classList.remove('no');e.innerHTML=`<p>${t}</p>${next?'<button class="mb sm" id="gn">Next</button>':''}`;guidePlace();if(next){const b=$('gn');b.onclick=next;b.focus({preventScroll:true})}}
 function guidePlace(){const e=$('guide');if(e.hidden)return;if(PORT){e.style.cssText='';return}const r=cv.getBoundingClientRect(),k=r.width/VW;e.style.left=Math.round(r.left+(4-VX)*k)+'px';e.style.top=Math.round(r.top+3*k)+'px';e.style.width=Math.round(166*k)+'px'}
 addEventListener('resize',()=>setTimeout(guidePlace,60));
-function teach(){store.set('scoundrel.taught',true);TUT={i:0};document.body.classList.add('lesson');menuGo(0)}
+function teach(){store.set('scoundrel.taught',true);TUT={};menuGo(0)}
 // back to the menu. A run that was waiting behind Continue is still there
-async function tutLeave(go){if(!TUT)return;busy=true;guide('');tip('');V.sel=-1;const fade=(a,b,ms)=>tween(ms,p=>V.ov={a:lerp(a,b,p),col:'#000000'});await fade(0,1,260);TUT=null;document.body.classList.remove('lesson');
+async function tutLeave(go){if(!TUT)return;busy=true;guide('');tip('');V.sel=-1;const fade=(a,b,ms)=>tween(ms,p=>V.ov={a:lerp(a,b,p),col:'#000000'});await fade(0,1,260);TUT=null;
   const o=store.get('scoundrel.game'),run=o&&o.G&&Array.isArray(o.G.deck)&&o.G.room&&!o.G.over?o.G:null;G=run;openMenu(run?1:0);await fade(1,0,420);V.ov=null;if(go===true&&!run){if(modal)close();menuGo(0)}}
-function tutDone(){store.set('scoundrel.tips',TIPS.map(q=>q[0]));V.slots=V.slots.map(x=>x);busy=false;guide('');SFX.fanfare();const run=store.get('scoundrel.game');
-  open(`<h3>That is the whole game</h3><p class="td">The real deck has 44 cards. Play every one of them and you win. The health you have left is your score.</p><div class="list"><button class="opt" id="tg" autofocus><span class="nm">${run&&run.G&&!run.G.over?'Back to the menu':'Play for real'}</span></button><button class="opt" id="tr"><span class="nm">Read the rules</span></button><button class="opt" id="tx2"><span class="nm">Main menu</span></button></div>`,m=>{const has=run&&run.G&&!run.G.over;back_=()=>tutLeave();if(has)m.querySelector('#tx2').remove();
+function tutDone(){busy=false;guide('');SFX.fanfare();const run=store.get('scoundrel.game');
+  open(`<h3>That is all there is to it</h3><p class="td">Play every card in the deck and you win. The health you have left is your score.</p><div class="list"><button class="opt" id="tg" autofocus><span class="nm">${run&&run.G&&!run.G.over?'Back to the menu':'Play for real'}</span></button><button class="opt" id="tr"><span class="nm">Read the rules</span></button><button class="opt" id="tx2"><span class="nm">Main menu</span></button></div>`,m=>{const has=run&&run.G&&!run.G.over;back_=()=>tutLeave();if(has)m.querySelector('#tx2').remove();
     m.querySelector('#tg').onclick=()=>{back_=null;close();tutLeave(!has)};m.querySelector('#tr').onclick=()=>help(tutDone);const x=m.querySelector('#tx2');if(x)x.onclick=()=>{back_=null;close();tutLeave()}},'sheet')}
 
 // ---- the rules: one thing on each page, shown with plain playing cards
@@ -4532,9 +4540,9 @@ const TIPS=[['tap',()=>G.roomNo===1&&!G.taken,()=>onPhone()?'Tap a card':'Pick a
   ['pot',()=>G.potionUsed&&G.room.some(c=>c&&kind(c)==='p'),()=>'One potion per room'],['stay',()=>G.roomNo===2&&!G.taken&&!G.lastAvoided,()=>'The last card stayed'],['flee',()=>canAvoid()&&G.room.reduce((a,c)=>a+(kind(c)==='m'?c.v:0),0)>=G.hp+8,()=>'Bad room? You can flee']];
 let tipT=0,tipGo='';
 function tip(t,ms=5000){const e=$('tip');clearTimeout(tipT);if(t)e.textContent=t;e.classList.toggle('off',!t);if(t)tipT=setTimeout(()=>e.classList.add('off'),ms)}
-function tips(){if(TUT||!G||busy||modal||V.end||G.over||AUTO.on)return;const seen=store.get('scoundrel.tips')||[],q=TIPS.find(q=>!seen.includes(q[0])&&q[1]());if(!q)return;store.set('scoundrel.tips',[...seen,q[0]]);tipGo=q[0];tip(q[2](),q[0]==='tap'?9000:5000)}
+function tips(){if(!G||G.tut||noteOn||busy||modal||V.end||G.over||AUTO.on)return;const seen=store.get('scoundrel.tips')||[],q=TIPS.find(q=>!seen.includes(q[0])&&q[1]());if(!q)return;store.set('scoundrel.tips',[...seen,q[0]]);tipGo=q[0];tip(q[2](),q[0]==='tap'?9000:5000)}
 const noFlee=()=>{if(busy||modal||G.over||AUTO.on)return;SFX.nope();tip(G.taken?'Too late to flee this room':G.lastAvoided?'Never twice in a row':'Nowhere left to flee',2600)};
-const flee=()=>{if(acting())close();if(AUTO.on||V.end)return;if(TUT&&!tutMay('flee'))return;if(canAvoid()&&!modal){tip('');avoid()}else noFlee()};
+const flee=()=>{if(acting())close();if(AUTO.on||V.end)return;if(G.tut&&G.tut.room<4)return;if(canAvoid()&&!modal){tip('');avoid()}else noFlee()};
 
 /* ================= the upright room =================
    The scene itself never changes shape. Held upright, the middle of it is shown larger, and two still pictures carry the room on past its edges:
@@ -4672,17 +4680,17 @@ function renderUI(){if(!G)return;
   $('wn').textContent=G.weapon?G.weapon.v+'♦\uFE0E':'';$('wp').innerHTML=!G.weapon?'':powBar()+(lastKill()?`<span class="lt">&lt;${RANK(lastKill().v)}</span>`:'');
   $('rlist').innerHTML=!G.room.some((c,i)=>c&&(!V.open||V.slots[i]))?'':G.room.map((c,i)=>{if(!c||(V.open&&!V.slots[i]))return'';const[e]=effect(c);
     return`<button class="opt" data-i="${i}" tabindex="-1"${busy||G.over?' disabled':''}>${name(c)}, ${RANK(c.v)}, ${e}</button>`}).join('');
-  if(!canAvoid()||V.sel>=0)V.fk=false;$('flee').disabled=!canAvoid();$('flee').classList.toggle('on',!!V.fk||tutFlee());document.body.classList.toggle('auto',AUTO.on);setTimeout(tips,0);if(TUT)tutShow();
+  if(!canAvoid()||V.sel>=0)V.fk=false;$('flee').disabled=!canAvoid();$('flee').classList.toggle('on',!!V.fk);document.body.classList.toggle('auto',AUTO.on);setTimeout(tips,0);document.body.classList.toggle('mark',!!G.tut&&T<(V.mark||0));document.body.classList.toggle('nosign',!!G.tut&&G.tut.room<4);
 }
 // thirteen pips, one for each rank from 2 to the Ace: lit ones are monsters his power can still overcome
 const powTxt=()=>{const k=lastKill();return!k?'full power':k.v<=2?'power spent':`beats below ${RANK(k.v)}`};
 function powBar(m,below){const c=G.weapon?WPC[G.weapon.v]:'';let s='';for(let v=2;v<=14;v++)s+=`<i class="${G.weapon&&(below?v<below:canUse({v}))?'on':''}${m&&m.v===v?' at':''}"></i>`;return`<span class="pow" style="--pc:${c}" aria-hidden="true">${s}</span>`}
 function pick(i){
-  if(acting())close();if(busy||modal||G.over||AUTO.on)return;const c=G.room[i];if(!c)return;if(TUT&&!tutMay(c.id))return;SFX.ok();tip('');V.sel=i;const w=G.weapon,k=lastKill(),done=(b,u)=>{b.onclick=()=>{close();if(u!==undefined)play(i,u)}};
+  if(acting())close();if(busy||modal||G.over||AUTO.on)return;const c=G.room[i];if(!c)return;SFX.ok();tip('');V.sel=i;const w=G.weapon,k=lastKill(),done=(b,u)=>{b.onclick=()=>{close();if(u!==undefined)play(i,u)}};
   if(kind(c)==='m'){const ok=canUse(c),hit=d=>`<b class="${d>=G.hp?'kill':d?'':'ok'}">-${d}</b>`,d=w?Math.max(0,c.v-w.v):0;
     return open(`<h3>${name(c)}<span>${RANK(c.v)}${c.s==='S'?'♠':'♣'}\uFE0E</span></h3><div class="acts">${w?`<button class="ab" id="dw"${ok?'':' disabled'} aria-label="${special(w,c)}, special attack, ${ok?`lose ${d} HP, then the weapon only beats below ${RANK(c.v)}`:`needs a monster below ${RANK(k.v)}`}"><span>${special(w,c)}</span>${ok?hit(d):`<b>&lt;${RANK(k.v)}</b>`}${ok?powBar(0,c.v):powBar(c)}</button>`:''}
       <button class="ab" id="dh" aria-label="Basic attack, lose ${c.v} HP${w?', the weapon keeps its power':''}"><span>Basic attack</span>${hit(c.v)}${w?powBar():''}</button><button class="ab x" id="dc" aria-label="Cancel">X</button></div>`,m=>{
-      const b=m.querySelector('#dw');if(b)done(b,true);done(m.querySelector('#dh'),false);done(m.querySelector('#dc'));m.classList.add('can');if(TUT)tutAct(m)},'act')}
+      const b=m.querySelector('#dw');if(b)done(b,true);done(m.querySelector('#dh'),false);done(m.querySelector('#dc'));m.classList.add('can')},'act')}
   play(i,false);
 }
 /* ================= endings =================
@@ -4968,7 +4976,7 @@ addEventListener('keydown',e=>{
   if(modal&&D&&!(modal.classList.contains('end')&&!(V.end&&V.end.menu)&&!modal.querySelector('#more'))&&!(flat&&range)){e.preventDefault();return step(D)}
   if(V.end&&!(modal&&!modal.classList.contains('end'))){if(V.end.done&&!V.end.menu&&!V.end.going&&!['Tab','Shift','Escape'].includes(e.key)&&!(e.target.closest&&e.target.closest('.veil.end')&&(e.key==='Enter'||e.key===' '))){e.preventDefault();leaveEnd()}return}
   if(e.key==='Escape'){if(modal)esc();else pause();return}
-  if(modal)return;if(TUT&&tutStep().next){if((e.key==='Enter'||e.key===' ')&&!busy&&$('gn')&&document.activeElement!==$('gn')){e.preventDefault();$('gn').click()}return}
+  if(modal)return;
   const live=[0,1,2,3].filter(i=>G.room[i]);
   if(e.key>='1'&&e.key<='4'){const i=+e.key-1;if(G.room[i])pick(i)}
   else if(D){ // along the cards, and on past the last one to Flee; Down goes straight to it, Up comes back
